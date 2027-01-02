@@ -25,21 +25,17 @@ import { beacons } from "../../place/nature/sky/beacons.ts";
 import { beat, lamp, side } from "../../place/street/furniture/traffic-light-phases.ts";
 import type { Row } from "../../place/street/props/prop-rows.ts";
 import { mood, nearDanger } from "../../place/street/street-life/danger-state.ts";
-import { halts } from "../../place/street/street-life/driver-panic.ts";
 import { horns } from "../../place/street/street-life/horns.ts";
-import { hurry, late, manners } from "../../place/street/street-life/manners.ts";
+import { late, manners } from "../../place/street/street-life/manners.ts";
 import { isStall, marketStreets } from "../../place/street/street-life/market.ts";
 import { admired } from "../../place/street/street-life/onlookers.ts";
 import { HELD, housed, stood as standsOn } from "../../place/street/street-life/parking.ts";
 import { lampsOf, rescue } from "../../place/street/street-life/rescue.ts";
-import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
 import { signals } from "../../place/street/street-life/vehicle-lights.ts";
 import { WORKS_LIST, type WorkModel, workLights, workModel, works } from "../../place/street/street-life/works.ts";
 import { young } from "../../play/character/current-character.ts";
 import { parked as standing } from "../../play/player/move.ts";
 import { coated, coatRow, dressed } from "../../play/police/livery.ts";
-import { ram } from "../../play/police/ram.ts";
-import crashes from "../crashes/car-collisions.json" with { type: "json" };
 import { CUT } from "../people/aboard.ts";
 import { pitch, sway, travel, steer as wheelTurn } from "../people/motion.ts";
 import { type Passengers, passengers } from "../people/passengers.ts";
@@ -52,45 +48,35 @@ import { unlit } from "./bike-geometry.ts";
 import { bikeWeaving } from "./bike-weaving.ts";
 import { contacts } from "./contact-shadows.ts";
 import { riders as crowd, type Rider } from "./cyclists.ts";
-import { slowest } from "./decorated-cars.ts";
 import { decoratedGlow } from "./decorated-lights.ts";
 import { trafficModels } from "./detailed-car-rules.ts";
 import { fineCars } from "./detailed-cars.ts";
 import { lampColour, lampFault, lampOfModel } from "./headlights.ts";
 import { knockedVehicles } from "./knocked-vehicles.ts";
 import { blank, spot } from "./lane-paths.ts";
-import * as steer from "./lane-steering.ts";
 import { parkedVehicles } from "./parked-vehicles.ts";
 import { passing, quiet } from "./passing.ts";
 import { patrolDispatch } from "./patrol-dispatch.ts";
 import { patrolStops } from "./patrol-stops.ts";
-import {
-  type Counts,
-  type Disc,
-  type Ground,
-  heightOf,
-  type Parked,
-  type Ride,
-  type Taken,
-  type Turning,
-  type Way,
-} from "./ride.ts";
+import { type Counts, type Disc, type Ground, heightOf, type Parked, type Ride, type Taken, type Way } from "./ride.ts";
 import { rightOfWay } from "./right-of-way.ts";
 import { routePlanning } from "./route-planning.ts";
-import { geared, lever, still, tremble } from "./snow-blower.ts";
-import { hold } from "./snow-plough.ts";
+import { lever, tremble } from "./snow-blower.ts";
 import { spray } from "./snow-spray.ts";
 import { streetQueries } from "./street-queries.ts";
 import rules from "./traffic.json" with { type: "json" };
 import { trafficArrivals } from "./traffic-arrivals.ts";
 import { trafficDemand } from "./traffic-demand.ts";
-import { CELL, EASY, GRID, NEWS, ONE } from "./traffic-limits.ts";
+import { CELL, GRID, NEWS, ONE } from "./traffic-limits.ts";
 import { trafficObstacles } from "./traffic-obstacles.ts";
 import { startSeason, trafficSeason } from "./traffic-season.ts";
 import { startState } from "./traffic-state.ts";
+import { vehicleCourse } from "./vehicle-course.ts";
 import { vehicleErrands } from "./vehicle-errands.ts";
+import { poseOf, vehicleMotion } from "./vehicle-motion.ts";
 import { vehicleNerves } from "./vehicle-nerves.ts";
 import { garage, packed, type Vehicle } from "./vehicle-renderer.ts";
+import { vehicleSpeed } from "./vehicle-speed.ts";
 import { vehicleTurns } from "./vehicle-turn.ts";
 import { vehiclesEntering } from "./vehicles-entering.ts";
 import { stateOf } from "./wheel-parts.ts";
@@ -98,11 +84,6 @@ import { stateOf } from "./wheel-parts.ts";
 const NEAR = 55,
   MOST = 220,
   SPARE = 2.4,
-  CREEPS = 1.8,
-  NOSES = 0.7,
-  EDGES = 0.9,
-  SHY = 2.2,
-  SLAMS = 7.5,
   FALLS = 1.5,
   BLINKS = 0.9,
   JAM = 5;
@@ -326,13 +307,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     at,
     world,
   });
-  const poseOf = ({ way, k }: Turning): Pose => {
-    const i = Math.min(way.length - 2, Math.floor(k)),
-      f = Math.min(1, k - i),
-      a = way[i],
-      b = way[i + 1];
-    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, face: a.face + (b.face - a.face) * f, way: b.way };
-  };
   const place = new THREE.Matrix4(),
     ahead = new THREE.Vector3(),
     up = new THREE.Vector3(),
@@ -352,30 +326,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
     r.crew?.gang.splice(r.crew.gang.indexOf(r), 1);
     rides.splice(k, 1);
-  };
-  const lead = (r: Ride, o: Ride): number => {
-    const far = Math.hypot(o.x - r.x, o.y - r.y);
-    if (far > 36) return far;
-    let least = 1e9,
-      at = far;
-    for (let d = -12; d <= 40; d += 2) {
-      const q = spot(r.path, Math.max(0, r.s + d)),
-        ex = o.x - q.x,
-        ey = o.y - q.y,
-        e = Math.hypot(ex, ey);
-      if (e < least) {
-        least = e;
-        at = d + Math.max(-2, Math.min(2, ex * q.dx + ey * q.dy));
-      }
-    }
-    return at;
-  };
-  const pack = (r: Ride) => {
-    const gang = r.crew?.gang ?? [],
-      file = gang.indexOf(r),
-      { stagger, apart } = rules.ploughs;
-    if (file > 0) return hold(Math.min(...gang.slice(0, file).map((o) => lead(r, o))), stagger, apart);
-    return gang.length > 1 && Math.hypot(gang[1].x - r.x, gang[1].y - r.y) > stagger * 3 ? 0.5 : 1;
   };
   const stood = new THREE.Vector3(),
     upright = new THREE.Vector3(),
@@ -455,6 +405,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   });
   const { strict } = patrolStops(state, { chance, rides, ways, noise, shove });
   const { released, runsErrands } = vehicleErrands(state, { yields, strict });
+  const { followsCourse } = vehicleCourse(state, { leaves, turned, passes, rejoin, astray, see, weave });
+  const { picksPull } = vehicleSpeed(state);
+  const { moves: movesVehicle } = vehicleMotion(state, { world, ways, gone, plough });
   const { layObstacles } = trafficObstacles({ rides, parked, discs, world, lay, count, clearLoads });
   const step = (dt: number) => {
     fine.restore();
@@ -487,195 +440,17 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (let k = rides.length - 1; k >= 0; k -= 1) {
       const turn = turnOf(rides[k], k);
       if (departs(turn, demand)) continue;
-      const { ride: r, bike, team, drawn, rule, path: p, far } = turn;
+      const { ride: r, bike, team, drawn, path: p, far } = turn;
       if (reactsAndQuits(turn, moment)) continue;
       jam += queuesImpatiently(turn, moment);
       takesNerve(turn);
-      const { nerve, wild } = turn;
-      if (r.lost && state.clock > (r.halt?.until ?? 0) && (frame + r.look) % 60 === 0) leaves(r);
-      if (r.turn && turned(r, r.turn, dt)) {
-        if (r.turn.home === undefined) rejoin(r, r.turn);
-        else {
-          Object.assign(r, { s: r.turn.home, turn: null, off: 0, over: 0, slide: 0 });
-        }
-      } else if (r.turn?.home !== undefined && r.wait > crashes.returns.again) astray(r);
-      if (r.s > 160 && !r.turn) {
-        const cut = spot(p, r.s - 40).k - 1,
-          base = p.far[cut];
-        p.at.splice(0, cut * 2);
-        p.up.splice(0, cut);
-        p.pace.splice(0, cut);
-        p.far = p.far.slice(cut).map((v) => v - base);
-        r.s -= base;
-        r.seen -= base;
-        for (const l of r.legs) l.end -= base;
-        for (const g of r.gates) {
-          g.edge -= base;
-          g.a -= base;
-          g.b -= base;
-          g.trace = null;
-        }
-      }
-      const { mid, soon, tail, head } = turn;
-      spot(p, r.s + r.front * 0.5, 1, mid);
-      if (!r.turn && !r.free && (frame + r.look) % (bike ? 6 : 3) === 0) {
-        if (bike) weave(r, state.clock);
-        else {
-          see(r);
-          if (
-            (r.fleet === "cars" || team) &&
-            !r.left &&
-            (r.over || r.wait > 0.8 || r.call) &&
-            !r.halt &&
-            r.collection?.until === undefined
-          )
-            passes(r);
-        }
-      }
+      const { nerve } = turn;
+      followsCourse(turn, moment);
       runsErrands(turn, moment);
-      const { clear, workPace, stops, eased } = turn;
-      const wish = Math.max(
-          0.01,
-          Math.min(
-            Math.max(2, Math.min(mid.pace, spot(p, r.s + r.front + r.v * 1.1, 1, soon).pace)) *
-              (r.fleet === "cars" && !r.meek && !r.after && Math.min(mid.pace, soon.pace) > (rule.turn ?? 0) + 0.5
-                ? Math.max(hurry(r.own), uni.uT.value < (r.urged ?? 0) ? 1.25 : 0, r.call ? rescue.pace : 0)
-                : 1) *
-              (r.crew ? pack(r) : drawn ? drawn.pace : uni.uSeason.value.x > 0.5 ? 0.8 : 1) *
-              (wild ? (mid.pace > (rule.turn ?? 0) + 0.5 ? wild.pace : 1.2) : 1),
-            bike ? r.calm : workPace,
-            wild?.top ?? Infinity,
-            slowest(r.model),
-            r.over ? (!r.halt && Math.abs(r.off - r.over) > EDGES ? NOSES : 6) : Infinity,
-          ),
-        ),
-        dv = r.v - r.lead,
-        brake =
-          rule.gap +
-          Math.max(
-            0,
-            r.v * rule.headway * (wild?.close ?? 1) + (r.v * dv) / (2 * Math.sqrt(rule.accelerate * rule.brake)),
-          ),
-        slam = nerve !== null && halts(nerve) && !(bike && nerve.does === "starts" && r.v < SHY),
-        pull = r.turn
-          ? 0
-          : (r.blind ?? 0) > state.clock
-            ? r.v > manners.bump.speed
-              ? -1.5
-              : 0.4
-            : slam
-              ? r.v > 0
-                ? -SLAMS
-                : 0
-              : Math.max(
-                  -7,
-                  rule.accelerate * (wild?.pull ?? 1) * (1 - (r.v / wish) ** 4 - (brake / Math.max(r.gap, 0.3)) ** 2),
-                );
-      const { hit } = r;
-      turn.hit = hit;
-      if (r.free) r.v = Math.max(0, r.free.m.vx * Math.cos(r.free.m.face) + r.free.m.vy * Math.sin(r.free.m.face));
-      else if (!r.turn) {
-        r.v = Math.max(0, r.v + (stops ? Math.min(pull, r.v > eased ? -EASY * 1.25 : pull) : pull) * dt);
-        if (stops && eased < 1 && r.v < 0.3) r.v = 0;
-        if (
-          r.gap < rule.gap * 0.8 &&
-          r.lead < 0.3 &&
-          !((r.blind ?? 0) > state.clock) &&
-          (!r.him || young() || r.v < ram.struck.least)
-        )
-          r.v = Math.min(r.v, r.gap * 0.5);
-        r.gap -= Math.max(0, r.v - r.lead) * dt;
-        r.wait = r.v < 0.25 && !stops ? r.wait + dt : 0;
-        if (hit) {
-          const stops = Math.exp(-3.2 * dt);
-          hit.x += hit.vx * dt;
-          hit.y += hit.vy * dt;
-          hit.vx *= stops;
-          hit.vy *= stops;
-          if (state.clock < hit.until) {
-            r.v = 0;
-            r.wait = 0;
-          } else {
-            const eases = Math.exp(-0.9 * dt);
-            hit.x *= eases;
-            hit.y *= eases;
-            if (Math.hypot(hit.x, hit.y) < 0.03) r.hit = undefined;
-          }
-        }
-        const travel = r.collection?.left !== undefined && clear ? Math.min(r.v * dt, r.collection.left) : r.v * dt;
-        r.s += travel;
-        if (r.collection?.left !== undefined) {
-          r.collection.left = Math.max(0, r.collection.left - travel);
-          if (clear && r.collection.left === 0) r.v = 0;
-        }
-      }
-      const a = spot(p, Math.max(0, r.s + (drawn ? 0 : r.rear * 0.62)), 1, tail),
-        b = spot(p, r.s + (drawn ? (drawn.pin ?? drawn.horse) : r.front * 0.62), 1, head);
-      if (bike) {
-        const looking = state.clock - r.turned < (r.peek > 0 ? 0.55 : 0.25);
-        Object.assign(r, steer.swerve(r, looking ? r.off : steer.LINES[r.goal], r.v, dt));
-        for (const q of [a, b]) {
-          q.x -= q.dy * r.off;
-          q.y += q.dx * r.off;
-        }
-      } else if (r.over || r.off) {
-        Object.assign(r, steer.swerve(r, r.over, Math.max(r.v, r.halt ? 1 : CREEPS), r.v > 0.1 ? dt : 0));
-        for (const q of [a, b]) {
-          q.x -= q.dy * r.off;
-          q.y += q.dx * r.off;
-        }
-      }
-      if (r.turn) {
-        const { x, y, face } = poseOf(r.turn),
-          up2 = ways[r.turn.to].up,
-          long = (r.front - r.rear) * 0.62;
-        Object.assign(a, { x, y, up: up2 });
-        Object.assign(b, { x: x + Math.cos(face) * long, y: y + Math.sin(face) * long, up: up2 });
-      }
-      if (r.free) {
-        const {
-            x,
-            y,
-            m: { face },
-          } = r.free,
-          c = Math.cos(face),
-          s = Math.sin(face);
-        for (const [q, d] of [
-          [a, r.rear * 0.62],
-          [b, r.front * 0.62],
-        ] as const) {
-          q.x = x + c * d;
-          q.y = y + s * d;
-          const deck = world.deck(q.x, q.y),
-            low = world.height(q.x, q.y);
-          q.up = deck !== null && (low === null || Math.abs(deck - r.z) < Math.abs(low - r.z));
-        }
-      }
-      const lx = b.x - a.x,
-        ly = b.y - a.y,
-        l = Math.hypot(lx, ly) || 1,
-        za = r.sunk ? r.sunk.at.y : height(a.x, a.y, a.up),
-        zb = r.sunk ? r.sunk.at.y : height(b.x, b.y, b.up),
-        t = drawn ? 0 : -r.rear / (r.front - r.rear);
-      if (za === null || zb === null) {
-        gone(k);
-        continue;
-      }
-      r.rise = (zb - za) / l;
-      r.dx = lx / l;
-      r.dy = ly / l;
-      r.x = a.x + lx * t;
-      r.y = a.y + ly * t;
-      r.z = za + (zb - za) * t;
-      if (hit) {
-        r.x += hit.x;
-        r.y += hit.y;
-      }
-      if (r.crew) {
-        const works = r.wait < 1.5;
-        r.gear = geared(r.gear ?? { ...still(), lift: 0 }, { ahead: r.v * dt, turn: 0, gauge: 0, works, dt });
-        if (works) plough(r, r.x, r.y, r.dx, r.dy, 0);
-      }
+      picksPull(turn);
+      if (!movesVehicle(turn, moment)) continue;
+      const { pull, b, lx, ly, za, zb } = turn,
+        l = Math.hypot(lx, ly) || 1;
       if (!r.yard) continue;
       const make = r.yard.list[r.kind],
         face = Math.atan2(r.dy, r.dx) + (bike ? Math.atan2(r.slide, Math.max(1.2, r.v)) : 0);

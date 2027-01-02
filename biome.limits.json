@@ -624,7 +624,10 @@
         "src/life/traffic/vehicle-nerves.ts",
         "src/life/traffic/bike-weaving.ts",
         "src/life/traffic/patrol-stops.ts",
-        "src/life/traffic/vehicle-errands.ts"
+        "src/life/traffic/vehicle-errands.ts",
+        "src/life/traffic/vehicle-course.ts",
+        "src/life/traffic/vehicle-motion.ts",
+        "src/life/traffic/vehicle-speed.ts"
       ],
       "linter": {
         "rules": {
@@ -988,7 +991,10 @@
         "src/life/traffic/vehicle-nerves.ts",
         "src/life/traffic/bike-weaving.ts",
         "src/life/traffic/patrol-stops.ts",
-        "src/life/traffic/vehicle-errands.ts"
+        "src/life/traffic/vehicle-errands.ts",
+        "src/life/traffic/vehicle-course.ts",
+        "src/life/traffic/vehicle-motion.ts",
+        "src/life/traffic/vehicle-speed.ts"
       ],
       "linter": {
         "rules": {
@@ -1304,7 +1310,10 @@
         "src/life/traffic/vehicle-nerves.ts",
         "src/life/traffic/bike-weaving.ts",
         "src/life/traffic/patrol-stops.ts",
-        "src/life/traffic/vehicle-errands.ts"
+        "src/life/traffic/vehicle-errands.ts",
+        "src/life/traffic/vehicle-course.ts",
+        "src/life/traffic/vehicle-motion.ts",
+        "src/life/traffic/vehicle-speed.ts"
       ],
       "linter": {
         "rules": {
@@ -1408,7 +1417,10 @@
         "src/life/traffic/vehicle-nerves.ts",
         "src/life/traffic/bike-weaving.ts",
         "src/life/traffic/patrol-stops.ts",
-        "src/life/traffic/vehicle-errands.ts"
+        "src/life/traffic/vehicle-errands.ts",
+        "src/life/traffic/vehicle-course.ts",
+        "src/life/traffic/vehicle-motion.ts",
+        "src/life/traffic/vehicle-speed.ts"
       ],
       "linter": {
         "rules": {
