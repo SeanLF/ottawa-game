@@ -6,4 +6,8 @@ Numbers and kinds are rows in json files. Rules are pure functions with a test b
 
 Data that `builder` reads or makes is live: a new version gets a new file name.
 
+Read `src/README.md` before you add a file or a helper: it says where code lives and which shared helpers exist.
+
+Use three.js the way its docs say: no private fields (`_name`), no replaced methods, no new patch. Name things in its words (geometry, material, mesh, instance); a function starts with a verb.
+
 `mise tasks` lists every command.

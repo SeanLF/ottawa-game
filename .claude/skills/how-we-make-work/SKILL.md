@@ -10,7 +10,7 @@ Load `delegating-runs` first; this adds only what is true here.
 
 ## What comes first
 
-Work that makes later work cheaper, safer or faster comes first. Ask of every item:
+Work that makes the code easier to change comes first, because its gain returns with every later job. Ask of every item:
 
 - **Cheaper:** does the next city, item or vehicle become a row instead of code?
 - **Safer:** does a check now refuse a mistake we made?
@@ -24,7 +24,7 @@ Fix the lowest layer that can carry it: rules and data, then surfaces and light,
 ## Where things are
 
 - **Board:** one open issue per area, #229 to #241. #253 look and speed, #252 cities, #240 code, #242 ideas (one line each). The body is the state, comments are the diary. Write decisions and measurements there before the next step. It is public.
-- **Repository:** the game in `src/`, the city builder in `builder/`. City data, lanes and source models are in `~/Developer/ottawa-workshop`.
+- **Repository:** the game in `src/` (map: `src/README.md`), the city builder in `builder/`. City data, lanes and source models are in `~/Developer/ottawa-workshop`.
 - **Shipping:** `tools/ship/`, run from the main checkout; its settings are in the workshop's `ship.env`.
 - **Commands:** `mise tasks`.
 
@@ -51,13 +51,18 @@ Every card names the one lens it improves; the whole code is held to them.
 
 ## Judging
 
-- One card is one visible change or one check, about ten minutes. DeepSeek and Codex build; Claude writes cards, looks once and ships.
+- One card is one visible change or one check, about ten minutes. Claude leads: counts, writes cards, checks, ships. Code quality goes to DeepSeek, two runs at a time, each with a check that decides (the same program, the same points, a count that falls).
+- Count how common a fault is before a card is written for it.
+- An object moved to a shared part is compared on the items page (`?items`), before and after.
 - Sean judges looks and play on the private link, in Safari.
 - Write the rule that decides before measuring.
 - A test goes in the cheapest row that can see the mistake: types and schemas, a pure rule, two real modules, the real graphics card (`*.gpu.ts`), then Sean.
 
 ## Learned here
 
+- People notice shapes, light, streets and walls; kinds of trees hardly. Judge light by contrast and colour strength, never by an overexposed photograph.
+- Files move and names change with ts-morph, not with a script of our own; Biome's safe fixes do the rest.
+- Memory saved on the computer did not show on the phone: say where a number was measured.
 - `BatchedMesh` on WebGPU sends one draw per piece; instancing or merging saves draws.
 - Most stalls while moving are three.js building shaders. Share materials, build them while loading.
 

@@ -22,3 +22,12 @@
 - date: 2026-12-30
   decision: the phone sets the memory limit; smaller pictures, sounds and shadows only on phones and tablets
   because: Safari closed the page near 2,000 MB while the Mac had room
+- date: 2027-01-01
+  decision: three.js is used as its docs say; our patch and overrides are taken out piece by piece
+  because: every new version has to be fitted to them by hand, and one of them made the floor of the mall come late
+- date: 2027-01-01
+  decision: folders in src stand under their five layers, and helpers for solids live in one place
+  because: 89 folders side by side and the same helper in up to 20 files hid what already exists
+- date: 2027-01-01
+  decision: meshlets on computers, off on phones and tablets
+  because: they are expected to pay off once more of the city takes part, and cost phones 13 to 18 MB today
