@@ -1,6 +1,7 @@
 import { Vector3, type BufferGeometry } from "three";
 import { z } from "zod";
 import { hash } from "../core/chance.ts";
+import { cardsIn } from "./sparse.ts";
 
 export interface Soup {
   at: number[];
@@ -18,6 +19,7 @@ const number = z.number(),
     foot: number,
     lie: z.strictObject({ out: number, up: number, loose: number, hang: number }),
     stray: number,
+    joined: number.optional(),
     towards: z.enum(["middle", "axis"]),
     under: z.strictObject({ high: number, out: number }).optional(),
     tip: z.strictObject({ from: number, size: number }).optional(),
@@ -35,6 +37,7 @@ export const shapeRow = crown.extend({
       ["children", "angle", "start", "length", "sections", "segments", "gnarliness", "twist"].map((k) => [k, levels]),
     ),
     radius: z.array(number).length(4),
+    taper: z.array(number).length(4).optional(),
   }),
   force: number,
   leaves: z.strictObject({
@@ -261,6 +264,27 @@ export const crownOf = (
     out.index.push(first, first + 1, first + 3, first + 1, first + 2, first + 3);
   }
   return out;
+};
+const SPLIT = 6;
+export const joined = (at: readonly number[], index: readonly number[], near: number): number[] => {
+  const corner = (k: number) => new Vector3().fromArray(at, k * 3),
+    spotsIn = (part: readonly number[]): Vector3[] =>
+      part.flatMap((k, n) =>
+        Array.from({ length: SPLIT }, (_, q) => corner(k).lerp(corner(part[n % 3 === 2 ? n - 2 : n + 1]), q / SPLIT)),
+      ),
+    parts = cardsIn(index, at.length / 3).map((part) => ({ part, spots: spotsIn(part) })),
+    lowest = (spots: readonly Vector3[]) => Math.min(...spots.map((p) => p.y)),
+    [trunk, ...rest] = parts.sort((a, b) => lowest(a.spots) - lowest(b.spots)),
+    held = [trunk];
+  let loose = rest;
+  for (const { spots } of held) {
+    const meets = ({ spots: own }: (typeof parts)[number]) =>
+        own.some((p) => spots.some((q) => p.distanceToSquared(q) < near * near)),
+      met = new Set(loose.filter(meets));
+    held.push(...met);
+    loose = loose.filter((one) => !met.has(one));
+  }
+  return held.flatMap(({ part }) => part);
 };
 export const flared = (p: Vector3, high: number, girth: number, foot: number, seed: number): Vector3 => {
   if (Math.hypot(p.x, p.z) >= girth * 1.3) return p;

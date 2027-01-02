@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { shortNormals } from "./normals.ts";
 import { twin } from "./twin.ts";
 
 export interface Held {
@@ -94,7 +95,7 @@ export const room = (bed: THREE.BatchedMesh, vertices: number, indices: number) 
 };
 export const hold = (scene: THREE.Scene, m: THREE.Mesh): Held => {
   const bed = beds.get(m.material as THREE.Material) ?? make(scene, m),
-    g = m.geometry;
+    g = shortNormals(m.geometry);
   if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
   if (!g.boundingSphere) g.computeBoundingSphere();
   room(bed, g.attributes.position.count, g.index?.count ?? 0);

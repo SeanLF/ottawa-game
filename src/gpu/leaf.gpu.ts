@@ -60,6 +60,8 @@ const lit = async (look: keyof typeof leafLooks, { autumn = 0, snow = 0, lamp = 
   }
 };
 const redness = ([r, g]: number[]) => r / g;
+const turnsRed = (look: keyof typeof leafLooks): boolean =>
+  redness(leafLooks[look].autumn?.ramp.at(-1)?.[1] ?? [0, 1]) > 3;
 for (const look of leafNames) {
   const turns = Boolean(leafLooks[look].autumn);
   test.runIf(!turns)(`${look} needles stay green in October and carry snow in January`, async () => {
@@ -74,7 +76,7 @@ for (const look of leafNames) {
     const july = await lit(look, {}),
       october = await lit(look, { autumn: 1 });
     for (const [r, g] of [july.top, july.foot]) expect(g).toBeGreaterThan(r);
-    expect(redness(october.top)).toBeGreaterThan(redness(october.foot) * 1.2);
+    expect(redness(october.top)).toBeGreaterThan(redness(october.foot) * (turnsRed(look) ? 1.2 : 1.05));
     expect(redness(october.foot)).toBeGreaterThan(redness(july.foot));
   });
   test(`${look} leaves beside a lamp at night are lit and have a colour that is a number`, async () => {

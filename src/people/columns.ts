@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { once } from "../core/once.ts";
+import { short } from "../draw/normals.ts";
 
 export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry => {
   const out = new THREE.BufferGeometry();
@@ -37,14 +38,11 @@ export const packed = (from: THREE.BufferGeometry): THREE.BufferGeometry => {
     normal = from.getAttribute("normal"),
     count = joints.count,
     shares = kind ? weights.clone() : new THREE.Uint16BufferAttribute(count * 4, 4, true),
-    up = kind ? normal : new THREE.Int16BufferAttribute(count * 4, 4, true);
+    up = kind ? normal : short(normal, THREE.Int16BufferAttribute);
   for (let k = 0; k < count; k += 1) {
     joints.setW(k, garb.getX(k));
     if (kind) shares.setW(k, kind.getY(k));
-    else {
-      shares.setXYZW(k, weights.getX(k), weights.getY(k), weights.getZ(k), puff.getX(k));
-      up.setXYZ(k, normal.getX(k), normal.getY(k), normal.getZ(k));
-    }
+    else shares.setXYZW(k, weights.getX(k), weights.getY(k), weights.getZ(k), puff.getX(k));
   }
   return to
     .setAttribute("position", from.getAttribute("position"))

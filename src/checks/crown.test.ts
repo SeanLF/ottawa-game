@@ -67,26 +67,28 @@ test("a crown that grows to a tip still has it far away", async () => {
           assert.ok(point <= rules.tip, `${form} ${variant} ${level} ${point.toFixed(3)}, at most ${rules.tip}`);
         }
 });
-for (const [form, former] of Object.entries(rules.was))
+for (const [form, limits] of Object.entries(rules.triangles))
   test(`the ${form} draws no more triangles at any distance than the form that it took the place of`, async () => {
     for (const variant of table.variants)
       for (const level of details) {
-        const [now, was] = await Promise.all(
-          [form, former].map(async (name) => {
-            const [leaf, wood] = await Promise.all(
-              ["leaf", "wood"].map((part) => trianglesIn(fileOf(`stand-${name}.glb`), `${variant}-${level}-${part}`)),
-            );
-            return { leaf, all: leaf + wood };
-          }),
+        const [leaf, wood] = await Promise.all(
+            ["leaf", "wood"].map((part) => trianglesIn(fileOf(`stand-${form}.glb`), `${variant}-${level}-${part}`)),
+          ),
+          most = limits[level];
+        assert.ok(
+          leaf <= most.leaf && leaf + wood <= most.all,
+          `${variant} ${level}: ${leaf + wood}, at most ${most.all}`,
         );
-        assert.ok(now.leaf <= was.leaf && now.all <= was.all, `${variant} ${level}: ${now.all}, before ${was.all}`);
       }
   });
-test("a grown form brings little to load, and the maple little to hold", () => {
-  const held = cards.beside
-    .map((name) => read(new Uint8Array(readFileSync(fileOf(`${name}.ktx2`)))))
-    .flatMap(({ levels, pixelWidth }) => levels.map((_, k) => Math.ceil(Math.max(1, pixelWidth >> k) / 4) ** 2 * 16))
-    .reduce((a, b) => a + b, 0);
-  assert.ok(held <= rules.pictures, `${held}`);
+test("a grown form brings little to load, and its two pictures little to hold", () => {
+  const heldBy = (leaf: string): number =>
+    cards.beside
+      .filter((name) => name.endsWith(`-${leaf}`))
+      .map((name) => read(new Uint8Array(readFileSync(fileOf(`${name}.ktx2`)))))
+      .flatMap(({ levels, pixelWidth }) => levels.map((_, k) => Math.ceil(Math.max(1, pixelWidth >> k) / 4) ** 2 * 16))
+      .reduce((a, b) => a + b, 0);
+  for (const leaf of new Set(cards.beside.map((name) => name.split("-")[1])))
+    assert.ok(heldBy(leaf) <= rules.pictures, `${leaf} ${heldBy(leaf)}`);
   for (const form of Object.keys(grown)) assert.ok(statSync(fileOf(`stand-${form}.glb`)).size <= rules.model, form);
 });

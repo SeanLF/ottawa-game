@@ -1,10 +1,10 @@
 import { laid, rounded } from "./lay.ts";
 import { offSegment } from "../core/solid.ts";
 import type { Plan } from "../contracts/paving.ts";
-import { type Plate, plateAt, plateOf } from "./lift.ts";
+import { liftRule, type Plate, plateAt, plateOf } from "./lift.ts";
 import { facet } from "../bridge/drape.ts";
-import { addTri, emptyMesh, type Mesh, meshOf, vertex } from "./mesh.ts";
-import { stoneShape } from "./stone.ts";
+import { emptyMesh, type Mesh, meshOf, vertex } from "./mesh.ts";
+import { kerbEdges, stoneShape } from "./stone.ts";
 import { coordinates } from "./along.ts";
 import { quarters, type Slim, slimmed, slimReady } from "./slim.ts";
 
@@ -60,15 +60,27 @@ const sample = (map: Lens | null, { x0, y0, span }: Asked, x: number, y: number)
     b = Math.floor(v),
     s = u - a,
     t = v - b,
-    at = (p: number, q: number) => data[Math.min(height - 1, q) * width + Math.min(width - 1, p)] / 255;
+    right = Math.min(width - 1, a + 1),
+    row = b * width,
+    next = Math.min(height - 1, b + 1) * width;
   return (
-    (at(a, b) * (1 - s) + at(a + 1, b) * s) * (1 - t) + (at(a, b + 1) * (1 - s) + at(a + 1, b + 1) * s) * t - 0.50196
+    ((data[row + a] / 255) * (1 - s) + (data[row + right] / 255) * s) * (1 - t) +
+    ((data[next + a] / 255) * (1 - s) + (data[next + right] / 255) * s) * t -
+    0.50196
   );
 };
 
-const distanceTo = (segments: Float32Array, x: number, y: number): number => {
-  let least = Infinity;
+const distanceTo = (segments: Float32Array, x: number, y: number, least: number): number => {
   for (let k = 0; k < segments.length; k += 5) {
+    const reach = least + segments[k + 4];
+    if (
+      reach < 0 ||
+      x + reach < Math.min(segments[k], segments[k + 2]) ||
+      x - reach > Math.max(segments[k], segments[k + 2]) ||
+      y + reach < Math.min(segments[k + 1], segments[k + 3]) ||
+      y - reach > Math.max(segments[k + 1], segments[k + 3])
+    )
+      continue;
     const d = offSegment(segments, x, y, k) - segments[k + 4];
     if (d < least) least = d;
   }
@@ -77,10 +89,10 @@ const distanceTo = (segments: Float32Array, x: number, y: number): number => {
 
 const fields = (ask: Asked) => {
   const road = (x: number, y: number) => sample(ask.drive, ask, x, y) * ask.kerb,
-    paved = (x: number, y: number) => rounded((p, q) => sample(ask.pave, ask, p, q), x, y) * SLAB,
+    pave = (x: number, y: number) => sample(ask.pave, ask, x, y),
     walk = (x: number, y: number) => {
-      const w = paved(x, y);
-      return Math.min(Math.max(w, Math.min(w, road(x, y)) + MEET), distanceTo(ask.tracks, x, y));
+      const w = rounded(pave, x, y) * SLAB;
+      return distanceTo(ask.tracks, x, y, Math.max(w, Math.min(w, road(x, y)) + MEET));
     };
   return { road, walk };
 };
@@ -97,29 +109,6 @@ const cornerGrids = (ask: Asked) => {
       W[y * n + x] = walk(x0 + x, y0 + y);
     }
   return { n, R, W };
-};
-
-const refine = (tri: number[], height: (x: number, y: number) => number, depth = 0): number[][] => {
-  const [ax, ay, bx, by, cx, cy] = tri,
-    [ha, hb, hc] = [height(ax, ay), height(bx, by), height(cx, cy)],
-    amid = height((ax + bx) / 2, (ay + by) / 2),
-    bmid = height((bx + cx) / 2, (by + cy) / 2),
-    cmid = height((cx + ax) / 2, (cy + ay) / 2),
-    bad =
-      Math.max(Math.abs(amid - (ha + hb) / 2), Math.abs(bmid - (hb + hc) / 2), Math.abs(cmid - (hc + ha) / 2)) > SPLIT;
-  if (!bad || depth >= 4) return [[ax, ay, bx, by, cx, cy]];
-  const abx = (ax + bx) / 2,
-    aby = (ay + by) / 2,
-    bcx = (bx + cx) / 2,
-    bcy = (by + cy) / 2,
-    cax = (cx + ax) / 2,
-    cay = (cy + ay) / 2;
-  return [
-    ...refine([ax, ay, abx, aby, cax, cay], height, depth + 1),
-    ...refine([abx, aby, bx, by, bcx, bcy], height, depth + 1),
-    ...refine([cax, cay, bcx, bcy, cx, cy], height, depth + 1),
-    ...refine([abx, aby, bcx, bcy, cax, cay], height, depth + 1),
-  ];
 };
 
 const pieces = (ask: Asked, corners: ReturnType<typeof cornerGrids>): number[] => {
@@ -148,13 +137,46 @@ const pieces = (ask: Asked, corners: ReturnType<typeof cornerGrids>): number[] =
   return laid(plan, x0, y0, span, at).get("slab") ?? [];
 };
 
+const LEVELS = 4,
+  stackSize = 3 * (LEVELS + 1),
+  stack = { x: new Float64Array(stackSize), y: new Float64Array(stackSize), h: new Float64Array(stackSize) };
+
 const walkMesh = (ask: Asked, height: (x: number, y: number) => number): Mesh => {
   const corners = cornerGrids(ask),
     flat = pieces(ask, corners),
-    mesh = emptyMesh();
-  for (let k = 0; k + 5 < flat.length; k += 6)
-    for (const tri of refine(flat.slice(k, k + 6), height))
-      addTri(mesh, vertex(mesh, tri[0], tri[1]), vertex(mesh, tri[2], tri[3]), vertex(mesh, tri[4], tri[5]));
+    mesh = emptyMesh(),
+    { x, y, h } = stack,
+    point = (i: number, px: number, py: number) => {
+      x[i] = px;
+      y[i] = py;
+      h[i] = height(px, py);
+    },
+    mid = (i: number, a: number, b: number) => {
+      point(i, (x[a] + x[b]) / 2, (y[a] + y[b]) / 2);
+      return Math.abs(h[i] - (h[a] + h[b]) / 2);
+    },
+    id = (i: number) => vertex(mesh, x[i], y[i]),
+    refine = (a: number, b: number, c: number, depth: number): void => {
+      if (depth < LEVELS) {
+        const ab = 3 * (depth + 1),
+          bc = ab + 1,
+          ca = ab + 2;
+        if (Math.max(mid(ab, a, b), mid(bc, b, c), mid(ca, c, a)) > SPLIT) {
+          refine(a, ab, ca, depth + 1);
+          refine(ab, b, bc, depth + 1);
+          refine(ca, bc, c, depth + 1);
+          refine(ab, bc, ca, depth + 1);
+          return;
+        }
+      }
+      mesh.index.push(id(a), id(b), id(c));
+    };
+  for (let k = 0; k < flat.length; k += 6) {
+    point(0, flat[k], flat[k + 1]);
+    point(1, flat[k + 2], flat[k + 3]);
+    point(2, flat[k + 4], flat[k + 5]);
+    refine(0, 1, 2, 0);
+  }
   return mesh;
 };
 
@@ -164,27 +186,27 @@ const walkShape = (
   height: (x: number, y: number) => number,
   place: readonly [number, number, number],
 ): Slim | null => {
-  const positions = new Float32Array(mesh.x.length * 3),
-    own = new Float32Array(mesh.x.length * 2);
+  const positions = new Float32Array(mesh.x.length * 3);
   mesh.x.forEach((x, v) => {
-    positions.set([x, height(x, mesh.y[v]), -mesh.y[v]], v * 3);
+    positions[v * 3] = x;
+    positions[v * 3 + 1] = height(x, mesh.y[v]);
+    positions[v * 3 + 2] = -mesh.y[v];
   });
-  mesh.index.forEach((v, k) => {
-    own.set(uvs.subarray(k * 2, k * 2 + 2), v * 2);
-  });
-  return mesh.index.length ? slimmed({ index: mesh.index, positions, uvs: own }, place) : null;
+  return mesh.index.length ? slimmed({ index: mesh.index, positions, uvs }, place) : null;
 };
 
 const made = (ask: Asked): Made => {
   const t0 = performance.now(),
     { x0, y0, span, crossings } = ask,
-    plate = plateOf(x0, y0, span, { ...fields(ask), crossing: (x, y) => distanceTo(crossings, x, y) }),
+    field = fields(ask),
+    plate = plateOf(x0, y0, span, { ...field, crossing: (x, y) => distanceTo(crossings, x, y, liftRule.ramp) }),
     base = (x: number, y: number) => facet(ask.ground, ask.n, x - x0, y - y0),
     top = (x: number, y: number) => base(x, y) + plateAt(plate, plate.lift, x, y) + OVER,
     mesh = walkMesh(ask, top),
-    { kerbs } = stoneShape(mesh, fields(ask), { base, top }),
-    walk = walkShape(mesh, coordinates(mesh, kerbs, fields(ask).road), top, [x0, y0, span]),
-    stone = walk && stoneShape(meshOf(walk), fields(ask), { base, top }).shape;
+    { road } = field,
+    kerbs = kerbEdges(mesh, road),
+    walk = walkShape(mesh, coordinates(mesh, kerbs, road), top, [x0, y0, span]),
+    stone = walk && stoneShape(meshOf(walk), road, { base, top });
   return {
     key: ask.key,
     turn: ask.turn,

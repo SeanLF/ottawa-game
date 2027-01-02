@@ -13,11 +13,11 @@ Flags of the embassies: country-flags (public domain), https://github.com/hampus
 
 Trees
 Shapes: made with ez-tree by Daniel Greenheck (MIT), https://github.com/dgreenheck/ez-tree
-Trees, with their oak, ash and pine leaves: EZ-Tree by Daniel Greenheck, https://github.com/dgreenheck/ez-tree (MIT). Changed: fewer leaves and simpler wood further away
+Trees, with their oak, ash and pine leaves: EZ-Tree by Daniel Greenheck, https://github.com/dgreenheck/ez-tree (MIT). Changed: fewer leaves and simpler wood further away; the locust has single ash leaflets laid out as sprays on drawn twigs
 Birch bark: Poly Haven sakura_bark, made paler; pine bark: Poly Haven pine_bark, https://polyhaven.com (CC0)
 Oak bark: Poly Haven, https://polyhaven.com/a/bark_brown_02 (CC0)
 Willow bark: Poly Haven, https://polyhaven.com/a/bark_willow_02 (CC0)
-Leaves of maple, linden, elm, birch and willow: ambientCG LeafSet010, LeafSet004, LeafSet005, LeafSet014, LeafSet013, https://ambientcg.com (CC0). Changed: the maple leaves are laid out as sprays on drawn twigs
+Leaves of maple, linden, elm, birch and willow: ambientCG LeafSet010, LeafSet004, LeafSet005, LeafSet014, LeafSet013, https://ambientcg.com (CC0). Changed: the maple and elm leaves are laid out as sprays on drawn twigs
 
 Ground plants
 Fern, grasses, gazania and periwinkle: Poly Haven models fern_02, grass_medium_01, grass_medium_02, flower_gazania, periwinkle_plant, https://polyhaven.com (CC0)
@@ -38,13 +38,14 @@ Planes
 "Boeing_787_8_fbx" by jlz1111, https://sketchfab.com/3d-models/55c8870df459447785748642c1a09022 ; "Yak12" by manilov.ap, https://sketchfab.com/3d-models/7c0ba25cfd4947d88b34f7eb488fcf1b ; "F18" by manilov.ap, https://sketchfab.com/3d-models/1078f49726f34447ba5ec116b6ee50d0 ; "Jet Ranger" by rtulloch, https://sketchfab.com/3d-models/jet-ranger-742d79bd765146339a8178d79051913d . All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), found through Objaverse. Changed: turned, scaled, figures taken out, the tail and the fighter repainted, wheels added to the fighter, the helicopter repainted in three ways and without its inner walls.
 
 Furniture indoors
+Shop furniture: Poly Haven Oak Veneer 01 and Modern Arm Chair 01 (CC0), packed as KTX2
 Chair, Stone & Beam: Amazon.com, https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B07B7B6PL8.glb (CC BY 4.0)
 Armchair, Stone & Beam: Amazon.com, https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B07124WCSF.glb (CC BY 4.0)
 Sofa, Rivet: Amazon.com, https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B071FMSY5M.glb (CC BY 4.0)
 Green chair: Kirill Sannikov, https://polyhaven.com/a/GreenChair_01 (CC0)
 Armchair: Kirill Sannikov, https://polyhaven.com/a/ArmChair_01 (CC0)
 Sofa: Kirill Sannikov, https://polyhaven.com/a/sofa_02 (CC0)
-Changed: textures 512 px, meshes packed and the heavier ones simplified, resized to the seats of the game. Licence of the Amazon pieces: https://creativecommons.org/licenses/by/4.0/
+Changed: textures 512 px with KTX2 copies, meshes packed and the heavier ones simplified, resized to the seats of the game. Licence of the Amazon pieces: https://creativecommons.org/licenses/by/4.0/
 The pieces shown as indoor candidates on the items page: Amazon Berkeley Objects, https://amazon-berkeley-objects.s3.amazonaws.com/index.html (CC BY 4.0), and Poly Haven, https://polyhaven.com (CC0), changed in the same way
 
 People and dogs

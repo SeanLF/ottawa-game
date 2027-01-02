@@ -76,10 +76,13 @@ export const once = (
           .mul(mix(1, dark.getTextureNode().sample(screenUV).r, clearOf(scene, main).mul(SHADE))),
         1,
       ),
+      null,
+      null,
+      { depthBuffer: false },
     ),
     steady = taau(shaded, depth, main.getTextureNode("velocity"), eye),
     glow = bloom(steady, 0.06, 0.5, 1.6),
-    crisp = sharpen(steady, CRISP),
+    crisp = sharpen(steady.getTextureNode(), CRISP),
     picture = after(crisp.getTextureNode(), depth, scene, eye).add(glow) as THREE.Node<"vec4">;
   steady.currentFrameWeight = FRESH;
   line.outputColorTransform = false;

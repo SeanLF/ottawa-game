@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
-import { type Crown, crownOf, flared, frameOf, hullAt, inside, openness, type Spray, tipAt } from "./crowns.ts";
+import { type Crown, crownOf, flared, frameOf, hullAt, inside, joined, openness, type Spray, tipAt } from "./crowns.ts";
 import shape from "./shape.json" with { type: "json" };
 import { details, table } from "./stand.ts";
 
@@ -88,6 +88,11 @@ test("a crown with a tip ends in small cards that stand up, and the crown withou
 test("an evergreen marks its cards, so that they stay on in winter", () => {
   const { ink } = crownOf(grown, frameOf(grown, row), row, { level: "near", seed: 7, evergreen: 1 });
   assert.ok(ink.every((v, k) => k % 3 !== 2 || (v > 1.01 && v <= 2.2)));
+});
+test("a twig that hangs in the air is dropped, and a limb that is held by another limb stays", () => {
+  const limb = (x: number, y: number): number[] => [x, y, 0, x + 0.1, y, 0, x, y + 2, 0],
+    at = [...limb(0, 0), ...limb(0.05, 1.9), ...limb(0, 9)];
+  assert.deepEqual(joined(at, [0, 1, 2, 3, 4, 5, 6, 7, 8], 0.3), [0, 1, 2, 3, 4, 5]);
 });
 test("a trunk is wider at the ground, and a branch stays as it is", () => {
   assert.ok(flared(new Vector3(1, 0, 0), 40, 1, 0.5, 3).x > 1.2);

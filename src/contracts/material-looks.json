@@ -38,6 +38,8 @@
   "leaf-grown": { "kind": "leaf" },
   "leaf-maple": { "kind": "leaf", "look": "maple" },
   "leaf-spruce": { "kind": "leaf", "look": "spruce" },
+  "leaf-elm": { "kind": "leaf", "look": "elm" },
+  "leaf-locust": { "kind": "leaf", "look": "locust" },
   "wood-grown": { "kind": "bark" },
   "shrub": { "kind": "shrub" },
   "shrub near": { "kind": "shrub" },
