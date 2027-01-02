@@ -38,7 +38,13 @@ const plain = (face: Face): Face => ({
   on: undefined,
   span: [0, 1],
   each: face.each * 1.5,
-  ground: { tall: face.ground.tall, units: [] },
+  ground: {
+    tall: face.ground.tall,
+    units:
+      !face.floors.length && face.ground.units.some((u) => u.kind === "window")
+        ? [{ kind: "window", wide: 1, n: 1, door: "none" }]
+        : [],
+  },
   piers: undefined,
   quoins: undefined,
   swags: undefined,

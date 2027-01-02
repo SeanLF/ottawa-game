@@ -4,9 +4,11 @@ import { kerbs } from "../road/roads.ts";
 import { kindFor, mixAt, painted, risen } from "./kinds.ts";
 import raw from "./kinds.json" with { type: "json" };
 import { told } from "./known.ts";
-import { learn, teachersOf, wants } from "./learn.ts";
+import { house } from "./house.ts";
+import { learn, parted, teachersOf, wants } from "./learn.ts";
 import { learns, lotsOf, whose } from "./lot.ts";
-import { type Kind, kindTable, rows } from "./shape.ts";
+import { type Kind, kindTable, type Row, rows } from "./shape.ts";
+import { dyed } from "./sink.ts";
 import { siteFrom } from "./site.ts";
 import { used } from "./uses.ts";
 
@@ -50,6 +52,14 @@ test("a painted kind takes its tones from its own lists", () => {
     { face, roof } = painted(k, 4.2);
   assert.ok(k.walls.includes(face.wall.tone) && k.roofs.includes(roof.tone) && k.porches?.includes(face.porch!.tone));
 });
+test("no roof of a home is so green that the shader lays copper on it", () => {
+  const COPPER = 1.06;
+  for (const k of kinds.kinds)
+    for (const tone of [...k.roofs, ...(k.face.porch ? [k.face.porch.roof] : [])]) {
+      const [r, g] = dyed(tone, "slate");
+      assert.ok(g / r < COPPER - 0.01, `${k.id}: ${tone} is ${g / r}`);
+    }
+});
 test("storeys and roof share the height that the city gives", () => {
   assert.deepEqual(risen(4.4, 0, 1), { storeys: 1, roofed: 0 });
   for (let free = 4.2; free < 9; free += 0.1) {
@@ -64,6 +74,10 @@ test("storeys and roof share the height that the city gives", () => {
 
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318",
   CELL = 128,
+  WIDE = 6,
+  TWO = 6.2,
+  UPSTAIRS = 4.2,
+  OUT = 2.5,
   ask = <T>(path: string): Promise<T | null> =>
     fetch(HOME + path).then(
       (r) => (r.ok ? (r.json() as Promise<T>) : null),
@@ -96,20 +110,55 @@ test("homes around Glebe Avenue have porches and roofs as often as its photograp
           site = siteFrom(lot, k, t, near, (x, y) => tiles.some((q) => q.in(x, y, q === t ? k : -1) >= 0));
         return site
           ? [
-              learn(
+              {
                 site,
-                teachers,
-                site.rings[0].sides.map(() => []),
-                kinds,
-              ),
+                row: learn(
+                  site,
+                  teachers,
+                  site.rings[0].sides.map(() => []),
+                  kinds,
+                ),
+              },
             ]
           : [];
       }),
   );
-  const share = (has: (r: (typeof homes)[number]) => boolean) => homes.filter(has).length / homes.length,
+  const share = (has: (r: Row) => boolean) => homes.filter(({ row }) => has(row)).length / homes.length,
     porches = share((r) => r.faces[0].porch?.posts === true),
     roofs = share((r) => r.roof.form !== "flat" || r.roof.dormers !== undefined);
   assert.ok(homes.length > 150, `${homes.length} homes`);
   assert.ok(porches >= 0.65, `porches on ${porches}, 8 of 12 on the photographs`);
   assert.ok(roofs >= 0.85, `roofs on ${roofs}, 20 of 23 on the photographs`);
+  const walls = homes.flatMap(({ site, row }) => {
+      const high = Math.max(...site.rings.map((r) => r.top)),
+        glass = site.rings.flatMap(
+          (ring, k) =>
+            house({
+              row: parted(row, ring, site.rings),
+              ring,
+              crown: ring.top >= high,
+              shut: site.shut[k],
+              seed: site.seed,
+              room: 1,
+              rooms: [],
+              fine: true,
+            }).glass.at,
+        );
+      return site.rings[0].sides.flatMap(({ a, b }, k) => {
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (l < WIDE || site.street[k] === null || site.shut[0][k]) return [];
+        const [dx, dy] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
+          from = high - row.roof.tall > TWO ? site.rings[0].base + UPSTAIRS : -Infinity;
+        return [
+          glass.some((v, n) => {
+            if (n % 3) return false;
+            const [x, y] = [v - a[0], -glass[n + 2] - a[1]],
+              u = x * dx + y * dy;
+            return glass[n + 1] > from && u > 0 && u < l && Math.abs(x * dy - y * dx) < OUT;
+          }),
+        ];
+      });
+    }),
+    blank = walls.filter((w) => !w).length;
+  assert.ok(walls.length > 80 && blank <= walls.length * 0.02, `${blank} of ${walls.length} street walls are blank`);
 });
