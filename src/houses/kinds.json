@@ -14,8 +14,8 @@
 {"name": "Sandy Hill", "at": [1460, 370], "reach": 800, "mix": "town"}
 ],
 "gables": {
-    "gable": {"line": [[0, 0], [1, 1]], "rise": 1.15, "panes": {"n": 1, "half": 0.4, "each": 0, "foot": 0.16, "tall": 0.42}},
-    "gambrel": {"line": [[0, 0], [0.3, 0.68], [1, 1]], "rise": 1.2, "panes": {"n": 2, "half": 0.34, "each": 1, "foot": 0.16, "tall": 0.5}}
+    "gable": {"rise": 1.15, "panes": {"n": 1, "half": 0.4, "each": 0, "foot": 0.16, "tall": 0.42}},
+    "gambrel": {"rise": 1.2, "panes": {"n": 2, "half": 0.34, "each": 1, "foot": 0.16, "tall": 0.5}}
   },
   "kinds": [
 {"id": "front-gable", "says": "Red brick, two and a half storeys, a gable to the street and a porch over the whole front", "source": ["City of Ottawa, Clemow Estate East Heritage Conservation District Plan, https://documents.ottawa.ca/sites/documents/files/clemow_estate_east_hcd_en.pdf", "City of Ottawa, Clemow-Monkland Driveway and Linden Terrace Heritage Conservation District Plan, https://documents.ottawa.ca/sites/default/files/clemow_monkland_hcd_en.pdf", "Wikimedia Commons, Ottawa, Ontario - 52 Glebe Avenue.jpg, Cantons-de-l'Est, CC BY-SA 4.0", "Wikimedia Commons, Ottawa, Ontario - 60 Glebe Avenue.jpg, Cantons-de-l'Est, CC BY-SA 4.0"], "share": {"old": 26, "town": 14, "later": 4}, "top": [7.6, 13], "wide": [3.6, 11], "corners": 40, "least": 1, "walls": ["#8f4b3d", "#9a5645", "#85483b", "#a0624e", "#7d4539"], "roofs": ["#4b4c52", "#55504c", "#434448", "#5b524c"], "porches": ["#e4e1d8", "#d9d2c1", "#e9e7e0", "#68727f"], "face": {"wall": {"made": "brick", "tone": "#8f4b3d"}, "trim": "#c3b8a4", "frame": "#e6e3da", "each": 2.9, "floors": [{"shape": "flat", "w": 0.42, "h": 0.62, "up": 0.16, "hood": "lintel"}], "ground": {"tall": 3.1, "units": [{"kind": "door", "tone": "#3b2f2a"}, {"kind": "window", "wide": 1.5}]}, "top": 0.1, "cornice": {"tall": 0.3, "deep": 0.3, "tone": "#e4e1d8"}, "porch": {"tone": "#e4e1d8", "span": [0, 1], "deep": 2, "roof": "#4b4c52", "rail": true}}, "roof": {"form": "gable", "ridge": "across", "tall": 4, "chimney": true}},

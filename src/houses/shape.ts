@@ -1,3 +1,4 @@
+import { outline } from "../design/gables.ts";
 import { z } from "zod";
 
 const tone = z.string().regex(/^#[0-9a-f]{6}$/);
@@ -106,7 +107,6 @@ export const face = z.strictObject({
     .optional(),
 });
 const gableForm = {
-  line: z.array(z.tuple([share, share])).min(2),
   rise: z.number().positive(),
   panes: z.strictObject({
     n: z.int().min(0),
@@ -122,7 +122,14 @@ const roof = z.strictObject({
   tone: tone.default("#4a4744"),
   tall: z.number().min(0).default(0),
   chimney: z.boolean().optional(),
-  gables: z.strictObject({ ...gableForm, at: z.array(share).min(1).max(3), wide: share }).optional(),
+  gables: z
+    .strictObject({
+      line: z.array(z.tuple([share, share])).min(2),
+      ...gableForm,
+      at: z.array(share).min(1).max(3),
+      wide: share,
+    })
+    .optional(),
   dormers: z
     .strictObject({
       shape: z.enum(["round", "arch", "gable", "flat"]),
@@ -169,7 +176,11 @@ export const kindTable = z.strictObject({
   why: z.string(),
   else: z.string(),
   places: z.array(z.strictObject({ name: z.string(), at: range, reach: z.number(), mix: z.string() })),
-  gables: z.record(z.string(), z.strictObject(gableForm)),
+  gables: z
+    .record(z.string(), z.strictObject(gableForm))
+    .transform((gables) =>
+      Object.fromEntries(Object.entries(gables).map(([name, one]) => [name, { ...one, line: outline(name, 1, 1) }])),
+    ),
   kinds: z.array(kind).min(1),
 });
 export type Kind = z.infer<typeof kind>;
