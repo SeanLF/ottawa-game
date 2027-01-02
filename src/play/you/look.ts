@@ -3,6 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { image } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
+import { missing } from "../../base/core/missing.ts";
 import { once } from "../../base/core/once.ts";
 import { modelOf } from "../../base/packed/binary.ts";
 import { sheet } from "../../life/people/closet.ts";
@@ -230,9 +231,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
   const summer = drawn(joined(parts, more, covered)),
     fine = Promise.all([fineOf(r.face), fineOf(beneath(r.hair))]).then(([one, other]) => blended(one, other, faced)),
     coats = new Map<string, Promise<THREE.BufferGeometry>>();
-  fine.catch((e: unknown) => {
-    console.warn("the fine face did not arrive", String(e));
-  });
+  fine.catch(missing("the fine face"));
   paints();
   performance.measure("he is put together", { start: started });
   clearTimeout(rests);

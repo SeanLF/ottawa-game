@@ -7,6 +7,7 @@ import { ask, CELL, drain, HALF, lean, lifts, me, name, still, uni } from "./bas
 import { toLocal } from "./base/core/frame.ts";
 import { joined } from "./base/core/joined.ts";
 import { Marked, whileMarked } from "./base/core/marked.ts";
+import { missing } from "./base/core/missing.ts";
 import { past } from "./base/core/past.ts";
 import { gameOf } from "./base/core/state.ts";
 import { outdoorStep, peopleStep, type Step, stepIn, stepping } from "./base/core/steps.ts";
@@ -231,6 +232,7 @@ const heaven = gpu.sky(scene),
   airSteps = weather(scene, (x, y) => beyond.now?.height(x, y) ?? 0),
   day = daylight(heaven, still),
   shadows = shade(renderer, heaven.sun);
+
 const AGAIN = 4000,
   lab: Record<string, unknown> = {},
   systems = new Map<string, boolean>(),
@@ -250,6 +252,7 @@ const HALLS = { x: 410, y: 505, near: 430 },
   };
 const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } =>
   afterwardsAt(name, make, opened, lab);
+
 const centred = afterwards("centred", () =>
   json<{ outline: [x: number, y: number][][] }>(way("/indoor")).then((plan) => plan.outline),
 );
@@ -304,9 +307,9 @@ if (ask.has("corner"))
   (await import("./face/shell/corner.ts")).corner(scene, land, outskirts, () => [walker, furnishing, opened]);
 const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.port.people() });
 const seen = gpu.look(day.light, heaven.sun);
-const laid = json<{ decks: Deck[] }>(way("/bridges"))
-  .then((l) => buildBridges(decks, l.decks, { scene, stands: (held) => doors.stands(held), land: outskirts, wait }))
-  .catch((e: unknown) => [console.warn("the bridges did not arrive", String(e)), null].pop()!);
+const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) =>
+  buildBridges(decks, l.decks, { scene, stands: (held) => doors.stands(held), land: outskirts, wait }),
+);
 const sunk: THREE.Group[] = [];
 const underground = (steps: Promise<Stair[]>) =>
   json<Dug>(way("/under"))
@@ -350,12 +353,10 @@ const marked = landmarks(scene),
     dug,
   ]),
   sights = late("sights", known);
-marked.then(
-  (m) => {
-    aged.models = m;
-  },
-  (e: unknown) => console.warn("the landmarks did not arrive", String(e)),
-);
+marked.then((m) => {
+  aged.models = m;
+}, missing("the landmarks"));
+
 let mall: { now: import("./place/inside").Inside | null } = { now: null },
   indoor: Buildings | null = null,
   open = false,
@@ -381,7 +382,7 @@ const floor = {
   shut: shutAt,
   height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)),
 };
-const furnishing = Promise.all([marked, laid]).then(([marks]) =>
+const furnishing = Promise.all([marked, laid.catch(missing("the bridges"))]).then(([marks]) =>
     furniture(scene, blocks, (x, y) => levelAt(floor, x, y), marks.holds),
   ),
   stuff = late("stuff", furnishing);
@@ -534,13 +535,7 @@ const feasts = late(
 frozen.canal = land.wet;
 const rink = late(
   "rinks",
-  started().then(async () =>
-    rinks(
-      life,
-      land.height,
-      (await furnishing.catch((e) => [console.warn("the furniture did not arrive", String(e)), null].pop()!))?.light,
-    ),
-  ),
+  started().then(async () => rinks(life, land.height, (await furnishing.catch(missing("the furniture")))?.light)),
 );
 const sport = late(
   "courts",
@@ -556,7 +551,7 @@ const sport = late(
           seize: (to) => pointer.seize(to),
           speed: () => walker.speed(),
         },
-        (await furnishing.catch((e) => [console.warn("the furniture did not arrive", String(e)), null].pop()!))?.light,
+        (await furnishing.catch(missing("the furniture")))?.light,
       ),
     ),
 );
@@ -801,11 +796,13 @@ const city = growth(blocks, {
   speed: walker.drift,
   covered: () => curtain.phase !== "open",
 });
+
 world.on((now, old) => {
   rehouse();
   if (cityOf(now.style).houses === cityOf(old.style).houses) return;
   for (const b of blocks.values()) if (nordics?.covers(b.i, b.j)) city.again(b);
 });
+
 const { hit, ray, wall: wallAt } = aimer(blocks, land, camera);
 const aimed = pointing({ scene, camera, land, walker: () => walker, hit, at: () => pointer.at() });
 const pointer = hands(canvas, { glide: false, zoom: walker.closer, tap: aimed.tap });
@@ -845,7 +842,7 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
   old: () => {
     const { list } = stuff.now ?? {};
     return list
-      ? Promise.all([import("./place/old-town/index.ts"), drives(), marked.then(null, () => null)]).then(
+      ? Promise.all([import("./place/old-town/index.ts"), drives(), marked.catch(missing("the landmarks"))]).then(
           ([m, { ways }]) => m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways),
         )
       : null;
@@ -887,6 +884,7 @@ input.on("jump", walker.jump);
 input.on("crouch", walker.crouches);
 input.on("bail", walker.bail);
 clockwork();
+
 const touched = touching(),
   mine = pageFiles();
 if (!still)
@@ -1022,6 +1020,7 @@ if (still)
     shadows,
     seen,
   });
+
 const needed = needing({
   blocks,
   failed: (i, j) => city.failed(i, j),

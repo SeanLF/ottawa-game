@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { me } from "../../base/core/core.ts";
+import { missing } from "../../base/core/missing.ts";
 import { spare, tablet } from "../../base/detail/settings.ts";
 import { gather } from "../../base/draw/batch.ts";
 import { SHARED } from "../city/block.ts";
@@ -32,11 +33,7 @@ export const bridgeIndex = (barriers: Barriers): DeckWalls & { names: NamedDeck[
   old: new Float32Array(),
 });
 
-const ready = (building: Building) =>
-  building.land.catch((e: unknown) => {
-    console.warn("the far side of the city did not arrive", String(e));
-    return null;
-  });
+const ready = (building: Building) => building.land.catch(missing("the far side of the city"));
 
 const place = ({ scene, stands }: Building, all: THREE.Group, d: Deck) => {
   const g = all.children[all.children.length - 1],

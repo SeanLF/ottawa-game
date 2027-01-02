@@ -1,3 +1,4 @@
+import { missing } from "../core/missing.ts";
 import { PUBLIC } from "../core/ways.ts";
 
 let manifest: Promise<ReadonlySet<string>> | undefined;
@@ -26,7 +27,7 @@ export const bytesOf = async (url: string): Promise<ArrayBuffer> => {
     try {
       return await expanded(gzip);
     } catch (e) {
-      console.warn("the compressed file did not arrive", String(e));
+      missing(gzip.pathname)(e);
     }
   }
   const response = await fetch(url);
@@ -43,7 +44,7 @@ export const modelOf = async <T>(
     try {
       return await loader.parseAsync(await expanded(gzip), new URL(".", gzip).href);
     } catch (e) {
-      console.warn("the compressed model did not arrive", String(e));
+      missing(gzip.pathname)(e);
     }
   }
   return loader.loadAsync(url);

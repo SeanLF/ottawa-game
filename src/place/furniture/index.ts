@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import { cityOf } from "../../base/cities/city.ts";
 import { CELL, me, name, uni } from "../../base/core/core.ts";
+import { missing } from "../../base/core/missing.ts";
 import { oldWave, past } from "../../base/core/past.ts";
 import type { Post, Topped } from "../../base/core/room.ts";
 import { NOTHING } from "../../base/core/solid.ts";
@@ -72,10 +73,10 @@ export const furniture = async (
 ) => {
   const [{ data, shapes }, fences, doors] = await Promise.all([
       stock(),
-      lines().catch((e: unknown) => console.warn("the fences did not arrive", String(e)) ?? null),
+      lines().catch(missing("the fences")),
       hallDoors(),
       drives(),
-      skateway.catch((e: unknown) => console.warn("the skateway did not arrive", String(e)) ?? null),
+      skateway.catch(missing("the skateway")),
     ]),
     drawn = fences?.names.every((n) => shapes.has(n)) ?? false,
     { kinds = [], rows = {} } = data,

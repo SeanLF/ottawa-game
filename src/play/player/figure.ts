@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { attribute, reference, texture, uniform, uniformArray, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { uni } from "../../base/core/core.ts";
+import { missing } from "../../base/core/missing.ts";
 import { past } from "../../base/core/past.ts";
 import { world } from "../../base/core/world.ts";
 import { moves } from "../../base/draw/blocks/moves.ts";
@@ -278,16 +279,8 @@ export const figure = async (
       .then(async (look) => {
         const model = wears(look);
         await Promise.all([
-          model
-            ? look.in(model).catch((e: unknown) => {
-                console.warn("the clothes did not arrive", String(e));
-                return null;
-              })
-            : null,
-          look.fine?.().catch((e: unknown) => {
-            console.warn("the fine face did not arrive", String(e));
-            return null;
-          }),
+          model ? look.in(model).catch(missing("the clothes")) : null,
+          look.fine?.().catch(missing("the fine face")),
         ]);
         return look;
       })
