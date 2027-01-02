@@ -1,3 +1,4 @@
+import type { Folk } from "../people/folk";
 import type * as THREE from "three";
 import { company } from "../people/bodies";
 import { uni } from "../core/core";
@@ -12,6 +13,11 @@ import { type Coat, coats, wearOf } from "./coats";
 import { whoOf } from "./who.ts";
 import type { Work } from "./ready";
 
+export interface Crowd {
+  level: number;
+  folk: Folk;
+  people: Folk["people"];
+}
 const FAR = 62,
   OTHER = 34,
   SPEED = 0.5,

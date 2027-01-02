@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { TODAY } from "../cities/city";
 import { me, uni } from "../core/core";
 import { crowds as companies } from "../people/crowds.ts";
-import { type Folk, folk } from "../people/folk";
+import { folk } from "../people/folk";
 import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../core/world";
 import { build } from "./build";
@@ -23,7 +23,7 @@ import { type Souls, panic } from "./panic.ts";
 import type { Plan, Room, Story } from "./plan";
 import { portal } from "./portal";
 import { seatsOf } from "./guests.ts";
-import { visitors } from "./public";
+import { type Crowd, visitors } from "./public";
 import { alongside, patient, type Put, ready, showing, tries, type Work } from "./ready";
 import { type City, styleOf } from "./style";
 import { surroundings } from "./surroundings";
@@ -49,11 +49,6 @@ const BITE = 3,
   ASKED = 1,
   DENSE = 9;
 const STIR = 45;
-interface Crowd {
-  level: number;
-  folk: Folk;
-  people: Folk["people"];
-}
 const nameOf = (r: Room | null): string => r?.name || (r?.fitted ? WASHROOMS : "");
 export const inside = async (
   outdoors: THREE.Scene,
