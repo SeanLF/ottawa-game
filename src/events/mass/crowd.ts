@@ -32,7 +32,7 @@ export interface CrowdOwn {
   uFrom: { value: THREE.Vector2 };
   uHim: { value: THREE.Vector4 };
   uShow: { value: THREE.Vector3 };
-  uCheer: { value: number };
+  uCheer: F & { value: number };
   uWhole: { value: number };
 }
 interface Seen {
@@ -49,10 +49,10 @@ const dyeAt = (k: F): V3 => {
   return out;
 };
 export const asideAt = (p: V2, from: V2): V2 => {
-  const d = p.sub(from) as unknown as V2,
+  const d = p.sub(from),
     far = d.length() as F,
     keep = far.greaterThanEqual(ROOM).or(far.lessThan(0.0001)),
-    moved = from.add(d.mul(float(LEAST).add(far.mul(1 - LEAST / ROOM))).div(far.max(1e-4))) as unknown as V2;
+    moved = from.add(d.mul(float(LEAST).add(far.mul(1 - LEAST / ROOM))).div(far.max(1e-4)));
   return keep.select(p, moved) as V2;
 };
 const stanceOf = (close: boolean, own: CrowdOwn) => {
@@ -61,23 +61,21 @@ const stanceOf = (close: boolean, own: CrowdOwn) => {
     rest = attribute<"vec2">("rest", "vec2"),
     dye = attribute<"vec4">("dye", "vec4"),
     spot = attribute<"vec2">("spot", "vec2"),
-    from = uniform(own.uFrom.value) as unknown as V2,
-    him = uniform(own.uHim.value) as unknown as V4,
-    p0 = from.add(who.xy.mul(float(STEP))) as unknown as V2,
-    ground = float(LOW).add(who.z.mul(0.01)) as unknown as F,
-    far1 = p0.sub(him.xy).length() as unknown as F,
-    real = (close
-      ? far1.greaterThanEqual(him.z).or(far1.lessThan(him.w))
-      : far1.lessThan(him.z)) as unknown as Node<"bool">,
-    beside = asideAt(p0, him.xy as unknown as V2),
-    cam = vec2(cameraPosition.x, cameraPosition.z.negate()) as unknown as V2,
+    from = uniform(own.uFrom.value),
+    him = uniform(own.uHim.value),
+    p0 = from.add(who.xy.mul(float(STEP))),
+    ground = float(LOW).add(who.z.mul(0.01)),
+    far1 = p0.sub(him.xy).length(),
+    real = close ? far1.greaterThanEqual(him.z).or(far1.lessThan(him.w)) : far1.lessThan(him.z),
+    beside = asideAt(p0, him.xy),
+    cam = vec2(cameraPosition.x, cameraPosition.z.negate()),
     low = cameraPosition.y.sub(ground).sub(1.6).abs().lessThan(1.6),
-    stands = low.select(asideAt(beside, cam), beside) as unknown as V2,
-    look1 = who.w.div(WAYS).floor() as unknown as F,
-    flagged = look1.div(32).floor().mod(2) as unknown as F,
-    worn1 = look1.div(128).floor() as unknown as F,
-    caped = step(3.5, worn1) as unknown as F,
-    hat1 = worn1.sub(caped.mul(4)) as unknown as F,
+    stands = low.select(asideAt(beside, cam), beside),
+    look1 = who.w.div(WAYS).floor(),
+    flagged = look1.div(32).floor().mod(2),
+    worn1 = look1.div(128).floor(),
+    caped = step(3.5, worn1),
+    hat1 = worn1.sub(caped.mul(4)),
     part = bent.w,
     say = varying(
       vec4(
@@ -86,7 +84,7 @@ const stanceOf = (close: boolean, own: CrowdOwn) => {
         look1.div(64).floor().mod(2),
         part,
       ),
-    ) as unknown as V4;
+    );
   return {
     who,
     bent,
@@ -101,63 +99,50 @@ const stanceOf = (close: boolean, own: CrowdOwn) => {
     caped,
     hat1,
     say,
-    show: uniform(own.uShow.value) as unknown as V3,
+    show: uniform(own.uShow.value),
     time: now.time,
-    whole: uniform(own.uWhole.value) as unknown as F,
-    cheer: own.uCheer as unknown as F,
+    whole: uniform(own.uWhole.value),
+    cheer: own.uCheer,
   };
 };
-const limbs = (name: string): V3 => attribute<"vec3">(name, "vec3").mul(MILLI) as unknown as V3;
+const limbs = (name: string): V3 => attribute<"vec3">(name, "vec3").mul(MILLI);
 type Seat = ReturnType<typeof stanceOf>;
 const waveOf = (seat: Seat) => {
   const { who, rest, show, stands, time, cheer, part, flagged } = seat,
-    base = positionGeometry as unknown as V3,
+    base = positionGeometry,
     own1 = chanceNode(who.xy.mul(0.013)),
-    slot = time.div(6).add(own1.mul(9)) as unknown as F,
-    luck = chanceNode(vec2(own1, slot.floor()) as unknown as V2),
-    over = smoothstep(0, 0.08, slot.fract()).mul(float(1).sub(smoothstep(0.9, 1, slot.fract()))) as unknown as F,
+    slot = time.div(6).add(own1.mul(9)),
+    luck = chanceNode(vec2(own1, slot.floor())),
+    over = smoothstep(0, 0.08, slot.fract()).mul(float(1).sub(smoothstep(0.9, 1, slot.fract()))),
     lively = cheer.mul(
       float(0.75).add(
         float(0.5)
           .mul(stands.x.mul(0.11).add(time.mul(0.31)).sin())
           .mul(stands.y.mul(0.13).sub(time.mul(0.23)).sin()),
       ),
-    ) as unknown as F,
-    beat = time.mul(own1.add(5.6)).add(own1.mul(40)) as unknown as F,
+    ),
+    beat = time.mul(own1.add(5.6)).add(own1.mul(40)),
     branchFlag = flagged.greaterThan(0.5).and(luck.lessThan(lively.mul(0.62))),
     branchClap = branchFlag.not().and(luck.lessThan(lively.mul(0.74))),
     branchFilm = branchFlag.not().and(branchClap.not()).and(show.z.greaterThan(0)).and(luck.greaterThan(0.86)),
     branchBoth = branchFlag.not().and(branchClap.not()).and(branchFilm.not()).and(luck.lessThan(lively)),
-    hop = branchBoth.select(over.mul(0.09).mul(beat.mul(0.9).sin().abs()).mul(cheer), float(0)) as unknown as F,
-    flagMix = mix(
-      base,
-      mix(limbs("one"), limbs("two"), float(0.5).add(float(0.5).mul(beat.sin())) as unknown as F),
-      over,
-    ) as unknown as V3,
-    clapMix = mix(
-      base,
-      mix(base, limbs("claps"), float(0.86).add(float(0.14).mul(beat.mul(2.6).sin())) as unknown as F),
-      over,
-    ) as unknown as V3,
-    bothMix = mix(base, limbs("both"), over) as unknown as V3,
+    hop = branchBoth.select(over.mul(0.09).mul(beat.mul(0.9).sin().abs()).mul(cheer), float(0)),
+    flagMix = mix(base, mix(limbs("one"), limbs("two"), float(0.5).add(float(0.5).mul(beat.sin()))), over),
+    clapMix = mix(base, mix(base, limbs("claps"), float(0.86).add(float(0.14).mul(beat.mul(2.6).sin()))), over),
+    bothMix = mix(base, limbs("both"), over),
     moved0 = branchFlag.select(
       flagMix,
-      branchClap.select(
-        clapMix,
-        branchFilm.select(mix(base, limbs("films"), over) as unknown as V3, branchBoth.select(bothMix, base)),
-      ),
-    ) as unknown as V3,
+      branchClap.select(clapMix, branchFilm.select(mix(base, limbs("films"), over), branchBoth.select(bothMix, base))),
+    ),
     capeWave = float(0.06)
       .mul(float(1).sub(rest.y))
-      .mul(
-        float(0.5).add(float(0.5).mul(time.mul(own1.add(1.3)).add(rest.x.mul(4)).add(own1.mul(40)).sin())),
-      ) as unknown as F,
+      .mul(float(0.5).add(float(0.5).mul(time.mul(own1.add(1.3)).add(rest.x.mul(4)).add(own1.mul(40)).sin()))),
     flagPart = part.greaterThan(1.5).and(part.lessThan(2.5)),
     flagWaveZ = float(0.05)
       .mul(rest.x)
-      .mul(rest.x.mul(9).sub(time.mul(9)).add(own1.mul(40)).sin()) as unknown as F,
-    moved1 = part.equal(5).select(moved0.sub(vec3(0, 0, capeWave)), moved0) as unknown as V3,
-    moved2 = flagPart.select(moved1.add(vec3(0, float(0.03).mul(rest.x).negate(), flagWaveZ)), moved1) as unknown as V3;
+      .mul(rest.x.mul(9).sub(time.mul(9)).add(own1.mul(40)).sin()),
+    moved1 = part.equal(5).select(moved0.sub(vec3(0, 0, capeWave)), moved0),
+    moved2 = flagPart.select(moved1.add(vec3(0, float(0.03).mul(rest.x).negate(), flagWaveZ)), moved1);
   return { moved: moved2, hop, own1 };
 };
 type Wave = ReturnType<typeof waveOf>;
@@ -165,10 +150,10 @@ const poseOf = (seat: Seat, fine: boolean, wave: Wave): { at: V3; up: V3 } => {
   const { who, bent, rest, dye, show, stands, ground, time, whole, part, flagged, caped, hat1 } = seat,
     { moved, hop, own1 } = wave,
     sees = show.z.greaterThan(own1.mul(4)),
-    wayBase = who.w.mod(WAYS).mul((Math.PI * 2) / WAYS) as unknown as F,
-    wayA = atan(show.y.sub(stands.y), show.x.sub(stands.x)).add(own1.sub(0.5).mul(0.7)) as unknown as F,
-    wayB = sees.select(wayA, wayBase) as unknown as F,
-    moved3 = sees.select(moved.sub(vec3(0, 0, dye.a.mul(0.275))), moved) as unknown as V3,
+    wayBase = who.w.mod(WAYS).mul((Math.PI * 2) / WAYS),
+    wayA = atan(show.y.sub(stands.y), show.x.sub(stands.x)).add(own1.sub(0.5).mul(0.7)),
+    wayB = sees.select(wayA, wayBase),
+    moved3 = sees.select(moved.sub(vec3(0, 0, dye.a.mul(0.275))), moved),
     moved4 = vec3(
       moved3.x.add(
         float(0.018)
@@ -177,8 +162,8 @@ const poseOf = (seat: Seat, fine: boolean, wave: Wave): { at: V3; up: V3 } => {
       ),
       moved3.y,
       moved3.z,
-    ) as unknown as V3,
-    way = wayB.add(1.5708).add(float(0.12).mul(time.mul(0.23).add(own1.mul(80)).sin())) as unknown as F,
+    ),
+    way = wayB.add(1.5708).add(float(0.12).mul(time.mul(0.23).add(own1.mul(80)).sin())),
     hatRange = part.greaterThan(2.5).and(part.lessThan(3.5)),
     bare0 = part
       .greaterThan(0.5)
@@ -194,55 +179,51 @@ const poseOf = (seat: Seat, fine: boolean, wave: Wave): { at: V3; up: V3 } => {
       ),
     bare1 = fine ? bare0.or(hatRange.and(hat1.greaterThan(2.5))) : bare0,
     raised = !fine ? hatRange.select(moved4.add(vec3(0, float(0.24).mul(rest.x), 0)), moved4) : moved4,
-    away1 = cameraPosition.sub(vec3(stands.x, ground, stands.y.negate())).length() as unknown as F,
+    away1 = cameraPosition.sub(vec3(stands.x, ground, stands.y.negate())).length(),
     widen = float(1)
       .add(float(0.35).mul(smoothstep(40, 110, away1)))
-      .mul(whole.div(away1.max(1)).clamp(SPARSEST, 1).pow(-0.75) as unknown as F) as unknown as F,
-    moved2 = !fine ? (vec3(raised.x.mul(widen), raised.y, raised.z.mul(widen)) as unknown as V3) : raised,
+      .mul(whole.div(away1.max(1)).clamp(SPARSEST, 1).pow(-0.75)),
+    moved2 = !fine ? vec3(raised.x.mul(widen), raised.y, raised.z.mul(widen)) : raised,
     c1 = way.cos(),
     s1 = way.sin(),
-    size1 = float(0.93).add(own1.mul(0.11)) as unknown as F,
+    size1 = float(0.93).add(own1.mul(0.11)),
     placed = vec3(
       stands.x.add(moved2.x.mul(c1).add(moved2.z.mul(s1)).mul(size1)),
       ground.add(moved2.y.mul(size1)).add(hop),
       stands.y.negate().add(moved2.z.mul(c1).sub(moved2.x.mul(s1)).mul(size1)),
-    ) as unknown as V3,
-    at = seat.real.or(bare1).select(vec3(0, -9999, 0), placed) as unknown as V3,
-    up = vec3(
-      bent.x.mul(c1).add(bent.z.mul(s1)),
-      bent.y,
-      bent.z.mul(c1).sub(bent.x.mul(s1)),
-    ).normalize() as unknown as V3;
+    ),
+    at = seat.real.or(bare1).select(vec3(0, -9999, 0), placed),
+    up = vec3(bent.x.mul(c1).add(bent.z.mul(s1)), bent.y, bent.z.mul(c1).sub(bent.x.mul(s1))).normalize();
   return { at, up };
 };
 const seenOf = (seat: Seat): Seen => ({
   say: seat.say,
-  vRest: varying(seat.rest) as unknown as V2,
-  vSpot: varying(seat.spot) as unknown as V2,
-  vDye: varying(seat.dye.rgb.pow(2.2)) as unknown as V3,
+  vRest: varying(seat.rest),
+  vSpot: varying(seat.spot),
+  vDye: varying(seat.dye.rgb.pow(2.2)),
 });
 const clothOf = (say: V4, vRest: V2, fine: boolean): V3 => {
-  const red = vec3(0.56, 0.008, 0.014) as unknown as V3,
-    white = vec3(0.84, 0.83, 0.8) as unknown as V3,
+  const red = vec3(0.56, 0.008, 0.014),
+    white = vec3(0.84, 0.83, 0.8),
     cape = vRest.x
       .sub(0.5)
       .abs()
       .greaterThan(0.36)
-      .or(leaf(vec2(vRest.x.sub(0.5).mul(27), float(11.5).sub(vRest.y.sub(0.5).mul(37))) as unknown as V2))
-      .select(red, white) as unknown as V3,
-    foam1 = vRest.y.greaterThan(0).and(vRest.y.mul(2.5).fract().greaterThan(0.5)).select(white, red) as unknown as V3,
+      .or(leaf(vec2(vRest.x.sub(0.5).mul(27), float(11.5).sub(vRest.y.sub(0.5).mul(37)))))
+      .select(red, white),
+    foam1 = vRest.y.greaterThan(0).and(vRest.y.mul(2.5).fract().greaterThan(0.5)).select(white, red),
     whiteCap = say.x.greaterThan(1.5).and(say.x.lessThan(2.5)),
     capWhite = fine
-      ? whiteCap.xor(leaf(vec2(vRest.x.mul(330), float(11.5).sub(vRest.y.sub(0.052).mul(330))) as unknown as V2))
+      ? whiteCap.xor(leaf(vec2(vRest.x.mul(330), float(11.5).sub(vRest.y.sub(0.052).mul(330)))))
       : whiteCap,
-    hat = capWhite.select(white, vec3(0.5, 0.01, 0.016)) as unknown as V3,
+    hat = capWhite.select(white, vec3(0.5, 0.01, 0.016)),
     flag = vRest.x
       .sub(0.5)
       .abs()
       .greaterThan(0.25)
-      .or(leaf(vec2(vRest.x.sub(0.5).mul(47.5), float(11.5).sub(vRest.y.sub(0.5).mul(23.7))) as unknown as V2))
-      .select(red, white) as unknown as V3,
-    brown = vec3(0.36, 0.21, 0.1) as unknown as V3;
+      .or(leaf(vec2(vRest.x.sub(0.5).mul(47.5), float(11.5).sub(vRest.y.sub(0.5).mul(23.7)))))
+      .select(red, white),
+    brown = vec3(0.36, 0.21, 0.1);
   return say.w
     .greaterThan(4.5)
     .select(
@@ -255,7 +236,7 @@ const clothOf = (say: V4, vRest: V2, fine: boolean): V3 => {
             .greaterThan(2.5)
             .select(hat, say.w.greaterThan(1.5).select(flag, say.w.greaterThan(0.5).select(brown, brown))),
         ),
-    ) as unknown as V3;
+    );
 };
 const skinOf = (map: THREE.Texture, fine: boolean, close: boolean, { say, vSpot, vDye }: Seen): V3 => {
   if (!fine) return vDye;
