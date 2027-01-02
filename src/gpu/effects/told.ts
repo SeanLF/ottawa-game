@@ -9,6 +9,6 @@ const held = <T>(told: Told, name: string): T => {
   return told[name].value as T;
 };
 export const number = (told: Told, name: string): Node<"float"> =>
-  uniform(held<number>(told, name)).onRenderUpdate(() => held<number>(told, name)) as unknown as Node<"float">;
+  uniform(held<number>(told, name)).onRenderUpdate(() => held<number>(told, name));
 export const clear = (more: Partial<THREE.MeshBasicNodeMaterial> = {}): THREE.MeshBasicNodeMaterial =>
   Object.assign(new THREE.MeshBasicNodeMaterial(), { transparent: true, depthWrite: false, fog: false }, more);

@@ -8,7 +8,7 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 export const mended = ({ noise }: World, xz: V2, along: V2): F => {
   const { crack, patch } = rules,
-    pixel = length(fwidth(xz)) as unknown as F,
+    pixel = length(fwidth(xz)),
     sway = spots(noise, crack.span, xz).rb.sub(0.5).mul(crack.sway),
     apart = vec2(...(crack.apart as [number, number])),
     lane = along.add(sway).div(apart),
@@ -27,5 +27,5 @@ export const mended = ({ noise }: World, xz: V2, along: V2): F => {
     inside = rim.x.min(rim.y).sub(patch.gap),
     cut = smoothstep(0, pixel.add(0.02), inside).mul(step(1 - patch.share, chanceNode(at.floor()))),
     joint = smoothstep(pixel.add(patch.joint), 0, inside.abs()).mul(step(1 - patch.share, chanceNode(at.floor())));
-  return cut.mul(patch.dark).oneMinus().mul(joint.max(sealed).mul(crack.dark).oneMinus()) as unknown as F;
+  return cut.mul(patch.dark).oneMinus().mul(joint.max(sealed).mul(crack.dark).oneMinus());
 };

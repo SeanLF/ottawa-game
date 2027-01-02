@@ -9,5 +9,5 @@ export const crowned = (): Node<"vec3"> => {
       .length(),
     other = chanceNode(attribute<"vec4">("tree", "vec4").yx.add(5)),
     hue = mix(vec3(0.84, 0.94, 1.02), vec3(1.14, 1.06, 0.86), other);
-  return varying(hue.mul(mix(0.52, 1.04, smoothstep(0.25, 1, inside)))) as unknown as Node<"vec3">;
+  return varying(hue.mul(mix(0.52, 1.04, smoothstep(0.25, 1, inside))));
 };

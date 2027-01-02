@@ -33,7 +33,7 @@ export const mirrored = ({ picture, depth, rough, eye, wet }: Seen) => {
       .negate(),
     facing = toEye.dot(normal.sample(screenUV) as never).clamp(0, 1),
     glance = facing.oneMinus().pow(5).mul(0.96).add(0.04),
-    found = seen.getTextureNode() as unknown as V4;
+    found = seen.getTextureNode();
   seen.maxDistance.value = rules.high;
   seen.thickness.value = rules.thick;
   seen.quality.value = rules.quality;
@@ -45,10 +45,10 @@ export const mirrored = ({ picture, depth, rough, eye, wet }: Seen) => {
     return undefined;
   };
   const ends = smoothstep(rules.fades[1], rules.fades[0], found.a),
-    share = glance.mul(smooth, much, ends, smoothstep(0, 2, found.a)) as unknown as THREE.Node<"float">;
+    share = glance.mul(smooth, much, ends, smoothstep(0, 2, found.a));
   return {
     over: (under: THREE.Node<"vec3">): THREE.Node<"vec3"> =>
-      under.mul(share.oneMinus()).add(found.rgb.mul(glance, much, ends)) as unknown as THREE.Node<"vec3">,
+      under.mul(share.oneMinus()).add(found.rgb.mul(glance, much, ends)),
     drawAt: (part: number): void => {
       seen.resolutionScale = part * rules.share;
     },

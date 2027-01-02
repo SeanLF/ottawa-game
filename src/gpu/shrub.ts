@@ -50,11 +50,11 @@ const LEAF = [0, 2, 1, 4, 3, 4, 0, 6, 7, 8, 13, 5, 0, 0, 0, 3],
     [0.5, 0.84, 0.6],
   ];
 
-const is = (code: F, k: number): F => step(code.sub(k).abs(), 0.5) as unknown as F;
+const is = (code: F, k: number): F => step(code.sub(k).abs(), 0.5);
 const from = (code: F, list: readonly number[]): F =>
-  list.reduce<F>((all, v, k) => mix(all, float(v), is(code, k)) as unknown as F, float(list[0]));
+  list.reduce<F>((all, v, k) => mix(all, float(v), is(code, k)), float(list[0]));
 const among = (code: F, list: readonly Rgb[]): V3 =>
-  list.reduce<V3>((all, v, k) => mix(all, vec3(...v), is(code, k)) as unknown as V3, vec3(...list[0]));
+  list.reduce<V3>((all, v, k) => mix(all, vec3(...v), is(code, k)), vec3(...list[0]));
 
 const vertex = () => {
   const part = attribute<"vec4">("part", "vec4"),
@@ -62,7 +62,7 @@ const vertex = () => {
     tree = attribute<"vec4">("tree", "vec4"),
     code = kind.z.add(0.001).floor(),
     which = code.sub(code.div(16).floor().mul(16)),
-    k = mix(which, float(6), is(which, 14)) as unknown as F,
+    k = mix(which, float(6), is(which, 14)),
     ever = max(step(2.5, k).mul(step(k, 6.5)), is(k, 15)),
     grass = max(is(k, 7), is(k, 8)),
     tone = shapes.treeTone(),
@@ -76,7 +76,7 @@ const vertex = () => {
       .mul(core.oneMinus()),
     timber = is(which, 14)
       .mul(core)
-      .mul(step(positionGeometry.y.mul(7), 3.2)) as unknown as F;
+      .mul(step(positionGeometry.y.mul(7), 3.2));
   return { part, kind, tree, which, k, ever, grass, tone, warm, season, core, stick, late, bare, timber };
 };
 
@@ -145,7 +145,7 @@ export const shrubSkin = (leaves: THREE.Texture): { skin: THREE.NodeMaterial; al
   Object.assign(leaves, { isArrayTexture: true });
   const v = vertex(),
     { c, alpha } = picture(leaves, v),
-    colour = dyed(v, c as unknown as Node<"vec4">),
+    colour = dyed(v, c),
     m = new Leaf({ side: THREE.DoubleSide, roughness: 0.95, specularIntensity: 0.12, alphaTest: 0.4 });
   m.colorNode = vec4(colour, alpha);
   m.normalNode = normalView.mul(faceDirection);
