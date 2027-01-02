@@ -1399,7 +1399,7 @@ const { run, times } = stepping(
     stepIn("gate", "gate", ({ raw }) => {
       clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
     }),
-    stepIn("draw", "paint", () => clear && !probe.lacks("paint") && picture.draw()),
+    stepIn("draw", "paint", ({ paged }) => clear && !probe.lacks("paint") && picture.draw(paged)),
     stepIn("draw", "dusk", ({ paged }) => paged && dusk.wants() && dusk.takes(renderer.domElement)),
     stepIn("draw", "cutting", ({ now }) => cutting.drawn(now)),
     stepIn("draw", "tell", () => tell.drawn()),

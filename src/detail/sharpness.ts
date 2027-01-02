@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { ease } from "../core/ease.ts";
 import { note, see } from "../core/view.ts";
 import { begin, draws, initial, judge } from "../draw/sharp";
+import { hides } from "./mapped.ts";
 import { measuring } from "./measure.ts";
 import { detailChoice, detailLevel, fell, phone, quality, watching } from "./settings";
 
@@ -102,7 +103,12 @@ export const sharpening = ({
     measure: (raw: number, clock: number): void => {
       meter.frame(
         raw,
-        !document.hidden && !see("sizing") && see("sheet") === "none" && !see("wheel") && clock - lifted > STEADY,
+        !document.hidden &&
+          !see("sizing") &&
+          see("sheet") === "none" &&
+          !see("wheel") &&
+          !hides(phone, see("map")) &&
+          clock - lifted > STEADY,
       );
       const next = pixels();
       if (next !== sharp) {

@@ -1,6 +1,9 @@
 import type * as THREE from "three/webgpu";
 import { me, still, uni } from "../core/core";
+import { see } from "../core/view.ts";
 import { cover } from "../cover";
+import { hides } from "../detail/mapped.ts";
+import { phone } from "../detail/settings.ts";
 import type { begin } from "../gpu";
 import type { Buildings } from "../inside/buildings.ts";
 
@@ -60,7 +63,8 @@ export const pictures = ({
     covered: (): void => {
       shoot = Infinity;
     },
-    draw: (): void => {
+    draw: (paged: boolean): void => {
+      if (hides(phone, see("map"), paged)) return;
       const longer = 1 + (walker.rush()?.much ?? 0) * uni.uNight.value * RUSHED;
       sorts().hide();
       log().draw(() => {
@@ -73,6 +77,7 @@ export const pictures = ({
         still ||
         now <= shoot ||
         !shown() ||
+        hides(phone, see("map")) ||
         walker.speed() >= 0.2 ||
         walker.trip() ||
         Math.hypot(me.x - stood.x, me.y - stood.y) <= ELSEWHERE
