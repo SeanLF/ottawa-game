@@ -57,7 +57,7 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-const pulledAt = (seen: V3): V3 => seen.mul(float(24000).div(seen.length().max(1e-6)).min(1)) as unknown as V3;
+const pulledAt = (seen: V3): V3 => seen.mul(float(24000).div(seen.length().max(1e-6)).min(1));
 const smokeOf = (where: THREE.DataTexture, show: Node<"float">): NodeMaterial => {
   const id = float(instanceIndex),
     plane = id.div(MANY).floor(),
@@ -74,8 +74,8 @@ const smokeOf = (where: THREE.DataTexture, show: Node<"float">): NodeMaterial =>
       .min(WIDE - 1)
       .max(0),
     planeI = plane.min(PLANES - 1).max(0),
-    a = textureLoad(where, ivec2(int(nearX), int(planeI))) as unknown as V4,
-    b = textureLoad(where, ivec2(int(nextX), int(planeI))) as unknown as V4,
+    a = textureLoad(where, ivec2(int(nearX), int(planeI))),
+    b = textureLoad(where, ivec2(int(nextX), int(planeI))),
     left = k
       .mod(2)
       .greaterThan(0.5)
@@ -102,9 +102,9 @@ const smokeOf = (where: THREE.DataTexture, show: Node<"float">): NodeMaterial =>
     at = mix(a.xyz, b.xyz, at1.fract())
       .add(vec3(r1, r2, r3).sub(0.5).mul(age.max(0).sqrt().mul(1.5)))
       .add(vec3(1.6, 0, -0.5).mul(age)) as V3,
-    seen = cameraViewMatrix.mul(vec4(at, 1)) as unknown as V4,
+    seen = cameraViewMatrix.mul(vec4(at, 1)),
     view = pulledAt(seen.xyz.add(vec3(q.x, q.y, 0)) as V3) as V3,
-    clip = cameraProjectionMatrix.mul(vec4(view, seen.w)) as unknown as V4,
+    clip = cameraProjectionMatrix.mul(vec4(view, seen.w)),
     c = turn.cos(),
     s = turn.sin(),
     lies = vec2(c.mul(pos.x).sub(s.mul(pos.y)), s.mul(pos.x).add(c.mul(pos.y))) as V2,

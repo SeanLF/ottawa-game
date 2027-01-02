@@ -95,7 +95,7 @@ const kinds = Object.values(table.kinds),
       out = on
         .greaterThanEqual(i)
         .and(on.lessThan(i + 1))
-        .select(leafSegment(i, on), out) as unknown as V2;
+        .select(leafSegment(i, on), out);
     return out;
   },
   starK = float(instanceIndex.mod(STARS)),
@@ -308,7 +308,7 @@ const kinds = Object.values(table.kinds),
       c = vGlow.xyz.mul(mix(trail.mul(2.2), r4.mul(0.45), vGlow.w)),
       alpha = float(1).sub(vGlow.w).mul(c.r.max(c.g).max(c.b).mul(2.5).min(1)),
       keep = step(0.002, alpha.add(vGlow.w.mul(r4)));
-    material.vertexNode = clip as unknown as Node<"vec4">;
+    material.vertexNode = clip;
     material.colorNode = c.mul(keep);
     material.opacityNode = alpha.mul(keep);
     return material;

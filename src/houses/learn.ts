@@ -1,7 +1,7 @@
 import { chance } from "../core/chance.ts";
 import { kindFor, painted, risen } from "./kinds.ts";
 import { homely, type Lot, type Room, sells, type Site, placeOf, TOWER } from "./lot.ts";
-import type { Side } from "./outline.ts";
+import type { Ring, Side } from "./outline.ts";
 import type { Face, Kinds, Row, Storey, Unit } from "./shape.ts";
 
 type Class = "shop" | "home" | "flats";
@@ -241,11 +241,13 @@ export const learn = (
   kinds: Kinds | null = null,
 ): Row => {
   const {
-      rings: [{ sides, top }],
+      rings,
+      rings: [{ sides }],
       shut: [closed],
       street,
       seed,
     } = site,
+    top = Math.max(...rings.map((r) => r.top)),
     signed = shops.some((l) => l.some((s) => s.signed)),
     lot: Lot = { ...site, used: site.used || signed },
     want = wants(lot, signed);
@@ -323,5 +325,29 @@ export const learn = (
       credit: "",
       line: [...sides[k].a, ...sides[k].b] as [number, number, number, number],
     })),
+  };
+};
+const PART = 2.9,
+  SHARE = 0.55,
+  SHALLOW = 1.3;
+export const parted = (row: Row, { from, top }: Pick<Ring, "from" | "top">, rings: readonly Ring[]): Row => {
+  if (rings.length < 2) return row;
+  const crown = top >= Math.max(...rings.map((r) => r.top)),
+    tall = crown ? Math.min(row.roof.tall, (top - from) * SHARE) : 0,
+    roof = crown && tall < SHALLOW ? { ...row.roof, form: "flat" as const, tall: 0 } : { ...row.roof, tall };
+  return {
+    ...row,
+    roof: crown ? roof : row.roof,
+    faces: row.faces.map((face) => {
+      const free = top - roof.tall - face.top - (from || face.ground.tall),
+        n = Math.min(count(face), Math.max(0, Math.round(free / PART)));
+      return {
+        ...face,
+        floors: stacked(face.floors, n),
+        ground: n || from ? face.ground : { ...face.ground, tall: Math.max(2.8, top - roof.tall - face.top) },
+        porch: face.porch && { ...face.porch, up: Math.max(1, Math.min(face.porch.up, n)) },
+        bays: face.bays?.flatMap((b) => (b.from <= n ? [{ ...b, to: Math.min(b.to, n) }] : [])),
+      };
+    }),
   };
 };
