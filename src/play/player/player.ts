@@ -522,12 +522,12 @@ export const player = (ways: Ways) => {
     dogs,
     sitting,
     photo,
-    surface: (x, y, z) => surface(x, y, z),
+    surface,
     riding,
     laced,
     leaps,
     rest,
-    balloon: () => balloon(),
+    balloon,
   });
   const footingAt = playerFooting(state, { ways, photo, indoors, floats, barred, drowned, rest, floor });
   const moment = startMoment();
@@ -546,7 +546,7 @@ export const player = (ways: Ways) => {
     drops,
     climbs,
     balloon,
-    laced: () => laced(),
+    laced,
   });
   const wheels = playerWheels(state, { m, twist, surface, onIce, own, rest, falls });
   const { walks: walksOn, sliding } = playerWalking(state, { m, view, barred, drowned, headroom });
@@ -575,15 +575,15 @@ export const player = (ways: Ways) => {
     stunt,
     bounds,
     rest,
-    surface: (x, y, z) => surface(x, y, z),
+    surface,
     throws,
   });
   const afflicts = playerAfflictions({ m, riding, rest });
   const { moves, measures } = playerSubsteps(state, {
     sitting,
     footingAt,
-    once: (dt, wish, up, most) => once(dt, wish, up, most),
-    settle: (dt, room, ride) => settle(dt, room, ride),
+    once,
+    settle,
   });
   const subject = cameraSubject(state, {
     ways,
@@ -591,9 +591,9 @@ export const player = (ways: Ways) => {
     photo,
     own,
     rest,
-    laced: () => laced(),
+    laced,
     shotOf,
-    dwells: () => dwells(),
+    dwells,
     full: run.full,
   });
   const follows = followingCamera(state, {
@@ -604,8 +604,8 @@ export const player = (ways: Ways) => {
     photo,
     nearby,
     sight,
-    surface: (x, y, z) => surface(x, y, z),
-    leaps: () => leaps(),
+    surface,
+    leaps,
     bows,
     own,
     indoors,
