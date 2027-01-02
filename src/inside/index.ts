@@ -5,8 +5,9 @@ import { crowds as companies } from "../people/crowds.ts";
 import { type Folk, folk } from "../people/folk";
 import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../core/world";
-import { build, type Built } from "./build";
+import { build } from "./build";
 import { comes, type Gait, gait, leaving, type Nearing, nearings, share, takes } from "./coming";
+import { type Dress, dress, emptied } from "./dress.ts";
 import { december } from "./december";
 import { entrances } from "./entrances";
 import { glow } from "./glow";
@@ -21,8 +22,8 @@ import { type Souls, panic } from "./panic.ts";
 import type { Plan, Room, Story } from "./plan";
 import { portal } from "./portal";
 import { seatsOf } from "./guests.ts";
-import { type Public, visitors } from "./public";
-import { patient, type Put, ready, tries, type Work } from "./ready";
+import { visitors } from "./public";
+import { alongside, patient, type Put, ready, tries, type Work } from "./ready";
 import { type City, styleOf } from "./style";
 import { surroundings } from "./surroundings";
 import type { Piece } from "./furnish";
@@ -30,7 +31,10 @@ import { WASHROOMS } from "./drawing";
 import { dreamed } from "./dreamed";
 import { paned } from "./panes.ts";
 import { spare, tablet } from "../detail/settings.ts";
-import { garden, type Goods, type Green, type Kept, things } from "./things";
+import { type Goods, type Kept, things } from "./things";
+import { garden, type Green } from "./shelves.ts";
+import { shelved } from "./shelves-worker.ts";
+import type { Eye } from "./order.ts";
 import { stock } from "./stock.ts";
 import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
@@ -40,7 +44,7 @@ const BITE = 3,
   FIRST = 22,
   SOON = 4,
   WORK = 1500,
-  PATIENCE = 600,
+  PATIENCE = 20_000,
   ASKED = 1,
   DENSE = 9;
 const STIR = 45;
@@ -49,28 +53,6 @@ interface Crowd {
   folk: Folk;
   people: Folk["people"];
 }
-interface Dress {
-  plan: Plan;
-  all: THREE.Group;
-  shell: THREE.Group;
-  rest: THREE.Group;
-  map: THREE.DataArrayTexture | null;
-  made: Built;
-  goods: Goods | null;
-  standers: Public | null;
-  feast: { all: THREE.Group; posts: { x: number; y: number; r: number }[] } | null;
-  open: Set<number>;
-  whole: boolean;
-}
-const emptied = (): Omit<Dress, "plan" | "all" | "shell" | "rest"> => ({
-  map: null,
-  made: { roll: () => {}, day: () => {} },
-  goods: null,
-  standers: null,
-  feast: null,
-  open: new Set(),
-  whole: false,
-});
 const nameOf = (r: Room | null): string => r?.name || (r?.fitted ? WASHROOMS : "");
 export const inside = async (
   outdoors: THREE.Scene,
@@ -97,18 +79,7 @@ export const inside = async (
       return seen;
     });
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
-  const dress = (own: Plan): Dress => {
-      const shell = new THREE.Group(),
-        rest = new THREE.Group();
-      return {
-        plan: own,
-        all: new THREE.Group().add(shell, rest),
-        shell,
-        rest,
-        ...emptied(),
-      };
-    },
-    sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) },
+  const sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) },
     crowds: Crowd[] = [];
   const begun = new Set<City>(),
     around = spare ? tablet.hallAround : undefined,
@@ -165,7 +136,7 @@ export const inside = async (
       void p.finally(() => {
         left -= 1;
       });
-    for (let k = 0; k < PATIENCE && left; k += 1) yield "wait";
+    for (const from = performance.now(); left && performance.now() - from < PATIENCE; ) yield "wait";
   };
   const list = async (): Promise<Piece[]> => {
     const shop = await stock(),
@@ -182,7 +153,7 @@ export const inside = async (
       maps = both.flatMap(({ map }) => map ?? []);
     prep.stop();
     companies.end(scene);
-    const old = taken([lamps, ...both.flatMap((one) => [one.shell, one.rest])]);
+    const old = taken([lamps, ...both.flatMap((one) => [one.shell, one.names, one.rest])]);
     const wear = [...worn],
       others = [...brought, ...maps];
     prep.lets(
@@ -249,21 +220,28 @@ export const inside = async (
   };
   const open = function* (which: City, first: boolean): Work {
     const own = sets[which],
-      here =
-        me.indoors ??
-        plan.doors.reduce((a, b) =>
-          Math.hypot(b.at[0] - me.x, b.at[1] - me.y) < Math.hypot(a.at[0] - me.x, a.at[1] - me.y) ? b : a,
-        ).level,
+      near = plan.doors.reduce((a, b) =>
+        Math.hypot(b.at[0] - me.x, b.at[1] - me.y) < Math.hypot(a.at[0] - me.x, a.at[1] - me.y) ? b : a,
+      ),
+      here = me.indoors ?? near.level,
+      eye = (): Eye => {
+        const level = me.indoors ?? near.level,
+          z = plan.stories.find((s) => s.level === level)?.floor ?? 0;
+        return me.indoors === null
+          ? { x: near.at[0], y: near.at[1], z, look: Math.atan2(-near.out[1], -near.out[0]) }
+          : { x: me.x, y: me.y, z, look: me.look };
+      },
       mark = (what: string) => {
         performance.mark(`hall ${which} ${what}`);
       },
-      near: Plan = {
+      sorted: Plan = {
         ...own.plan,
         stories: [...own.plan.stories].sort((a, b) => Math.abs(a.level - here) - Math.abs(b.level - here)),
       },
       style = styleOf(which),
       ceilings = new Map<number, Ceiling>(),
       found: { goods: Goods | null } = { goods: null },
+      [walls, wares] = [prep.line(), prep.line()],
       listed = patient(list);
     const ceiled = function* (s: Story): Generator<"more", Ceiling> {
       const had = ceilings.get(s.level) ?? (yield* ceilingOf(s, own.plan));
@@ -271,54 +249,81 @@ export const inside = async (
       return had;
     };
     let green: Green | null = null,
-      later: ((put: Put) => Work)[] = [];
+      filled: ReturnType<typeof patient<Awaited<ReturnType<typeof shelved>>>> | null = null,
+      later: ((put: Put) => Work)[] = [],
+      [stocked, seen, asked] = [false, false, !first];
+    const sees = (): void => {
+      if (seen || !stocked || !own.open.size) return;
+      seen = true;
+      mark("seen");
+    };
     mark("start");
-    yield* tries(own.shell, function* () {
-      own.open.clear();
-      green ??= style.hall.garden ? yield* garden(own.plan) : null;
-      later = yield* build(near, gates, style, ceiled, own.made, prep.into(own.shell), green, function* (level) {
-        yield* prep.shaders();
-        own.open.add(level);
-        mark(`open ${level}`);
-        if (first) document.body.dataset.hall ??= `${Math.round(performance.now())}`;
-      });
-    });
-    if (first) yield* people();
-    yield* tries(own.rest, function* () {
-      const put = prep.into(own.rest);
-      for (const more of later) yield* more(put);
-      yield* things(
-        yield* listed(),
-        near,
-        green,
-        put,
-        (g) => {
-          own.goods = found.goods = g;
-        },
-        undefined,
-        models,
-      );
-      mark("goods");
-      for (const s of near.stories) yield* ceiled(s);
-      yield* shine.paint(own.plan, style, ceilings, (map) => {
-        renderer.initTexture(map);
-        own.map = map;
-      });
-      mark("light");
-      if (first) {
-        yield* settle(all);
-        crowds.push(...came.splice(0));
-      }
-      if (found.goods && stands)
-        yield* stands(near, found.goods.puts, [...(green?.islands.values() ?? [])].flat(), (p) => {
-          own.standers = p;
+    const building = function* (): Work {
+      yield* tries(own.shell, function* () {
+        own.open.clear();
+        if (style.hall.garden) green ??= yield* garden(own.plan);
+        later = yield* build(sorted, gates, style, ceiled, own.made, walls.into(own.shell), green, function* (level) {
+          yield* walls.shaders();
+          own.open.add(level);
+          mark(`open ${level}`);
+          if (first) document.body.dataset.hall ??= `${Math.round(performance.now())}`;
+          sees();
         });
-      mark("people");
-      yield* december(own.plan, ceilings, put, style.hall.garden, (all, at) => {
-        own.feast = { all, posts: at ? [{ x: at[0], y: at[1], r: 1.5 }] : [] };
       });
-      yield* prep.shaders();
-    });
+      if (first) yield* people();
+      asked = true;
+      yield* tries(own.names, function* () {
+        for (const more of later) yield* more(walls.into(own.names));
+        yield* walls.shaders();
+      });
+    };
+    const filling = function* (): Work {
+      const shop = yield* listed();
+      while (style.hall.garden && !green) yield "wait";
+      filled ??= patient(() => shelved(shop, sorted, green));
+      const shelves = yield* filled();
+      yield* tries(own.rest, function* () {
+        const put = wares.into(own.rest);
+        yield* things(
+          shop,
+          shelves,
+          put,
+          (g) => {
+            own.goods = found.goods = g;
+          },
+          {
+            eye,
+            kept: models,
+            seen: () => {
+              stocked = true;
+              sees();
+            },
+          },
+        );
+        mark("goods");
+        for (const s of sorted.stories) yield* ceiled(s);
+        yield* shine.paint(own.plan, style, ceilings, (map) => {
+          renderer.initTexture(map);
+          own.map = map;
+        });
+        mark("light");
+        while (!asked) yield "wait";
+        if (first) {
+          yield* settle(all);
+          crowds.push(...came.splice(0));
+        }
+        if (found.goods && stands)
+          yield* stands(sorted, found.goods.puts, [...(green?.islands.values() ?? [])].flat(), (p) => {
+            own.standers = p;
+          });
+        mark("people");
+        yield* december(own.plan, ceilings, put, style.hall.garden, (all, at) => {
+          own.feast = { all, posts: at ? [{ x: at[0], y: at[1], r: 1.5 }] : [] };
+        });
+        yield* wares.shaders();
+      });
+    };
+    yield* alongside([building(), filling()], () => Number(own.open.size > 0 && !seen));
     own.whole = true;
     mark("whole");
     document.body.dataset[first ? "hallFull" : "hallBoth"] = `${Math.round(performance.now())}`;

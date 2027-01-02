@@ -24,6 +24,20 @@ export const tries = function* (home: THREE.Object3D, make: () => Work, now = ()
     for (const from = now(); now() - from < pause; ) yield "wait";
   }
 };
+export const alongside = function* (works: readonly Work[], first: () => number): Work {
+  const left = new Set(works),
+    goes = (one: Work): "more" | "frame" | "wait" => {
+      const { done, value } = one.next();
+      if (!done) return value;
+      left.delete(one);
+      return "more";
+    };
+  while (left.size) {
+    let said: ReturnType<typeof goes> = "wait";
+    for (const one of [works[first()], ...works]) if (said === "wait" && left.has(one)) said = goes(one);
+    yield said;
+  }
+};
 export const patient = <T>(ask: () => Promise<T>, now = () => performance.now()): (() => Generator<"wait", T>) => {
   const answer: { is?: PromiseSettledResult<T> } = {},
     send = (): void => {
@@ -53,8 +67,7 @@ export const ready = (
   const jobs: Work[] = [],
     old: Work[] = [],
     known = new WeakSet<THREE.Object3D>();
-  let fresh: THREE.Mesh[] = [],
-    compiling = false;
+  let compiling = 0;
   const pictures = function* (materials: ReadonlySet<THREE.Material>): Work {
     for (const m of materials)
       for (const t of Object.values(m))
@@ -63,36 +76,42 @@ export const ready = (
           yield "more";
         }
   };
-  const meshes = (o: THREE.Object3D): Set<THREE.Material> => {
-    const materials = new Set<THREE.Material>();
-    o.traverse((m) => {
-      if (!(m instanceof THREE.Mesh) || known.has(m)) return;
-      known.add(m);
-      fresh.push(m);
-      const next = [m.material].flat().map((one: THREE.Material) => dress(one, m) ?? one);
-      m.material = Array.isArray(m.material) ? next : next[0];
-      for (const one of next) materials.add(one);
-    });
-    return materials;
-  };
-  const into = (home: THREE.Object3D): Put =>
-    function* (o) {
-      yield* pictures(meshes(o));
-      home.add(o);
-      yield "more";
-    };
-  const shaders = function* (): Work {
-    if (!fresh.length) return;
-    const batch = fresh;
-    fresh = [];
-    compiling = true;
-    sizesLamps(renderer as THREE.WebGLRenderer, scene);
-    void prepare(scene, camera, batch)
-      .catch((error) => reportError(error))
-      .finally(() => {
-        compiling = false;
+  const line = () => {
+    let fresh: THREE.Mesh[] = [];
+    const meshes = (o: THREE.Object3D): Set<THREE.Material> => {
+      const materials = new Set<THREE.Material>();
+      o.traverse((m) => {
+        if (!(m instanceof THREE.Mesh) || known.has(m)) return;
+        known.add(m);
+        fresh.push(m);
+        const next = [m.material].flat().map((one: THREE.Material) => dress(one, m) ?? one);
+        m.material = Array.isArray(m.material) ? next : next[0];
+        for (const one of next) materials.add(one);
       });
-    while (compiling) yield "wait";
+      return materials;
+    };
+    const into = (home: THREE.Object3D): Put =>
+      function* (o) {
+        yield* pictures(meshes(o));
+        home.add(o);
+        yield "more";
+      };
+    const shaders = function* (): Work {
+      if (!fresh.length) return;
+      const batch = fresh;
+      fresh = [];
+      compiling += 1;
+      let busy = true;
+      sizesLamps(renderer as THREE.WebGLRenderer, scene);
+      void prepare(scene, camera, batch)
+        .catch((error) => reportError(error))
+        .finally(() => {
+          compiling -= 1;
+          busy = false;
+        });
+      while (busy) yield "wait";
+    };
+    return { into, shaders };
   };
   let left = 0,
     spent = 0;
@@ -128,14 +147,13 @@ export const ready = (
     light: (l: THREE.Light) => {
       scene.add(l);
     },
-    into,
-    shaders,
+    ...line(),
+    line,
     run,
     busy: () => jobs.length + old.length > 0,
-    compiling: () => compiling,
+    compiling: () => compiling > 0,
     stop: () => {
       jobs.length = 0;
-      fresh = [];
     },
     spent: () => spent,
   };

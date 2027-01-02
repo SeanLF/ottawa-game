@@ -24,7 +24,7 @@ import { board, tiled } from "./tiles";
 import { panels } from "./sides";
 import { blocks, columns, STORE } from "./department";
 import { store } from "./store";
-import type { Green } from "./things";
+import type { Green } from "./shelves.ts";
 import { lookOf, type Style } from "./style";
 
 const SKY = 2.6,
