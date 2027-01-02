@@ -13,7 +13,8 @@ import { aftermath } from "./aftermath.ts";
 import { carriedGoodsAndDogs } from "./carried-goods-and-dogs.ts";
 import { chillOf, rowOf } from "./clothes.ts";
 import { crowdFilling } from "./crowd-filling.ts";
-import { ENDS } from "./crowd-limits.ts";
+import { crowdFrame } from "./crowd-frame.ts";
+import { ALONG, ENDS } from "./crowd-limits.ts";
 import { startState } from "./crowd-state.ts";
 import { crowdTimes } from "./crowd-times.ts";
 import { dogs } from "./dogs.ts";
@@ -30,7 +31,7 @@ import { berth, WIDEST } from "./personal-space.ts";
 import { props } from "./props.ts";
 import { waiters } from "./queue-waiters.ts";
 import { backwards, facesHim, retreats } from "./reporter-animations.ts";
-import { AMBLES, bolt, grazes, type Loose } from "./runaway-horses.ts";
+import type { Loose } from "./runaway-horses.ts";
 import { headingTo } from "./steer.ts";
 import { heeds, isHeld, isLow } from "./unhoused.ts";
 import { thinks } from "./update-throttle.ts";
@@ -52,7 +53,6 @@ const outside = (): Air => {
     return { hour, chill: chillOf(month, snow), rain, past: past() };
   },
   inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true, past: past() });
-const ALONG = Math.PI / 2;
 export const folk = async (
   scene: THREE.Scene,
   world: World,
@@ -192,34 +192,15 @@ export const folk = async (
     }
   };
 
+  const herd: Loose[] = [];
+  const { beginFrame } = crowdFrame(state, { chance, draw, herd, him, people, world });
+
   const step = (dt: number) => {
     count();
     followTimes();
     const rain = fillStreets();
-    state.frame += 1;
-    draw.begin();
-    for (const b of herd) {
-      const open = (x: number, y: number): boolean => !world.solid(x, y) && may(world, x, y, b.z, b),
-        runs = bolt(b, uni.uT.value, dt, open),
-        walks = !runs && grazes(b, uni.uT.value, dt, open, chance),
-        { acts } = all[b.kind],
-        [first, count, beats, pace] = acts[runs ? "gallop" : walks ? "walk" : "stand"],
-        z = runs || walks ? world.height(b.x, b.y) : null;
-      if (z !== null) b.z = z;
-      draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [first, count, walks ? (beats * AMBLES) / pace : beats, 0]);
-    }
-    state.goods?.begin();
-    state.pack?.begin();
-    const rush = world.rush?.() ?? null;
-    state.rule?.begin(people, dt);
-    if (state.frame % 60 === 0) aftermath.step(people);
-    if (state.rule) aftermath.clear();
+    const rush = beginFrame(dt);
     const whole = dt;
-    const going = dt > 0 ? Math.min(1, 8 / Math.max(8, Math.hypot(me.x - him.x, me.y - him.y) / dt)) / dt : 0;
-    him.vx = (me.x - him.x) * going;
-    him.vy = (me.y - him.y) * going;
-    him.x = me.x;
-    him.y = me.y;
     for (const p of people) {
       p.drawn = undefined;
       if ((p.act[7] ?? 0) > 0) p.act[7] = Math.max(0, p.act[7] - whole * FADES);
@@ -558,8 +539,7 @@ export const folk = async (
     state.rule?.placed?.();
     state.street?.placed?.();
   };
-  const herd: Loose[] = [],
-    trod = [0, 1, 0, 0, 0, 1, 0, 0] as Person["act"];
+  const trod = [0, 1, 0, 0, 0, 1, 0, 0] as Person["act"];
 
   return {
     step,
