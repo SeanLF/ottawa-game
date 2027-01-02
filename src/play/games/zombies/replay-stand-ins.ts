@@ -17,8 +17,8 @@ export interface Target {
   head?: readonly number[];
   b: { own: number };
 }
-export type Shot = (range: Range, targets: readonly Target[]) => void;
-export interface Held {
+type Shot = (range: Range, targets: readonly Target[]) => void;
+interface Held {
   up: boolean;
   aim: number;
   rounds: number | null;

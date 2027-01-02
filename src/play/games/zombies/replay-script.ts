@@ -1,7 +1,7 @@
 import type { Wave } from "../game-table.ts";
 import type { Stage } from "./replay-stage.ts";
 
-export type Act = (stage: Stage) => unknown;
+type Act = (stage: Stage) => unknown;
 export interface Scene {
   name: string;
   seconds: number;

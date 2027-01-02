@@ -100,4 +100,3 @@ export const folk = (free: Free) => {
     },
   };
 };
-export type Company = ReturnType<typeof folk>;

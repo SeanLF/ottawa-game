@@ -19,7 +19,7 @@ const FEW = 3,
   NEAR = 3,
   CRIES = 9;
 
-export type Pair = readonly [Being, Mind];
+type Pair = readonly [Being, Mind];
 export interface Turn {
   t: number;
   dt: number;

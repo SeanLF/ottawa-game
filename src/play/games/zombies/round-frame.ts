@@ -32,6 +32,11 @@ interface Needs {
   mark: ReturnType<typeof marker> | null;
 }
 
+export const darkens = (): void => {
+  lights.now = [];
+  lights.close = false;
+};
+
 export const startFrame = (): Frame => ({ dt: 0, ready: false, t: 0, you: null, up: false });
 
 export const beginFrame = (frame: Frame, state: RoundState, { stage }: Setting, dt: number, ready: boolean): void => {

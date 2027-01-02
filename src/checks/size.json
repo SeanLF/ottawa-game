@@ -13,10 +13,6 @@
       "lines": 1328,
       "imports": 1
     },
-    "src/play/games/zombies/index.ts": {
-      "lines": 1219,
-      "imports": 47
-    },
     "src/place/nature/plants/goods-models/goods-pieces.ts": {
       "lines": 1428,
       "imports": 3

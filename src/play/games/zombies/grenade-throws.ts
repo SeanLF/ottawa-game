@@ -62,6 +62,10 @@ const blasting = (state: RoundState, needs: Needs, view: View) => {
   };
 };
 
+export const ignoresThrows = (): void => {
+  input.on("throw", () => false);
+};
+
 export const grenadeThrows = (state: RoundState, needs: Needs) => {
   const { stage, sounds } = needs.setting,
     { view } = stage,

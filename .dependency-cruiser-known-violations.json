@@ -4311,7 +4311,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/play/games/zombies/index.ts",
+    "from": "src/play/games/zombies/player-weapon.ts",
     "to": "src/interface/command-wheel/slots.ts",
     "unresolvedTo": "../../../interface/command-wheel/slots.ts",
     "dependencyTypes": [
@@ -4325,7 +4325,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/play/games/zombies/index.ts",
+    "from": "src/play/games/zombies/round-frame.ts",
     "to": "src/interface/hud/beacon-state.ts",
     "unresolvedTo": "../../../interface/hud/beacon-state.ts",
     "dependencyTypes": [
