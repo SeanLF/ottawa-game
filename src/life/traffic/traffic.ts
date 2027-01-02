@@ -64,7 +64,6 @@ import { young } from "../../play/character/current-character.ts";
 import { parked as standing } from "../../play/player/move.ts";
 import { coated, coatRow, dressed } from "../../play/police/livery.ts";
 import { ram } from "../../play/police/ram.ts";
-import { jet } from "../aircraft/parked-aircraft.ts";
 import crashes from "../crashes/car-collisions.json" with { type: "json" };
 import type { Slides } from "../crashes/car-collisions.ts";
 import { sitsFor } from "../crashes/rail-return.ts";
@@ -128,7 +127,6 @@ const WAITED = 6,
   FORGETS = 32,
   EASY = 1.3,
   HALTS = 0.5;
-const RAMP_PAINT = "#e8e9e4";
 const STAYS = 90,
   NEAR = 55,
   MOST = 220,
@@ -624,7 +622,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     dream = me.dream,
     era = past(),
     eager = 160,
-    ramped = new Map<string, Parked>(),
     worksAgain = 0;
   const gone = (k: number) => {
     const r = rides[k];
@@ -1376,7 +1373,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     r.x += dx - r.dx * gives;
     r.y += dy - r.dy * gives;
   };
-  const { lays, sets, posts, stand, stands } = parkedVehicles({
+  const { lays, posts, stands, park, apronParks, lifts, unpark } = parkedVehicles({
     world,
     place,
     ray,
@@ -1386,55 +1383,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     parked,
     state,
     rides,
+    street,
   });
-  const park = (at: Omit<Parked, "kind" | "draw" | "yard">, his = false): Parked | null => {
-    const home = housed([street, state.depot, state.stable?.yard], at.model),
-      draw = home && (his || home.yard.slots.length > HELD) ? home.yard.slots.pop() : undefined;
-    if (!home || draw === undefined) return null;
-    const one: Parked = { ...at, kind: home.kind, draw, yard: home.yard };
-    sets(one);
-    return one;
-  };
-  const apronParks = (): void => {
-    if (past()) {
-      for (const p of ramped.values()) unpark(p);
-      ramped.clear();
-      return;
-    }
-    for (const { model, x, y, face } of jet.spots) {
-      const key = `${x},${y}`;
-      if (ramped.has(key) || Math.hypot(x - me.x, y - me.y) > REACH) continue;
-      const z = world.height(x, y);
-      if (z === null) continue;
-      const one = park({ model, x, y, z, paint: RAMP_PAINT, face, driver: 0 });
-      if (one) ramped.set(key, one);
-    }
-  };
-  const lifts = (
-    one: Parked,
-  ): {
-    at: (m: THREE.Matrix4) => void;
-    down: (to: { x: number; y: number; z: number; face: number }) => void;
-  } | null => {
-    const k = parked.indexOf(one),
-      { yard, draw, kind } = one;
-    if (k < 0) return null;
-    if (one === state.tractor) {
-      state.tractorTaken = true;
-      state.tractor = null;
-    }
-    parked.splice(k, 1);
-    stand();
-    yard.cars.setGeometryIdAt(draw, yard.shapeAt[kind * 2]).setVisibleAt(draw, true);
-    return {
-      at: (m) => {
-        yard.cars.setMatrixAt(draw, m);
-      },
-      down: (to) => {
-        sets(Object.assign(one, to, { harm: one.car?.harm ?? one.harm }));
-      },
-    };
-  };
   const settles = (r: Ride): void => {
     if (!r.free) return;
     const until = state.clock + sitsFor(r.own);
@@ -1561,20 +1511,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     Object.assign(one, { x: nx, y: ny, face, z });
     if (one.car) Object.assign(one.car, { x: nx, y: ny, z, face, dx: Math.cos(face), dy: Math.sin(face) });
     lays(one);
-  };
-  const unpark = (one: Parked): void => {
-    const k = parked.indexOf(one);
-    if (k < 0) return;
-    if (one === state.tractor) {
-      state.tractorTaken = true;
-      state.tractor = null;
-    }
-    parked.splice(k, 1);
-    const { yard, draw } = one;
-    yard.harm.clean(draw);
-    yard.cars.setVisibleAt(draw, false);
-    yard.slots.push(draw);
-    stand();
   };
   const lights = {
     at: (x: number, y: number) =>

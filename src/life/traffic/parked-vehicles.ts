@@ -1,21 +1,25 @@
 import * as THREE from "three";
 import { past } from "../../base/core/old-city-check.ts";
+import { me } from "../../base/core/runtime-globals.ts";
 import { emptied } from "../../interface/carried-loads/truck-bed.ts";
-import { stood as standsOn } from "../../place/street/street-life/parking.ts";
+import { HELD, housed, stood as standsOn } from "../../place/street/street-life/parking.ts";
+import { jet } from "../aircraft/parked-aircraft.ts";
 import { parkedSpan, type Standing, standsIn } from "../damage/parked-damage.ts";
 import { alongOf, type Round } from "../people/personal-space.ts";
 import { bendy, jointInk, rearOf } from "../public-transport/articulation.ts";
 import type { Ground, Parked, Post, Ride } from "./ride.ts";
 import { lever } from "./snow-blower.ts";
+import { REACH } from "./traffic-limits.ts";
 import type { TrafficState } from "./traffic-state.ts";
-import { drive, packed, type Vehicle } from "./vehicle-renderer.ts";
+import { drive, packed, type Vehicle, type Yard } from "./vehicle-renderer.ts";
 import { stateOf } from "./wheel-parts.ts";
 
 const LEANS = 0.1,
   STEERED = 0.35,
   LIES = 1.36,
   DARK = 2,
-  NOWHERE: readonly Post[] = [];
+  NOWHERE: readonly Post[] = [],
+  RAMP_PAINT = "#e8e9e4";
 const isMotor = (v: Vehicle): boolean => !v.id.startsWith("bike-"),
   HANDLE = 0.45;
 const roundsOf = (x: number, y: number, face: number, v: Vehicle): Post[] =>
@@ -50,8 +54,10 @@ interface Needs {
   parked: Parked[];
   state: TrafficState;
   rides: Ride[];
+  street: Yard;
 }
-export const parkedVehicles = ({ world, place, ray, stood, upright, axis, parked, state, rides }: Needs) => {
+export const parkedVehicles = ({ world, place, ray, stood, upright, axis, parked, state, rides, street }: Needs) => {
+  const ramped = new Map<string, Parked>();
   const stand = (): void => standsIn("street", stands());
   const lays = (one: Parked): boolean => {
     const { kind, draw, yard } = one,
@@ -133,5 +139,67 @@ export const parkedVehicles = ({ world, place, ray, stood, upright, axis, parked
     return out ?? NOWHERE;
   };
   const stands = (): Standing[] => parked.flatMap((p) => (p.tail && p.car ? [p.car, p.tail] : (p.car ?? [])));
-  return { lays, sets, posts, stand, stands };
+  const park = (at: Omit<Parked, "kind" | "draw" | "yard">, his = false): Parked | null => {
+    const home = housed([street, state.depot, state.stable?.yard], at.model),
+      draw = home && (his || home.yard.slots.length > HELD) ? home.yard.slots.pop() : undefined;
+    if (!home || draw === undefined) return null;
+    const one: Parked = { ...at, kind: home.kind, draw, yard: home.yard };
+    sets(one);
+    return one;
+  };
+  const apronParks = (): void => {
+    if (past()) {
+      for (const p of ramped.values()) unpark(p);
+      ramped.clear();
+      return;
+    }
+    for (const { model, x, y, face } of jet.spots) {
+      const key = `${x},${y}`;
+      if (ramped.has(key) || Math.hypot(x - me.x, y - me.y) > REACH) continue;
+      const z = world.height(x, y);
+      if (z === null) continue;
+      const one = park({ model, x, y, z, paint: RAMP_PAINT, face, driver: 0 });
+      if (one) ramped.set(key, one);
+    }
+  };
+  const lifts = (
+    one: Parked,
+  ): {
+    at: (m: THREE.Matrix4) => void;
+    down: (to: { x: number; y: number; z: number; face: number }) => void;
+  } | null => {
+    const k = parked.indexOf(one),
+      { yard, draw, kind } = one;
+    if (k < 0) return null;
+    if (one === state.tractor) {
+      state.tractorTaken = true;
+      state.tractor = null;
+    }
+    parked.splice(k, 1);
+    stand();
+    yard.cars.setGeometryIdAt(draw, yard.shapeAt[kind * 2]).setVisibleAt(draw, true);
+    return {
+      at: (m) => {
+        yard.cars.setMatrixAt(draw, m);
+      },
+      down: (to) => {
+        sets(Object.assign(one, to, { harm: one.car?.harm ?? one.harm }));
+      },
+    };
+  };
+  const unpark = (one: Parked): void => {
+    const k = parked.indexOf(one);
+    if (k < 0) return;
+    if (one === state.tractor) {
+      state.tractorTaken = true;
+      state.tractor = null;
+    }
+    parked.splice(k, 1);
+    const { yard, draw } = one;
+    yard.harm.clean(draw);
+    yard.cars.setVisibleAt(draw, false);
+    yard.slots.push(draw);
+    stand();
+  };
+  return { lays, sets, posts, stand, stands, park, apronParks, lifts, unpark };
 };
