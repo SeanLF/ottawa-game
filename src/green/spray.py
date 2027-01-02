@@ -8,13 +8,15 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 from scipy import ndimage
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE.parent.parent / "public/trees"
+ROOT = HERE.parent.parent
+OUT = ROOT / "public/trees"
 SIDE = 1024
 TWIG = (74, 62, 40, 255)
 SHADE = (8, 22, 6, 0)
 SIZES = {"sprig": 384, "bunch": 192}
 TREES = {
     "maple": {
+        "raw": "src/green/raw/maple.webp",
         "leaf": 0.2,
         "step": 0.052,
         "turn": 1.05,
@@ -26,14 +28,22 @@ TREES = {
         ],
     },
     "elm": {
+        "raw": "src/green/raw/elm.webp",
         "leaf": 0.17,
         "step": 0.046,
         "turn": 0.95,
         "boxes": [[454, 22, 588, 250, 526, 249], [268, 32, 401, 238, 345, 237]],
     },
+    "locust": {
+        "raw": "node_modules/@dgreenheck/ez-tree/src/lib/assets/leaves/ash_color.png",
+        "leaf": 0.115,
+        "step": 0.0225,
+        "turn": 1.1,
+        "boxes": [[157.5, 55, 180.5, 102.5, 166, 102], [447, 208, 464.5, 243, 447.5, 243]],
+    },
 }
 TREE = sys.argv[1]
-LEAF, STEP, TURN, BOXES = TREES[TREE].values()
+RAW, LEAF, STEP, TURN, BOXES = TREES[TREE].values()
 SIDES = [
     (0.9, 1, 0.36),
     (0.84, -1, 0.4),
@@ -70,7 +80,7 @@ def laid(under, piece, at, blur, dark):
 
 
 def spray():
-    raw = Image.open(HERE / f"raw/{TREE}.webp").convert("RGBA")
+    raw = Image.open(ROOT / RAW).convert("RGBA")
     k = raw.width / 600
     out = Image.new("RGBA", (SIDE, SIDE))
     pen = ImageDraw.Draw(out)
