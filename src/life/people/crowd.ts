@@ -27,14 +27,14 @@ import { pushed as pushedAt } from "./obstacles.ts";
 import { ordersToPeople } from "./orders-to-people.ts";
 import { peopleArriving } from "./people-arriving.ts";
 import type { Dog, Order, Part, Person, Rule, World } from "./person.ts";
+import { blankTurn } from "./person-turn.ts";
+import { personWaking } from "./person-waking.ts";
 import { berth, WIDEST } from "./personal-space.ts";
 import { props } from "./props.ts";
-import { waiters } from "./queue-waiters.ts";
 import { backwards, facesHim, retreats } from "./reporter-animations.ts";
 import type { Loose } from "./runaway-horses.ts";
 import { headingTo } from "./steer.ts";
 import { heeds, isHeld, isLow } from "./unhoused.ts";
-import { thinks } from "./update-throttle.ts";
 import { closed, passing, track, veer } from "./veer.ts";
 import { grades, may } from "./walkability.ts";
 import { walkingAnimations } from "./walking-animations.ts";
@@ -44,7 +44,6 @@ import { GRID, makeWays, spot } from "./ways.ts";
 
 const LONG = 0.65,
   HORSE = 2.1,
-  FADES = 4,
   LEADS = 0.6,
   SHARED = [1, 2, 3, 5, 6, 7] as const;
 const outside = (): Air => {
@@ -195,72 +194,34 @@ export const folk = async (
   const herd: Loose[] = [];
   const { beginFrame } = crowdFrame(state, { chance, draw, herd, him, people, world });
 
+  const { wakes, dozes, catchesUp, ridesShoulders, dropsCompanyPose } = personWaking(state, {
+    carry,
+    child,
+    draw,
+    hangs,
+    leavesQueue,
+    parts,
+    perches,
+    spared,
+  });
+  const turn = blankTurn();
+
   const step = (dt: number) => {
     count();
     followTimes();
     const rain = fillStreets();
     const rush = beginFrame(dt);
-    const whole = dt;
+    turn.whole = dt;
+    turn.rain = rain;
+    turn.rush = rush;
     for (const p of people) {
-      p.drawn = undefined;
-      if ((p.act[7] ?? 0) > 0) p.act[7] = Math.max(0, p.act[7] - whole * FADES);
-      if (p.shy && (p.shy.left -= whole) < 0) p.shy = undefined;
-      const wasX = p.x,
-        wasY = p.y,
-        part =
-          parts.get(p) ??
-          (waiters.has(p) &&
-          (state.rule?.of(p) ??
-            state.street?.of(p) ??
-            runaway.of(p) ??
-            witness.of(p, { child: child(p), spared: spared(p), minds: false, lead: null }))
-            ? leavesQueue(p)
-            : undefined);
-      if (
-        part &&
-        !state.rule &&
-        !thinks(
-          Math.hypot(p.x - me.x, p.y - me.y),
-          state.frame,
-          (part.lead ?? p).own,
-          part.told !== undefined || part.asks !== undefined || part.does.act === "high" || part.dog !== undefined,
-        )
-      ) {
-        part.owes = (part.owes ?? 0) + whole;
-        carry(p, part);
-        p.drawn = draw.put(
-          p.kind,
-          p.x,
-          p.y,
-          p.z,
-          p.face,
-          p.size,
-          p.act,
-          p.own,
-          part.look,
-          undefined,
-          part.does.as === "old",
-        );
-        if (part.does.pack) hangs(p, 0, p.face);
-        continue;
-      }
-      const dt = whole + (part?.owes ?? 0);
-      if (part) part.owes = 0;
-      if (part?.does.act === "high") {
-        if (part.lead) {
-          perches(p, part, part.lead, dt);
-          continue;
-        }
-        part.does = { ...part.does, act: "led" };
-        part.shown = "led";
-        part.plays = "";
-      }
-      if (part && !part.lead && (backwards(part.does.act) || isHeld(part.does.act))) {
-        part.does = { ...part.does, act: "walk" };
-        part.asks = undefined;
-        part.shown = doing(part.does, part.does.carry, rain).act;
-        if (!part.told) part.plays = "";
-      }
+      turn.p = p;
+      wakes(turn);
+      if (dozes(turn)) continue;
+      catchesUp(turn);
+      if (ridesShoulders(turn)) continue;
+      dropsCompanyPose(turn);
+      const { part, dt, wasX, wasY } = turn;
       const told = part
           ? (state.rule?.of(p) ??
             (state.rule ? null : aftermath.of(p)) ??
