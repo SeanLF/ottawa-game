@@ -40,6 +40,9 @@ export interface PlayerState {
   ace: Hands;
   squat: Crouch;
   rise: number;
+  quiet: number;
+  boost: number;
+  roofed: boolean;
 }
 
 export const startState = (): PlayerState => ({
@@ -73,4 +76,7 @@ export const startState = (): PlayerState => ({
   ace: RESTS,
   squat: UPRIGHT,
   rise: 0,
+  quiet: 0,
+  boost: 0,
+  roofed: false,
 });
