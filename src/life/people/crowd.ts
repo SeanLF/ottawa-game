@@ -4,12 +4,8 @@ import { lots, me, uni, wrap } from "../../base/core/runtime-globals.ts";
 import { layers, world as town } from "../../base/core/world-settings.ts";
 import { drives, roadway, walks } from "../../place/ground/roads/road-network.ts";
 import { skies } from "../../place/nature/sky/live-sky.ts";
-import { runaway } from "../../place/street/street-life/runaway.ts";
-import { witness } from "../../place/street/street-life/witness.ts";
-import { aside as dodge } from "../../play/rides/dodge-rules.ts";
 import type { Lent } from "../physics/fallen-bodies.ts";
 import type { Sort as Skeleton } from "../physics/ragdoll-pieces.ts";
-import { aftermath } from "./aftermath.ts";
 import { carriedGoodsAndDogs } from "./carried-goods-and-dogs.ts";
 import { chillOf, rowOf } from "./clothes.ts";
 import { crowdFilling } from "./crowd-filling.ts";
@@ -20,13 +16,14 @@ import { crowdTimes } from "./crowd-times.ts";
 import { dogs } from "./dogs.ts";
 import { canters, gives, halts, walks as paces, picks, skirts, slips } from "./gait.ts";
 import { gaze, sight } from "./gaze.ts";
-import { type Air, doing, over, QUIET, SLOWED } from "./habits.ts";
+import { type Air, QUIET, SLOWED } from "./habits.ts";
 import { company } from "./instanced-people.ts";
 import { HEEDS, HIM, keepingDistance, NOWAY } from "./keeping-distance.ts";
 import { pushed as pushedAt } from "./obstacles.ts";
 import { ordersToPeople } from "./orders-to-people.ts";
 import { peopleArriving } from "./people-arriving.ts";
 import type { Dog, Order, Part, Person, Rule, World } from "./person.ts";
+import { personOrders } from "./person-orders.ts";
 import { blankTurn } from "./person-turn.ts";
 import { personWaking } from "./person-waking.ts";
 import { berth, WIDEST } from "./personal-space.ts";
@@ -34,7 +31,7 @@ import { props } from "./props.ts";
 import { backwards, facesHim, retreats } from "./reporter-animations.ts";
 import type { Loose } from "./runaway-horses.ts";
 import { headingTo } from "./steer.ts";
-import { heeds, isHeld, isLow } from "./unhoused.ts";
+import { isHeld, isLow } from "./unhoused.ts";
 import { closed, passing, track, veer } from "./veer.ts";
 import { grades, may } from "./walkability.ts";
 import { walkingAnimations } from "./walking-animations.ts";
@@ -42,8 +39,7 @@ import { footfall } from "./walking-ground.ts";
 import { beside, clears, keeps, keepUp, slides, tarries, tucks } from "./walking-together.ts";
 import { GRID, makeWays, spot } from "./ways.ts";
 
-const LONG = 0.65,
-  HORSE = 2.1,
+const HORSE = 2.1,
   LEADS = 0.6,
   SHARED = [1, 2, 3, 5, 6, 7] as const;
 const outside = (): Air => {
@@ -82,7 +78,6 @@ export const folk = async (
 
   const { all } = draw;
   if (layers().people) await draw.first();
-  let lays = (_: Person, order: Order | null): Order | null => order;
 
   const people: Person[] = [];
   const parts = new WeakMap<Person, Part>();
@@ -204,6 +199,15 @@ export const folk = async (
     perches,
     spared,
   });
+  const { hearsOrders, goesHome, followsOrders, getsOutOfTheWay, changesPose, takesStand } = personOrders(state, {
+    chance,
+    orders: { child, clasps, obey, scared },
+    parts,
+    pushed,
+    spared,
+    stroll,
+    world,
+  });
   const turn = blankTurn();
 
   const step = (dt: number) => {
@@ -222,72 +226,13 @@ export const folk = async (
       if (ridesShoulders(turn)) continue;
       dropsCompanyPose(turn);
       const { part, dt, wasX, wasY } = turn;
-      const told = part
-          ? (state.rule?.of(p) ??
-            (state.rule ? null : aftermath.of(p)) ??
-            state.street?.of(p) ??
-            runaway.of(p) ??
-            witness.of(p, {
-              child: child(p),
-              spared: spared(p),
-              minds: part.kid || part.shown === "pram",
-              lead: part.lead && child(p) ? (parts.get(part.lead)?.told ?? null) : null,
-            }))
-          : null,
-        order = lays(
-          p,
-          part ? heeds(part.shown === "shoulders" ? "shoulders" : part.does.act, part.lead !== undefined, told) : told,
-        ),
-        low = part !== undefined && isLow(part.does.act),
-        tied = part !== undefined && (part.does.act === "led" || isHeld(part.does.act));
-      if (
-        part &&
-        !order &&
-        !p.pace &&
-        !part.lead &&
-        (state.frame + p.own) % 40 === 0 &&
-        over(part.habit, town.get().hour)
-      ) {
-        part.habit = "going home";
-        part.mate = undefined;
-        stroll(p, rain);
-      }
-      if (part && order) obey(p, part, order, rain);
-      else if (part?.told) {
-        part.told = undefined;
-        part.plays = "";
-      }
-      if (part) clasps(p, part, order);
-      const lead = part?.lead,
-        flee = !order && rush && !lead && dodge(p.x, p.y, rush);
-      if (!order && !p.pace && !lead && !low && (flee || p.shy || (!world.track?.(p.x, p.y, 0) && pushed(p))))
-        stroll(p, rain);
-      if (
-        part &&
-        !order &&
-        !part.asks &&
-        chance() < dt * LONG &&
-        part.shown !== doing(part.does, part.does.carry, rain).act
-      ) {
-        part.shown = doing(part.does, part.does.carry, rain).act;
-        part.plays = "";
-      }
-      const holds = order
-        ? !order.pace
-        : part &&
-            part.shown !== "shoulders" &&
-            !backwards(part.does.act) &&
-            !low &&
-            !isHeld(part.does.act) &&
-            part.does.act !== "helps"
-          ? scared(p, part, rush, !!flee, dt)
-          : false;
-      if (part) part.here = state.frame;
-      if (lead) {
-        p.way = lead.way;
-        p.forth = lead.forth;
-        p.s = lead.s;
-      }
+      hearsOrders(turn);
+      goesHome(turn);
+      followsOrders(turn);
+      getsOutOfTheWay(turn);
+      changesPose(turn);
+      takesStand(turn);
+      const { told, order, tied, lead, flee, holds } = turn;
       if (part && lead && !tied) {
         if (backwards(part.does.act)) reports(p, part, lead, dt);
         else follows(p, part, lead, dt);
@@ -533,7 +478,7 @@ export const folk = async (
       };
     },
     lays: (to: (p: Person, order: Order | null) => Order | null): void => {
-      lays = to;
+      state.lays = to;
     },
     hire: draw.hire,
     beast: draw.beast,

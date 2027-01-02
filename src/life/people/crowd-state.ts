@@ -1,7 +1,7 @@
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { world as town } from "../../base/core/world-settings.ts";
 import type { Dogs } from "./dogs.ts";
-import type { Dog, Person, Rule } from "./person.ts";
+import type { Dog, Order, Person, Rule } from "./person.ts";
 import type { Props } from "./props.ts";
 import type { Moment } from "./time-jump.ts";
 
@@ -20,6 +20,7 @@ export interface CrowdState {
   pack: Dogs | null;
   rule: Rule | null;
   street: Rule | null;
+  lays: (p: Person, order: Order | null) => Order | null;
   most: number;
   total: number;
   share: number;
@@ -45,6 +46,7 @@ export const startState = (): CrowdState => ({
   pack: null,
   rule: null,
   street: null,
+  lays: (_, order) => order,
   most: 1,
   total: 0,
   share: 0,
