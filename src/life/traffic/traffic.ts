@@ -3,7 +3,6 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { float } from "three/tsl";
 import { cityOf } from "../../base/city-styles/city.ts";
-import { mixed } from "../../base/contracts/vehicle-mix.ts";
 import { flashOf } from "../../base/contracts/vehicles.ts";
 import { happen } from "../../base/core/game-events.ts";
 import { past } from "../../base/core/old-city-check.ts";
@@ -14,14 +13,13 @@ import { now as skyNow } from "../../base/drawing/shader-nodes/frame-uniforms.ts
 import { headbeams } from "../../base/drawing/shader-nodes/headlight-beams.ts";
 import { quality } from "../../base/quality/settings.ts";
 import { teams } from "../../place/buildings/old-town/horse-teams.ts";
-import { footed, rules as teamRules } from "../../place/buildings/old-town/horse-vehicle-rules.ts";
+import { footed } from "../../place/buildings/old-town/horse-vehicle-rules.ts";
 import {
   apart,
   boxes,
   type Gate,
   type Mover,
   nextGate,
-  pocket,
   seek,
   settle,
   spotOn,
@@ -29,7 +27,7 @@ import {
 } from "../../place/ground/roads/junctions.ts";
 import { drives } from "../../place/ground/roads/road-network.ts";
 import { beacons } from "../../place/nature/sky/beacons.ts";
-import { cabs, day, much, buses as school } from "../../place/street/daily-schedule/index.ts";
+import { day, much } from "../../place/street/daily-schedule/index.ts";
 import { beat, lamp, side } from "../../place/street/furniture/traffic-light-phases.ts";
 import type { Row } from "../../place/street/props/prop-rows.ts";
 import { hailed, hails, NODS } from "../../place/street/sitting/greetings.ts";
@@ -41,14 +39,13 @@ import {
   halts,
   type Fleet as Scared,
   drives as shaken,
-  calm as unshaken,
 } from "../../place/street/street-life/driver-panic.ts";
 import { horns } from "../../place/street/street-life/horns.ts";
 import { fault, hurry, late, manners } from "../../place/street/street-life/manners.ts";
 import { isStall, marketStreets } from "../../place/street/street-life/market.ts";
 import { admired } from "../../place/street/street-life/onlookers.ts";
 import { HELD, housed, stood as standsOn } from "../../place/street/street-life/parking.ts";
-import { type Leg, lampsOf, leads, nearest, rescue } from "../../place/street/street-life/rescue.ts";
+import { lampsOf, rescue } from "../../place/street/street-life/rescue.ts";
 import { queued as behind, frets } from "../../place/street/street-life/temper.ts";
 import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
 import { signals } from "../../place/street/street-life/vehicle-lights.ts";
@@ -62,7 +59,6 @@ import {
   workLights,
   workModel,
   works,
-  workWay,
 } from "../../place/street/street-life/works.ts";
 import { young } from "../../play/character/current-character.ts";
 import { parked as standing } from "../../play/player/move.ts";
@@ -75,8 +71,7 @@ import { sitsFor } from "../crashes/rail-return.ts";
 import { parkedSpan } from "../damage/parked-damage.ts";
 import { crowdDay, shutToday } from "../events/crowd-days/crowd-areas.ts";
 import { CUT } from "../people/aboard.ts";
-import { footing } from "../people/footing.ts";
-import { pitch, start, sway, travel, steer as wheelTurn } from "../people/motion.ts";
+import { pitch, sway, travel, steer as wheelTurn } from "../people/motion.ts";
 import { type Passengers, passengers } from "../people/passengers.ts";
 import { seatsFor } from "../people/riding.ts";
 import type { Loose } from "../people/runaway-horses.ts";
@@ -87,41 +82,43 @@ import { alarm } from "./alarm.ts";
 import { unlit } from "./bike-geometry.ts";
 import { contacts } from "./contact-shadows.ts";
 import { riders as crowd, type Rider } from "./cyclists.ts";
-import { admitted, slowest } from "./decorated-cars.ts";
+import { slowest } from "./decorated-cars.ts";
 import { decoratedGlow } from "./decorated-lights.ts";
-import { roadWidth, trafficModels } from "./detailed-car-rules.ts";
+import { trafficModels } from "./detailed-car-rules.ts";
 import { fineCars } from "./detailed-cars.ts";
 import { lampColour, lampFault, lampOfModel } from "./headlights.ts";
-import { blank, join, type Path, spot, track } from "./lane-paths.ts";
+import { blank, spot } from "./lane-paths.ts";
 import * as steer from "./lane-steering.ts";
 import { parkedRounds, parkedVehicles, rowOf } from "./parked-vehicles.ts";
 import { bikeOf, passing, quiet } from "./passing.ts";
-import type {
-  Counts,
-  Crew,
-  Disc,
-  Free,
-  Ground,
-  Parked,
-  Ride,
-  Rule,
-  Sunk,
-  Taken,
-  Turning,
-  Walker,
-  Way,
+import { patrolDispatch } from "./patrol-dispatch.ts";
+import {
+  type Counts,
+  type Disc,
+  type Ground,
+  heightOf,
+  type Parked,
+  type Ride,
+  type Rule,
+  type Sunk,
+  type Taken,
+  type Turning,
+  unknown,
+  type Walker,
+  type Way,
 } from "./ride.ts";
 import { rightOfWay } from "./right-of-way.ts";
-import { closed, lost, routePlanning } from "./route-planning.ts";
+import { closed, routePlanning } from "./route-planning.ts";
 import { geared, lever, still, tremble } from "./snow-blower.ts";
-import { berth, due, hold } from "./snow-plough.ts";
+import { due, hold } from "./snow-plough.ts";
 import { spray } from "./snow-spray.ts";
 import { streetQueries } from "./street-queries.ts";
 import rules from "./traffic.json" with { type: "json" };
-import { AHEAD, CELL, GRID, NEWS, REACH } from "./traffic-limits.ts";
+import { CELL, GRID, NEWS, peak, REACH } from "./traffic-limits.ts";
 import { startState } from "./traffic-state.ts";
 import { garage, packed, type Vehicle } from "./vehicle-renderer.ts";
 import { heft } from "./vehicle-weight.ts";
+import { vehiclesEntering } from "./vehicles-entering.ts";
 import { stateOf } from "./wheel-parts.ts";
 
 const GIVES = 1.2;
@@ -135,9 +132,7 @@ const RAMP_PAINT = "#e8e9e4";
 const STAYS = 90,
   NEAR = 55,
   MOST = 220,
-  WHOLE = 180,
   SPARE = 2.4,
-  THICK = 0.3,
   WEARY = 60,
   CREEPS = 1.8,
   NOSES = 0.7,
@@ -146,25 +141,11 @@ const STAYS = 90,
   SLAMS = 7.5,
   LITTER = 60,
   FALLS = 1.5,
-  BACK = 10,
-  FORE = 80,
   BLINKS = 0.9,
   JAM = 5,
-  SLOWS = 48,
-  TRIED = 8;
-const duty: Record<string, { share: number; paint: string } | undefined> = rules.cars.duty,
-  onDuty = () => Object.fromEntries(Object.entries(rules.cars.duty).map(([id, { share }]) => [id, share]));
+  SLOWS = 48;
 const ONE = new THREE.Vector3(1, 1, 1),
   ALONG = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
-const chosen = <T extends string>(table: Record<T, number>, toss: number): T => {
-  const all = Object.entries(table) as [T, number][];
-  let left = toss * all.reduce((a, [, n]) => a + n, 0);
-  for (const [k, n] of all) {
-    left -= n;
-    if (left <= 0) return k;
-  }
-  return all[0][0];
-};
 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => {
   for (let t = performance.now(); ; ) {
@@ -261,7 +242,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const rides: Ride[] = [],
     parked: Parked[] = [],
     discs = cells(CELL, (): Disc => ({ x: 0, y: 0, z: 0, r: 0, who: null, walks: null, him: false, stuck: false }));
-  const { limit, streets, kerb, taken, free, lay } = streetQueries({ ways, near, discs, net });
+  const queries = streetQueries({ ways, near, discs, net });
+  const { limit, streets, kerb, taken, free, lay } = queries;
   const stops = (who: Ride): boolean => {
     const g = nextGate(who);
     return g !== undefined && g.a - who.s - who.front < 5;
@@ -288,7 +270,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       console.warn("no market streets", String(e));
     });
   const back = new Map<string, number>();
-  const { extend, rejoin, lanesHere, count, crammed, clearLoads } = routePlanning({
+  const routes = routePlanning({
     ways,
     arms,
     net,
@@ -297,70 +279,38 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     chance,
     state,
   });
-  const unknown = ({ path: { far }, s, gates }: Ride): boolean => {
-    const end = far[far.length - 1],
-      last = gates.at(-1);
-    return end - s < AHEAD + 20 || (last !== undefined && end - last.b < 2 && end - s < WHOLE);
-  };
+  const { extend, rejoin, lanesHere, count, clearLoads } = routes;
+  const roads = { ways, near, crossings, net, arms };
+  const { patrols, send } = patrolDispatch({
+    chance,
+    roads,
+    street,
+    rides,
+    routes,
+    queries,
+    world,
+    dressed,
+  });
+  const { arrive, enters, returns, clear2 } = vehiclesEntering(state, {
+    chance,
+    roads,
+    street,
+    rides,
+    riders,
+    routes,
+    queries,
+    world,
+    patrols,
+    dressed,
+  });
   const nose = blank(),
     at = blank(),
     mid = blank(),
     soon = blank(),
     tail = blank(),
     head = blank();
-  const height = (x: number, y: number, up: boolean) =>
-    up ? (world.deck(x, y) ?? world.height(x, y)) : footing(world.height(x, y), world.deck(x, y));
-  const peak = (level: number): number => Math.max(0, Math.min(1, (level - 0.7) / 0.25));
+  const height = (x: number, y: number, up: boolean) => heightOf(world, x, y, up);
   const rushed = (level: number): number => level * (1 + (rules.cars.rush - 1) * peak(level));
-  const quieter = (w: (typeof ways)[number], fleet: "cars" | "bikes"): boolean => {
-    const k = Math.floor(w.at.length / 4) * 2;
-    return chance() * 1.3 * much(fleet, me.x, me.y) > much(fleet, w.at[k], w.at[k + 1]);
-  };
-  const patrols = (one: Ride, w: Way, forth: boolean, rule: Rule): void => {
-    const kind = street.list.findIndex((v) => v.id === manners.patrol.model),
-      car = street.list[kind],
-      paint = duty[manners.patrol.model]?.paint,
-      s = one.s - manners.patrol.behind,
-      path: Path = { at: [], up: [], far: [], pace: [] };
-    if (kind < 0 || !paint || s < 1 || street.slots.length < 3 + HELD) return;
-    join(path, track(w, forth, one.lane, false, net.trim), w, rule);
-    const p = spot(path, s),
-      z = height(p.x, p.y, p.up);
-    if (z === null || !free(p.x, p.y, 4)) return;
-    dressed(paint);
-    const r: Ride = {
-      ...one,
-      kind,
-      path,
-      s,
-      seen: s,
-      front: car.front,
-      rear: car.rear,
-      wide: roadWidth(car),
-      tall: car.tall,
-      model: car.id,
-      paint: new THREE.Color(paint),
-      x: p.x,
-      y: p.y,
-      z,
-      dx: p.dx,
-      dy: p.dy,
-      move: start(Math.atan2(p.dy, p.dx), chance()),
-      gates: [],
-      nerve: unshaken(),
-      own: Math.floor(chance() * 4096),
-      after: one,
-      way: one.legs[0].key >> 1,
-      forth: (one.legs[0].key & 1) === 1,
-      lane: one.legs[0].lane,
-      legs: [{ ...one.legs[0], end: path.far[path.far.length - 1] }],
-    };
-    while (extend(r) && unknown(r));
-    if (pocket(r, crossings)) return;
-    r.draw = street.slots.pop() ?? -1;
-    rides.push(r);
-    lay(r.x, r.y, r.z, 2, r);
-  };
   const strict = (r: Ride, far: number): void => {
     const { patrol, bump } = manners,
       o = r.after,
@@ -427,130 +377,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       r.blind = state.clock + 6;
     }
   };
-  const send = (
-    model: string,
-    to: { x: number; y: number },
-    homes: readonly { x: number; y: number }[] = [],
-    tried: readonly string[] = [],
-  ): Ride | null => {
-    const kind = street.list.findIndex((v) => v.id === model),
-      car = street.list[kind],
-      paint = duty[model]?.paint,
-      row = rescue.kinds[model as keyof typeof rescue.kinds],
-      around = new Set<number>();
-    if (kind < 0 || !paint || !row || street.slots.length < 1 + HELD) return null;
-    for (let i = -1; i < 2; i += 1)
-      for (let j = -1; j < 2; j += 1)
-        for (const k of near.get(`${Math.floor(to.x / GRID) + i},${Math.floor(to.y / GRID) + j}`) ?? []) around.add(k);
-    const goal = nearest(ways, around, to, rescue.near),
-      path: Path = { at: [], up: [], far: [], pace: [] };
-    const begins = ([way, forth]: Leg): number => Math.max(1, ways[way].lanes[forth ? 0 : 1]) - 1,
-      laid = ([way, forth]: Leg): Path => {
-        const line: Path = { at: [], up: [], far: [], pace: [] };
-        join(line, track(ways[way], forth, begins([way, forth]), false, net.trim), ways[way], rules.cars);
-        return line;
-      };
-    const starts =
-      (far: number) =>
-      (leg: Leg, along: number): boolean => {
-        if (tried.includes(`${leg} ${along}`)) return false;
-        const line = laid(leg),
-          end = line.far[line.far.length - 1];
-        if (!(end > along + 4) || crossings.tight.has(leg[0])) return false;
-        const p = spot(line, along),
-          off = Math.hypot(p.x - me.x, p.y - me.y),
-          ahead2 = (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look);
-        return (
-          off > rescue.close &&
-          off < REACH &&
-          (off > far || ahead2 < off * 0.3 || !clearSight(p)) &&
-          height(p.x, p.y, p.up) !== null &&
-          free(p.x, p.y, 6)
-        );
-      };
-    const home = homes.find((h) => Math.hypot(h.x - me.x, h.y - me.y) < REACH),
-      doors = new Set(home && near.get(`${Math.floor(home.x / GRID)},${Math.floor(home.y / GRID)}`)),
-      leaves = starts(rescue.from),
-      out = (leg: Leg, along: number): boolean => {
-        if (!home || !doors.has(leg[0])) return false;
-        const p = spot(laid(leg), along);
-        return Math.hypot(p.x - home.x, p.y - home.y) < rescue.yard && leaves(leg, along);
-      };
-    const way =
-      goal &&
-      ((home && leads(ways, arms, goal, { from: rescue.from / 2, to: rescue.home }, out)) ??
-        leads(ways, arms, goal, rescue, starts(150)) ??
-        leads(ways, arms, goal, { from: rescue.from / 2, to: rescue.to * 1.5 }, starts(rescue.from)));
-    if (!way) return null;
-    const [first] = way.route;
-    Object.assign(path, laid(first));
-    const p = spot(path, way.along),
-      z = height(p.x, p.y, p.up) ?? 0;
-    const r: Ride = {
-      fleet: "cars",
-      kind,
-      path,
-      s: way.along,
-      v: p.pace * 0.7,
-      way: first[0],
-      forth: first[1],
-      lane: begins(first),
-      paint: new THREE.Color(paint),
-      front: car.front,
-      rear: car.rear,
-      wide: roadWidth(car),
-      tall: car.tall,
-      model,
-      gap: 99,
-      lead: 0,
-      wait: 0,
-      x: p.x,
-      y: p.y,
-      z,
-      dx: p.dx,
-      dy: p.dy,
-      move: start(Math.atan2(p.dy, p.dx), chance()),
-      rider: null,
-      draw: -1,
-      look: Math.floor(chance() * 4),
-      yard: street,
-      crew: null,
-      leg: 0,
-      file: 0,
-      off: 0,
-      slide: 0,
-      goal: 0,
-      calm: Infinity,
-      peek: 0,
-      turned: -9,
-      rang: -9,
-      gates: [],
-      seen: way.along,
-      by: null,
-      own: Math.floor(chance() * 4096),
-      nerve: unshaken(),
-      turn: null,
-      over: 0,
-      left: false,
-      open: 0,
-      legs: [{ key: first[0] * 2 + Number(first[1]), lane: begins(first), end: path.far[path.far.length - 1] }],
-      call: { route: way.route, ...to, stops: row.stops, rest: null, held: 0, there: false },
-    };
-    while (extend(r) && unknown(r));
-    if (pocket(r, crossings))
-      return tried.length < TRIED ? send(model, to, homes, [...tried, `${first} ${way.along}`]) : null;
-    r.draw = street.slots.pop() ?? -1;
-    rides.push(r);
-    lay(r.x, r.y, r.z, 2, r);
-    return r;
-  };
-  const clearSight = ({ x, y }: { x: number; y: number }): boolean => {
-    const ex = x - me.x,
-      ey = y - me.y,
-      far = Math.hypot(ex, ey);
-    for (let d = 2; d < far - 1; d += 2) if (world.solid(me.x + (ex * d) / far, me.y + (ey * d) / far)) return false;
-    return true;
-  };
   const until = (r: Ride): number => {
     const { call } = r,
       [way, forth] = call!.route[call!.route.length - 1],
@@ -586,204 +412,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     nose,
     young,
   });
-  const arrive = (fleet: "cars" | "bikes" | "ploughs" | "carts", early: boolean, requested?: WorkModel) => {
-    const { works: serves } = cityOf(settings.get().style);
-    if (requested && (!serves || requested === "farm-tractor" || !layers().cars)) return null;
-    if (
-      requested === "garbage-truck" &&
-      (!collectionHour(day().weekday, settings.get().hour) ||
-        rides.filter((r) => r.model === requested).length >= works.garbage.most)
-    )
-      return null;
-    const bike = fleet === "bikes",
-      rule = rules[fleet],
-      cart = fleet === "carts",
-      old = past(),
-      yard = fleet === "ploughs" ? state.depot : cart ? (state.stable?.yard ?? null) : street,
-      reach = bike ? 190 : REACH,
-      crews = fleet === "ploughs" ? rules.ploughs : null,
-      full = fleet === "cars" || cart ? peak(much("cars", me.x, me.y)) : 0;
-    for (let tries = 0; tries < 10; tries += 1) {
-      const a = chance() * Math.PI * 2,
-        r = early ? 10 + chance() * (crews?.first ?? reach) : reach * (0.72 + chance() * 0.26),
-        here = near.get(
-          `${Math.floor((me.x + Math.cos(a) * r) / GRID)},${Math.floor((me.y + Math.sin(a) * r) / GRID)}`,
-        );
-      if (!here?.size) continue;
-      const way = [...here][Math.floor(chance() * here.size)],
-        w = ways[way],
-        forth = w.lanes[1] ? chance() < 0.5 : true;
-      if (
-        (requested && !workWay(requested, w)) ||
-        (bike
-          ? !w.bike || (w.bike === 1 && chance() < 0.5)
-          : crews
-            ? w.rank < crews.rank
-            : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) ||
-        w.long < 14 ||
-        crossings.tight.has(way) ||
-        (cart && w.pace > rules.carts.fast) ||
-        (old ? lost(w) : !me.dream && state.stalled.has(way)) ||
-        (state.feast && closed(w)) ||
-        (!bike && crammed(way, forth) > THICK) ||
-        (fleet !== "ploughs" && quieter(w, cart ? "cars" : fleet))
-      )
-        continue;
-      const count = w.lanes[forth ? 0 : 1],
-        size = crews ? Math.min(count, Number(chosen(crews.teams, chance()))) : 1,
-        crew: Crew | null = crews && { route: [[way, forth]], gang: [] },
-        along = chance() * 0.9,
-        made: Ride[] = [];
-      const service =
-        fleet !== "cars" || !serves
-          ? {}
-          : {
-              "dump-truck": works.models["dump-truck"].share,
-              "tow-truck": works.models["tow-truck"].share,
-              "timber-truck": workWay("timber-truck", w) ? works.models["timber-truck"].share : 0,
-            };
-      const id =
-          requested ??
-          chosen(
-            (fleet === "cars"
-              ? mixed(
-                  {
-                    ...rule.kinds,
-                    ...onDuty(),
-                    ...service,
-                    schoolbus: school(),
-                    taxi: rules.cars.kinds.taxi * cabs(),
-                    decorated: admitted(rules.cars.duty.decorated.share, {
-                      x: me.x,
-                      y: me.y,
-                      style: settings.get().style,
-                      out: rides.filter((r) => r.model === "decorated").length,
-                    }),
-                  },
-                  settings.get().style,
-                  w.at,
-                )
-              : bike && old
-                ? rules.bikes.old.kinds
-                : rule.kinds) as Record<string, number>,
-            chance(),
-          ),
-        found = yard?.list.findIndex((q) => q.id === id) ?? -1,
-        kind = cart && found >= 0 ? footed(found, uni.uSeason.value.x) : found,
-        car = yard?.list[kind],
-        paint = new THREE.Color(
-          duty[id]?.paint ??
-            ("paints" in rule
-              ? chosen((bike && old ? rules.bikes.old.paints : rule.paints) as Record<string, number>, chance())
-              : "#ffffff"),
-        );
-      if (duty[id]) dressed(duty[id].paint);
-      if (kind < 0 || (yard && yard.slots.length < size + HELD)) return;
-      for (let q = 0; q < size; q += 1) {
-        const file = size - 1 - q,
-          n = crew
-            ? berth(count, file)
-            : id === "garbage-truck" || id === "timber-truck"
-              ? count - 1
-              : Math.floor(chance() * count),
-          path: Path = { at: [], up: [], far: [], pace: [] };
-        join(path, track(w, forth, n, bike, net.trim), w, rule);
-        const s = path.far.length < 2 ? -1 : along * path.far[path.far.length - 1] - q * (crews?.stagger ?? 0);
-        if (s < 0) break;
-        const p = spot(path, s),
-          far = Math.hypot(p.x - me.x, p.y - me.y),
-          z = height(p.x, p.y, p.up);
-        if (z === null || far > reach || (far < 14 && me.lift < 20) || !free(p.x, p.y, bike ? 3 : 8)) break;
-        made.push({
-          fleet,
-          kind,
-          path,
-          s,
-          v: Math.min(p.pace * 0.7, id === "garbage-truck" ? works.garbage.pace : Infinity),
-          way,
-          forth,
-          lane: n,
-          paint,
-          front: car?.front ?? 1,
-          rear: car?.rear ?? -1,
-          wide: car ? roadWidth(car) : 0.6,
-          tall: Math.max(car?.tall ?? 0, car?.drawn ? car.drawn.floor + teamRules.crown : 0),
-          model: car?.id ?? "bike",
-          ...(id === "garbage-truck" && { collection: { left: works.garbage.spacing } }),
-          gap: 99,
-          lead: 0,
-          wait: 0,
-          x: p.x,
-          y: p.y,
-          z,
-          dx: p.dx,
-          dy: p.dy,
-          move: start(Math.atan2(p.dy, p.dx), chance()),
-          rider: null,
-          ...(cart && car?.drawn && state.stable && { team: state.stable.drives.harness(car.drawn, chance) }),
-          draw: -1,
-          look: Math.floor(chance() * 4),
-          yard,
-          crew,
-          leg: 0,
-          file,
-          off: 0,
-          slide: 0,
-          goal: 0,
-          calm: Infinity,
-          peek: 0,
-          turned: -9,
-          rang: -9,
-          gates: [],
-          seen: s,
-          by: null,
-          own: Math.floor(chance() * 4096),
-          nerve: unshaken(),
-          turn: null,
-          over: 0,
-          left: false,
-          open: 0,
-          legs: [{ key: way * 2 + Number(forth), lane: n, end: path.far[path.far.length - 1] }],
-        });
-      }
-      if (
-        made.length < size ||
-        made.some((one) => {
-          while (extend(one) && unknown(one));
-          const usable = (one.path.far.at(-1) ?? 0) - one.s;
-          return (
-            pocket(one, crossings) ||
-            (one.collection !== undefined && usable < works.garbage.spacing + works.garbage.clearance)
-          );
-        })
-      )
-        continue;
-      crew?.gang.push(...made);
-      if (
-        fleet === "cars" &&
-        !me.dream &&
-        !old &&
-        id !== manners.patrol.model &&
-        id !== "schoolbus" &&
-        !workModel(id) &&
-        chance() < manners.patrol.share
-      )
-        patrols(made[0], w, forth, rule);
-      for (const one of made) {
-        if (yard) one.draw = yard.slots.pop() ?? -1;
-        if (bike) one.tall = Math.max(one.tall, riders.mount(one, rides, chance));
-        rides.push(one);
-        lay(one.x, one.y, one.z, 2, one);
-        if (crew)
-          for (let d = 0; d < one.s; d += 2) {
-            const q = spot(one.path, d);
-            clear2(one, q.x, q.y, q.dx, q.dy, (one.s - d) / 6);
-          }
-      }
-      return made[0];
-    }
-    return null;
-  };
   const lit = (): boolean => !me.dream && !past();
   let dark: ReadonlySet<number> = new Set();
   const green = (k: number, dx: number, dy: number, t: number) =>
@@ -1035,10 +663,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       { stagger, apart } = rules.ploughs;
     if (file > 0) return hold(Math.min(...gang.slice(0, file).map((o) => lead(r, o))), stagger, apart);
     return gang.length > 1 && Math.hypot(gang[1].x - r.x, gang[1].y - r.y) > stagger * 3 ? 0.5 : 1;
-  };
-  const clear2 = (r: Ride, x: number, y: number, dx: number, dy: number, ago: number) => {
-    const { blade, reachOut } = rules.ploughs;
-    world.swept?.(r, x + dx * reachOut, y + dy * reachOut, dx, dy, blade, uni.uT.value - ago);
   };
   const step = (dt: number) => {
     fine.restore();
@@ -1722,131 +1346,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     gone(k);
     return out;
   };
-  const enters = (model: string, paint: string, at: Free): Ride | null => {
-    const kind = street.list.findIndex((v) => v.id === model),
-      car = street.list[kind],
-      {
-        x,
-        y,
-        m: { face },
-      } = at,
-      c = Math.cos(face),
-      s = Math.sin(face),
-      z = height(x, y, false);
-    if (
-      !car ||
-      z === null ||
-      street.slots.length < 1 + HELD ||
-      ![0, 6, 12, 18].every((d) => free(x + c * d, y + s * d, d ? 2 : 5))
-    )
-      return null;
-    dressed(paint);
-    const r: Ride = {
-      fleet: "cars",
-      kind,
-      path: {
-        at: [x - c * BACK, y - s * BACK, x + c * FORE, y + s * FORE],
-        up: [0, 0],
-        far: [0, BACK + FORE],
-        pace: [9, 9],
-      },
-      s: BACK,
-      v: 0,
-      way: 0,
-      forth: true,
-      lane: 0,
-      paint: new THREE.Color(paint),
-      front: car.front,
-      rear: car.rear,
-      wide: roadWidth(car),
-      tall: car.tall,
-      model,
-      gap: 99,
-      lead: 0,
-      wait: 0,
-      x,
-      y,
-      z,
-      dx: c,
-      dy: s,
-      move: start(face, chance()),
-      rider: null,
-      draw: street.slots.pop() ?? -1,
-      look: Math.floor(chance() * 4),
-      yard: street,
-      crew: null,
-      leg: 0,
-      file: 0,
-      off: 0,
-      slide: 0,
-      goal: 0,
-      calm: Infinity,
-      peek: 0,
-      turned: -9,
-      rang: -9,
-      gates: [],
-      seen: BACK,
-      by: null,
-      own: Math.floor(chance() * 4096),
-      nerve: unshaken(),
-      turn: null,
-      over: 0,
-      left: false,
-      open: 0,
-      legs: [],
-      free: at,
-    };
-    street.harm.clean(r.draw);
-    rides.push(r);
-    return r;
-  };
   const clears = (r: Ride): void => {
     const k = rides.indexOf(r);
     if (k >= 0) gone(k);
-  };
-  const returns = (r: Ride, { x, y, z, face }: { x: number; y: number; z: number; face: number }): boolean => {
-    const draw = r.yard?.slots.pop(),
-      dx = Math.cos(face),
-      dy = Math.sin(face),
-      deck = world.deck(x, y),
-      up2 = Number(deck !== null && Math.abs(deck - z) < 1);
-    if (draw === undefined || !r.team) return false;
-    r.team.sits = [];
-    Object.assign(r, {
-      draw,
-      x,
-      y,
-      z,
-      dx,
-      dy,
-      path: {
-        at: [x - dx * BACK, y - dy * BACK, x + dx * FORE, y + dy * FORE],
-        up: [up2, up2],
-        far: [0, BACK + FORE],
-        pace: [2, 2],
-      },
-      s: BACK,
-      seen: BACK,
-      v: 0,
-      gap: 99,
-      lead: 0,
-      wait: 0,
-      by: null,
-      gates: [],
-      legs: [{ ...r.legs[0], end: BACK + FORE }],
-      off: 0,
-      over: 0,
-      slide: 0,
-      turn: null,
-      hit: undefined,
-      eyes: undefined,
-      him: false,
-      left: true,
-      kept: true,
-      nerve: { ...r.nerve, does: "left", since: uni.uT.value },
-    });
-    rides.push(r);
-    return true;
   };
   const shove = (r: Ride, vx: number, vy: number, stands: number): void => {
     if (!r.free) r.hit = { x: r.hit?.x ?? 0, y: r.hit?.y ?? 0, vx, vy, until: state.clock + stands };
