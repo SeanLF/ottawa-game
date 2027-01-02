@@ -3,6 +3,7 @@ import { Vector2 } from "three/src/math/Vector2.js";
 import { stacks } from "../old/stack.ts";
 import { afar } from "./afar.ts";
 import { front } from "./front.ts";
+import { between, gables, gablesOn, type Slope } from "./gables.ts";
 import { type Room, TOWER } from "./lot.ts";
 import { filled, inset, length, type Ring, type Side, sideOf } from "./outline.ts";
 import { type Bones, bonesOf, gabled, ridged } from "./ridge.ts";
@@ -247,13 +248,6 @@ const hatch: typeof dormer = (s, f, u, v, tall, lean, shape, tone, seed) => {
   );
 };
 const LUCARNE = { in: 0.55, tall: 2.5, least: 1.8, face: 0.48, foot: 0.2, crown: 0.75 };
-export interface Slope {
-  from: number;
-  to: number;
-  low: number;
-  pitch: number;
-  far: number;
-}
 export const lucarnes = ({ from, to, pitch, far }: Omit<Slope, "low">, each: number) => {
   const tall = Math.min(LUCARNE.tall, ((far - LUCARNE.in) * pitch - LUCARNE.crown) / LUCARNE.face);
   if (tall < LUCARNE.least) return null;
@@ -281,6 +275,21 @@ const lucarned = (
   set.at.forEach((u, k) => {
     (bare ? hatch : dormer)(s, g, u, v, set.tall, set.lean, shape, tone, (seed + k * 0.37) % 1);
   });
+};
+const risen = (
+  s: Sink,
+  f: Frame,
+  ends: readonly [number, number],
+  slope: Slope,
+  { dormers, gables: set }: Row["roof"],
+  tones: { tone: Tone; wall: Tone; trim: Tone; dormers: Tone },
+  seed: number,
+  bare: boolean | undefined,
+) => {
+  const all = set ? gablesOn(ends, slope, set) : [],
+    left = between(slope, all);
+  gables(s, f, all, { ...tones, seed, bare });
+  if (dormers && left) lucarned(s, f, left, dormers, tones.dormers, seed, bare);
 };
 const lid = (s: Sink, f: Frame, spots: readonly (readonly [number, number])[], v: number, tone: Tone) => {
   const here = spots.map(([x, y]) => new Vector2(x, y)),
@@ -622,7 +631,12 @@ export const house = (ask: Ask): Sink => {
     s.cuts = [];
   });
   const tone = dyed(roof.tone, "metal"),
-    dormers = roof.dormers?.tone ? dyed(roof.dormers.tone, "plaster") : tone,
+    tones = {
+      tone,
+      wall,
+      trim: dyed(first.trim, "boards"),
+      dormers: roof.dormers?.tone ? dyed(roof.dormers.tone, "plaster") : tone,
+    },
     f = frameOf(sides[0], base, top);
   if (!sloped) {
     lid(
@@ -647,8 +661,7 @@ export const house = (ask: Ask): Sink => {
       (seed * 3.1) % 1,
       ask.far,
       (g, k, slope) => {
-        if (roof.dormers && typeof role[k] !== "string")
-          lucarned(s, g, slope, roof.dormers, dormers, (seed * 3.1) % 1, ask.far);
+        if (typeof role[k] !== "string") risen(s, g, [0, g.long], slope, roof, tones, (seed * 3.1) % 1, ask.far);
       },
     );
     const [x, y] = bones.at.reduce((a, b) => (b[2] > a[2] ? b : a));
@@ -667,10 +680,11 @@ export const house = (ask: Ask): Sink => {
       half = Math.min(u1 - u0, d1 - d0) / 2,
       run = hip ? half : roof.ridge === "across" ? 0 : (d1 - d0) / 2,
       [um, dm] = [(u0 + u1) / 2, (d0 + d1) / 2];
-    if (roof.dormers && run)
-      lucarned(
+    if (run)
+      risen(
         s,
         { ...g, ax: g.ax + g.dy * d1, ay: g.ay - g.dx * d1 },
+        [u0, u1],
         {
           from: u0 + (hip ? half : SIDE),
           to: u1 - (hip ? half : SIDE),
@@ -678,8 +692,8 @@ export const house = (ask: Ask): Sink => {
           pitch: roof.tall / run,
           far: run,
         },
-        roof.dormers,
-        dormers,
+        roof,
+        tones,
         (seed * 3.1) % 1,
         ask.far,
       );

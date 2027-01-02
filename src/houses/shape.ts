@@ -105,12 +105,24 @@ export const face = z.strictObject({
     })
     .optional(),
 });
+const gableForm = {
+  line: z.array(z.tuple([share, share])).min(2),
+  rise: z.number().positive(),
+  panes: z.strictObject({
+    n: z.int().min(0),
+    half: z.number().positive(),
+    each: z.number().min(0),
+    foot: share,
+    tall: share,
+  }),
+};
 const roof = z.strictObject({
   form: z.enum(["flat", "mansard", "gable", "hip"]).default("flat"),
   ridge: z.enum(["across", "along"]).default("along"),
   tone: tone.default("#4a4744"),
   tall: z.number().min(0).default(0),
   chimney: z.boolean().optional(),
+  gables: z.strictObject({ ...gableForm, at: z.array(share).min(1).max(3), wide: share }).optional(),
   dormers: z
     .strictObject({
       shape: z.enum(["round", "arch", "gable", "flat"]),
@@ -149,12 +161,15 @@ const kind = z.strictObject({
   roofs: tones,
   porches: tones.optional(),
   face,
-  roof,
+  roof: roof.extend({
+    gables: z.strictObject({ shape: z.string(), at: z.array(share).min(1).max(3), wide: share }).optional(),
+  }),
 });
 export const kindTable = z.strictObject({
   why: z.string(),
   else: z.string(),
   places: z.array(z.strictObject({ name: z.string(), at: range, reach: z.number(), mix: z.string() })),
+  gables: z.record(z.string(), z.strictObject(gableForm)),
   kinds: z.array(kind).min(1),
 });
 export type Kind = z.infer<typeof kind>;

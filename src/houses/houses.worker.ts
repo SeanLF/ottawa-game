@@ -4,7 +4,6 @@ import { elderly, learn, teachersOf, parted } from "./learn.ts";
 import { offices, roomsOf, type Shop, type Site } from "./lot.ts";
 import type { Board } from "../buildings/signboard.ts";
 import { stacks } from "../old/stack.ts";
-import { stood } from "../old/stood.ts";
 import { codeOf } from "../old/trades.ts";
 import { buffers, type Built, type Pack, packs } from "./pack.ts";
 import type { Kinds, Row } from "./shape.ts";
@@ -16,7 +15,7 @@ import { type Firm, type Sink, worked } from "./sink.ts";
 export type Told =
   | { rows: readonly Row[]; kinds: Kinds | null }
   | ({ key: string; turn: number } & (
-      | { sites: Site[]; shops: Shop[]; aged: boolean }
+      | { sites: Site[]; shops: Shop[]; aged: boolean; stood: readonly number[] }
       | { form: Form }
       | { gone: true }
     ));
@@ -128,7 +127,9 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
             row: worn(
               site.row ??
                 byOwn.get(site.own) ??
-                (stood(site.own) ? learn(site, old, all[k]) : learn(site, teachers, all[k], told.aged ? null : kinds)),
+                (told.stood.includes(site.own)
+                  ? learn(site, old, all[k])
+                  : learn(site, teachers, all[k], told.aged ? null : kinds)),
             ),
             learned: !site.row && !byOwn.has(site.own),
             rooms: all[k],

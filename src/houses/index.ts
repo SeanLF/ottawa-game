@@ -14,6 +14,7 @@ import { away, type Box, covered } from "./outline";
 import type { Packed } from "./pack";
 import kinds from "./kinds.json" with { type: "json" };
 import { told } from "./known.ts";
+import { stood } from "../old/stood.ts";
 import { kindTable, rows, SURE } from "./shape";
 import { siteFrom } from "./site.ts";
 import type { Firm } from "./sink.ts";
@@ -164,7 +165,14 @@ export const houses = (
     };
     drop(was?.next ?? null);
     up.set(key, s);
-    tell({ key, turn: s.turn, sites: s.sites, shops: block.signs, aged: "homes" in block });
+    tell({
+      key,
+      turn: s.turn,
+      sites: s.sites,
+      shops: block.signs,
+      aged: "homes" in block,
+      stood: s.sites.map((q) => q.own).filter(stood),
+    });
   };
   const late = ({ lacks }: Stood): boolean => {
     for (const [i, j] of lacks.values()) if (blockAt(i, j)) return true;

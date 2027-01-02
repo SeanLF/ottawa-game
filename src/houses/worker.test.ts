@@ -7,6 +7,7 @@ import { told } from "./known.ts";
 import expected from "./prints.json" with { type: "json" };
 import type { Shop, Site } from "./lot.ts";
 import type { Ring, Spot } from "./outline.ts";
+import { stood } from "../old/stood.ts";
 import { kindTable, rows, SURE } from "./shape.ts";
 import { buffers } from "./pack.ts";
 
@@ -113,11 +114,11 @@ const print = ({ form, packs, boards, tops }: Made): string => {
 test("houses without a winged pitched roof are made without the roof library", async (t) => {
   const started = t.mock.method(WebAssembly, "instantiate"),
     box = learned.filter((_, k) => k % 3 === 0).map((s) => ({ ...s, row: flat }));
-  await tell({ key: "flat", turn: 1, sites: box, shops, aged: false });
+  await tell({ key: "flat", turn: 1, sites: box, shops, aged: false, stood: [] });
   await tell({ key: "flat", turn: 1, form: "deep" });
   assert.ok(made.at(-1)?.packs.length);
   assert.equal(started.mock.callCount(), 0);
-  await tell({ key: "winged", turn: 1, sites: [winged], shops, aged: false });
+  await tell({ key: "winged", turn: 1, sites: [winged], shops, aged: false, stood: [] });
   await tell({ key: "winged", turn: 1, form: "deep" });
   assert.ok(made.at(-1)?.packs.length);
   assert.equal(started.mock.callCount(), 1);
@@ -133,7 +134,7 @@ test("the worker makes the same bytes for the same houses", async (t) => {
   ] as const) {
     await tell({ rows: structuredClone(list), kinds });
     for (const form of ["deep", "plain", "bare"] as const) {
-      await tell({ key: name, turn: 1, sites, shops, aged });
+      await tell({ key: name, turn: 1, sites, shops, aged, stood: sites.map((s) => s.own).filter(stood) });
       await tell({ key: name, turn: 1, form });
       const last = made.at(-1);
       assert.ok(last?.packs.length, name);

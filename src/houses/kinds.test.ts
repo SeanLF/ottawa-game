@@ -49,7 +49,7 @@ test("a home gets a kind that fits its height, its front and its quarter, and th
 });
 test("a painted kind takes its tones from its own lists", () => {
   const k = kinds.kinds.find((q) => q.porches) as Kind,
-    { face, roof } = painted(k, 4.2);
+    { face, roof } = painted(k, 4.2, kinds.gables);
   assert.ok(k.walls.includes(face.wall.tone) && k.roofs.includes(roof.tone) && k.porches?.includes(face.porch!.tone));
 });
 test("no roof of a home is so green that the shader lays copper on it", () => {

@@ -263,7 +263,7 @@ export const learn = (
       kinds && want === "home" && !beside
         ? kindFor(kinds, { at: site.at, top, wide: long(sides[main]), corners: sides.length, seed })
         : null,
-    drawn = kind && painted(kind, seed),
+    drawn = kind && kinds && painted(kind, seed, kinds.gables),
     like = known[Math.floor(chance(seed) ** 1.6 * known.length)],
     paint =
       drawn?.face ??

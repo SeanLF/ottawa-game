@@ -20,6 +20,7 @@ import {
 } from "./outside.ts";
 import { house } from "../houses/house.ts";
 import rules from "../houses/kinds.json" with { type: "json" };
+import { painted } from "../houses/kinds.ts";
 import { porchSolid } from "../houses/porch.ts";
 import { type Kind, kindTable } from "../houses/shape.ts";
 import type { Firm } from "../houses/sink.ts";
@@ -107,7 +108,7 @@ const PORCHES = houseKinds.kinds.filter((k) => k.face.porch?.posts),
           own: 1,
           sure: 1,
           faces: [k.face],
-          roof: k.roof,
+          roof: painted(k, 3, houseKinds.gables).roof,
           pictures: [{ on: 0, file: "", credit: "", line: [0, 0, 11, 2] }],
         },
         ring: { base: 70, from: 0, top: 10.5, sides: at.map((a, n) => ({ a, b: at[(n + 1) % 4], foot: 0 })) },
