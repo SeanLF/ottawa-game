@@ -1,6 +1,6 @@
 import { CELL } from "../../base/core/core.ts";
 import type { Marked } from "../../base/core/marked.ts";
-import type { Folk } from "../people/folk.ts";
+import type { Folk } from "../people/crowd.ts";
 import type { Walkers } from "../people/port.ts";
 import type { City } from "./index.ts";
 import { isBin, openCountry, ridingAs } from "./rules.ts";

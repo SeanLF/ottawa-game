@@ -8,7 +8,7 @@ import { moves } from "../../base/drawing/blocks/moves.ts";
 import { now } from "../../base/drawing/blocks/now.ts";
 import { acted, bonesIn } from "../../base/drawing/blocks/pose.ts";
 import { Surface } from "../../base/drawing/blocks/surface.ts";
-import { sendRows } from "../../base/drawing/rows.ts";
+import { sendRows } from "../../base/drawing/buffer-updates.ts";
 
 export type DogAct = "walk" | "run" | "stand" | "sniff" | "bite" | "jolt" | "fall";
 export interface Move {

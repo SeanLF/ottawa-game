@@ -5,8 +5,8 @@ import { useOf } from "../../place/street/daily-schedule/doors.ts";
 import { taps } from "../../place/street/sitting/places.ts";
 import feats from "../achievements/feats.json" with { type: "json" };
 import heckles from "../achievements/heckles.json" with { type: "json" };
-import { GRAVE } from "../police/grave.ts";
 import { gives } from "../police/law.ts";
+import { GRAVE } from "../police/war-memorial.ts";
 import {
   aims,
   before,

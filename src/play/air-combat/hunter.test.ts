@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GRAVE } from "../police/grave.ts";
+import { GRAVE } from "../police/war-memorial.ts";
 import { clear, type Him, type Hunt, hit, hunter, hunts, NONE } from "./hunter.ts";
 
 const DT = 1 / 30,

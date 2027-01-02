@@ -4,11 +4,11 @@ import { happen } from "../../../base/core/happens.ts";
 import { see } from "../../../base/core/view.ts";
 import { world } from "../../../base/core/world.ts";
 import { offered } from "../../street/sitting/places.ts";
-import { asking } from "./asks.ts";
 import { gateOf, heightOf, placed, type Stage } from "./blueprint.ts";
-import { Mason } from "./mason.ts";
+import { barred, height, step as next, rests } from "./elevator-state.ts";
+import { Mason } from "./geometry-builder.ts";
+import { asking } from "./interact-prompt.ts";
 import type { Segment } from "./plan.ts";
-import { barred, height, step as next, rests } from "./ride.ts";
 import { faceOf, LEAF, leafUp, PROUD } from "./shaft.ts";
 
 const NEAR = 3.2,

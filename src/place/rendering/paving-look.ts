@@ -3,7 +3,7 @@ import type { Node } from "three/webgpu";
 import type { Pattern } from "../../base/contracts/paving.ts";
 import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
 import { spots, type World } from "../../base/drawing/blocks/weather.ts";
-import type { Name } from "./sets.ts";
+import type { Name } from "./texture-sets.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

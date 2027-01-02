@@ -8,7 +8,7 @@ import {
   Vector3,
   VectorKeyframeTrack,
 } from "three";
-import { io } from "../../../life/people/source.ts";
+import { io } from "../../../life/people/gltf-source.ts";
 import type { RecordedPose } from "./onto.ts";
 
 const FPS = 30,

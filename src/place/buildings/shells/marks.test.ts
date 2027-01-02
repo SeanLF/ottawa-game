@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { edgeOn, LEAST_EDGE, linesOf } from "../../../base/drawing/drawn.ts";
+import { edgeOn, LEAST_EDGE, linesOf } from "../../../base/drawing/screen-size-limits.ts";
 import { LEVELS, levelsOf, seenOn, startsOf, unseen, WITHOUT } from "./marks.ts";
 
 const PLAIN_EDGE = 1.119;

@@ -12,7 +12,7 @@ import type { Car } from "../../place/street/sitting/aboard.ts";
 import { banks, offered } from "../../place/street/sitting/places.ts";
 import { young } from "../../play/character/who.ts";
 import { TOO_SMALL } from "../../play/character/young.ts";
-import { balks } from "../../play/police/oath.ts";
+import { balks } from "../../play/police/officer-costume.ts";
 import { type Carrier, his, said, seatOn } from "./along.ts";
 import { addBeam } from "./beam.ts";
 import type { blinds } from "./blinds.ts";

@@ -1,4 +1,4 @@
-import { passes } from "../../player/room.ts";
+import { passes } from "../../player/wall-clearance.ts";
 
 const TURNS = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2, -2],
   STEP = 0.1;

@@ -1,4 +1,4 @@
-import type { LngLat, Pane } from "../pane.ts";
+import type { LngLat, Pane } from "../map-interface.ts";
 import { inView, lngLatOf, onView, pixels, type Spot, spotOf, type View } from "./place.ts";
 
 const LEAST = 11,

@@ -22,12 +22,12 @@ import { dreamAt } from "../../base/drawing/blocks/dream.ts";
 import { named } from "../../base/drawing/blocks/named.ts";
 import { lying, spots, type World } from "../../base/drawing/blocks/weather.ts";
 import { ROUNDED } from "../ground/paving/lay.ts";
+import { trodden } from "./city-materials.ts";
 import { cliff } from "./cliff.ts";
-import { floors } from "./floors.ts";
 import { Stuff } from "./light.ts";
-import { mended } from "./mended.ts";
-import { evenly, picture } from "./sets.ts";
-import { trodden } from "./skins.ts";
+import { mended } from "./road-repairs.ts";
+import { floors } from "./road-textures.ts";
+import { evenly, picture } from "./texture-sets.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

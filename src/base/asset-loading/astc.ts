@@ -1,4 +1,4 @@
-import { free } from "../drawing/onecopy.ts";
+import { free } from "../drawing/free-after-upload.ts";
 
 export interface Level {
   data: Uint8Array<ArrayBuffer>;

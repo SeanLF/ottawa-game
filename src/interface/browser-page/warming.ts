@@ -3,7 +3,7 @@ import { quietWork } from "../../base/idle-work/idle.ts";
 import limits from "../../base/idle-work/limits.json" with { type: "json" };
 import { constrained, spare, tablet } from "../../base/quality/settings.ts";
 import { tumbling } from "../../life/physics/city.ts";
-import type { growth } from "../../place/ground/city-blocks/growth.ts";
+import type { growth } from "../../place/ground/city-blocks/block-streaming.ts";
 import { fineTrees } from "../../place/nature/plants/plants.ts";
 import { type Job, nextJob } from "./wanted.ts";
 

@@ -3,7 +3,7 @@ import { dice, grain } from "../../../base/core/chance.ts";
 import { type Point, within } from "../../../base/design/polygon.ts";
 import { floorsOf } from "../../../place/ground/bridges/deckfloor.ts";
 import type { Deck } from "../../../place/ground/bridges/decks.ts";
-import { GRAVE } from "../../../play/police/grave.ts";
+import { GRAVE } from "../../../play/police/war-memorial.ts";
 import band from "../../parades/band.json" with { type: "json" };
 import { CELL, type Cell, cityAt } from "../city.ts";
 import events from "../events.json" with { type: "json" };

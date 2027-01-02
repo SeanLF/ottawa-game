@@ -3,7 +3,7 @@ import { me } from "../../base/core/core.ts";
 import { recorded } from "../../base/sound/recorded.ts";
 import { sounds } from "../../base/sound/sounds.ts";
 import { horns } from "../../place/street/street-life/horns.ts";
-import { type Signals, signals } from "../../place/street/street-life/signals.ts";
+import { type Signals, signals } from "../../place/street/street-life/vehicle-lights.ts";
 import { shards } from "./harm.ts";
 import { rings, tells } from "./ringing.ts";
 import { standing } from "./standing.ts";

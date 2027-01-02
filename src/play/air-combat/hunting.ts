@@ -6,8 +6,8 @@ import { world } from "../../base/core/world.ts";
 import { HELI, helis } from "../../life/aircraft/hull.ts";
 import { type Guest, jet } from "../../life/aircraft/jet.ts";
 import type { Body } from "../games/zombies/gun.ts";
-import { aside } from "../police/chase.ts";
 import { glow, type Over } from "../police/drones.ts";
+import { aside } from "../police/foot-pursuit.ts";
 import type { Site } from "../police/index.ts";
 import { type Him, type Hunt, hit, hunts, NONE } from "./hunter.ts";
 

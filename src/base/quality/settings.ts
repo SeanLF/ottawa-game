@@ -1,5 +1,5 @@
 import { ease } from "../core/ease.ts";
-import { watched } from "./fell.ts";
+import { watched } from "./crash-history.ts";
 import levels from "./levels.json" with { type: "json" };
 import { bounds, type Choice, first, sample } from "./rules.ts";
 

@@ -1,9 +1,9 @@
 import type * as THREE from "three/webgpu";
 import { me, still, uni } from "../../base/core/core.ts";
 import { see } from "../../base/core/view.ts";
-import { hides } from "../../base/quality/mapped.ts";
+import { hides } from "../../base/quality/full-screen-map.ts";
 import { phone } from "../../base/quality/settings.ts";
-import type { Buildings } from "../../place/buildings/interiors/buildings.ts";
+import type { Buildings } from "../../place/buildings/interiors/hall-streaming.ts";
 import type { begin } from "../../place/rendering/index.ts";
 import { cover } from "../loading-screen/index.ts";
 

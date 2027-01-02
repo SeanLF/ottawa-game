@@ -21,7 +21,7 @@ import {
 import type { Node } from "three/webgpu";
 import { banks, type Seat } from "../../place/street/sitting/places.ts";
 import { paintingOn } from "../../place/street/street-art/gables.ts";
-import { drawnOnce } from "../asset-loading/holding.ts";
+import { drawnOnce } from "../asset-loading/compressed-textures.ts";
 import { hashNode } from "../core/chance.ts";
 import { CELL, HALF, lots, me, uni } from "../core/core.ts";
 import { dreamAt } from "../drawing/blocks/dream.ts";

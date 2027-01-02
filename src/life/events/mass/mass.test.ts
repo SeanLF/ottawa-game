@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { z } from "zod";
-import { GRAVE } from "../../../play/police/grave.ts";
+import { GRAVE } from "../../../play/police/war-memorial.ts";
 import band from "../../parades/band.json" with { type: "json" };
 import shows from "../shows.json" with { type: "json" };
 import plan from "./areas.json" with { type: "json" };

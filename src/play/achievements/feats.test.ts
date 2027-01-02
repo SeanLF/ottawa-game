@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { restoredAs } from "../../base/core/state.ts";
-import { isDrawn } from "../../interface/hud/open.ts";
+import { isDrawn } from "../../interface/hud/icon-svg.ts";
 import events from "../../life/events/events.json" with { type: "json" };
 import shows from "../../life/events/shows.json" with { type: "json" };
 import { HALLS } from "../../place/buildings/interiors/halls.ts";

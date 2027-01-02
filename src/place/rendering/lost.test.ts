@@ -28,7 +28,7 @@ test("no shader text remains outside tests and the WebGL bake pages", () => {
     "src/place/nature/plants/bake.ts",
     "src/place/nature/plants/low-bake.ts",
     "src/place/nature/plants/shop/look.ts",
-    "src/life/people/look.ts",
+    "src/life/people/model-viewer.ts",
   ]);
   const found = sources
     .filter((file) => !bake.has(file))

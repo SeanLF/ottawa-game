@@ -3,7 +3,7 @@ import { test } from "node:test";
 import * as THREE from "three";
 import { AttributeType } from "three/src/renderers/common/Constants.js";
 import Info from "three/src/renderers/common/Info.js";
-import { oneCopy } from "../../base/drawing/onecopy.ts";
+import { oneCopy } from "../../base/drawing/free-after-upload.ts";
 import { type Counter, tellsUploads } from "./uploaded.ts";
 
 interface Sender {

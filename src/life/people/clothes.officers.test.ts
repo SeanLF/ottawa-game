@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { coatOf, rowOf, SERGE } from "./clothes.ts";
-import { MINE } from "./mine.ts";
+import { MINE } from "./player-model.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 test("no officer has the face of the player, nor of the two people the games leave alone", () => {

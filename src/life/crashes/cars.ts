@@ -1,4 +1,4 @@
-import { type Hull, meets } from "../../play/police/pilot.ts";
+import { type Hull, meets } from "../../play/police/car-steering.ts";
 import { leapt, under } from "../../play/police/ram.ts";
 import { type Change, type Clashing, clash } from "../physics/clash.ts";
 import { formOf } from "../physics/rides.ts";

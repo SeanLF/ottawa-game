@@ -1,5 +1,5 @@
 import { FLOOR, type FloorRow, floorLooks, NAME, toneOf, widthAt } from "../floorlook.ts";
-import { agedLook, colours, facesOf, hatched, type Look, looks, seenIn, shouted } from "../look.ts";
+import { agedLook, colours, facesOf, hatched, type Look, looks, seenIn, shouted } from "../map-style.ts";
 import { along, anchorsOn, around, type Letter, lettersOf, type Measure, room, type Shaped } from "./names.ts";
 import { onView, pixels, place, SIDE, type Spot, type View } from "./place.ts";
 import { groups, type Line, type Name, type Row, rows } from "./rows.ts";

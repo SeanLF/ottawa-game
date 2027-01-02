@@ -1,5 +1,5 @@
 import { Matrix4, Vector3 } from "three";
-import { io } from "../life/people/source.ts";
+import { io } from "../life/people/gltf-source.ts";
 import { cardsIn } from "../place/nature/plants/sparse.ts";
 
 type Corner = readonly [x: number, y: number, z: number];

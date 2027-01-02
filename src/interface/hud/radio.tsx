@@ -6,18 +6,18 @@ import { input } from "../../base/core/controls.ts";
 import { ease } from "../../base/core/ease.ts";
 import { say } from "../../base/core/words.ts";
 import { radio } from "../../base/sound/music.ts";
-import { Mark } from "./act.tsx";
+import { Mark } from "./action-prompt.tsx";
+import { rove, wayOf } from "./focus-navigation.ts";
 import { called, Frequency } from "./frequency.tsx";
 import { Keys, Sf } from "./glyphs.tsx";
-import { STAYS } from "./hud.ts";
 import { Dial, Music } from "./music.tsx";
-import { sceneOf } from "./parts.tsx";
-import { rove, wayOf } from "./rove.ts";
 import { useShown } from "./status.tsx";
-import { useThumbs } from "./thumbs.tsx";
+import { useThumbs } from "./stick-navigation.tsx";
 import { Button } from "./ui/button.tsx";
 import { Popover, PopoverContent } from "./ui/popover.tsx";
+import { sceneOf } from "./ui-registry.tsx";
 import { useView } from "./view.ts";
+import { STAYS } from "./visibility.ts";
 
 export const NAMES: Record<Station, string> = {
   fits: "Fits the city",

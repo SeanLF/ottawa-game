@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
-import { HOME as PACKED } from "../src/base/asset-loading/home.ts";
+import { HOME as PACKED } from "../src/base/asset-loading/packed-folders.ts";
 import songs from "../src/base/sound/music.json" with { type: "json" };
 import rows from "../src/place/buildings/houses/rows.json" with { type: "json" };
 import looks from "../src/place/buildings/landmarks/looks.json" with { type: "json" };

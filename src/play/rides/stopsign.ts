@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { drawnOnce } from "../../base/asset-loading/holding.ts";
-import { boards } from "../player/calls.ts";
+import { drawnOnce } from "../../base/asset-loading/compressed-textures.ts";
+import { boards } from "../player/horn-and-siren.ts";
 
 const SIZE = 256,
   RIM = 0.9,

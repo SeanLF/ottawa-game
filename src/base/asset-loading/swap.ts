@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { free } from "../drawing/onecopy.ts";
+import { free } from "../drawing/free-after-upload.ts";
 import { packedLevels } from "../drawing/pixels.ts";
 import type { Level } from "./astc.ts";
 

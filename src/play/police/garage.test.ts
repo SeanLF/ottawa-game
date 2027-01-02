@@ -8,7 +8,7 @@ import { isBoat } from "../../place/nature/water/helm.ts";
 import { workModel } from "../../place/street/street-life/works.ts";
 import { packed, unpacked } from "../saves/rules.ts";
 import { firstOf, gained, keptAt, lost, opened, slotOf } from "./garage.ts";
-import { rides } from "./taking.ts";
+import { rides } from "./vehicle-theft.ts";
 
 const mine = [...all.values()].filter((s) => s.found);
 test("every make with an engine or a horse before it and every plane has one slot, bikes and horses have none", () => {

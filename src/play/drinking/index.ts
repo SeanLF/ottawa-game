@@ -12,9 +12,9 @@ import { banks, offered, type Seat } from "../../place/street/sitting/places.ts"
 import { young } from "../character/who.ts";
 import { purse } from "../money/index.ts";
 import { money } from "../money/rules.ts";
-import type { Fade } from "../player/fade.ts";
 import type { Player } from "../player/player.ts";
-import { byGrave } from "../police/grave.ts";
+import type { Fade } from "../player/screen-fade.ts";
+import { byGrave } from "../police/war-memorial.ts";
 import { kit } from "../shops/kit.ts";
 import { before, drinks, filled, oldBar, pours, SOBER, stumbles, table } from "./rules.ts";
 import { engined, glass } from "./state.ts";

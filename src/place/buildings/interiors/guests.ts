@@ -1,10 +1,10 @@
 import { diceOpen } from "../../../base/core/chance.ts";
 import { offSegment } from "../../../base/core/solid.ts";
 import { type Seat, SITS } from "../../street/sitting/places.ts";
-import { atOnce } from "./bites.ts";
 import { away } from "./court.ts";
 import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Room, type Story } from "./plan.ts";
+import { atOnce } from "./run-generator.ts";
 
 export interface Guest {
   x: number;

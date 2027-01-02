@@ -5,7 +5,7 @@ import type { Node } from "three/webgpu";
 import { CITIES } from "../../base/city-styles/city.ts";
 import { LAYERS } from "../../base/city-styles/sets.ts";
 import { dreamAt } from "../../base/drawing/blocks/dream.ts";
-import { oldHere, shownHere } from "./years.ts";
+import { oldHere, shownHere } from "./era-blend.ts";
 
 const uniforms = (root: Node): Set<Node> => {
   const out = new Set<Node>();

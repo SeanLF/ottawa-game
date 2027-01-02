@@ -32,7 +32,7 @@ import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
 import { sineNode } from "../../base/core/chance.ts";
 import { now } from "../../base/drawing/blocks/now.ts";
 import type { Placed } from "../../base/drawing/blocks/surface.ts";
-import { place, placed } from "../../place/rendering/shapes.ts";
+import { place, placed } from "../../place/rendering/vertex-animation.ts";
 import type { Kind } from "./shapes.ts";
 
 type F = Node<"float">;

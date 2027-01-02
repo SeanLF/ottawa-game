@@ -6,16 +6,16 @@ import { inPool } from "../../place/sport/rinks/pools.ts";
 import { lure, nooks } from "../../place/street/daily-schedule/index.ts";
 import { line } from "../public-transport/port.ts";
 import { street } from "../traffic/port.ts";
-import { bulk } from "./bolt.ts";
-import type { Folk } from "./folk.ts";
+import type { Folk } from "./crowd.ts";
 import { chill, loads, riding, signed, still, uncovered, type Walkers, walkers } from "./port.ts";
+import { bulk } from "./runaway-horses.ts";
 
 const needs = { ground, street, line, still, loads, riding, signed, chill, uncovered };
 const NONE: never[] = [];
 
 export const peopling = (
-  folk: typeof import("./folk").folk,
-  life: Parameters<typeof import("./folk").folk>[0],
+  folk: typeof import("./crowd").folk,
+  life: Parameters<typeof import("./crowd").folk>[0],
 ): System<typeof needs, Folk, Walkers> => {
   let made: { readonly now: Folk | null } = { now: null };
   return {

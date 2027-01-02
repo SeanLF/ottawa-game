@@ -4,7 +4,7 @@ import type { Tile } from "../../../base/contracts/answers.ts";
 import { floats, stands, uni } from "../../../base/core/core.ts";
 import { way } from "../../../base/core/ways.ts";
 import { world } from "../../../base/core/world.ts";
-import { resting } from "../../../base/drawing/resting.ts";
+import { resting } from "../../../base/drawing/idle-worker-pool.ts";
 import { workerRest } from "../../../base/quality/settings.ts";
 import type { Block } from "../../ground/city-blocks/block.ts";
 import { drives, type Kerb, kerbs } from "../../ground/roads/roads.ts";

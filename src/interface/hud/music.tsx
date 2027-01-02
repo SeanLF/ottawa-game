@@ -10,11 +10,11 @@ import { MODES, shelf } from "../../base/sound/songs.ts";
 import { called, Frequency } from "./frequency.tsx";
 import { Cues, Sf } from "./glyphs.tsx";
 import type { Inside } from "./page.tsx";
-import { sceneOf } from "./parts.tsx";
 import { cityOf, NAMES } from "./radio.tsx";
 import { Button } from "./ui/button.tsx";
 import { Segments } from "./ui/segments.tsx";
 import { Slider } from "./ui/slider.tsx";
+import { sceneOf } from "./ui-registry.tsx";
 import { useView } from "./view.ts";
 
 const SHELF = ["fits", "today", "solarpunk", "cyberpunk", "old", "favourites"] as const;

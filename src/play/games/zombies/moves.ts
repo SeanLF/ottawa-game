@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { MathUtils, Quaternion, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../../../life/people/body.ts";
-import { MINE } from "../../../life/people/mine.ts";
+import { MINE } from "../../../life/people/player-model.ts";
 import { rig } from "../../../life/people/pose.ts";
 import { bare } from "./bare.ts";
 import { armed } from "./grip.ts";

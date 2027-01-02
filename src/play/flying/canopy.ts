@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../../base/core/core.ts";
 import { share } from "../../base/core/curve.ts";
-import type { Riding } from "../player/cycle.ts";
+import type { Riding } from "../player/bike-rider.ts";
 import { tinted } from "../rides/parts.ts";
 import { spread } from "./chute.ts";
 import { solid } from "./parts.ts";

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { moves } from "../../base/drawing/blocks/moves.ts";
-import { topOf } from "../../base/drawing/top.ts";
+import { topOf } from "../../base/drawing/geometry-height.ts";
 import { markLamps } from "../traffic/lamps.ts";
 import type { blinds } from "./blinds.ts";
 import { type Coachwork, coachMesh } from "./finish.ts";

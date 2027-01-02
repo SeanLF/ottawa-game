@@ -6,7 +6,7 @@ import { CLOTH, FLOOD, GLOW, PAINT, WOOD } from "./forms.ts";
 const text = (file: string): string => readFileSync(new URL(file, import.meta.url), "utf8");
 test("a flood lamp's code belongs to no other look, because the letters turned into walk signals", () => {
   const signs = text("../../rendering/signs.ts"),
-    things = text("../../rendering/thing.ts"),
+    things = text("../../rendering/prop-material.ts"),
     walks =
       signs
         .match(/WALKS = \[([\d, ]+)\]/)?.[1]

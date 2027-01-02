@@ -5,11 +5,11 @@ import { me } from "../../base/core/core.ts";
 import { past } from "../../base/core/past.ts";
 import { world as town } from "../../base/core/world.ts";
 import { HELD } from "../../place/street/street-life/parking.ts";
-import { company, type Seat } from "../people/bodies.ts";
-import { chosen } from "../people/chosen.ts";
+import { company, type Seat } from "../people/instanced-people.ts";
 import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "../people/motion.ts";
 import table from "../people/riders.json" with { type: "json" };
 import { standIn } from "../people/standin.ts";
+import { chosen } from "../people/weighted-pick.ts";
 import { stateOf } from "./wheel-parts.ts";
 import { drive, packed, type Vehicle, type Yard } from "./wheels.ts";
 

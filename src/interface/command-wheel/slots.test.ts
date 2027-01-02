@@ -9,7 +9,7 @@ import flyers from "../../play/flying/flyers.json" with { type: "json" };
 import games from "../../play/games/games.json" with { type: "json" };
 import { mayUse, roundHand } from "../../play/games/register.ts";
 import rides from "../../play/player/rides.json" with { type: "json" };
-import { isDrawn } from "../hud/open.ts";
+import { isDrawn } from "../hud/icon-svg.ts";
 import {
   aimed,
   all,

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
 import { years } from "../character/who.ts";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import { type Act as Clip, figure } from "../player/figure.ts";
 import type { Wheels } from "../player/move.ts";
 import { HIGH } from "./boot.ts";

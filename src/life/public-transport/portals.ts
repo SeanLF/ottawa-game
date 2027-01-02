@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { drawnOnce } from "../../base/asset-loading/holding.ts";
+import { drawnOnce } from "../../base/asset-loading/compressed-textures.ts";
 import { OAK, WHITE } from "../../place/nature/water/kinds.ts";
 import { built } from "../../place/nature/water/stone.ts";
 import { beam, DREAM, heap, TODAY } from "../../place/nature/water/sweep.ts";

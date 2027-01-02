@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import Info from "three/src/renderers/common/Info.js";
-import { coloured } from "../../place/buildings/interiors/seating.ts";
+import { coloured } from "../../place/buildings/interiors/chair-models.ts";
 import { levels } from "./astc.ts";
 
 interface Chip {

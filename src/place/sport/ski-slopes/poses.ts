@@ -1,5 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from "three";
-import frame from "../../../life/people/bikes.json" with { type: "json" };
+import frame from "../../../life/people/bake-bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "../../../life/people/pose.ts";
 
 export const FRAMES = 24,

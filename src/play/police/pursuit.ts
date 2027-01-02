@@ -2,8 +2,6 @@ import { z } from "zod";
 import { share } from "../../life/traffic/weight.ts";
 import { type Motion, parked } from "../player/move.ts";
 import { type Net, smoothed } from "../player/route.ts";
-import { across, type Bar, NEAR, pops, swings } from "./bar.ts";
-import { entries, onward, type Spot, wayTo } from "./lanes.ts";
 import {
   ahead,
   along,
@@ -19,8 +17,10 @@ import {
   type Size,
   spares,
   touches,
-} from "./pilot.ts";
+} from "./car-steering.ts";
+import { entries, onward, type Spot, wayTo } from "./lanes.ts";
 import raw from "./pursuit.json" with { type: "json" };
+import { across, type Bar, NEAR, pops, swings } from "./roadblock.ts";
 
 const some = z.number().positive(),
   any = z.number().min(0),

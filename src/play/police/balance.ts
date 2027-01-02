@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { flees } from "./chased.ts";
+import { flees } from "./getaway-simulation.ts";
 import { rules } from "./pursuit.ts";
 import { seeded } from "./seeded.ts";
 

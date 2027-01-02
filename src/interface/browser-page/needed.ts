@@ -2,11 +2,11 @@ import { cityOf } from "../../base/city-styles/city.ts";
 import { CELL, lean, me } from "../../base/core/core.ts";
 import { world } from "../../base/core/world.ts";
 import { lacksFronts } from "../../base/design/fronts.ts";
-import { heldSystems } from "../../base/quality/hold.ts";
+import { heldSystems } from "../../base/quality/deferred-systems.ts";
 import type { houses } from "../../place/buildings/houses/index.ts";
-import type { Buildings } from "../../place/buildings/interiors/buildings.ts";
+import type { Buildings } from "../../place/buildings/interiors/hall-streaming.ts";
 import type { Block } from "../../place/ground/city-blocks/block.ts";
-import { sourced } from "../../place/ground/city-blocks/sourced.ts";
+import { sourced } from "../../place/ground/city-blocks/data-coverage.ts";
 import { awaited, cellsWithin, NEAR, type Part } from "./curtain.ts";
 
 export const needing = ({

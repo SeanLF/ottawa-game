@@ -1,6 +1,6 @@
 import type { Kit } from "./fittings.ts";
 import type { Point } from "./plan.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 const GREY = (v: number): Tint => [v, v, v],
   ROWS = 3,

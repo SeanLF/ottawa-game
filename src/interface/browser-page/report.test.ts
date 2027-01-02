@@ -12,7 +12,7 @@ const LONG = 123456.78901234567,
   STUBS: Record<string, string> = {
     "../../base/core/core.ts":
       "export const lean = false, me = { x: -12345.6, y: -12345.6, lift: 123.4, dream: 0.123456789 };",
-    "../../play/player/feel.ts": `export const felt = ${JSON.stringify(felt)};`,
+    "../../play/player/haptics.ts": `export const felt = ${JSON.stringify(felt)};`,
   };
 
 test("a speed report with every step filled stays well under what the server takes", async (t) => {

@@ -3,7 +3,7 @@ import { me, sunWay, uni } from "../base/core/core.ts";
 import { happen, onHappen } from "../base/core/happens.ts";
 import { world } from "../base/core/world.ts";
 import { alarm } from "../life/traffic/alarm.ts";
-import type { buildings } from "../place/buildings/interiors/buildings.ts";
+import type { buildings } from "../place/buildings/interiors/hall-streaming.ts";
 import * as justice from "../place/buildings/interiors/justice.ts";
 
 interface Late {

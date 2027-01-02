@@ -6,9 +6,9 @@ import patterns from "../../../base/contracts/paving-patterns.json" with { type:
 import { CELL, me, opaque, stands, uni } from "../../../base/core/core.ts";
 import { world } from "../../../base/core/world.ts";
 import { named } from "../../../base/drawing/blocks/named.ts";
-import { meshesIn } from "../../../base/drawing/bundled.ts";
-import { oneCopy } from "../../../base/drawing/onecopy.ts";
-import { setFloor } from "../../rendering/floors.ts";
+import { meshesIn } from "../../../base/drawing/bundle-eligibility.ts";
+import { oneCopy } from "../../../base/drawing/free-after-upload.ts";
+import { setFloor } from "../../rendering/road-textures.ts";
 import { facet } from "../bridges/drape.ts";
 import type { Block } from "../city-blocks/block.ts";
 import { within } from "../stone-paving/zones.ts";

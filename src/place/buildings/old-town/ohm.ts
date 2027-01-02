@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { bent } from "../../../base/core/bent.ts";
-import { pool } from "../../../play/player/wet.ts";
+import { pool } from "../../../play/player/water-lookup.ts";
 import { levelled } from "./bank.ts";
 import wide from "./streets.json" with { type: "json" };
 import { aside, ordered } from "./yard.ts";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { passes } from "../../player/room.ts";
+import { passes } from "../../player/wall-clearance.ts";
 import { shoved } from "./shove.ts";
 
 const FAR = 0.6,

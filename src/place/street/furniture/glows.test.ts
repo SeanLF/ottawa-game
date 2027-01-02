@@ -5,7 +5,7 @@ import kinds from "../../../../builder/kinds.json" with { type: "json" };
 import type { Kind } from "../../../base/design/item-kind.ts";
 import fittings from "../../buildings/interiors/fittings.json" with { type: "json" };
 import { fit, type Kit, type Stuff } from "../../buildings/interiors/fittings.ts";
-import { Mason } from "../../buildings/interiors/mason.ts";
+import { Mason } from "../../buildings/interiors/geometry-builder.ts";
 import { stringBulbs } from "../props/events.ts";
 import { glowsOf } from "./glows.ts";
 import { kindLight, lampOf, litAt } from "./lamps.ts";

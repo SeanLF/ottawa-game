@@ -1,5 +1,5 @@
 import { me } from "../../base/core/core.ts";
-import type { buildings } from "../../place/buildings/interiors/buildings.ts";
+import type { buildings } from "../../place/buildings/interiors/hall-streaming.ts";
 import * as justice from "../../place/buildings/interiors/justice.ts";
 import type { Stand } from "../../place/buildings/interiors/rooms.ts";
 import type { Placement } from "../../play/player/arrival.ts";

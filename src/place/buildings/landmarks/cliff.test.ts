@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { laidAt, layGrid } from "../../ground/city-blocks/laid.ts";
+import { laidAt, layGrid } from "../../ground/city-blocks/paving-areas.ts";
 import { ARCHES, along, CLIFF_DECKS, CLIFF_EDGES, cliff, PARK, YARD } from "./cliff.ts";
 import { sheet } from "./sheet.ts";
 

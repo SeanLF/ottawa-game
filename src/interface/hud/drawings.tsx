@@ -5,7 +5,7 @@ import { cap } from "../../base/controls/caps.ts";
 import { isPadKey, keyOn } from "../../base/controls/family.ts";
 import { keyName } from "../../base/controls/resolve.ts";
 import { input } from "../../base/core/controls.ts";
-import { PadPicture } from "./pad.tsx";
+import { PadPicture } from "./gamepad-picture.tsx";
 import { useView } from "./view.ts";
 
 type Moves = Way["moves"];

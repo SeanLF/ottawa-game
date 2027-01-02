@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CUTS } from "../../life/people/clothes.ts";
-import type { Person } from "../../life/people/folk.ts";
+import type { Person } from "../../life/people/crowd.ts";
 import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
-import { sees } from "./chase.ts";
-import { town } from "./chased.ts";
+import { sees } from "./foot-pursuit.ts";
+import { town } from "./getaway-simulation.ts";
 import { table } from "./posts.ts";
 import { begun, type City, type Him, pursued, rules } from "./pursuit.ts";
 import { armoured, carries } from "./squad.ts";

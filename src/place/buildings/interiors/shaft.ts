@@ -1,8 +1,8 @@
 import { type Blueprint, heightOf } from "./blueprint.ts";
 import type { Kit } from "./fittings.ts";
-import type { Mason } from "./mason.ts";
+import type { Mason } from "./geometry-builder.ts";
 import type { Point, Segment } from "./plan.ts";
-import type { Tint } from "./shell.ts";
+import type { Tint } from "./triangle-buffer.ts";
 
 const GREY = (v: number): Tint => [v, v, v],
   CASE = 0.14,

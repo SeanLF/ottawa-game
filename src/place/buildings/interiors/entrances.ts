@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { me, uni } from "../../../base/core/core.ts";
-import { twin } from "../../../base/drawing/twin.ts";
+import { twin } from "../../../base/drawing/material-clone.ts";
 import { dreamed } from "../../../base/drawing/wave.ts";
 import { recorded } from "../../../base/sound/recorded.ts";
 import { sounds } from "../../../base/sound/sounds.ts";
 import { letters, type Sign } from "./build.ts";
 import sizes from "./doors.json" with { type: "json" };
-import { type Lane, type Lanes, outOf, spotOf } from "./lanes.ts";
+import { type Lane, type Lanes, outOf, spotOf } from "./doorway-lanes.ts";
 import type { Plan, Point, Segment } from "./plan.ts";
-import { Shell, type Tint } from "./shell.ts";
+import { Shell, type Tint } from "./triangle-buffer.ts";
 
 interface Style {
   frame: Tint;

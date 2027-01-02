@@ -1,7 +1,7 @@
 import { input } from "../../base/core/controls.ts";
 import { drain, still } from "../../base/core/core.ts";
 import type { houses } from "../../place/buildings/houses/index.ts";
-import type { Buildings } from "../../place/buildings/interiors/buildings.ts";
+import type { Buildings } from "../../place/buildings/interiors/hall-streaming.ts";
 import type { Block } from "../../place/ground/city-blocks/block.ts";
 import { AT_ONCE } from "../../place/ground/city-blocks/scenery.ts";
 import type { gate } from "../../place/ground/city-blocks/stream.ts";

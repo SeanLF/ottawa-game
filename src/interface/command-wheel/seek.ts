@@ -4,7 +4,7 @@ import { world } from "../../base/core/world.ts";
 import { buses, day } from "../../place/street/daily-schedule/index.ts";
 import { collectionHour } from "../../place/street/street-life/works.ts";
 import { firstOf, type Own } from "../../play/police/garage.ts";
-import { shelf } from "../../play/police/shelf.ts";
+import { shelf } from "../../play/police/garage-storage.ts";
 import { placeOf } from "./place.ts";
 import { roamsNow, versionOf } from "./roams.ts";
 import type { Slot } from "./slots.ts";

@@ -4,8 +4,8 @@ import type { Island } from "./islands.ts";
 import type { Ceiling } from "./lamps.ts";
 import { on, type Plate, type Point, type Segment, type Story } from "./plan.ts";
 import type { Leaf, Sort } from "./plants.ts";
-import type { Shell, Spot, Tint } from "./shell.ts";
 import type { Hall } from "./style.ts";
+import type { Shell, Spot, Tint } from "./triangle-buffer.ts";
 
 type Shells = Record<"wood" | "wall" | "sky" | "lamp" | "water", Shell>;
 const BASE = 0.7,

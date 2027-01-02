@@ -82,7 +82,7 @@ test("every Rideau Centre exhibit resolves to a maker or a known model file", as
       import("../../place/nature/plants/shop/pieces.ts"),
       import("../../place/nature/plants/shop/garden.ts"),
       import("../../place/nature/plants/shop/court.ts"),
-      import("../../place/buildings/interiors/made.ts"),
+      import("../../place/buildings/interiors/procedural-pieces.ts"),
     ]),
     shop = new Set([...Object.keys(pieces), ...Object.keys(garden.pieces), ...Object.keys(court.pieces), "armchair"]),
     names = new Set(made.names),

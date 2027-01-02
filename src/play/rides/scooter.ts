@@ -4,7 +4,7 @@ import { json } from "../../base/core/fetch.ts";
 import { moves } from "../../base/drawing/blocks/moves.ts";
 import { rodBetween } from "../../base/drawing/shape.ts";
 import { years } from "../character/who.ts";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import { type Act, figure } from "../player/figure.ts";
 import type { Wheels } from "../player/move.ts";
 import { tipped } from "../tricks/rules.ts";

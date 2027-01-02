@@ -1,5 +1,5 @@
 import { lots, me } from "../../../base/core/core.ts";
-import type { Company } from "../../../life/people/bodies.ts";
+import type { Company } from "../../../life/people/instanced-people.ts";
 import { aside } from "../../nature/water/stride.ts";
 import { near, type Piste } from "./lines.ts";
 import { longOf, onward, placeOn, type Run } from "./ride.ts";

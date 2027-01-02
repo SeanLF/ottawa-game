@@ -1,14 +1,15 @@
 import { me, uni } from "../../base/core/core.ts";
 import { happen } from "../../base/core/happens.ts";
 import { past } from "../../base/core/past.ts";
-import { lights } from "../../interface/hud/lights.ts";
-import type { Folk, Order, Person } from "../../life/people/folk.ts";
+import { lights } from "../../interface/hud/beacon-state.ts";
+import type { Folk, Order, Person } from "../../life/people/crowd.ts";
 import { REINED } from "../../life/people/gait.ts";
 import { headingTo } from "../../life/people/steer.ts";
 import table from "../../life/people/wardrobe.json" with { type: "json" };
 import type { Part } from "../games/zombies/gun.ts";
 import { covered } from "../player/cover.ts";
 import { crouched } from "../player/crouch.ts";
+import { centre, type Middle, type Place, places, roundTo, settled } from "./arrest-circle.ts";
 import {
   apart,
   aside,
@@ -27,19 +28,18 @@ import {
   type Spot,
   sees,
   waitsRound,
-} from "./chase.ts";
-import { byGrave } from "./grave.ts";
+} from "./foot-pursuit.ts";
 import { health, odds, where } from "./health.ts";
 import type { Site } from "./index.ts";
 import { tackle } from "./law.ts";
-import { atPeace } from "./peace.ts";
-import { centre, type Middle, type Place, places, roundTo, settled } from "./round.ts";
+import { atPeace } from "./protected-places.ts";
 import { shields } from "./shields.ts";
 import { AIMS, sidearms } from "./sidearms.ts";
 import { mayShoot, type Post, place, siege } from "./siege.ts";
+import type { whistle } from "./sounds.ts";
 import { armoured, shielded, tactical } from "./squad.ts";
 import { type Dive, grabs, jumps, lying, meets, type Riding, rein, rider, SADDLE, tasks } from "./tackle.ts";
-import type { whistle } from "./whistle.ts";
+import { byGrave } from "./war-memorial.ts";
 
 interface Beat {
   asked?: number;

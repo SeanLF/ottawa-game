@@ -2,7 +2,7 @@ import type { Blueprint } from "./blueprint.ts";
 import type { Kit } from "./fittings.ts";
 import { type Plane, planeOf, pointed } from "./gothic.ts";
 import type { Point, Segment } from "./plan.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 export type Yard = NonNullable<Blueprint["yard"]>;
 type Side = Yard["windows"][number]["side"];

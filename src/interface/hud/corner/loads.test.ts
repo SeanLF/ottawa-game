@@ -28,10 +28,11 @@ test("the corner map of a phone loads nothing of MapLibre, and the large map doe
     const all = [...loads(join(chrome, file))];
     assert.ok(all.length > 20, `${file} ${all.length}`);
     assert.deepEqual(
-      all.filter((f) => /maplibre|chrome\/chart\.ts/.test(f)),
+      all.filter((f) => /maplibre|hud\/map-view\.ts/.test(f)),
       [],
       file,
     );
   }
-  assert.ok(loads(join(chrome, "chart.ts")).has("maplibre-gl"));
+  assert.ok([...loads(join(chrome, "map-view.ts"))].some((f) => f.endsWith("hud/map-view.ts")));
+  assert.ok(loads(join(chrome, "map-view.ts")).has("maplibre-gl"));
 });

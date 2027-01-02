@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { lighter } from "../../../base/asset-loading/holding.ts";
-import { oneDrawing } from "../../../base/drawing/onecopy.ts";
-import { penFor } from "../../../base/quality/sheet.ts";
+import { lighter } from "../../../base/asset-loading/compressed-textures.ts";
+import { oneDrawing } from "../../../base/drawing/free-after-upload.ts";
+import { penFor } from "../../../base/quality/picture-canvas.ts";
 import { type Blueprint, heightOf } from "./blueprint.ts";
 import type { Point } from "./plan.ts";
+import { PLATE, type Plate, platesOf } from "./plaques.ts";
 import { faceOf, PROUD } from "./shaft.ts";
-import { PLATE, type Plate, platesOf } from "./sights.ts";
 import { nameOf } from "./stalls.ts";
 
 const PIXELS = 1024,

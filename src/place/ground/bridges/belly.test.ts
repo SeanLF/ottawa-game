@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reach } from "../../../play/player/reach.ts";
+import { reach } from "../../../play/player/camera-collision.ts";
 import { belly } from "./belly.ts";
 
 test("the lowest deck above him counts, the one he stands on does not", () => {

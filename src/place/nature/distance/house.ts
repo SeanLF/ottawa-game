@@ -22,7 +22,7 @@ import { sineNode } from "../../../base/core/chance.ts";
 import { now } from "../../../base/drawing/blocks/now.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import { roofCover } from "../../../base/drawing/blocks/weather.ts";
-import { evenly } from "../../rendering/sets.ts";
+import { evenly } from "../../rendering/texture-sets.ts";
 import type { Files } from "./files.ts";
 import { goneOf, heightOf, holeOf, ownerAt, season } from "./land.ts";
 import { brickTones, paleTones, type Shade } from "./tones.ts";

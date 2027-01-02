@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { MathUtils } from "three";
 import { grain } from "../../../base/core/chance.ts";
 import table from "./bones.json" with { type: "json" };
+import type { Mason } from "./geometry-builder.ts";
 import type { Tools } from "./joinery.ts";
-import type { Mason } from "./mason.ts";
 import type { Point } from "./plan.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 type Joint = readonly number[];
 type V3 = [number, number, number];

@@ -12,10 +12,10 @@ import {
   sidesOf,
 } from "./blueprint.ts";
 import type { Kit } from "./fittings.ts";
-import type { Mason } from "./mason.ts";
+import type { Mason } from "./geometry-builder.ts";
 import type { Point, Segment } from "./plan.ts";
 import { RAILS } from "./railings.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 type Shape = Omit<Blueprint, "looks">;
 type Rail = "pane" | "iron";

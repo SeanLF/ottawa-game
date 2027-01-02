@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { columns, rowOfLook } from "../../rendering/part.ts";
+import { columns, rowOfLook } from "../../rendering/facade-table.ts";
 import { buttresses, greatWindow, portico, standing, stands, tower } from "./old.ts";
 import { sheet } from "./sheet.ts";
 import styles from "./styles.json" with { type: "json" };

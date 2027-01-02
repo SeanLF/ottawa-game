@@ -5,8 +5,8 @@ import { type State, world } from "../../base/core/world.ts";
 import { emotes } from "../emotes/index.ts";
 import { sky } from "../flying/sky.ts";
 import { fits } from "../rides/needs.ts";
+import { leaving } from "./dismount-request.ts";
 import { owned, rows } from "./move.ts";
-import { leaving } from "./out.ts";
 import type { Player } from "./player.ts";
 
 const FADE = "opacity 0.25s",

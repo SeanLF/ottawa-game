@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pages, seek } from "../../interface/hud/entries.ts";
+import { pages, seek } from "../../interface/hud/menu-search.ts";
 import { partOf, sections } from "./sections.ts";
 
 const found = (text: string): (string | undefined)[] => seek([...pages, ...sections], text).map((e) => e.id);

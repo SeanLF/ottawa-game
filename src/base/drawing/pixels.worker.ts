@@ -1,5 +1,5 @@
 import { layered } from "../asset-loading/astc.ts";
-import { free } from "./onecopy.ts";
+import { free } from "./free-after-upload.ts";
 import type { Asked } from "./pixels.ts";
 
 const pen = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });

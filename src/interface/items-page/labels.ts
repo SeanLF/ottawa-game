@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { oneDrawing } from "../../base/drawing/onecopy.ts";
+import { oneDrawing } from "../../base/drawing/free-after-upload.ts";
 import data from "./items.json" with { type: "json" };
 import type { ItemRow, Place } from "./layout.ts";
 

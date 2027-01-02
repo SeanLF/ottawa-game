@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { lots, me } from "../../../base/core/core.ts";
 import { uSeason } from "../../../base/core/values.ts";
 import { layers, world as settings } from "../../../base/core/world.ts";
-import { company } from "../../../life/people/bodies.ts";
+import { company } from "../../../life/people/instanced-people.ts";
 import { lay } from "../../ground/bridges/decks.ts";
 import { type Act, strideOf } from "../../nature/water/stride.ts";
 import type { Laid } from "../../street/furniture/index.ts";

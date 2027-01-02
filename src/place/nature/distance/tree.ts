@@ -30,7 +30,7 @@ import { uni } from "../../../base/core/core.ts";
 import { dreamAt } from "../../../base/drawing/blocks/dream.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import { plantSnow, treeCover } from "../../../base/drawing/blocks/weather.ts";
-import { areas } from "../../ground/city-blocks/sourced.ts";
+import { areas } from "../../ground/city-blocks/data-coverage.ts";
 import type { Files } from "./files.ts";
 import { goneOf, heightOf, holeOf, ownerAt, season } from "./land.ts";
 import { uNearer, uSprout } from "./look.ts";

@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { json } from "../../base/core/fetch.ts";
 import { MOVING } from "../../base/drawing/blocks/moves.ts";
-import { MINE } from "../../life/people/mine.ts";
-import type { Drawer } from "../player/cycle.ts";
+import { MINE } from "../../life/people/player-model.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import { type Act, figure } from "../player/figure.ts";
 import { EYE, headless } from "../player/headless.ts";
 import { cape } from "./cape.ts";

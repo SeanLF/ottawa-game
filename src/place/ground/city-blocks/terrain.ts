@@ -3,7 +3,7 @@ import { past } from "../../../base/core/past.ts";
 import type { Post, Topped } from "../../../base/core/room.ts";
 import { tall } from "../../../base/core/solids.ts";
 import { roofHeight } from "../../../base/design/roofs.ts";
-import { flight } from "../../../base/drawing/reach.ts";
+import { flight } from "../../../base/drawing/view-distance.ts";
 import { overAt, passes } from "../../buildings/passages/index.ts";
 import { below } from "../../buildings/passages/open.ts";
 import { rootOf } from "../../nature/plants/stems.ts";
@@ -12,7 +12,7 @@ import { liftOf } from "../paving/height.ts";
 import { stairAt } from "../stairs/index.ts";
 import { lowAt, rampAt } from "../underground/index.ts";
 import type { Block } from "./block.ts";
-import { sourced } from "./sourced.ts";
+import { sourced } from "./data-coverage.ts";
 
 export type Terrain = ReturnType<typeof terrain>;
 export interface Put {

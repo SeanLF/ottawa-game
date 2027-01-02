@@ -4,7 +4,7 @@ import { MeshStandardMaterial } from "three";
 import looks from "../../base/contracts/material-looks.json" with { type: "json" };
 import { family, optionsOf } from "../../base/contracts/material-looks.ts";
 import { declaredLook, keyed, named } from "../../base/drawing/blocks/named.ts";
-import { type Kind, kindOf } from "./kinds.ts";
+import { type Kind, kindOf } from "./material-classes.ts";
 
 const rows = {
   blade: ["low-turf", "low-core"],

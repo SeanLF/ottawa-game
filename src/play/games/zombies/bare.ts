@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { Box3, Matrix4, Vector3 } from "three";
 import { writer } from "../../../../tools/models/glb.ts";
 import { bodyOf, keptOf, PEOPLE } from "../../../life/people/body.ts";
-import { io } from "../../../life/people/source.ts";
+import { io } from "../../../life/people/gltf-source.ts";
 import { armed } from "./grip.ts";
 
 interface SkinPart {

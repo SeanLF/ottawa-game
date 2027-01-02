@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { cards } from "../../../base/asset-loading/cards.ts";
-import { LIST } from "../../../base/asset-loading/list.ts";
+import { LIST } from "../../../base/asset-loading/texture-list.ts";
 import { foliage } from "./cards.ts";
 import { forms, table } from "./stand.ts";
 

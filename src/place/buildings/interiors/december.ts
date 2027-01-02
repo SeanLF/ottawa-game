@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { grainMod } from "../../../base/core/chance.ts";
 import { offSegment } from "../../../base/core/solid.ts";
+import type { Put, Work } from "./incremental-loading.ts";
 import { BAND, type Ceiling } from "./lamps.ts";
 import { on, type Plan, type Point } from "./plan.ts";
-import type { Put, Work } from "./ready.ts";
 
 const TIERS = 11,
   POINTS = 22,

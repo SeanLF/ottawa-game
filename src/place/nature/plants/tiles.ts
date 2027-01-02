@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import { AGAIN, packed } from "../../../base/asset-loading/packed.ts";
+import { AGAIN, packed } from "../../../base/asset-loading/ktx2-loader.ts";
 import { TILES } from "./kinds.ts";
 
 export { TILES };

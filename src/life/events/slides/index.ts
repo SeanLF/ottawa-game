@@ -3,7 +3,7 @@ import { lots, me } from "../../../base/core/core.ts";
 import { lay } from "../../../place/ground/bridges/decks.ts";
 import { raise } from "../../../place/ground/bridges/raised.ts";
 import { icy } from "../../../play/player/glide.ts";
-import type { Company } from "../../people/bodies.ts";
+import type { Company } from "../../people/instanced-people.ts";
 import type { Person } from "../party.ts";
 import { type Ground, type Hill, hillAt, type Site, wallsOf } from "./hill.ts";
 import { SHEETS, sheet, snow, snowy, timber, wooden } from "./look.ts";

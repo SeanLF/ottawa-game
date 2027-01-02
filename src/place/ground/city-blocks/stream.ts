@@ -3,12 +3,12 @@ import { CELL, me, name, sentAt, upload } from "../../../base/core/core.ts";
 import { Marked } from "../../../base/core/marked.ts";
 import { appear, type Held } from "../../../base/drawing/batch.ts";
 import { shown } from "../../../base/drawing/blocks/moves.ts";
-import { settle } from "../../../base/drawing/bundled.ts";
+import { settle } from "../../../base/drawing/bundle-eligibility.ts";
 import { still } from "../../../base/quality/settings.ts";
 import type { Phase } from "../../../interface/browser-page/curtain.ts";
 import type { State } from "../../buildings/houses/state.ts";
-import { eager, edge, MOST, NEAR, order, PHOTO, paced, ring, slow, stalled, stuck } from "./arrival.ts";
-import { type Circle, shadesHim, sightOf } from "./sight.ts";
+import { eager, edge, MOST, NEAR, order, PHOTO, paced, ring, slow, stalled, stuck } from "./streaming-pace.ts";
+import { type Circle, shadesHim, sightOf } from "./visibility-culling.ts";
 
 const HIDDEN = 30,
   SLICE = 4,

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { uni } from "../../../base/core/core.ts";
 import { json } from "../../../base/core/fetch.ts";
-import { company } from "../../../life/people/bodies.ts";
+import { company } from "../../../life/people/instanced-people.ts";
 import { DECK, pole, ski } from "../../../play/rides/planks.ts";
 import { goers, type Habit } from "./goers.ts";
 import type { Piste } from "./lines.ts";

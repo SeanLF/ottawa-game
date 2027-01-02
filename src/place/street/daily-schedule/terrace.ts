@@ -1,7 +1,7 @@
 import type * as THREE from "three";
 import { me, uni } from "../../../base/core/core.ts";
 import { world } from "../../../base/core/world.ts";
-import { company } from "../../../life/people/bodies.ts";
+import { company } from "../../../life/people/instanced-people.ts";
 import { skies } from "../../nature/sky/skies.ts";
 import { seatKey, sitterGone } from "../sitting/gone.ts";
 import { banks } from "../sitting/places.ts";

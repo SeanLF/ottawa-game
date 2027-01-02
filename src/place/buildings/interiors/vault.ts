@@ -1,7 +1,7 @@
 import type { Box } from "./blueprint.ts";
-import type { Mason } from "./mason.ts";
+import type { Mason } from "./geometry-builder.ts";
 import type { Point } from "./plan.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 interface Bay {
   at: number;

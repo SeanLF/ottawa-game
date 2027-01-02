@@ -4,10 +4,10 @@ import { carve, fill } from "../base/contracts/cuts.ts";
 import { holder } from "../base/core/holder.ts";
 import { now } from "../base/drawing/blocks/now.ts";
 import { planOf } from "../place/buildings/interiors/blueprint.ts";
+import { opening } from "../place/buildings/interiors/door-side.ts";
+import { lanes } from "../place/buildings/interiors/doorway-lanes.ts";
 import { HALLS } from "../place/buildings/interiors/halls.ts";
-import { lanes } from "../place/buildings/interiors/lanes.ts";
-import { opening } from "../place/buildings/interiors/side.ts";
-import { dresser } from "../place/rendering/dress.ts";
+import { dresser } from "../place/rendering/material-assignment.ts";
 
 test("landmark wood, stone and glass leave the entrance open even when a plain material was cached first", async () => {
   const noise = holder(127, 127, 127, 255),

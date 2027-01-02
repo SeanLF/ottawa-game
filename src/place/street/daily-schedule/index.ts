@@ -4,7 +4,7 @@ import { ask, lean } from "../../../base/core/core.ts";
 import { past } from "../../../base/core/past.ts";
 import { uLit, uShut } from "../../../base/core/values.ts";
 import { world } from "../../../base/core/world.ts";
-import { drawsAt, eveningOf, kindAt, type When } from "../../../life/people/kinds.ts";
+import { drawsAt, eveningOf, kindAt, type When } from "../../../life/people/crowd-types.ts";
 import { type Nook, nooksOf, type Sort } from "../../../life/people/nooks.ts";
 import flows from "../../../life/traffic/flow.json" with { type: "json" };
 import type { Sign } from "../../buildings/shells/signs.ts";

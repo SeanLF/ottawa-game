@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import bank from "./bank.json" with { type: "json" };
-import { sourced } from "./sourced.ts";
+import { sourced } from "./data-coverage.ts";
 
 const SIDES = [
   { di: 0, dj: -1, at: (n: number, k: number) => n - 1 - k },

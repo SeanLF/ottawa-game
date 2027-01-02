@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { cards } from "../../../base/asset-loading/cards.ts";
-import { packs, readsPacked, sheetOf } from "../../../base/asset-loading/holding.ts";
-import { DIRECT } from "../../../base/asset-loading/home.ts";
+import { packs, readsPacked, sheetOf } from "../../../base/asset-loading/compressed-textures.ts";
+import { DIRECT } from "../../../base/asset-loading/packed-folders.ts";
 import { once } from "../../../base/core/once.ts";
 
 const loader = new THREE.TextureLoader(),
@@ -9,7 +9,7 @@ const loader = new THREE.TextureLoader(),
 const plain = async (name: string): Promise<THREE.Texture> =>
   Object.assign(await loader.loadAsync(`/trees/${name}.webp`), { ...look, flipY: false });
 const small = async (url: string): Promise<THREE.Texture> =>
-  (await import("../../../base/asset-loading/packed.ts")).unpack(url, look, false);
+  (await import("../../../base/asset-loading/ktx2-loader.ts")).unpack(url, look, false);
 const packedAt = (name: string): string | null => {
   if (cards.beside.includes(name) && readsPacked()) return `/trees/${name}.ktx2`;
   return cards.packed.includes(name) && packs() ? `/models/${DIRECT}/trees-${name}.ktx2` : null;

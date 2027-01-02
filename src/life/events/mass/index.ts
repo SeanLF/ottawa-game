@@ -19,7 +19,7 @@ import type { Node } from "three/webgpu";
 import { NodeMaterial } from "three/webgpu";
 import { me } from "../../../base/core/core.ts";
 import { now } from "../../../base/drawing/blocks/now.ts";
-import { sendRows } from "../../../base/drawing/rows.ts";
+import { sendRows } from "../../../base/drawing/buffer-updates.ts";
 import { spare, tablet } from "../../../base/quality/settings.ts";
 import { sheet as sheetOf } from "../../people/closet.ts";
 import plan from "./areas.json" with { type: "json" };

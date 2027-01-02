@@ -14,12 +14,12 @@ import {
   VK_FORMAT_UNDEFINED as UNDEFINED,
   KHR_DF_PRIMARIES_UNSPECIFIED as UNSPECIFIED,
 } from "three/examples/jsm/libs/ktx-parse.module.js";
+import seating from "../../place/buildings/interiors/chair-models.json" with { type: "json" };
 import models from "../../place/buildings/interiors/fittings-packed.json" with { type: "json" };
-import seating from "../../place/buildings/interiors/seating.json" with { type: "json" };
-import { able, sheetOf } from "./holding.ts";
-import { LIST } from "./list.ts";
+import { able, sheetOf } from "./compressed-textures.ts";
 import rules from "./plain.json" with { type: "json" };
 import sheets from "./sheets.json" with { type: "json" };
+import { LIST } from "./texture-list.ts";
 
 test("large mesh pictures ship packed, including those inside models", async () => {
   const io = new NodeIO(),

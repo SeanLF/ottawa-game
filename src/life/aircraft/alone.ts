@@ -2,7 +2,7 @@ import { MathUtils } from "three";
 import { z } from "zod";
 import { wrap } from "../../base/core/angle.ts";
 import { share } from "../../base/core/curve.ts";
-import { GRAVE } from "../../play/police/grave.ts";
+import { GRAVE } from "../../play/police/war-memorial.ts";
 import raw from "./open.json" with { type: "json" };
 
 export const open = z

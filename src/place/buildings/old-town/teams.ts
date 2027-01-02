@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { uni } from "../../../base/core/core.ts";
-import { company } from "../../../life/people/bodies.ts";
-import type { Loose } from "../../../life/people/bolt.ts";
 import { rowOf, type Wear, WORN } from "../../../life/people/clothes.ts";
+import { company } from "../../../life/people/instanced-people.ts";
+import type { Loose } from "../../../life/people/runaway-horses.ts";
 import { type Pace, pace, still } from "../../../play/rides/gaits.ts";
 import { type Drawn, hideAt, hitch, rules } from "./drawn.ts";
 

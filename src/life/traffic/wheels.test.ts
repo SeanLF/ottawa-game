@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { shellOf } from "../people/source.ts";
+import { shellOf } from "../people/gltf-source.ts";
 import { isWheelPiece, partsOf, resting, wheelGears, wheelParts } from "./wheel-parts.ts";
 import type { Vehicle } from "./wheels.ts";
 

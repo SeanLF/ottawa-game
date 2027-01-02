@@ -28,7 +28,7 @@ import { awaited } from "../../place/street/daily-schedule/wait.ts";
 import { paintOf } from "../../place/street/props/event-paint.ts";
 import type { Row } from "../../place/street/props/rows.ts";
 import { icy } from "../../play/player/glide.ts";
-import { company } from "../people/bodies.ts";
+import { company } from "../people/instanced-people.ts";
 import type { carvings } from "./ice/index.ts";
 import { lampAt, SLOW } from "./ice/lamps.ts";
 import { isCarved, plinthOf, SNOW } from "./ice/plinths.ts";

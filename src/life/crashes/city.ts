@@ -1,7 +1,7 @@
 import { me, uni } from "../../base/core/core.ts";
 import { type Car, dents, wronged } from "../damage/harm.ts";
 import { jolted } from "../damage/standing.ts";
-import type { Person } from "../people/folk.ts";
+import type { Person } from "../people/crowd.ts";
 import { tumbling } from "../physics/city.ts";
 import { heft, share } from "../traffic/weight.ts";
 import { bangs } from "./bangs.ts";

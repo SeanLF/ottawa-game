@@ -2,7 +2,7 @@ import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { RoomView } from "../../base/contracts/picture.ts";
 import { DEPTH } from "../../place/rendering/depth.ts";
-import { doorways, once, RoomPass, TONE } from "../../place/rendering/pipe.ts";
+import { doorways, once, RoomPass, TONE } from "../../place/rendering/render-pipeline.ts";
 import { cursor, type Hit } from "./cursor.ts";
 
 type Room = RoomView<THREE.Scene, THREE.PerspectiveCamera>;

@@ -44,14 +44,7 @@ import { beat, lamp, side } from "../../place/street/furniture/phases.ts";
 import type { Row } from "../../place/street/props/rows.ts";
 import { hailed, hails, NODS } from "../../place/street/sitting/hail.ts";
 import { offered } from "../../place/street/sitting/places.ts";
-import { admired } from "../../place/street/street-life/admired.ts";
-import { barred } from "../../place/street/street-life/barred.ts";
-import { heeds, rounds } from "../../place/street/street-life/heed.ts";
-import { horns } from "../../place/street/street-life/horns.ts";
-import { kerbs } from "../../place/street/street-life/kerb.ts";
-import { fault, follows, hurry, late, manners } from "../../place/street/street-life/manners.ts";
-import { isStall, marketStreets } from "../../place/street/street-life/market.ts";
-import { mood, nearDanger } from "../../place/street/street-life/mood-live.ts";
+import { mood, nearDanger } from "../../place/street/street-life/danger-state.ts";
 import {
   type Can,
   next as feels,
@@ -60,13 +53,19 @@ import {
   type Fleet as Scared,
   drives as shaken,
   calm as unshaken,
-} from "../../place/street/street-life/nerve.ts";
+} from "../../place/street/street-life/driver-panic.ts";
+import { horns } from "../../place/street/street-life/horns.ts";
+import { kerbs } from "../../place/street/street-life/kerb.ts";
+import { fault, follows, hurry, late, manners } from "../../place/street/street-life/manners.ts";
+import { isStall, marketStreets } from "../../place/street/street-life/market.ts";
+import { admired } from "../../place/street/street-life/onlookers.ts";
 import { HELD, housed, stood as standsOn } from "../../place/street/street-life/parking.ts";
 import { type Leg, lampsOf, leads, nearest, rescue } from "../../place/street/street-life/rescue.ts";
-import { type Pose, paceAt, round } from "../../place/street/street-life/round.ts";
-import { signals } from "../../place/street/street-life/signals.ts";
 import { ASIDES, queued as behind, besides, frets, hurries, tired } from "../../place/street/street-life/temper.ts";
 import type { On } from "../../place/street/street-life/tickets.ts";
+import { type Pose, paceAt, round } from "../../place/street/street-life/u-turn-path.ts";
+import { signals } from "../../place/street/street-life/vehicle-lights.ts";
+import { barred } from "../../place/street/street-life/vehicle-obstacles.ts";
 import {
   type Collection,
   collection,
@@ -79,6 +78,7 @@ import {
   works,
   workWay,
 } from "../../place/street/street-life/works.ts";
+import { heeds, rounds } from "../../place/street/street-life/yield-rules.ts";
 import { young } from "../../play/character/who.ts";
 import { type Motion as Driven, parked as standing } from "../../play/player/move.ts";
 import { coated, coatRow, dressed } from "../../play/police/livery.ts";
@@ -91,13 +91,13 @@ import type { Harm } from "../damage/harm.ts";
 import { parkedSpan, type Standing, standsIn } from "../damage/standing.ts";
 import { crowdDay, shutToday } from "../events/mass/areas.ts";
 import { CUT } from "../people/aboard.ts";
-import { alongOf, type Round } from "../people/berth.ts";
-import type { Shy } from "../people/beside.ts";
-import type { Loose } from "../people/bolt.ts";
 import { footing } from "../people/footing.ts";
 import { type Motion, pitch, start, sway, travel, steer as wheelTurn } from "../people/motion.ts";
 import { type Passengers, passengers } from "../people/passengers.ts";
+import { alongOf, type Round } from "../people/personal-space.ts";
 import { seatsFor } from "../people/riding.ts";
+import type { Loose } from "../people/runaway-horses.ts";
+import type { Shy } from "../people/walking-together.ts";
 import { bendy, jointInk, rearOf } from "../public-transport/joint.ts";
 import type { Box } from "../public-transport/sight.ts";
 import { busModels } from "../public-transport/take.ts";

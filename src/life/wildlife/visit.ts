@@ -1,5 +1,5 @@
 import { wrap } from "../../base/core/angle.ts";
-import { known } from "../../interface/hud/known.ts";
+import { known } from "../../interface/hud/known-places.ts";
 import { awake, type Beast, beasts, birth, type Habits, type Pack, type Range } from "./beasts.ts";
 import type { Home, Passer } from "./flock.ts";
 import { shapes } from "./loft.ts";

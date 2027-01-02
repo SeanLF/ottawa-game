@@ -4,17 +4,17 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { wrap } from "../../base/core/angle.ts";
 import { uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
-import { company } from "../../life/people/bodies.ts";
-import { MINE } from "../../life/people/mine.ts";
+import { company } from "../../life/people/instanced-people.ts";
+import { MINE } from "../../life/people/player-model.ts";
 import { garage, packed, type Vehicle } from "../../life/traffic/wheels.ts";
 import { footed, rules } from "../../place/buildings/old-town/drawn.ts";
 import { type Team, teams } from "../../place/buildings/old-town/teams.ts";
 import { mixture, who } from "../character/who.ts";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
+import { taken } from "../player/current-vehicle.ts";
 import { type Figure, figure } from "../player/figure.ts";
-import { hold } from "../player/hold.ts";
+import { hold } from "../player/held-item.ts";
 import type { Wheels } from "../player/move.ts";
-import { taken } from "../player/taken.ts";
 import { nodded } from "./knock.ts";
 
 const SMOOTH = 8,

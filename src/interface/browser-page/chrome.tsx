@@ -16,19 +16,19 @@ import { missing } from "../../place/buildings/old-town/stood.ts";
 import type { Sign } from "../../place/buildings/shells/signs.ts";
 import { creditAt, works } from "../../place/buildings/shells/works.ts";
 import type { NamedDeck } from "../../place/ground/bridges/decks.ts";
-import { over, posted } from "../../place/street/street-life/posted.ts";
+import { over, posted } from "../../place/street/street-life/speed-limits.ts";
 import { addressOf } from "../app/link.ts";
 import { tell } from "../app/tell.ts";
 import { up } from "../hud/credits.ts";
-import { Keep } from "../hud/keep.tsx";
+import { Keep } from "../hud/error-boundary.tsx";
 import { lesson } from "../hud/lesson.ts";
 import { miniMap } from "../hud/map.ts";
 import { type Deeds, Overlay } from "../hud/overlay.tsx";
-import { copy } from "../hud/parts.tsx";
 import { away, deckName, english, type Landmark, landmarks, lookingAt, type Road } from "../hud/places.ts";
-import { firstCard } from "../hud/sizing.tsx";
 import { travel } from "../hud/travel.ts";
+import { copy } from "../hud/ui-registry.tsx";
 import { live } from "../hud/view.ts";
+import { firstCard } from "../hud/welcome-card.tsx";
 import { cover } from "../loading-screen/index.ts";
 
 interface Me {

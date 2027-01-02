@@ -59,7 +59,7 @@ test("no ground shadow surface remains and every ride and flying thing casts a m
     "src/play/rides/skates.ts",
     "src/play/rides/skis.ts",
     "src/play/rides/snowmobile.ts",
-    "src/play/player/cycle.ts",
+    "src/play/player/bike-rider.ts",
     "src/play/flying/arms.ts",
     "src/play/flying/balloon.ts",
     "src/play/flying/broom.ts",

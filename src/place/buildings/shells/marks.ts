@@ -1,7 +1,7 @@
 import type { Outline } from "../../../base/core/around.ts";
 import type { State } from "../../../base/core/state.ts";
-import rules from "../../../base/drawing/drawn.json" with { type: "json" };
-import { shareOf } from "../../../base/drawing/drawn.ts";
+import rules from "../../../base/drawing/screen-size-limits.json" with { type: "json" };
+import { shareOf } from "../../../base/drawing/screen-size-limits.ts";
 import type { Raised } from "../../ground/bridges/raised.ts";
 import type { Dial } from "../landmarks/clock.ts";
 import looks from "../landmarks/looks.json" with { type: "json" };

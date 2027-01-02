@@ -71,7 +71,7 @@ test("the shared wall shader keeps its node and texture budgets", async (t) => {
     },
     load(url, context, next) {
       const result = next(url, url.endsWith(".json") ? { ...context, importAttributes: { type: "json" } } : context);
-      if (!url.endsWith("/rendering/sets.ts") && !url.endsWith("/rendering/light.ts")) return result;
+      if (!url.endsWith("/rendering/texture-sets.ts") && !url.endsWith("/rendering/light.ts")) return result;
       return {
         ...result,
         source: String(result.source).replaceAll(/import\.meta\.glob<string>\(.*\)/g, "{} as Record<string, string>"),
@@ -89,7 +89,7 @@ test("the shared wall shader keeps its node and texture budgets", async (t) => {
       else Reflect.deleteProperty(globalThis, name);
     });
   }
-  const { wallSkin } = await import("./skins.ts");
+  const { wallSkin } = await import("./city-materials.ts");
   const season = uniform(0),
     world = {
       noise: new Texture(),

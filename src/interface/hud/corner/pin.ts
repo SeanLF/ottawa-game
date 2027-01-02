@@ -1,4 +1,4 @@
-import type { Pin, Pins } from "../pane.ts";
+import type { Pin, Pins } from "../map-interface.ts";
 import type { Lens } from "./lens.ts";
 
 export const pins = (box: HTMLElement) => {

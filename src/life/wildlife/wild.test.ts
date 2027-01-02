@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { wrap } from "../../base/core/angle.ts";
-import { known } from "../../interface/hud/known.ts";
+import { known } from "../../interface/hud/known-places.ts";
 import { KINDS as TREES } from "../../place/nature/plants/kinds.ts";
 import rides from "../../play/player/rides.json" with { type: "json" };
 import { away as absent } from "./away.ts";

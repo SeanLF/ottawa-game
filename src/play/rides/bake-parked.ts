@@ -2,8 +2,8 @@ import { statSync, writeFileSync } from "node:fs";
 import { type BufferGeometry, Matrix4, Quaternion, Vector3 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { slim, writer } from "../../../tools/models/glb.ts";
+import { io } from "../../life/people/gltf-source.ts";
 import { KIND } from "../../life/people/shapes.ts";
-import { io } from "../../life/people/source.ts";
 import { tinted } from "./parts.ts";
 import {
   coat,

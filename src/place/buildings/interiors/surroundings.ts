@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Work } from "./ready.ts";
+import type { Work } from "./incremental-loading.ts";
 
 let made: THREE.Texture | null = null;
 export const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scene): Work {

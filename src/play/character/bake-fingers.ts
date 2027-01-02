@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { MINE } from "../../life/people/mine.ts";
+import { MINE } from "../../life/people/player-model.ts";
 import { bare } from "../games/zombies/bare.ts";
 import { armsIn, choices } from "./recipe.ts";
 

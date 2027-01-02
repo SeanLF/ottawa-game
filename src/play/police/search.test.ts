@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tooMuch } from "./charges.ts";
-import { town } from "./chased.ts";
+import { town } from "./getaway-simulation.ts";
 import { byLane } from "./lanes.ts";
 import { gives, rules as law } from "./law.ts";
-import { CLEAN, did, pass, waits } from "./leaves.ts";
 import { begun, type City, type Him, pursued, rules, wide } from "./pursuit.ts";
 import { changed, follows, inside, NONE, notices, pace } from "./search.ts";
 import { seeded } from "./seeded.ts";
+import { CLEAN, did, pass, waits } from "./wanted-level.ts";
 
 const AWAY = { ...rules, near: { ...rules.near, places: [] } },
   red = { ride: "sedan red", suit: null },

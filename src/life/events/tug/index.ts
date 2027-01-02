@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { lots, me } from "../../../base/core/core.ts";
 import { note } from "../../../base/core/view.ts";
 import { type Aboard, banks, type Seat } from "../../../place/street/sitting/places.ts";
-import type { Company } from "../../people/bodies.ts";
+import type { Company } from "../../people/instanced-people.ts";
 import type { Person } from "../party.ts";
 import { hauls } from "./hauls.ts";
 import { PULLS } from "./lesson.ts";

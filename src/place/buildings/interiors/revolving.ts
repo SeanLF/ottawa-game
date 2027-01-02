@@ -2,12 +2,12 @@ import * as THREE from "three";
 import { me } from "../../../base/core/core.ts";
 import { heightOf, placed, type Stage } from "./blueprint.ts";
 import type { Laid } from "./fittings.ts";
-import { Mason } from "./mason.ts";
+import { Mason } from "./geometry-builder.ts";
 import type { Point } from "./plan.ts";
-import rules from "./revolve.json" with { type: "json" };
-import { coasts, pushed, type Turning } from "./revolve.ts";
-import { HIGH, wings } from "./rotor.ts";
-import type { Tint } from "./shell.ts";
+import rules from "./revolving-door-physics.json" with { type: "json" };
+import { coasts, pushed, type Turning } from "./revolving-door-physics.ts";
+import { HIGH, wings } from "./revolving-wings.ts";
+import type { Tint } from "./triangle-buffer.ts";
 
 const PANES = 5,
   NEAR = 1,

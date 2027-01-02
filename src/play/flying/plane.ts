@@ -3,7 +3,7 @@ import { share } from "../../base/core/curve.ts";
 import { moves } from "../../base/drawing/blocks/moves.ts";
 import { paint } from "../../life/aircraft/look.ts";
 import { kinds, shared } from "../../life/aircraft/shapes.ts";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import type { Flyer } from "./flight.ts";
 import { aloft, slope } from "./parts.ts";
 

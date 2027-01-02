@@ -27,7 +27,7 @@ import * as THREE from "three/webgpu";
 import { uSeason, uWet } from "../../../base/core/values.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import { farLandCover, frostCover } from "../../../base/drawing/blocks/weather.ts";
-import { evenly } from "../../rendering/sets.ts";
+import { evenly } from "../../rendering/texture-sets.ts";
 import type { Files } from "./files.ts";
 import { LEVEL, REGION } from "./plan.ts";
 import { type Plans, tilled } from "./tilled.ts";

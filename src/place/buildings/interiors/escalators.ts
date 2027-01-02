@@ -1,8 +1,8 @@
 import type { Plan, Ramp, Segment } from "./plan.ts";
 import { RAILS, railing, rampRail } from "./railings.ts";
-import type { Shell, Spot, Tint } from "./shell.ts";
 import { riseOn } from "./solids.ts";
 import type { Hall } from "./style.ts";
+import type { Shell, Spot, Tint } from "./triangle-buffer.ts";
 
 const SIDE = 1.02;
 export const escalator = (

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { json } from "../../base/core/fetch.ts";
 import { moves } from "../../base/drawing/blocks/moves.ts";
 import { years } from "../character/who.ts";
-import type { Riding } from "../player/cycle.ts";
+import type { Riding } from "../player/bike-rider.ts";
 import { type Act, figure } from "../player/figure.ts";
 
 interface About {

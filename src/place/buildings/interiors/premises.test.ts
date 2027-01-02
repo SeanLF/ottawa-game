@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { nearestIn } from "../../../base/core/outlined.ts";
 import { clearOf } from "../../../base/core/room.ts";
 import { footed } from "../../../checks/feet.ts";
-import { passes } from "../../../play/player/room.ts";
+import { passes } from "../../../play/player/wall-clearance.ts";
 import { tradeOf } from "../../../play/shops/rules.ts";
 import { facet } from "../../ground/bridges/drape.ts";
 import { corrected } from "../../ground/city-blocks/shops.ts";
@@ -15,11 +15,12 @@ import { standing } from "../houses/lot.ts";
 import { outlines } from "../houses/outline.ts";
 import type { Sign } from "../shells/signs.ts";
 import { apart, planOf as hallPlan } from "./blueprint.ts";
+import { ground as standsOf } from "./collision-posts.ts";
 import { courted } from "./court.ts";
+import { lanes } from "./doorway-lanes.ts";
 import type { Piece, Put } from "./furnish.ts";
 import { guests } from "./guests.ts";
 import { HALLS } from "./halls.ts";
-import { lanes } from "./lanes.ts";
 import { layout, planOf, sillAt } from "./layout.ts";
 import places from "./places.json" with { type: "json" };
 import { on, type Plan, type Point, type Segment } from "./plan.ts";
@@ -38,7 +39,6 @@ import {
   paged,
   premises,
 } from "./premises.ts";
-import { ground as standsOf } from "./rounds.ts";
 import { greets, tillAt } from "./till.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318",

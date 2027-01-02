@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { me, uni } from "../../../base/core/core.ts";
 import { json } from "../../../base/core/fetch.ts";
 import type { Post } from "../../../base/core/room.ts";
-import type { Order, Person } from "../../../life/people/folk.ts";
+import type { Order, Person } from "../../../life/people/crowd.ts";
 import { headingTo } from "../../../life/people/steer.ts";
 import { crouched } from "../../player/crouch.ts";
 import type { Module } from "..";

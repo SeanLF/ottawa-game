@@ -2,7 +2,7 @@ import type * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { solid } from "../flying/parts.ts";
 import { rod, soft, tinted } from "../rides/parts.ts";
-import type { Pose } from "./bar.ts";
+import type { Pose } from "./roadblock.ts";
 
 const BLACK = 0x1b1d1f,
   STEEL = 0xb9bec4,

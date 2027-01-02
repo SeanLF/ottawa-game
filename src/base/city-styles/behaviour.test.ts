@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { all, armOf, known } from "../../interface/command-wheel/slots.ts";
 import { courtFor } from "../../place/buildings/interiors/justice.ts";
-import { titled } from "../../play/police/end.ts";
-import homes from "../../play/police/home.json" with { type: "json" };
-import { callOf } from "../../play/police/home.ts";
+import homes from "../../play/police/escort-rules.json" with { type: "json" };
+import { callOf } from "../../play/police/escort-rules.ts";
+import { titled } from "../../play/police/sentencing.ts";
 import { wanted } from "../sound/songs.ts";
 import { CITIES, LISTED } from "./city.ts";
 

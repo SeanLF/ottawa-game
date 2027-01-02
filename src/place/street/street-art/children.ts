@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import { me } from "../../../base/core/core.ts";
-import { company } from "../../../life/people/bodies.ts";
+import { company } from "../../../life/people/instanced-people.ts";
 import type { Hand } from "./crew.ts";
 
 const NEAR = 75,

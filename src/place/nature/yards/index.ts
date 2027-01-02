@@ -11,7 +11,7 @@ import { standsIn } from "../../../life/damage/standing.ts";
 import rules from "../../../life/traffic/traffic.json" with { type: "json" };
 import { garage, packed, type Vehicle, type Yard } from "../../../life/traffic/wheels.ts";
 import { keeps, wild } from "../../buildings/old-town/country.ts";
-import { sourced } from "../../ground/city-blocks/sourced.ts";
+import { sourced } from "../../ground/city-blocks/data-coverage.ts";
 import type { Board, furniture, Lent } from "../../street/furniture/index.ts";
 import type { Piece } from "../distance/pieces.ts";
 import { KINDS } from "../plants/kinds.ts";

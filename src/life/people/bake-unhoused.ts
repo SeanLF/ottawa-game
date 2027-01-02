@@ -1,4 +1,4 @@
-import { lesson } from "./lesson.ts";
+import { lesson } from "./held-pose-baker.ts";
 import { LOW, resting, WALKS } from "./unhoused.ts";
 
 const [folk, out = folk] = process.argv.slice(2);

@@ -1,6 +1,6 @@
 import { northOffset, toLngLat } from "../../base/core/frame.ts";
-import { lights } from "./lights.ts";
-import type { Pane, Pin, Pins } from "./pane.ts";
+import { lights } from "./beacon-state.ts";
+import type { Pane, Pin, Pins } from "./map-interface.ts";
 
 const LEAST = 22;
 export const beacons = <P extends Pane>(map: P, pin: Pins<P>) => {

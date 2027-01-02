@@ -7,12 +7,13 @@ import { note } from "../../base/core/view.ts";
 import { world } from "../../base/core/world.ts";
 import { recorded } from "../../base/sound/recorded.ts";
 import { sounds } from "../../base/sound/sounds.ts";
-import type { Folk } from "../../life/people/folk.ts";
+import type { Folk } from "../../life/people/crowd.ts";
 import type { Traffic } from "../../life/traffic/traffic.ts";
 import { DEEP, LAMPS } from "../../place/nature/water/police.ts";
 import { lampsOf } from "../../place/street/street-life/rescue.ts";
-import { type Signals, signals } from "../../place/street/street-life/signals.ts";
+import { type Signals, signals } from "../../place/street/street-life/vehicle-lights.ts";
 import { workModel, works } from "../../place/street/street-life/works.ts";
+import { taken } from "../player/current-vehicle.ts";
 import {
   ahead,
   boards,
@@ -24,8 +25,7 @@ import {
   pressed,
   signed,
   sirens,
-} from "../player/calls.ts";
-import { taken } from "../player/taken.ts";
+} from "../player/horn-and-siren.ts";
 import { stopsign } from "./stopsign.ts";
 
 const YIELDS = 0.3;

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { idles, ROWS } from "../../place/street/sitting/rest.ts";
-import type { Drawer } from "./cycle.ts";
+import type { Drawer } from "./bike-rider.ts";
 import { type Act, figure } from "./figure.ts";
 
 const STILL: Act = [0, 1, 0, 0];

@@ -1,4 +1,4 @@
-import type { Entry } from "../../interface/hud/entries.ts";
+import type { Entry } from "../../interface/hud/menu-search.ts";
 import skills from "../skills/skills.json" with { type: "json" };
 import raw from "./costumes.json" with { type: "json" };
 import names from "./names.json" with { type: "json" };

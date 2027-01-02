@@ -17,7 +17,7 @@ import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import { reflecting } from "./mirror.ts";
 import told from "./scans/told.json" with { type: "json" };
-import { picture } from "./sets.ts";
+import { picture } from "./texture-sets.ts";
 
 export type Hour = "noon" | "evening" | "night";
 export const hourOf = (hour: number): Hour => (hour < 6 || hour >= 21 ? "night" : hour >= 18 ? "evening" : "noon");

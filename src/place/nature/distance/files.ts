@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { packed } from "../../../base/asset-loading/packed.ts";
+import { packed } from "../../../base/asset-loading/ktx2-loader.ts";
 import { spare, tablet } from "../../../base/quality/settings.ts";
 
 export interface Index {

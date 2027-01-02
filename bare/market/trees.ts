@@ -2,7 +2,7 @@ import { float, instanceIndex, mix, texture, uv, vec3 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import type { Block } from "../../src/place/ground/city-blocks/block.ts";
 import { Leaf, Stuff } from "../../src/place/rendering/light.ts";
-import { evenly } from "../../src/place/rendering/sets.ts";
+import { evenly } from "../../src/place/rendering/texture-sets.ts";
 import { type dresser, woods } from "../plain.ts";
 export const grown = (
   blocks: Iterable<Block>,

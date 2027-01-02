@@ -1,4 +1,4 @@
-import { agedLook, type Look } from "../look.ts";
+import { agedLook, type Look } from "../map-style.ts";
 import { type Floor, type Mark, paint } from "./paint.ts";
 import { canvasFor, pixels, squaresIn, stale, THEN, type View } from "./place.ts";
 import { squares } from "./squares.ts";

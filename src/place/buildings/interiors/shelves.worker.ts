@@ -1,4 +1,4 @@
-import { atOnce } from "./bites.ts";
+import { atOnce } from "./run-generator.ts";
 import { type Filled, shelvesOf } from "./shelves.ts";
 
 const SLICE = 400;

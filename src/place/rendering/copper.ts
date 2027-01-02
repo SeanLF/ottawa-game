@@ -16,7 +16,7 @@ import type { World } from "../../base/drawing/blocks/weather.ts";
 import rows from "./copper.json" with { type: "json" };
 import { copperOf } from "./copper-rows.ts";
 import { Stuff } from "./light.ts";
-import { line } from "./pitch.ts";
+import { line } from "./pitched-roof.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

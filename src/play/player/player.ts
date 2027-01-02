@@ -18,7 +18,7 @@ import {
 import { HEAD, tall } from "../../base/core/solids.ts";
 import { hush, note, see } from "../../base/core/view.ts";
 import { world } from "../../base/core/world.ts";
-import { borrows, flight, passing } from "../../base/drawing/reach.ts";
+import { borrows, flight, passing } from "../../base/drawing/view-distance.ts";
 import { spare } from "../../base/quality/settings.ts";
 import type { Hit } from "../../interface/browser-page/cursor.ts";
 import { hallowed } from "../../life/aircraft/alone.ts";
@@ -69,8 +69,8 @@ import {
 import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../flying/flight.ts";
 import { sky } from "../flying/sky.ts";
 import { CROUCH, dips, FADES, kneels, lands, later, PUSH, type Stage, TAPS } from "../flying/stage.ts";
+import { made } from "../police/car-makes.ts";
 import { health } from "../police/health.ts";
-import { made } from "../police/makes.ts";
 import { knocked } from "../rides/knock.ts";
 import { type Footing, waits } from "../rides/needs.ts";
 import { feet, ridden, trained } from "../skills/index.ts";
@@ -78,12 +78,16 @@ import { deeds as stunts } from "../tricks/deeds.ts";
 import { tricks } from "../tricks/index.ts";
 import { type Lost, lost as loses, slides } from "../tricks/lost.ts";
 import { type Now, stops, type Trick, thrownBy } from "../tricks/rules.ts";
-import { aces, type Hands, NONE as RESTS } from "./aces.ts";
+import { aces, type Hands, NONE as RESTS } from "./aerobatics.ts";
 import { arrivals, type Placement } from "./arrival.ts";
 import { articulatedAngle } from "./articulation.ts";
 import { backing, heading, looksBack } from "./backing.ts";
 import { againstBoxes } from "./box-contact.ts";
-import { brush } from "./brush.ts";
+import { over } from "./bridge-levels.ts";
+import { flanks } from "./camera-collision.ts";
+import { rig, type Shot } from "./camera-rig.ts";
+import { overrideShot, seatedShot, travelShot } from "./camera-shot.ts";
+import { type Far, zooms } from "./camera-zoom.ts";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
 import {
   type Facts as Afoot,
@@ -99,20 +103,22 @@ import {
   tapped,
   UPRIGHT,
 } from "./crouch.ts";
-import { dash, type Rush, wake } from "./dash.ts";
+import { batter, taken, wears, worn } from "./current-vehicle.ts";
+import { eased, limps } from "./damaged-handling.ts";
+import { leaving } from "./dismount-request.ts";
 import { dogTeam } from "./dog-team.ts";
-import { eyes, knees } from "./eyes.ts";
-import type { Fade } from "./fade.ts";
-import { type Far, zooms } from "./far.ts";
-import { rumble } from "./feel.ts";
-import { type Footing as FallFooting, fell as fallFrom } from "./fell.ts";
-import { eased, limps } from "./flat.ts";
+import { type Footing as FallFooting, fell as fallFrom } from "./fall-detection.ts";
+import { dash, type Rush, wake } from "./fast-travel.ts";
+import { standing } from "./fast-travel-path.ts";
 import { flightRow, flightSeat, flightView } from "./flight-view.ts";
+import { brush } from "./foliage-contact.ts";
 import { gaze } from "./gaze.ts";
 import { icy, SEATED as SAT_BY, glide as slipped, slips, heads as veers } from "./glide.ts";
 import { gripOn, onto } from "./grip.ts";
 import { groundChecks } from "./ground.ts";
-import { hold } from "./hold.ts";
+import { rumble } from "./haptics.ts";
+import { eyes, knees } from "./head-bob.ts";
+import { hold } from "./held-item.ts";
 import { hullOf, ON_FOOT } from "./hull.ts";
 import { type Air, PULL } from "./leaps.ts";
 import {
@@ -132,30 +138,24 @@ import {
   walk,
 } from "./move.ts";
 import { nearbyScene } from "./nearby.ts";
-import { leaving } from "./out.ts";
 import { photography } from "./photo.ts";
-import { pilot, wished } from "./pilot.ts";
 import { rules as able, floated, powers, sneezed, sneezing, through, still as unpowered } from "./powers.ts";
-import { flanks } from "./reach.ts";
 import { rideFooting } from "./ride-footing.ts";
-import { rig, type Shot } from "./rig.ts";
-import { heldOff, hides, NOSE, noseOff, offStands, passes, standsIn, stature } from "./room.ts";
-import { standing } from "./rush.ts";
+import type { Fade } from "./screen-fade.ts";
 import seatingRows from "./seating.json" with { type: "json" };
 import { seating, sunk } from "./seating.ts";
 import { settling, shore, sinks } from "./shore.ts";
-import { overrideShot, seatedShot, travelShot } from "./shot.ts";
 import shots from "./shots.json" with { type: "json" };
 import { shoved, turned as spun, type Twist } from "./shoved.ts";
-import { SITS, satAt, small } from "./small.ts";
+import { SITS, satAt, small } from "./shrink-state.ts";
 import { squeezes } from "./squeeze.ts";
-import { over } from "./storey.ts";
 import { storeys } from "./storeys.ts";
 import { depthOf, mayEnter, mayLeave, sinkRate, swimPace } from "./swim.ts";
-import { batter, taken, wears, worn } from "./taken.ts";
 import { carries, gradual, NEAR, reaches, SOLE, STEP, steep, strolls, treads, underfoot } from "./treads.ts";
 import { airTrip, ambleTrip, directLine, roomTrip, type Trip, tripBase, tripFrame } from "./trip.ts";
 import { flat, since as rising, rises as stands, type Tumble, thrown, tumbles, gets as upAgain } from "./tumble.ts";
+import { pilot, wished } from "./vehicle-input.ts";
+import { heldOff, hides, NOSE, noseOff, offStands, passes, standsIn, stature } from "./wall-clearance.ts";
 
 type Gate = NonNullable<ReturnType<Inside["porch"]>>;
 interface Ways {

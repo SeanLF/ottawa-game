@@ -19,8 +19,8 @@ import {
   saved,
   skipped,
 } from "./guide.ts";
-import { learning } from "./learning.ts";
 import { away } from "./places.ts";
+import { learning } from "./tutorial-state.ts";
 
 const KEY = "guide",
   TRIP = 5,

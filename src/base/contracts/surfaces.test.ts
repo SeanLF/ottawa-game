@@ -70,7 +70,7 @@ test("every lie row is used, and a plough takes the snow off what people drive a
   assert.equal(lieOf("walk").wet, "rings");
 });
 test("only the weather reads the ploughed streets: a surface names what it is in lies", () => {
-  for (const file of ["ground", "skins", "lanes", "dress", "deck"])
+  for (const file of ["ground", "city-materials", "lanes", "material-assignment", "deck"])
     assert.ok(
       !/cleared\(/.test(readFileSync(new URL(`../../place/rendering/${file}.ts`, import.meta.url), "utf8")),
       file,

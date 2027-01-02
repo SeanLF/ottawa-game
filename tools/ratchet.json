@@ -11,8 +11,8 @@
     "src/place/nature/plants/shop/pieces.ts": 1428,
     "src/main.ts": 1449,
     "src/place/buildings/landmarks/make.ts": 1282,
-    "src/life/people/coats.ts": 1247,
-    "src/life/people/folk.ts": 1890,
+    "src/life/people/coats.ts": 1249,
+    "src/life/people/crowd.ts": 1890,
     "src/play/player/player.ts": 2409,
     "src/play/police/index.ts": 2136,
     "src/life/traffic/traffic.ts": 3149

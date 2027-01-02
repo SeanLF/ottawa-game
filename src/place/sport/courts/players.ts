@@ -6,7 +6,7 @@ import { json } from "../../../base/core/fetch.ts";
 import { happen } from "../../../base/core/happens.ts";
 import { offer, see, show } from "../../../base/core/view.ts";
 import { layers, world as settings } from "../../../base/core/world.ts";
-import { company } from "../../../life/people/bodies.ts";
+import { company } from "../../../life/people/instanced-people.ts";
 import type { Grab } from "../../../play/player/hands.ts";
 import { BENCH } from "../../nature/water/ice.ts";
 import { banks, offered } from "../../street/sitting/places.ts";

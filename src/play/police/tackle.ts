@@ -1,4 +1,4 @@
-import type { Spot } from "./chase.ts";
+import type { Spot } from "./foot-pursuit.ts";
 
 export interface Tackling {
   from: number;

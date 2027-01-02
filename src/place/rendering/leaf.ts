@@ -23,10 +23,10 @@ import { chanceNode } from "../../base/core/chance.ts";
 import { plantSnow, treeCover } from "../../base/drawing/blocks/weather.ts";
 import { crowned } from "./crown.ts";
 import { Leaf } from "./light.ts";
-import { ofObject } from "./own.ts";
-import { evenly } from "./sets.ts";
-import * as shapes from "./shapes.ts";
+import { ofObject } from "./object-colour.ts";
 import { air } from "./sky.ts";
+import { evenly } from "./texture-sets.ts";
+import * as shapes from "./vertex-animation.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

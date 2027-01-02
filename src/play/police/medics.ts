@@ -4,7 +4,7 @@ import { past } from "../../base/core/past.ts";
 import { recorded } from "../../base/sound/recorded.ts";
 import { sounds } from "../../base/sound/sounds.ts";
 import { aftermath } from "../../life/people/aftermath.ts";
-import type { Order, Person } from "../../life/people/folk.ts";
+import type { Order, Person } from "../../life/people/crowd.ts";
 import { tumbling } from "../../life/physics/city.ts";
 import { type Jet, plume } from "../../life/traffic/plume.ts";
 import type { Ride } from "../../life/traffic/traffic.ts";
@@ -18,7 +18,7 @@ import {
   truckFor,
   walksOff,
 } from "../../place/street/street-life/rescue.ts";
-import { sirens } from "../player/calls.ts";
+import { sirens } from "../player/horn-and-siren.ts";
 import type { Site } from "./index.ts";
 
 export interface Fire {

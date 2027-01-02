@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { sheetOf } from "../../../base/asset-loading/holding.ts";
-import { AGAIN, unpack } from "../../../base/asset-loading/packed.ts";
+import { sheetOf } from "../../../base/asset-loading/compressed-textures.ts";
+import { AGAIN, unpack } from "../../../base/asset-loading/ktx2-loader.ts";
 import { upload } from "../../../base/core/core.ts";
 import { spare, tablet } from "../../../base/quality/settings.ts";
 

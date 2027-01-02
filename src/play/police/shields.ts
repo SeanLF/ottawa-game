@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import type { Person } from "../../life/people/folk.ts";
+import type { Person } from "../../life/people/crowd.ts";
 import { rod, soft, tinted } from "../rides/parts.ts";
 
 const MOST = 8,

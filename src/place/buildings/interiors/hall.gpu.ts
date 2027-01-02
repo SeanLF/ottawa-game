@@ -2,7 +2,7 @@ import type { WebGLRenderer } from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
-import { able } from "../../../base/asset-loading/holding.ts";
+import { able } from "../../../base/asset-loading/compressed-textures.ts";
 import { drain, lifts } from "../../../base/core/core.ts";
 import { preparesRoomsWith } from "../../../base/drawing/room-shaders.ts";
 import { type Blueprint, staged } from "./blueprint.ts";
@@ -19,7 +19,7 @@ const SIDE = 64,
   VISITED = ["chateau", "centre", "byward"],
   PIECES = [...new Set(HALLS.flatMap((h) => h.plants.map((p) => p.piece)))];
 const packs = vi.hoisted((): THREE.Texture[] => []);
-vi.mock("../../../base/asset-loading/packed.ts", async (whole) => ({
+vi.mock("../../../base/asset-loading/ktx2-loader.ts", async (whole) => ({
   ...(await whole<object>()),
   packed: () => {
     const plain = new THREE.DataTexture(new Uint8Array(4).fill(255), 1, 1);

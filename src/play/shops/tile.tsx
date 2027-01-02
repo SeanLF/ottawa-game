@@ -5,7 +5,7 @@ import { post } from "../../base/core/toasts.ts";
 import { say } from "../../base/core/words.ts";
 import { Sf } from "../../interface/hud/glyphs.tsx";
 import { Panel } from "../../interface/hud/page.tsx";
-import { Cap } from "../../interface/hud/thumbs.tsx";
+import { Cap } from "../../interface/hud/stick-navigation.tsx";
 import { Button } from "../../interface/hud/ui/button.tsx";
 import { Kbd } from "../../interface/hud/ui/kbd.tsx";
 import parts from "../character/parts.json" with { type: "json" };

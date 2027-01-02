@@ -1,6 +1,6 @@
-import type { Tools } from "./made.ts";
+import type { Tools } from "./procedural-pieces.ts";
 import { putSeat } from "./seats.ts";
-import type { Tint } from "./shell.ts";
+import type { Tint } from "./triangle-buffer.ts";
 
 interface Wear {
   top: Tint;

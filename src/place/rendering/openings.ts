@@ -5,7 +5,7 @@ import { chanceNode } from "../../base/core/chance.ts";
 import { dreamAt, settled } from "../../base/drawing/blocks/dream.ts";
 import { lights, shut } from "../../base/drawing/blocks/now.ts";
 import { FLATS, LIVED_TOWERS, LUCK } from "../buildings/houses/lot.ts";
-import { CHOICE, CITY, FINISHES, finishOf, ROWS_IN_ALL, rowOf, STEPS, STYLES, single, TONES } from "./part.ts";
+import { CHOICE, CITY, FINISHES, finishOf, ROWS_IN_ALL, rowOf, STEPS, STYLES, single, TONES } from "./facade-table.ts";
 import type { Ledges } from "./wear.ts";
 import window from "./window.json" with { type: "json" };
 import { covering, detailOf, meanOf, type RoomView, revealShade, sashOf, stoneOf, viewSlip } from "./window.ts";

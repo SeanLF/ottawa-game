@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { nearestIn, type Outlined, type Stood } from "../../../base/core/outlined.ts";
 import { bodyAt, clearOf, farFromWalls, wallsNear } from "../../../base/core/room.ts";
-import { offStands, type Room } from "../../../play/player/room.ts";
+import { offStands, type Room } from "../../../play/player/wall-clearance.ts";
 import { apart, doorsOf, gateOf, heightOf, monthsOf, partsOf, placed, planOf, staged, useIn } from "./blueprint.ts";
+import { lanes } from "./doorway-lanes.ts";
 import { type Kit, laidOf, onWall, type Stuff, seatsIn, vacant } from "./fittings.ts";
+import { hallStands } from "./furniture-collision.ts";
+import { Mason } from "./geometry-builder.ts";
 import { HALLS } from "./halls.ts";
-import { lanes } from "./lanes.ts";
-import { Mason } from "./mason.ts";
-import { hallStands } from "./outlines.ts";
 import { type Point, rules, type Segment } from "./plan.ts";
-import { fitted, raise } from "./raise.ts";
 import { customerAt } from "./stalls.ts";
 import { risesTo } from "./vault.ts";
+import { fitted, raise } from "./wall-geometry.ts";
 
 const STEP = 0.4,
   BODY = 0.3,

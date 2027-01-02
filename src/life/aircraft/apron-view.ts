@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { attribute } from "three/tsl";
 import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { topOf } from "../../base/drawing/geometry-height.ts";
 import { join as joined } from "../../base/drawing/shape.ts";
-import { topOf } from "../../base/drawing/top.ts";
 import { TERMINAL_PLAN } from "../../place/buildings/landmarks/terminal.ts";
 import { block } from "../../place/street/furniture/forms.ts";
 import { apron, type Item, type Kind } from "./apron.ts";

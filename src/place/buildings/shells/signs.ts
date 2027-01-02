@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { CELL } from "../../../base/core/core.ts";
 import { roomOf } from "../../../base/design/shops.ts";
 import { named } from "../../../base/drawing/blocks/named.ts";
-import { oneDrawing } from "../../../base/drawing/onecopy.ts";
+import { oneDrawing } from "../../../base/drawing/free-after-upload.ts";
 import { bright as mayShine } from "../cyberpunk/quiet.ts";
 import { type Board, hung, inkOn, lettered, type Tint, usual } from "./signboard.ts";
 import told from "./signs.json" with { type: "json" };

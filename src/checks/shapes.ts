@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import type { Mesh as Three } from "three";
 import settings from "../base/core/outline.json" with { type: "json" };
 import { type Hull, hullsOf, type Mesh, type Placing } from "../base/core/outline.ts";
-import { shellOf } from "../life/people/source.ts";
+import { shellOf } from "../life/people/gltf-source.ts";
 import { monthsOf, type Stage, staged } from "../place/buildings/interiors/blueprint.ts";
 import {
   fit,
@@ -15,10 +15,10 @@ import {
   onWall,
   turnsItself,
 } from "../place/buildings/interiors/fittings.ts";
+import { shapeOf } from "../place/buildings/interiors/furniture-collision.ts";
 import { HALLS } from "../place/buildings/interiors/halls.ts";
-import { MADE, made } from "../place/buildings/interiors/made.ts";
-import { shapeOf } from "../place/buildings/interiors/outlines.ts";
 import places from "../place/buildings/interiors/places.json" with { type: "json" };
+import { MADE, made } from "../place/buildings/interiors/procedural-pieces.ts";
 import { MODELS } from "../place/buildings/interiors/stalls.ts";
 
 type Drawn = [Mesh, Placing][];

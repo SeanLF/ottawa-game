@@ -1,6 +1,6 @@
 import { uni } from "../../base/core/core.ts";
 import { rows, type Vehicle } from "../player/move.ts";
-import { until } from "../police/custody.ts";
+import { until } from "../police/jail-timer.ts";
 import { filled, type Glass, late, lateBy, passed, SOBER, table } from "./rules.ts";
 
 let now: Glass = SOBER,

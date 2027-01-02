@@ -102,7 +102,7 @@ export const nordicBoard = (key: string) => {
   return group;
 };
 export const insideBoard = async (role: Role) => {
-  const { drawn } = await import("../../place/buildings/interiors/relief.ts"),
+  const { drawn } = await import("../../place/buildings/interiors/procedural-textures.ts"),
     row = surfaces[role] as { picture: string; size: number },
     texture = drawn(row.picture as Parameters<typeof drawn>[0]),
     group = new THREE.Group(),

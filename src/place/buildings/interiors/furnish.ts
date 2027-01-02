@@ -1,10 +1,10 @@
 import { diceOpen } from "../../../base/core/chance.ts";
 import type { Outlined } from "../../../base/core/outlined.ts";
 import { offSegment } from "../../../base/core/solid.ts";
-import { atOnce } from "./bites.ts";
 import { away, counters, serves, stall } from "./court.ts";
 import { blocks, nearest, stock } from "./department.ts";
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
+import { atOnce } from "./run-generator.ts";
 
 export interface Piece {
   id: string;

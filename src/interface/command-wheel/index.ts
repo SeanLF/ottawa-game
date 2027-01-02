@@ -16,14 +16,14 @@ import { sky } from "../../play/flying/sky.ts";
 import { mayUse } from "../../play/games/register.ts";
 import { tempo } from "../../play/games/tempo.ts";
 import { barOn } from "../../play/player/arms.ts";
+import { taken } from "../../play/player/current-vehicle.ts";
+import { leaving } from "../../play/player/dismount-request.ts";
 import { rows } from "../../play/player/move.ts";
-import { leaving } from "../../play/player/out.ts";
-import { taken } from "../../play/player/taken.ts";
-import { waits } from "../../play/police/custody.ts";
 import { calledOf, pictureIdOf, same } from "../../play/police/garage.ts";
-import { shelf } from "../../play/police/shelf.ts";
+import { shelf } from "../../play/police/garage-storage.ts";
+import { waits } from "../../play/police/jail-timer.ts";
 import { waiting } from "../../play/rides/needs.ts";
-import { learning } from "../hud/learning.ts";
+import { learning } from "../hud/tutorial-state.ts";
 import { pictureOf } from "./pictures.ts";
 import {
   aimed,

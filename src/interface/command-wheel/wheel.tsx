@@ -11,12 +11,12 @@ import {
   useState,
 } from "react";
 import { say } from "../../base/core/words.ts";
-import { shelf } from "../../play/police/shelf.ts";
-import { factsOf } from "../hud/facts.ts";
+import { shelf } from "../../play/police/garage-storage.ts";
 import { Keys, Sf } from "../hud/glyphs.tsx";
-import { sceneOf } from "../hud/parts.tsx";
 import { Badge } from "../hud/ui/badge.tsx";
 import { Kbd } from "../hud/ui/kbd.tsx";
+import { sceneOf } from "../hud/ui-registry.tsx";
+import { factsOf } from "../hud/vehicle-stats.ts";
 import { useView } from "../hud/view.ts";
 import {
   aboutOf,

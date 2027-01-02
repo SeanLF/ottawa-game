@@ -13,7 +13,7 @@ import { clears } from "../drinking/clears.ts";
 import { purse } from "../money/index.ts";
 import type { Line } from "../money/rules.ts";
 import type { Own } from "../police/garage.ts";
-import { shelf } from "../police/shelf.ts";
+import { shelf } from "../police/garage-storage.ts";
 import { kit } from "./kit.ts";
 import { ate, bill, type Dish, heals, type Menu, pays, table } from "./menus.ts";
 import { bars, buys, looked, receipt, sells, type Trade, type Ware } from "./rules.ts";

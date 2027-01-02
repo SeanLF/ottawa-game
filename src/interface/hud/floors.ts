@@ -4,10 +4,10 @@ import { toLngLat } from "../../base/core/frame.ts";
 import { drawing } from "../../place/buildings/interiors/drawing.ts";
 import type { Plan } from "../../place/buildings/interiors/plan.ts";
 import type { World } from "../browser-page/chrome.tsx";
+import { storeys } from "./floor-viewer.ts";
 import { FLOOR, floorLayers } from "./floorlook.ts";
-import type { Look } from "./look.ts";
-import type { Seen } from "./pane.ts";
-import { storeys } from "./storeys.ts";
+import type { Seen } from "./map-interface.ts";
+import type { Look } from "./map-style.ts";
 
 const only = (part: string, level: number): FilterSpecification => [
   "all",

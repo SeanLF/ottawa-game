@@ -16,9 +16,9 @@ import type { Node } from "three/webgpu";
 import { chanceNode } from "../../base/core/chance.ts";
 import { named } from "../../base/drawing/blocks/named.ts";
 import { lying, spots, type World } from "../../base/drawing/blocks/weather.ts";
-import { floors } from "./floors.ts";
+import { shownHere } from "./era-blend.ts";
 import { Stuff } from "./light.ts";
-import { shownHere } from "./years.ts";
+import { floors } from "./road-textures.ts";
 
 type F = Node<"float">;
 const GAP = 36;

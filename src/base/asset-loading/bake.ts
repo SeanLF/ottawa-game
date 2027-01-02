@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";
 import { bleed, masked } from "../../place/nature/plants/pixels.ts";
-import { filtered, holds, nudged } from "./held.ts";
-import { DIRECT, HOME } from "./home.ts";
-import { LIST, type PackedRow } from "./list.ts";
+import { filtered, holds, nudged } from "./alpha-coverage.ts";
+import { DIRECT, HOME } from "./packed-folders.ts";
+import { LIST, type PackedRow } from "./texture-list.ts";
 
 type Picture = { data: Uint8ClampedArray; wide: number; tall: number };
 const [ktx, models, ...only] = process.argv.slice(2),

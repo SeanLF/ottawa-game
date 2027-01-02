@@ -10,9 +10,9 @@ import { contains, holds } from "../../place/ground/bridges/deckfloor.ts";
 import type { Deck, NamedDeck } from "../../place/ground/bridges/decks.ts";
 import { front, roomy, shut } from "../../place/ground/bridges/landing.ts";
 import type { World } from "../browser-page/chrome.tsx";
-import { away, beside, type Room, roomAt } from "./beside.ts";
 import { type Found, plain } from "./finder.ts";
-import { known } from "./known.ts";
+import { known } from "./known-places.ts";
+import { away, beside, type Room, roomAt } from "./proximity.ts";
 
 export interface Spot {
   x: number;

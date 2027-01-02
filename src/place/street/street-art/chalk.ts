@@ -17,7 +17,7 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { packed } from "../../../base/asset-loading/packed.ts";
+import { packed } from "../../../base/asset-loading/ktx2-loader.ts";
 import { CELL, me, uni } from "../../../base/core/core.ts";
 import { json } from "../../../base/core/fetch.ts";
 import type { Post, Topped } from "../../../base/core/room.ts";

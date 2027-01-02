@@ -11,7 +11,7 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { unpack } from "../../../base/asset-loading/packed.ts";
+import { unpack } from "../../../base/asset-loading/ktx2-loader.ts";
 import { now } from "../../../base/drawing/blocks/now.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import table from "./crews.json" with { type: "json" };

@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { outlineOf } from "../../../base/contracts/arch.ts";
 import type { Blueprint } from "./blueprint.ts";
+import { finish, hinged, leafOf, pullOf } from "./door-leaf.ts";
 import sizes from "./doors.json" with { type: "json" };
-import { frontOf, openOf, spotOf } from "./lanes.ts";
-import { finish, hinged, leafOf, pullOf } from "./leaf.ts";
+import { frontOf, openOf, spotOf } from "./doorway-lanes.ts";
 import type { Door, Segment } from "./plan.ts";
-import { Shell, type Tint } from "./shell.ts";
+import { Shell, type Tint } from "./triangle-buffer.ts";
 
 export const turnOf = (side: number, ease: number) => -side * ease * sizes.leaf.swing;
 export const hingeOf = (

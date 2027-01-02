@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { attribute, float, varying, vec2, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { Surface } from "../../base/drawing/blocks/surface.ts";
-import { sendRows } from "../../base/drawing/rows.ts";
-import type { Company } from "../people/bodies.ts";
+import { sendRows } from "../../base/drawing/buffer-updates.ts";
 import { leafAt } from "../people/cloth-stitch.ts";
+import type { Company } from "../people/instanced-people.ts";
 import { WORN } from "./mass/look.ts";
 import { BACK, cap, cape, foam, HEAD, headOf, type Shape, sizeOf } from "./mass/shapes.ts";
 

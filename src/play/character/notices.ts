@@ -1,8 +1,8 @@
 import { me, uni } from "../../base/core/core.ts";
 import { past } from "../../base/core/past.ts";
 import { note } from "../../base/core/view.ts";
-import type { Folk, Order, Person } from "../../life/people/folk.ts";
-import { utters } from "../../life/people/tongue.ts";
+import type { Folk, Order, Person } from "../../life/people/crowd.ts";
+import { utters } from "../../life/people/speech.ts";
 import { solemn } from "../emotes/answers.ts";
 import { type Costumed, notice, notices, type Outfit, rests } from "./costumes.ts";
 import { outfitOf } from "./recipe.ts";

@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import frame from "./bikes.json" with { type: "json" };
+import frame from "./bake-bikes.json" with { type: "json" };
 
 export type Fit = keyof typeof frame.fits;
 export interface Body {

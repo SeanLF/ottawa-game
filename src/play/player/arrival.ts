@@ -1,4 +1,4 @@
-import type { Fade } from "./fade.ts";
+import type { Fade } from "./screen-fade.ts";
 import rows from "./trip.json" with { type: "json" };
 
 export interface Placement {

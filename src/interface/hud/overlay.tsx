@@ -18,30 +18,30 @@ import { Tell } from "../app/tell.tsx";
 import type { World } from "../browser-page/chrome.tsx";
 import { Wheel } from "../command-wheel/wheel.tsx";
 import { Camera } from "./camera.tsx";
+import { whenOf } from "./date-label.ts";
 import { Duel } from "./duel.tsx";
-import { Glass } from "./glass.tsx";
+import { Keep } from "./error-boundary.tsx";
 import { Cues, Keys, Sf, Sign } from "./glyphs.tsx";
-import { Keep } from "./keep.tsx";
-import { Leaves } from "./leaves.tsx";
 import type { Lesson } from "./lesson.ts";
 import { Levels } from "./levels.tsx";
 import { type MiniMap, sized } from "./map.ts";
 import { Menu, stands } from "./menu.tsx";
-import { registry } from "./parts.tsx";
 import { Player, Tune } from "./radio.tsx";
 import { Search } from "./search.tsx";
 import { Settings } from "./settings.tsx";
-import { makeSpec } from "./spec.ts";
 import { Cash, Corner, Held, Life, useShown } from "./status.tsx";
 import { streetView } from "./streetview.ts";
-import { Guide } from "./teach.tsx";
 import { Toaster } from "./toaster.tsx";
+import { Glass } from "./touch-controls.tsx";
+import { Guide } from "./tutorial-card.tsx";
 import { Button } from "./ui/button.tsx";
 import { Card } from "./ui/card.tsx";
 import { Skeleton } from "./ui/skeleton.tsx";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip.tsx";
+import { registry } from "./ui-registry.tsx";
+import { makeSpec } from "./ui-spec.ts";
 import { bind, useView } from "./view.ts";
-import { whenOf } from "./when.ts";
+import { Leaves } from "./wanted-leaves.tsx";
 
 const first = makeSpec(false, "playstation", false),
   statsSpec = first("stats"),

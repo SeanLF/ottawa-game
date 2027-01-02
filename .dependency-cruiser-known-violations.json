@@ -15,7 +15,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/base/asset-loading/list.ts",
+    "from": "src/base/asset-loading/texture-list.ts",
     "to": "src/place/ground/stone-paving/kinds.json",
     "unresolvedTo": "../../place/ground/stone-paving/kinds.json",
     "dependencyTypes": [
@@ -29,7 +29,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/base/asset-loading/list.ts",
+    "from": "src/base/asset-loading/texture-list.ts",
     "to": "src/place/nature/plants/kinds.ts",
     "unresolvedTo": "../../place/nature/plants/kinds.ts",
     "dependencyTypes": [
@@ -161,8 +161,8 @@
   {
     "type": "dependency",
     "from": "src/base/contracts/answers.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../life/people/bodies.ts",
+    "to": "src/life/people/faces.ts",
+    "unresolvedTo": "../../life/people/faces.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -176,8 +176,8 @@
   {
     "type": "dependency",
     "from": "src/base/contracts/answers.ts",
-    "to": "src/life/people/faces.ts",
-    "unresolvedTo": "../../life/people/faces.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -687,7 +687,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/base/drawing/paint.ts",
+    "from": "src/base/drawing/road-decals.ts",
     "to": "src/place/ground/roads/marks.ts",
     "unresolvedTo": "../../place/ground/roads/marks.ts",
     "dependencyTypes": [
@@ -745,8 +745,8 @@
   {
     "type": "dependency",
     "from": "src/base/sound/music.ts",
-    "to": "src/interface/hud/split.ts",
-    "unresolvedTo": "../../interface/hud/split.ts",
+    "to": "src/interface/hud/gamepad-keyboard-layout.ts",
+    "unresolvedTo": "../../interface/hud/gamepad-keyboard-layout.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -892,8 +892,8 @@
   {
     "type": "dependency",
     "from": "src/base/contracts/answers.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../life/people/bodies.ts",
+    "to": "src/life/people/faces.ts",
+    "unresolvedTo": "../../life/people/faces.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -907,8 +907,8 @@
   {
     "type": "dependency",
     "from": "src/base/contracts/answers.ts",
-    "to": "src/life/people/faces.ts",
-    "unresolvedTo": "../../life/people/faces.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -1644,8 +1644,8 @@
   {
     "type": "dependency",
     "from": "src/life/aircraft/alone.ts",
-    "to": "src/play/police/grave.ts",
-    "unresolvedTo": "../../play/police/grave.ts",
+    "to": "src/play/police/war-memorial.ts",
+    "unresolvedTo": "../../play/police/war-memorial.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1672,8 +1672,8 @@
   {
     "type": "dependency",
     "from": "src/life/aircraft/index.ts",
-    "to": "src/play/player/hold.ts",
-    "unresolvedTo": "../../play/player/hold.ts",
+    "to": "src/play/player/held-item.ts",
+    "unresolvedTo": "../../play/player/held-item.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1715,8 +1715,8 @@
   {
     "type": "dependency",
     "from": "src/life/crashes/cars.ts",
-    "to": "src/play/police/pilot.ts",
-    "unresolvedTo": "../../play/police/pilot.ts",
+    "to": "src/play/police/car-steering.ts",
+    "unresolvedTo": "../../play/police/car-steering.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1800,8 +1800,8 @@
   {
     "type": "dependency",
     "from": "src/life/events/mass/places.ts",
-    "to": "src/play/police/grave.ts",
-    "unresolvedTo": "../../../play/police/grave.ts",
+    "to": "src/play/police/war-memorial.ts",
+    "unresolvedTo": "../../../play/police/war-memorial.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1885,8 +1885,8 @@
   {
     "type": "dependency",
     "from": "src/life/events/tug/himself.ts",
-    "to": "src/play/player/cycle.ts",
-    "unresolvedTo": "../../../play/player/cycle.ts",
+    "to": "src/play/player/bike-rider.ts",
+    "unresolvedTo": "../../../play/player/bike-rider.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -1956,8 +1956,8 @@
   {
     "type": "dependency",
     "from": "src/life/parades/index.ts",
-    "to": "src/play/police/left.ts",
-    "unresolvedTo": "../../play/police/left.ts",
+    "to": "src/play/police/despawn-rules.ts",
+    "unresolvedTo": "../../play/police/despawn-rules.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2011,7 +2011,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/people/folk.ts",
+    "from": "src/life/people/crowd.ts",
     "to": "src/play/rides/alarm.ts",
     "unresolvedTo": "../../play/rides/alarm.ts",
     "dependencyTypes": [
@@ -2025,7 +2025,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/people/folk.ts",
+    "from": "src/life/people/crowd.ts",
     "to": "src/play/rides/aside.ts",
     "unresolvedTo": "../../play/rides/aside.ts",
     "dependencyTypes": [
@@ -2039,7 +2039,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/people/folk.ts",
+    "from": "src/life/people/crowd.ts",
     "to": "src/play/rides/gaits.ts",
     "unresolvedTo": "../../play/rides/gaits.ts",
     "dependencyTypes": [
@@ -2053,7 +2053,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/people/look.ts",
+    "from": "src/life/people/model-viewer.ts",
     "to": "src/play/games/register.ts",
     "unresolvedTo": "../../play/games/register.ts",
     "dependencyTypes": [
@@ -2067,7 +2067,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/people/look.ts",
+    "from": "src/life/people/model-viewer.ts",
     "to": "src/play/games/zombies/guns.ts",
     "unresolvedTo": "../../play/games/zombies/guns.ts",
     "dependencyTypes": [
@@ -2082,7 +2082,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/people/look.ts",
+    "from": "src/life/people/model-viewer.ts",
     "to": "src/play/games/zombies/index.ts",
     "unresolvedTo": "../../play/games/zombies/index.ts",
     "dependencyTypes": [
@@ -2096,7 +2096,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/people/look.ts",
+    "from": "src/life/people/model-viewer.ts",
     "to": "src/play/games/zombies/weapon.ts",
     "unresolvedTo": "../../play/games/zombies/weapon.ts",
     "dependencyTypes": [
@@ -2110,7 +2110,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/people/look.ts",
+    "from": "src/life/people/model-viewer.ts",
     "to": "src/play/player/figure.ts",
     "unresolvedTo": "../../play/player/figure.ts",
     "dependencyTypes": [
@@ -2167,8 +2167,8 @@
   {
     "type": "dependency",
     "from": "src/life/public-transport/index.ts",
-    "to": "src/play/police/oath.ts",
-    "unresolvedTo": "../../play/police/oath.ts",
+    "to": "src/play/police/officer-costume.ts",
+    "unresolvedTo": "../../play/police/officer-costume.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2209,8 +2209,8 @@
   {
     "type": "dependency",
     "from": "src/life/public-transport/trains.ts",
-    "to": "src/play/police/oath.ts",
-    "unresolvedTo": "../../play/police/oath.ts",
+    "to": "src/play/police/officer-costume.ts",
+    "unresolvedTo": "../../play/police/officer-costume.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2293,8 +2293,8 @@
   {
     "type": "dependency",
     "from": "src/life/traffic/wheels.ts",
-    "to": "src/play/player/taken.ts",
-    "unresolvedTo": "../../play/player/taken.ts",
+    "to": "src/play/player/current-vehicle.ts",
+    "unresolvedTo": "../../play/player/current-vehicle.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2321,8 +2321,8 @@
   {
     "type": "dependency",
     "from": "src/life/wildlife/index.ts",
-    "to": "src/play/police/grave.ts",
-    "unresolvedTo": "../../play/police/grave.ts",
+    "to": "src/play/police/war-memorial.ts",
+    "unresolvedTo": "../../play/police/war-memorial.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2335,8 +2335,8 @@
   {
     "type": "dependency",
     "from": "src/life/wildlife/visit.ts",
-    "to": "src/interface/hud/known.ts",
-    "unresolvedTo": "../../interface/hud/known.ts",
+    "to": "src/interface/hud/known-places.ts",
+    "unresolvedTo": "../../interface/hud/known-places.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2479,7 +2479,21 @@
   },
   {
     "type": "dependency",
-    "from": "src/place/buildings/interiors/flight.ts",
+    "from": "src/place/buildings/interiors/door-view.ts",
+    "to": "src/interface/browser-page/cursor.ts",
+    "unresolvedTo": "../../../interface/browser-page/cursor.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/buildings/interiors/escape-routes.ts",
     "to": "src/play/games/zombies/field.ts",
     "unresolvedTo": "../../../play/games/zombies/field.ts",
     "dependencyTypes": [
@@ -2509,6 +2523,20 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/interiors/forecourt.ts",
+    "to": "src/play/player/current-vehicle.ts",
+    "unresolvedTo": "../../../play/player/current-vehicle.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/buildings/interiors/forecourt.ts",
     "to": "src/play/player/move.ts",
     "unresolvedTo": "../../../play/player/move.ts",
     "dependencyTypes": [
@@ -2523,22 +2551,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/interiors/forecourt.ts",
-    "to": "src/play/player/taken.ts",
-    "unresolvedTo": "../../../play/player/taken.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/place/buildings/interiors/forecourt.ts",
-    "to": "src/play/police/shelf.ts",
-    "unresolvedTo": "../../../play/police/shelf.ts",
+    "to": "src/play/police/garage-storage.ts",
+    "unresolvedTo": "../../../play/police/garage-storage.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2551,8 +2565,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/interiors/hall.ts",
-    "to": "src/life/people/crowds.ts",
-    "unresolvedTo": "../../../life/people/crowds.ts",
+    "to": "src/life/people/crowd.ts",
+    "unresolvedTo": "../../../life/people/crowd.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2565,22 +2579,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/interiors/hall.ts",
-    "to": "src/life/people/folk.ts",
-    "unresolvedTo": "../../../life/people/folk.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/place/buildings/interiors/house.ts",
-    "to": "src/interface/browser-page/cursor.ts",
-    "unresolvedTo": "../../../interface/browser-page/cursor.ts",
+    "to": "src/life/people/scene-cache.ts",
+    "unresolvedTo": "../../../life/people/scene-cache.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2593,8 +2593,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/interiors/index.ts",
-    "to": "src/life/people/crowds.ts",
-    "unresolvedTo": "../../../life/people/crowds.ts",
+    "to": "src/life/people/crowd.ts",
+    "unresolvedTo": "../../../life/people/crowd.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2607,8 +2607,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/interiors/index.ts",
-    "to": "src/life/people/folk.ts",
-    "unresolvedTo": "../../../life/people/folk.ts",
+    "to": "src/life/people/scene-cache.ts",
+    "unresolvedTo": "../../../life/people/scene-cache.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2621,8 +2621,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/interiors/mall.gpu.ts",
-    "to": "src/life/people/fine.ts",
-    "unresolvedTo": "../../../life/people/fine.ts",
+    "to": "src/life/people/face-detail.ts",
+    "unresolvedTo": "../../../life/people/face-detail.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2635,8 +2635,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/interiors/panic.ts",
-    "to": "src/life/people/folk.ts",
-    "unresolvedTo": "../../../life/people/folk.ts",
+    "to": "src/life/people/crowd.ts",
+    "unresolvedTo": "../../../life/people/crowd.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -2652,34 +2652,6 @@
     "from": "src/place/buildings/interiors/panic.ts",
     "to": "src/play/games/zombies/soul.ts",
     "unresolvedTo": "../../../play/games/zombies/soul.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/place/buildings/interiors/public.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/place/buildings/interiors/public.ts",
-    "to": "src/life/people/clothes.ts",
-    "unresolvedTo": "../../../life/people/clothes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2721,9 +2693,37 @@
   },
   {
     "type": "dependency",
-    "from": "src/place/buildings/interiors/street.ts",
+    "from": "src/place/buildings/interiors/street-shops.ts",
     "to": "src/play/drinking/rules.ts",
     "unresolvedTo": "../../../play/drinking/rules.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/buildings/interiors/visitors.ts",
+    "to": "src/life/people/clothes.ts",
+    "unresolvedTo": "../../../life/people/clothes.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/buildings/interiors/visitors.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2794,8 +2794,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/old-town/ohm.ts",
-    "to": "src/play/player/wet.ts",
-    "unresolvedTo": "../../../play/player/wet.ts",
+    "to": "src/play/player/water-lookup.ts",
+    "unresolvedTo": "../../../play/player/water-lookup.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2808,8 +2808,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/old-town/port.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2836,40 +2836,40 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/old-town/teams.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/place/buildings/old-town/teams.ts",
-    "to": "src/life/people/bolt.ts",
-    "unresolvedTo": "../../../life/people/bolt.ts",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/place/buildings/old-town/teams.ts",
     "to": "src/life/people/clothes.ts",
     "unresolvedTo": "../../../life/people/clothes.ts",
     "dependencyTypes": [
       "local",
       "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/buildings/old-town/teams.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/buildings/old-town/teams.ts",
+    "to": "src/life/people/runaway-horses.ts",
+    "unresolvedTo": "../../../life/people/runaway-horses.ts",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
     ],
     "rule": {
       "severity": "error",
@@ -2893,12 +2893,11 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/old-town/trams.ts",
-    "to": "src/life/people/beside.ts",
-    "unresolvedTo": "../../../life/people/beside.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
-      "import",
-      "type-only"
+      "import"
     ],
     "rule": {
       "severity": "error",
@@ -2908,11 +2907,12 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/old-town/trams.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/walking-together.ts",
+    "unresolvedTo": "../../../life/people/walking-together.ts",
     "dependencyTypes": [
       "local",
-      "import"
+      "import",
+      "type-only"
     ],
     "rule": {
       "severity": "error",
@@ -3006,8 +3006,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/old-town/trams.ts",
-    "to": "src/play/police/oath.ts",
-    "unresolvedTo": "../../../play/police/oath.ts",
+    "to": "src/play/police/officer-costume.ts",
+    "unresolvedTo": "../../../play/police/officer-costume.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3036,6 +3036,20 @@
     "from": "src/place/ground/bridges/raised.ts",
     "to": "src/play/player/rails.ts",
     "unresolvedTo": "../../../play/player/rails.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/ground/city-blocks/block-streaming.ts",
+    "to": "src/interface/browser-page/curtain.ts",
+    "unresolvedTo": "../../../interface/browser-page/curtain.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3077,8 +3091,8 @@
   {
     "type": "dependency",
     "from": "src/place/ground/city-blocks/block.ts",
-    "to": "src/play/player/wet.ts",
-    "unresolvedTo": "../../../play/player/wet.ts",
+    "to": "src/play/player/water-lookup.ts",
+    "unresolvedTo": "../../../play/player/water-lookup.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3104,7 +3118,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/place/ground/city-blocks/emptied.ts",
+    "from": "src/place/ground/city-blocks/removed-buildings.ts",
     "to": "src/interface/app/owner.ts",
     "unresolvedTo": "../../../interface/app/owner.ts",
     "dependencyTypes": [
@@ -3118,23 +3132,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/place/ground/city-blocks/emptied.ts",
+    "from": "src/place/ground/city-blocks/removed-buildings.ts",
     "to": "src/life/public-transport/halls.json",
     "unresolvedTo": "../../../life/public-transport/halls.json",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/place/ground/city-blocks/growth.ts",
-    "to": "src/interface/browser-page/curtain.ts",
-    "unresolvedTo": "../../../interface/browser-page/curtain.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3162,8 +3162,8 @@
   {
     "type": "dependency",
     "from": "src/place/nature/beach/index.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3232,8 +3232,8 @@
   {
     "type": "dependency",
     "from": "src/place/nature/water/bake-paddling.ts",
-    "to": "src/life/people/lesson.ts",
-    "unresolvedTo": "../../../life/people/lesson.ts",
+    "to": "src/life/people/held-pose-baker.ts",
+    "unresolvedTo": "../../../life/people/held-pose-baker.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3260,8 +3260,8 @@
   {
     "type": "dependency",
     "from": "src/place/nature/water/life.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3302,8 +3302,8 @@
   {
     "type": "dependency",
     "from": "src/place/nature/water/paddler.ts",
-    "to": "src/play/player/cycle.ts",
-    "unresolvedTo": "../../../play/player/cycle.ts",
+    "to": "src/play/player/bike-rider.ts",
+    "unresolvedTo": "../../../play/player/bike-rider.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3373,8 +3373,8 @@
   {
     "type": "dependency",
     "from": "src/place/nature/water/swims.ts",
-    "to": "src/life/people/folk.ts",
-    "unresolvedTo": "../../../life/people/folk.ts",
+    "to": "src/life/people/crowd.ts",
+    "unresolvedTo": "../../../life/people/crowd.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3501,8 +3501,8 @@
   {
     "type": "dependency",
     "from": "src/place/sport/courts/players.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3560,8 +3560,8 @@
   {
     "type": "dependency",
     "from": "src/place/sport/rinks/index.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3602,8 +3602,8 @@
   {
     "type": "dependency",
     "from": "src/place/sport/ski-slopes/feet.ts",
-    "to": "src/life/people/bikes.json",
-    "unresolvedTo": "../../../life/people/bikes.json",
+    "to": "src/life/people/bake-bikes.json",
+    "unresolvedTo": "../../../life/people/bake-bikes.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -3644,8 +3644,8 @@
   {
     "type": "dependency",
     "from": "src/place/sport/ski-slopes/goers.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3659,8 +3659,8 @@
   {
     "type": "dependency",
     "from": "src/place/sport/ski-slopes/poses.ts",
-    "to": "src/life/people/bikes.json",
-    "unresolvedTo": "../../../life/people/bikes.json",
+    "to": "src/life/people/bake-bikes.json",
+    "unresolvedTo": "../../../life/people/bake-bikes.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -3687,8 +3687,8 @@
   {
     "type": "dependency",
     "from": "src/place/sport/ski-slopes/rollers.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3701,8 +3701,8 @@
   {
     "type": "dependency",
     "from": "src/place/sport/ski-slopes/shod.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3772,8 +3772,8 @@
   {
     "type": "dependency",
     "from": "src/place/sport/ski-slopes/skiers.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3814,8 +3814,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/daily-schedule/index.ts",
-    "to": "src/life/people/kinds.ts",
-    "unresolvedTo": "../../../life/people/kinds.ts",
+    "to": "src/life/people/crowd-types.ts",
+    "unresolvedTo": "../../../life/people/crowd-types.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3856,8 +3856,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/daily-schedule/terrace.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3955,8 +3955,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/street-art/children.ts",
-    "to": "src/life/people/bodies.ts",
-    "unresolvedTo": "../../../life/people/bodies.ts",
+    "to": "src/life/people/instanced-people.ts",
+    "unresolvedTo": "../../../life/people/instanced-people.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3968,9 +3968,23 @@
   },
   {
     "type": "dependency",
-    "from": "src/place/street/street-life/clasp.ts",
-    "to": "src/life/people/folk.ts",
-    "unresolvedTo": "../../../life/people/folk.ts",
+    "from": "src/place/street/street-life/driver-panic.ts",
+    "to": "src/life/traffic/alarm.ts",
+    "unresolvedTo": "../../../life/traffic/alarm.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/street/street-life/hand-holding.ts",
+    "to": "src/life/people/crowd.ts",
+    "unresolvedTo": "../../../life/people/crowd.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3983,37 +3997,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/place/street/street-life/dread.ts",
-    "to": "src/life/traffic/alarm.ts",
-    "unresolvedTo": "../../../life/traffic/alarm.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/place/street/street-life/nerve.ts",
-    "to": "src/life/traffic/alarm.ts",
-    "unresolvedTo": "../../../life/traffic/alarm.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/place/street/street-life/runaway.ts",
-    "to": "src/life/people/folk.ts",
-    "unresolvedTo": "../../../life/people/folk.ts",
+    "to": "src/life/people/crowd.ts",
+    "unresolvedTo": "../../../life/people/crowd.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4041,8 +4027,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/street-life/unseated.ts",
-    "to": "src/life/people/folk.ts",
-    "unresolvedTo": "../../../life/people/folk.ts",
+    "to": "src/life/people/crowd.ts",
+    "unresolvedTo": "../../../life/people/crowd.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4100,8 +4086,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/street-life/witness.ts",
-    "to": "src/life/people/folk.ts",
-    "unresolvedTo": "../../../life/people/folk.ts",
+    "to": "src/life/people/crowd.ts",
+    "unresolvedTo": "../../../life/people/crowd.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4171,8 +4157,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/street-life/witness.ts",
-    "to": "src/play/police/oath.ts",
-    "unresolvedTo": "../../../play/police/oath.ts",
+    "to": "src/play/police/officer-costume.ts",
+    "unresolvedTo": "../../../play/police/officer-costume.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4187,6 +4173,20 @@
     "from": "src/place/street/street-life/witness.ts",
     "to": "src/play/tricks/watchers.ts",
     "unresolvedTo": "../../../play/tricks/watchers.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/street/street-life/zombie-alarm.ts",
+    "to": "src/life/traffic/alarm.ts",
+    "unresolvedTo": "../../../life/traffic/alarm.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4269,8 +4269,8 @@
   {
     "type": "dependency",
     "from": "src/play/character/sections.ts",
-    "to": "src/interface/hud/entries.ts",
-    "unresolvedTo": "../../interface/hud/entries.ts",
+    "to": "src/interface/hud/menu-search.ts",
+    "unresolvedTo": "../../interface/hud/menu-search.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4284,8 +4284,8 @@
   {
     "type": "dependency",
     "from": "src/play/games/goose/index.ts",
-    "to": "src/interface/hud/lights.ts",
-    "unresolvedTo": "../../../interface/hud/lights.ts",
+    "to": "src/interface/hud/beacon-state.ts",
+    "unresolvedTo": "../../../interface/hud/beacon-state.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4313,8 +4313,8 @@
   {
     "type": "dependency",
     "from": "src/play/games/paintball/index.ts",
-    "to": "src/interface/hud/lights.ts",
-    "unresolvedTo": "../../../interface/hud/lights.ts",
+    "to": "src/interface/hud/beacon-state.ts",
+    "unresolvedTo": "../../../interface/hud/beacon-state.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4341,8 +4341,8 @@
   {
     "type": "dependency",
     "from": "src/play/games/zombies/index.ts",
-    "to": "src/interface/hud/lights.ts",
-    "unresolvedTo": "../../../interface/hud/lights.ts",
+    "to": "src/interface/hud/beacon-state.ts",
+    "unresolvedTo": "../../../interface/hud/beacon-state.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4355,8 +4355,8 @@
   {
     "type": "dependency",
     "from": "src/play/games/zombies/shooter.ts",
-    "to": "src/interface/hud/sight.ts",
-    "unresolvedTo": "../../../interface/hud/sight.ts",
+    "to": "src/interface/hud/crosshair.ts",
+    "unresolvedTo": "../../../interface/hud/crosshair.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4398,34 +4398,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/play/police/armed.ts",
-    "to": "src/interface/command-wheel/index.ts",
-    "unresolvedTo": "../../interface/command-wheel/index.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/play/police/armed.ts",
-    "to": "src/interface/command-wheel/slots.ts",
-    "unresolvedTo": "../../interface/command-wheel/slots.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/play/police/garage.ts",
     "to": "src/interface/command-wheel/slots.ts",
     "unresolvedTo": "../../interface/command-wheel/slots.ts",
@@ -4441,8 +4413,8 @@
   {
     "type": "dependency",
     "from": "src/play/police/index.ts",
-    "to": "src/interface/hud/learning.ts",
-    "unresolvedTo": "../../interface/hud/learning.ts",
+    "to": "src/interface/hud/beacon-state.ts",
+    "unresolvedTo": "../../interface/hud/beacon-state.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4455,8 +4427,22 @@
   {
     "type": "dependency",
     "from": "src/play/police/index.ts",
-    "to": "src/interface/hud/lights.ts",
-    "unresolvedTo": "../../interface/hud/lights.ts",
+    "to": "src/interface/hud/tutorial-state.ts",
+    "unresolvedTo": "../../interface/hud/tutorial-state.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "play-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/play/police/law-enforcement.ts",
+    "to": "src/interface/hud/beacon-state.ts",
+    "unresolvedTo": "../../interface/hud/beacon-state.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4469,8 +4455,8 @@
   {
     "type": "dependency",
     "from": "src/play/police/officers.ts",
-    "to": "src/interface/hud/lights.ts",
-    "unresolvedTo": "../../interface/hud/lights.ts",
+    "to": "src/interface/hud/beacon-state.ts",
+    "unresolvedTo": "../../interface/hud/beacon-state.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4482,9 +4468,23 @@
   },
   {
     "type": "dependency",
-    "from": "src/play/police/wanted.ts",
-    "to": "src/interface/hud/lights.ts",
-    "unresolvedTo": "../../interface/hud/lights.ts",
+    "from": "src/play/police/weapon-reactions.ts",
+    "to": "src/interface/command-wheel/index.ts",
+    "unresolvedTo": "../../interface/command-wheel/index.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "play-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/play/police/weapon-reactions.ts",
+    "to": "src/interface/command-wheel/slots.ts",
+    "unresolvedTo": "../../interface/command-wheel/slots.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4596,20 +4596,6 @@
   {
     "type": "dependency",
     "from": "src/play/shops/order.tsx",
-    "to": "src/interface/hud/hud.ts",
-    "unresolvedTo": "../../interface/hud/hud.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/play/shops/order.tsx",
     "to": "src/interface/hud/page.tsx",
     "unresolvedTo": "../../interface/hud/page.tsx",
     "dependencyTypes": [
@@ -4624,8 +4610,8 @@
   {
     "type": "dependency",
     "from": "src/play/shops/order.tsx",
-    "to": "src/interface/hud/thumbs.tsx",
-    "unresolvedTo": "../../interface/hud/thumbs.tsx",
+    "to": "src/interface/hud/stick-navigation.tsx",
+    "unresolvedTo": "../../interface/hud/stick-navigation.tsx",
     "dependencyTypes": [
       "local",
       "import"
@@ -4693,6 +4679,20 @@
   },
   {
     "type": "dependency",
+    "from": "src/play/shops/order.tsx",
+    "to": "src/interface/hud/visibility.ts",
+    "unresolvedTo": "../../interface/hud/visibility.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "play-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
     "from": "src/play/shops/pictures.ts",
     "to": "src/interface/command-wheel/pictures.ts",
     "unresolvedTo": "../../interface/command-wheel/pictures.ts",
@@ -4736,8 +4736,8 @@
   {
     "type": "dependency",
     "from": "src/play/shops/tile.tsx",
-    "to": "src/interface/hud/thumbs.tsx",
-    "unresolvedTo": "../../interface/hud/thumbs.tsx",
+    "to": "src/interface/hud/stick-navigation.tsx",
+    "unresolvedTo": "../../interface/hud/stick-navigation.tsx",
     "dependencyTypes": [
       "local",
       "import"
@@ -4778,6 +4778,20 @@
   {
     "type": "dependency",
     "from": "src/play/shops/till.tsx",
+    "to": "src/interface/hud/focus-navigation.ts",
+    "unresolvedTo": "../../interface/hud/focus-navigation.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "play-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/play/shops/till.tsx",
     "to": "src/interface/hud/glyphs.tsx",
     "unresolvedTo": "../../interface/hud/glyphs.tsx",
     "dependencyTypes": [
@@ -4806,22 +4820,8 @@
   {
     "type": "dependency",
     "from": "src/play/shops/till.tsx",
-    "to": "src/interface/hud/rove.ts",
-    "unresolvedTo": "../../interface/hud/rove.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/play/shops/till.tsx",
-    "to": "src/interface/hud/thumbs.tsx",
-    "unresolvedTo": "../../interface/hud/thumbs.tsx",
+    "to": "src/interface/hud/stick-navigation.tsx",
+    "unresolvedTo": "../../interface/hud/stick-navigation.tsx",
     "dependencyTypes": [
       "local",
       "import"

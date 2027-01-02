@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Quaternion, Vector3 } from "three";
-import frame from "./bikes.json" with { type: "json" };
+import frame from "./bake-bikes.json" with { type: "json" };
 import { person } from "./person.fixture.ts";
 import { type Body, type Fit, pedalAt, STOP, seatAt, skeleton } from "./pose.ts";
 

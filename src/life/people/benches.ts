@@ -6,9 +6,9 @@ import { skies } from "../../place/nature/sky/skies.ts";
 import { day } from "../../place/street/daily-schedule/index.ts";
 import { seatKey, sitterGone } from "../../place/street/sitting/gone.ts";
 import { banks, type Seat, SITS } from "../../place/street/sitting/places.ts";
-import { company } from "./bodies.ts";
 import { chillOf } from "./clothes.ts";
 import { kindFor } from "./habits.ts";
+import { company } from "./instanced-people.ts";
 import { benchesOf, type Rester, resting } from "./resting.ts";
 
 const FAR = 60,

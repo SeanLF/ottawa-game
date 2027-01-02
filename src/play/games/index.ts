@@ -10,16 +10,16 @@ import { hush, note, see, show } from "../../base/core/view.ts";
 import { world } from "../../base/core/world.ts";
 import type { Hit } from "../../interface/browser-page/cursor.ts";
 import type { Struck } from "../../life/crashes/index.ts";
-import type { Folk } from "../../life/people/folk.ts";
+import type { Folk } from "../../life/people/crowd.ts";
 import type { Small } from "../../life/traffic/rounds.ts";
 import type { Traffic } from "../../life/traffic/traffic.ts";
 import doorSize from "../../place/buildings/interiors/doors.json" with { type: "json" };
-import { outOf } from "../../place/buildings/interiors/lanes.ts";
+import { outOf } from "../../place/buildings/interiors/doorway-lanes.ts";
 import type { Triple } from "../../place/street/furniture/aimed.ts";
 import { chosen } from "../character/who.ts";
 import { mayHold } from "../character/young.ts";
 import type { Grab } from "../player/hands.ts";
-import type { Rolling } from "../police/struck.ts";
+import type { Rolling } from "../police/vehicle-hit.ts";
 import { trial } from "./goose/rules.ts";
 import { type Game, type Row, register, roundHand } from "./register.ts";
 import type { Hull } from "./shared/vehicles.ts";
@@ -47,7 +47,7 @@ export interface View {
   breaks?: Breaks;
 }
 export interface Stage {
-  yard?: import("../police/hoist").Yard["yard"];
+  yard?: import("../police/tow-lift").Yard["yard"];
   under?: (x: number, y: number) => string | null;
   mall?: () => import("../../place/buildings/interiors").Inside | null;
   house?: () => import("../../place/buildings/interiors").Inside | null;

@@ -5,8 +5,8 @@ import { note, see, show } from "../../base/core/view.ts";
 import { world as playing } from "../../base/core/world.ts";
 import { phone } from "../../base/quality/settings.ts";
 import type { World } from "../browser-page/chrome.tsx";
-import type { chart, Hands } from "./chart.ts";
 import type { corner } from "./corner/corner.ts";
+import type { chart, Hands } from "./map-view.ts";
 import type { Plan } from "./places.ts";
 import type { Travel } from "./travel.ts";
 
@@ -151,14 +151,14 @@ export const miniMap = (world: World, travel: Travel) => {
       if (see("map") === "large") bring();
       return;
     }
-    const made = await import("./chart.ts");
+    const made = await import("./map-view.ts");
     attach();
     drawn = made.chart(world, element, pin, hands);
   };
   const bring = (): void => {
     if (drawn || fetching || !small) return;
     fetching = true;
-    import("./chart.ts")
+    import("./map-view.ts")
       .then((made) => {
         if (!small || see("map") !== "large") return;
         glass = document.createElement("div");

@@ -5,7 +5,7 @@ import { past } from "../../../base/core/past.ts";
 import { layers, world as settings } from "../../../base/core/world.ts";
 import { recorded } from "../../../base/sound/recorded.ts";
 import { sounds } from "../../../base/sound/sounds.ts";
-import { company } from "../../../life/people/bodies.ts";
+import { company } from "../../../life/people/instanced-people.ts";
 import { shore } from "../../../play/player/shore.ts";
 import { shod } from "../../sport/ski-slopes/shod.ts";
 import { placed } from "../../street/sitting/aboard.ts";

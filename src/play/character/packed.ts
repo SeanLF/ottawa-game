@@ -1,7 +1,7 @@
 import { Document, type GLTF, Logger, type TypedArray } from "@gltf-transform/core";
 import { EXTMeshoptCompression } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";
-import { io } from "../../life/people/source.ts";
+import { io } from "../../life/people/gltf-source.ts";
 import rules from "./parts.json" with { type: "json" };
 
 export interface RawShape {

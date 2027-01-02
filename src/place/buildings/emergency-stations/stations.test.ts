@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Kind } from "../../../base/design/item-kind.ts";
 import { footed } from "../../../checks/feet.ts";
 import { table as posts } from "../../../play/police/posts.ts";
-import { rides } from "../../../play/police/taking.ts";
+import { rides } from "../../../play/police/vehicle-theft.ts";
 import { type Line, run } from "../../street/furniture/fences.ts";
 import type { Row } from "../../street/furniture/stock.ts";
 import { roles } from "../houses/house.ts";

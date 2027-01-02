@@ -9,8 +9,8 @@ import {
   viewZToReversedPerspectiveDepth,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { OVER } from "./covering.ts";
-import type { RoomPass } from "./pipe.ts";
+import { OVER } from "./fullscreen-draws.ts";
+import type { RoomPass } from "./render-pipeline.ts";
 
 const LAST = 1e6;
 export const overlay = (room: RoomPass, exposure: THREE.Node<"float">) => {

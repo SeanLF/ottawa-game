@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dice } from "../../../base/core/chance.ts";
-import rules from "../../../base/drawing/drawn.json" with { type: "json" };
-import { shareOf } from "../../../base/drawing/drawn.ts";
+import rules from "../../../base/drawing/screen-size-limits.json" with { type: "json" };
+import { shareOf } from "../../../base/drawing/screen-size-limits.ts";
 import { CELL, covering, type Loaded, WORLD } from "./cover.ts";
 
 const FORGET = 1150;

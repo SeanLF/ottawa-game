@@ -5,7 +5,7 @@ import { BufferAttribute, BufferGeometry, DoubleSide, Ray, Vector3 } from "three
 import { MeshBVH } from "three-mesh-bvh";
 import { dice } from "../../base/core/chance.ts";
 import { olden, rowOf, WORN } from "../../life/people/clothes.ts";
-import { io } from "../../life/people/source.ts";
+import { io } from "../../life/people/gltf-source.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { COSTUMES } from "./costumes.ts";
 import { type Heads, headOf } from "./heads.ts";

@@ -8,7 +8,7 @@ import { jet as his } from "../../life/aircraft/jet.ts";
 import { clear, paint } from "../../life/aircraft/look.ts";
 import { kinds, shared } from "../../life/aircraft/shapes.ts";
 import { ROWS } from "../../place/street/sitting/rest.ts";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import { type Act, figure } from "../player/figure.ts";
 import { about } from "../rides/board.ts";
 import type { Flyer } from "./flight.ts";

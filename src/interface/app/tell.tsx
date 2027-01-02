@@ -5,7 +5,7 @@ import { input } from "../../base/core/controls.ts";
 import { since } from "../../base/core/said.ts";
 import { show } from "../../base/core/view.ts";
 import { PUBLIC } from "../../base/core/ways.ts";
-import { Board } from "../hud/board.tsx";
+import { Board } from "../hud/gamepad-keyboard.tsx";
 import { Cue, Hint, Keys, Sf } from "../hud/glyphs.tsx";
 import { english } from "../hud/places.ts";
 import { learned, suggest, taken } from "../hud/suggest.ts";

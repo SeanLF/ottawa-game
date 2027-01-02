@@ -7,9 +7,9 @@ import rows from "../../../checks/solids.json" with { type: "json" };
 import { against, type Difference, differences, grouped, type Known } from "../../../checks/solids.ts";
 import { type Blueprint, monthsOf, staged } from "./blueprint.ts";
 import { laidOf } from "./fittings.ts";
+import { fittingStands } from "./furniture-collision.ts";
 import { HALLS } from "./halls.ts";
 import { whole } from "./mall.ts";
-import { fittingStands } from "./outlines.ts";
 import type { Plan } from "./plan.ts";
 
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318",

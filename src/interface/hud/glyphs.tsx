@@ -6,7 +6,7 @@ import { fitted } from "../../base/controls/console.ts";
 import { glyphs, keyOn } from "../../base/controls/family.ts";
 import { layered } from "../../base/core/controls.ts";
 import type { Side } from "./guide.ts";
-import { buttonPicture, pictureOf } from "./open.ts";
+import { buttonPicture, pictureOf } from "./icon-svg.ts";
 import { Kbd } from "./ui/kbd.tsx";
 import { useView } from "./view.ts";
 

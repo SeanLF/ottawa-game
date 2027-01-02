@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Mesh } from "../../../base/core/outline.ts";
 import { room } from "../../../base/drawing/batch.ts";
-import { together } from "../../../base/drawing/together.ts";
+import { together } from "../../../base/drawing/merged-draws.ts";
 import type { World } from "./rows.ts";
 
 export interface Bed {

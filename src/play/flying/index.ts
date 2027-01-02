@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import { arms } from "./arms.ts";
 import { balloon } from "./balloon.ts";
 import { broom } from "./broom.ts";

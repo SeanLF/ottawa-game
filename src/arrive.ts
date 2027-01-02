@@ -1,6 +1,6 @@
 import "./interface/browser-page/words.ts";
 import "./interface/loading-screen/index.ts";
-import "./interface/hud/ease.ts";
+import "./interface/hud/accessibility.ts";
 import { handheld } from "./base/quality/settings.ts";
 import { wakes } from "./base/sound/ear.ts";
 import { arrive } from "./interface/app/move.ts";

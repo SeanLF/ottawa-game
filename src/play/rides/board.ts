@@ -3,7 +3,7 @@ import { uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
 import { moves } from "../../base/drawing/blocks/moves.ts";
 import { years } from "../character/who.ts";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import { figure } from "../player/figure.ts";
 import type { Wheels } from "../player/move.ts";
 import { bent } from "../tricks/tuck.ts";

@@ -6,9 +6,9 @@ import { solemn } from "../../play/emotes/answers.ts";
 import { long } from "../../play/games/zombies/soul.ts";
 import { isBlade } from "../../play/melee/blades.ts";
 import { bygone, cast, type Danger, type Deed, type Does, dangerOf, lastOf, table } from "./bystanders.ts";
-import type { Folk, Order, Person } from "./folk.ts";
+import type { Folk, Order, Person } from "./crowd.ts";
 import { type Harm, harmOf, mild, rises, suffers } from "./harm.ts";
-import { utters } from "./tongue.ts";
+import { utters } from "./speech.ts";
 import { isHeld, isLow } from "./unhoused.ts";
 
 interface Spot {

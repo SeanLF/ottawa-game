@@ -84,7 +84,7 @@
       "src/place/ground/city-blocks/stream.ts": [
         "o.perObjectFrustumCulled = o.sortObjects = false;"
       ],
-      "src/place/rendering/ahead.ts": [
+      "src/place/rendering/shader-precompile.ts": [
         "for (const mesh of meshes) mesh.frustumCulled = false;",
         "for (const [i, mesh] of meshes.entries()) mesh.frustumCulled = culled[i];"
       ]
@@ -121,7 +121,7 @@
       "src/life/parades/index.ts": [
         "frustumCulled: false,"
       ],
-      "src/life/people/bodies.ts": [
+      "src/life/people/instanced-people.ts": [
         "mesh.frustumCulled = false;",
         "mesh.frustumCulled = false;"
       ],
@@ -269,7 +269,7 @@
         "side: THREE.DoubleSide,",
         "side: THREE.DoubleSide,"
       ],
-      "src/place/buildings/interiors/made.ts": [
+      "src/place/buildings/interiors/procedural-pieces.ts": [
         "paint ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide });"
       ],
       "src/place/buildings/interiors/shoproom.ts": [
@@ -382,7 +382,7 @@
       "src/base/contracts/material-looks.json": [
         "partsolid"
       ],
-      "src/place/rendering/dress.ts": [
+      "src/place/rendering/material-assignment.ts": [
         "const facing = side ?? (look.side === \"front\" ? THREE.FrontSide : THREE.DoubleSide),",
         "m = new Stuff({ side: THREE.DoubleSide, roughness: 0.85, alphaTest: 0.5 });",
         "m = new Stuff({ side: THREE.DoubleSide, roughness: 0.8, alphaTest: 0.4 });",
@@ -392,7 +392,7 @@
         "skin = new Leaf({ side: THREE.DoubleSide, roughness: 1, specularIntensity: 0.15, alphaTest: CUT });",
         "skin = new ThinLeaf({ side: THREE.DoubleSide, alphaTest: CUT });"
       ],
-      "src/place/rendering/skins.ts": [
+      "src/place/rendering/city-materials.ts": [
         "const bare = new Stuff({ side: THREE.DoubleSide, roughness: 0.85 });",
         "m = new Stuff({ side: THREE.DoubleSide }),",
         "const m = new Stuff({ side: THREE.DoubleSide }),",
@@ -421,11 +421,11 @@
       "src/interface/items-page/solid.ts": [
         "return tree.raycastFirst(ray, THREE.DoubleSide)?.point.z;"
       ],
-      "src/life/people/bake-fine.ts": [
+      "src/life/people/bake-face-detail.ts": [
         "const hit = tree.raycastFirst(ray, DoubleSide);",
         "const hit = tree.raycastFirst(ray, DoubleSide);"
       ],
-      "src/life/people/hull.ts": [
+      "src/life/people/silhouette-check.ts": [
         "if (!bvh.raycastFirst(ray, DoubleSide)) own[side] = true;",
         "const hit = bvh.raycastFirst(ray, DoubleSide);",
         "patches(truth, made, step, DoubleSide, (first, ray, skin) => {"
@@ -600,7 +600,7 @@
       ]
     },
     "The inspector draws normals on both sides of the selected geometry.": {
-      "src/place/rendering/pipe.ts": [
+      "src/place/rendering/render-pipeline.ts": [
         "material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }),"
       ]
     },

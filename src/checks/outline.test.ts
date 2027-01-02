@@ -6,7 +6,7 @@ import { MeshBVH } from "three-mesh-bvh";
 import settings from "../base/core/around.json" with { type: "json" };
 import { around, keepOut, type Outline } from "../base/core/around.ts";
 import { crestOf, nearRings } from "../base/core/crest.ts";
-import { shellOf } from "../life/people/source.ts";
+import { shellOf } from "../life/people/gltf-source.ts";
 import looks from "../place/buildings/landmarks/looks.json" with { type: "json" };
 import type { Mark } from "../place/buildings/shells/marks.ts";
 

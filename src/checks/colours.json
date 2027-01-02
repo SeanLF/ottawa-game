@@ -22,7 +22,7 @@
     },
     {
       "category": "vehicles",
-      "path": "src/play/police/makes.json"
+      "path": "src/play/police/car-makes.json"
     },
     {
       "category": "vehicles",
@@ -141,7 +141,7 @@
       "reason": "police livery dark"
     },
     {
-      "table": "src/play/police/makes.json",
+      "table": "src/play/police/car-makes.json",
       "colour": "#f3f5f7",
       "reason": "police livery white"
     },

@@ -1,9 +1,9 @@
-import { atOnce } from "./bites.ts";
 import type { Put } from "./furnish.ts";
 import { placing } from "./guests.ts";
 import { ceiling } from "./lamps.ts";
 import { painted } from "./lightmap.ts";
 import type { Plan } from "./plan.ts";
+import { atOnce } from "./run-generator.ts";
 import type { Style } from "./style.ts";
 
 export type Job = { job: "light"; plan: Plan; style: Style } | { job: "guests"; plan: Plan; puts: readonly Put[] };

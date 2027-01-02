@@ -1,5 +1,5 @@
 import { wrap } from "../../base/core/angle.ts";
-import type { Pose } from "../../place/street/street-life/round.ts";
+import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
 import raw from "./cars.json" with { type: "json" };
 
 export interface OnLine {

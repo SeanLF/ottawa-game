@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { chance } from "../../../base/core/chance.ts";
 import { me, uni } from "../../../base/core/core.ts";
 import { json } from "../../../base/core/fetch.ts";
-import { drawnHigh, edgeOn } from "../../../base/drawing/drawn.ts";
-import type { Company } from "../../../life/people/bodies.ts";
+import { drawnHigh, edgeOn } from "../../../base/drawing/screen-size-limits.ts";
+import type { Company } from "../../../life/people/instanced-people.ts";
 
 import table from "../../../life/people/riders.json" with { type: "json" };
 import { chosen } from "../../../life/traffic/riders.ts";

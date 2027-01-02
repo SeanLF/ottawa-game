@@ -4,7 +4,7 @@ import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import { now } from "../../../base/drawing/blocks/now.ts";
 import { skatingFlag } from "../../../base/drawing/blocks/weather.ts";
-import { oneDrawing } from "../../../base/drawing/onecopy.ts";
+import { oneDrawing } from "../../../base/drawing/free-after-upload.ts";
 import { paint } from "../../../base/drawing/shape.ts";
 import type { Cover } from "../../street/furniture/covers.ts";
 import { steam } from "../../street/furniture/steam.ts";

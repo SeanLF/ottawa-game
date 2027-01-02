@@ -90,7 +90,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
     import("../../../base/design/panes.ts"),
     import("../../../base/design/parts.json"),
     import("./cut.ts"),
-    import("../../../base/drawing/onecopy.ts"),
+    import("../../../base/drawing/free-after-upload.ts"),
     import("../landmarks/skin.ts"),
     import("meshoptimizer"),
     import("./shade-mesh.ts"),

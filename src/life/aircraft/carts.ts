@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { topOf } from "../../base/drawing/top.ts";
+import { topOf } from "../../base/drawing/geometry-height.ts";
 import type { Item } from "./apron.ts";
 import rules from "./cart.json" with { type: "json" };
 import { cart, type Load } from "./cart.ts";

@@ -1,6 +1,6 @@
 import { Frustum, Matrix4, Sphere, Vector3 } from "three";
 import { me } from "../../../base/core/core.ts";
-import type { Folk, Person } from "../../../life/people/folk.ts";
+import type { Folk, Person } from "../../../life/people/crowd.ts";
 import type { Stage } from "..";
 import { choosePlace, distance, type Place, solemn } from "../places.ts";
 import type { Wave } from "../register.ts";

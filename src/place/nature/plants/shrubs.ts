@@ -7,10 +7,10 @@ import { family, type Variant } from "../../../base/contracts/material-looks.ts"
 import { dice, hash } from "../../../base/core/chance.ts";
 import { HALF, uni } from "../../../base/core/core.ts";
 import { named } from "../../../base/drawing/blocks/named.ts";
-import rules from "../../../base/drawing/drawn.json" with { type: "json" };
-import { drawnHigh, shareOf } from "../../../base/drawing/drawn.ts";
+import rules from "../../../base/drawing/screen-size-limits.json" with { type: "json" };
+import { drawnHigh, shareOf } from "../../../base/drawing/screen-size-limits.ts";
 import { dreamless } from "../../../base/drawing/wave.ts";
-import { pictured, TURN } from "../../ground/city-blocks/sight.ts";
+import { pictured, TURN } from "../../ground/city-blocks/visibility-culling.ts";
 import { Bed, plain, ROW } from "./common.ts";
 import { lean, seat, steep } from "./ground.ts";
 import { KINDS } from "./kinds.ts";

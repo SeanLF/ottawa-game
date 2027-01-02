@@ -1,4 +1,4 @@
-import { gait, leaving } from "../interiors/coming.ts";
+import { gait, leaving } from "../interiors/approach-prediction.ts";
 import type { Level } from "./landmark-model.ts";
 
 export type Table = readonly (readonly [level: Level, to: number])[];

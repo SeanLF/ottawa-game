@@ -2,9 +2,9 @@ import { z } from "zod";
 import { all } from "../../interface/command-wheel/slots.ts";
 import traffic from "../../life/traffic/traffic.json" with { type: "json" };
 import { rows, type Vehicle } from "../player/move.ts";
-import { makeOf } from "./makes.ts";
+import { makeOf } from "./car-makes.ts";
 import { savedPaint } from "./paint.ts";
-import { rides } from "./taking.ts";
+import { rides } from "./vehicle-theft.ts";
 
 const own = z.object({
   model: z.string().min(1),

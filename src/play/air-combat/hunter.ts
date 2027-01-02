@@ -1,7 +1,7 @@
 import { MathUtils } from "three";
 import { z } from "zod";
 import { wrap } from "../../base/core/angle.ts";
-import { GRAVE } from "../police/grave.ts";
+import { GRAVE } from "../police/war-memorial.ts";
 import raw from "./hunter.json" with { type: "json" };
 
 const much = z.number().positive();

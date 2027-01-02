@@ -7,11 +7,11 @@ import { sounds } from "../../base/sound/sounds.ts";
 import { bodyOf, type Crashing, type Other } from "../../life/crashes/cars.ts";
 import { mended } from "../../life/crashes/rule.ts";
 import type { Throws } from "../../life/crashes/thrown.ts";
-import type { Person } from "../../life/people/folk.ts";
+import type { Person } from "../../life/people/crowd.ts";
 import { type Clashing, clash } from "../../life/physics/clash.ts";
 import { BED } from "../../life/physics/rides.ts";
 import { lost, weightOf } from "../../life/traffic/weight.ts";
-import { type Mount, taken } from "../../play/player/taken.ts";
+import { type Mount, taken } from "../../play/player/current-vehicle.ts";
 import { bed } from "./bed.ts";
 import { type Pile, pile } from "./drawn.ts";
 import {

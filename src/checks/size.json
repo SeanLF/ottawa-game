@@ -25,7 +25,7 @@
       "lines": 1053,
       "imports": 4
     },
-    "src/place/buildings/interiors/raise.ts": {
+    "src/place/buildings/interiors/wall-geometry.ts": {
       "lines": 1151,
       "imports": 18
     },
@@ -42,10 +42,10 @@
       "imports": 6
     },
     "src/life/people/coats.ts": {
-      "lines": 1247,
+      "lines": 1249,
       "imports": 13
     },
-    "src/life/people/folk.ts": {
+    "src/life/people/crowd.ts": {
       "lines": 1903,
       "imports": 54
     },

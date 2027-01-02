@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { ready, recipe } from "../../play/character/recipe.ts";
 import { balance, opened } from "../../play/money/rules.ts";
 import type { Sheet } from "../../play/police/charges.ts";
-import { asks, dims, type End, ended, termOf, titled } from "../../play/police/end.ts";
+import { asks, dims, type End, ended, termOf, titled } from "../../play/police/sentencing.ts";
 import { aged, lived, passed, sentenced, served, table } from "./rules.ts";
 
 const sheet = (...rows: [string, number][]): Sheet => new Map(rows) as Sheet,

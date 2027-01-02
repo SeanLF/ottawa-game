@@ -13,7 +13,7 @@ held = slot(SPLAT)
 signal.alarm(110)
 name, query, away, *rest = sys.argv[1:]
 LINE = """async ([away, seed, plain]) => {
-  const { me, wheels, crowd, scene, uni } = lab, mod = await import("/src/life/traffic/riders.ts"), { company } = await import("/src/life/people/bodies.ts"), motion = await import("/src/life/people/motion.ts"), core = await import("/src/base/core/core.ts");
+  const { me, wheels, crowd, scene, uni } = lab, mod = await import("/src/life/traffic/riders.ts"), { company } = await import("/src/life/people/instanced-people.ts"), motion = await import("/src/life/people/motion.ts"), core = await import("/src/base/core/core.ts");
   const own = await mod.riders(scene), folk = await company(scene), T = lab.THREE, place = new T.Matrix4(), yard = wheels.rides.find((r) => r.fleet === "bikes" || r.fleet === "cars").yard, bikes = yard.list.map((v, k) => [v.id, k]).filter(([id]) => id.startsWith("bike-"));
   window.base ??= { ...me };
   const { x, y, look } = window.base, fx = Math.cos(look), fy = Math.sin(look), sx = Math.sin(look), sy = -Math.cos(look), made = [], paints = ["#2f6f5e", "#23518c", "#b8322a", "#e6e4dc", "#1d1f22", "#d9a21c"], used = new Set();

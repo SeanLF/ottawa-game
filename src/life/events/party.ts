@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { lots, me } from "../../base/core/core.ts";
-import type { Company } from "../people/bodies.ts";
 import { tee } from "../people/clothes.ts";
+import type { Company } from "../people/instanced-people.ts";
 import { flags } from "./flags.ts";
 import { doing, type Look, lookOf, turned } from "./guests.ts";
 import { CARVER } from "./ice/carver.ts";

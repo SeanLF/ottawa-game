@@ -39,6 +39,7 @@ const missing = new Map<string, string>(),
     else if (v && typeof v === "object")
       for (const [k, x] of Object.entries(v)) walk(x, k, spoken || SPOKEN.has(key), f);
   };
-for (const f of files) walk(JSON.parse(readFileSync(f, "utf8")), "", /lines\.json|about\.json|heckles/.test(f), f);
+for (const f of files)
+  walk(JSON.parse(readFileSync(f, "utf8")), "", /lines\.json|dialogue\.json|about\.json|heckles/.test(f), f);
 for (const [text, f] of missing) console.log(`${f}\t${text}`);
 console.error(`${missing.size} without French`);

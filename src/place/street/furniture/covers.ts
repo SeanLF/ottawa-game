@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { drawnOnce } from "../../../base/asset-loading/holding.ts";
+import { drawnOnce } from "../../../base/asset-loading/compressed-textures.ts";
 import { CELL, me, name, uni } from "../../../base/core/core.ts";
 import { named } from "../../../base/drawing/blocks/named.ts";
 import { art, FIRST, IRONS, MOTIFS } from "../../../base/drawing/covers-art.ts";

@@ -26,7 +26,7 @@ test("only the flag module owns the flag wave and cloth artwork", () => {
     const text = read(file);
     assert.ok(!/\.sin\(|Math\.sin\(/.test(text), file);
   }
-  assert.ok(!read("src/place/rendering/shapes.ts").includes("export const flying"));
+  assert.ok(!read("src/place/rendering/vertex-animation.ts").includes("export const flying"));
   assert.ok(!read("src/life/events/flags.ts").includes("leafAt"));
   assert.ok(!read("src/life/events/flags.ts").includes("PlaneGeometry"));
 });

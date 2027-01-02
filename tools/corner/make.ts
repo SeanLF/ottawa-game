@@ -8,9 +8,9 @@ import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { z } from "zod";
 import { addressOf, place, spotOf } from "../../src/interface/hud/corner/place.ts";
 import type { Row, Square } from "../../src/interface/hud/corner/rows.ts";
-import { quiet } from "../../src/interface/hud/look.ts";
-import { markLayer } from "../../src/interface/hud/marklayer.ts";
-import { thenLayers } from "../../src/interface/hud/then.ts";
+import { thenLayers } from "../../src/interface/hud/historic-map.ts";
+import { markLayer } from "../../src/interface/hud/landmark-layer.ts";
+import { quiet } from "../../src/interface/hud/map-style.ts";
 import old from "../../src/place/buildings/old-town/map.json" with { type: "json" };
 
 interface Point {

@@ -1,7 +1,7 @@
 import { attribute, normalViewGeometry, vec4 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { packed } from "./columns.ts";
+import { packed } from "./geometry-packing.ts";
 import { outward } from "./person-surface.ts";
 
 const SIZE = 8;

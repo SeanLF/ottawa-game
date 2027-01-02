@@ -3,15 +3,15 @@ import { me, uni } from "../../../base/core/core.ts";
 import { see } from "../../../base/core/view.ts";
 import { world } from "../../../base/core/world.ts";
 import { watching } from "../../../life/parades/watching.ts";
-import type { Folk, Order, Person } from "../../../life/people/folk.ts";
+import type { Folk, Order, Person } from "../../../life/people/crowd.ts";
 import { alarm } from "../../../life/traffic/alarm.ts";
 import { remarks } from "../../../play/character/notices.ts";
 import { answers } from "../../../play/emotes/answers.ts";
 import { isBlade } from "../../../play/melee/blades.ts";
-import { oath } from "../../../play/police/oath.ts";
+import { oath } from "../../../play/police/officer-costume.ts";
 import { watchers } from "../../../play/tricks/watchers.ts";
-import { admired } from "./admired.ts";
-import { next, paces, points, type Stare, unaware } from "./stare.ts";
+import { admired } from "./onlookers.ts";
+import { next, paces, points, type Stare, unaware } from "./weapon-reaction.ts";
 
 const LOOKS = 0.15,
   TELLS = 1,

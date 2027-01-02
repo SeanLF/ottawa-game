@@ -4,10 +4,10 @@ import { family, type Variant } from "../../../base/contracts/material-looks.ts"
 import { CELL, me, stands } from "../../../base/core/core.ts";
 import { world } from "../../../base/core/world.ts";
 import { named } from "../../../base/drawing/blocks/named.ts";
-import { meshesIn } from "../../../base/drawing/bundled.ts";
-import { oneCopy } from "../../../base/drawing/onecopy.ts";
+import { meshesIn } from "../../../base/drawing/bundle-eligibility.ts";
+import { oneCopy } from "../../../base/drawing/free-after-upload.ts";
+import { resting } from "../../../base/drawing/idle-worker-pool.ts";
 import { pixels } from "../../../base/drawing/pixels.ts";
-import { resting } from "../../../base/drawing/resting.ts";
 import { workerRest } from "../../../base/quality/settings.ts";
 import type { Block } from "../city-blocks/block.ts";
 import { dropLift, putLift, setLiftActive } from "./height.ts";

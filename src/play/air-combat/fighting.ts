@@ -7,7 +7,7 @@ import { note, show } from "../../base/core/view.ts";
 import { sounds } from "../../base/sound/sounds.ts";
 import { FIGHTER } from "../../life/aircraft/hull.ts";
 import { type Guest, jet, jets, SMOKY } from "../../life/aircraft/jet.ts";
-import { aside } from "../police/chase.ts";
+import { aside } from "../police/foot-pursuit.ts";
 import type { Site } from "../police/index.ts";
 import { begun, type Duel, fights, type Told, warns } from "./duel.ts";
 import type { Air } from "./escorting.ts";

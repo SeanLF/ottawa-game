@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { attribute, float, normalGeometry, positionGeometry, smoothstep, texture, uv, varying, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { drawnOnce } from "../../../base/asset-loading/holding.ts";
+import { drawnOnce } from "../../../base/asset-loading/compressed-textures.ts";
 import { lots, uni } from "../../../base/core/core.ts";
 import { now } from "../../../base/drawing/blocks/now.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";

@@ -1,7 +1,7 @@
 import { chromium, devices, type Page, webkit } from "playwright";
 import { planOf } from "../src/place/buildings/interiors/blueprint.ts";
+import { frontOf } from "../src/place/buildings/interiors/doorway-lanes.ts";
 import { HALLS } from "../src/place/buildings/interiors/halls.ts";
-import { frontOf } from "../src/place/buildings/interiors/lanes.ts";
 import type { Door } from "../src/place/buildings/interiors/plan.ts";
 import plan from "./entrance.json" with { type: "json" };
 import { type Entered, readEntered, wrongVisits } from "./entrance-read.ts";

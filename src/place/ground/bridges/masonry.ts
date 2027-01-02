@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { named } from "../../../base/drawing/blocks/named.ts";
-import { oneCopy } from "../../../base/drawing/onecopy.ts";
+import { oneCopy } from "../../../base/drawing/free-after-upload.ts";
 
 type Spot = [x: number, y: number, z: number];
 export const BELLY = 1.25;

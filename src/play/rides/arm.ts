@@ -4,7 +4,7 @@ import { me } from "../../base/core/core.ts";
 import type { Pane } from "../../life/damage/harm.ts";
 import { type Figure, figure, MINE } from "../player/figure.ts";
 import { headless } from "../player/headless.ts";
-import { hold } from "../player/hold.ts";
+import { hold } from "../player/held-item.ts";
 
 import { mirrored, shoulderAt } from "./window.ts";
 

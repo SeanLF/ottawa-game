@@ -3,7 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../../../base/asset-loading/binary.ts";
 import { cards } from "../../../base/asset-loading/cards.ts";
-import { AGAIN, packed } from "../../../base/asset-loading/packed.ts";
+import { AGAIN, packed } from "../../../base/asset-loading/ktx2-loader.ts";
 import { family } from "../../../base/contracts/material-looks.ts";
 import { named } from "../../../base/drawing/blocks/named.ts";
 import { phone } from "../../../base/quality/settings.ts";

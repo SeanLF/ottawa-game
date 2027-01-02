@@ -1,7 +1,7 @@
 import { MathUtils, type Vector3Like } from "three";
 import type { Me } from "../../base/core/core.ts";
+import { lens } from "./camera-rig.ts";
 import type { Motion } from "./move.ts";
-import { lens } from "./rig.ts";
 import shots from "./shots.json" with { type: "json" };
 
 type Body = Pick<Me, "x" | "y" | "look" | "tilt" | "lift">;

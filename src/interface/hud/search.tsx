@@ -11,14 +11,13 @@ import { world as city } from "../../base/core/world.ts";
 import { named as feasts, soon, when } from "../../life/events/on.ts";
 import { visits } from "../../place/street/daily-schedule/wait.ts";
 import type { World } from "../browser-page/chrome.tsx";
-import { Board } from "./board.tsx";
-import { pages as menu, seek } from "./entries.ts";
+import { pointOf } from "./coordinates.ts";
 import { type Kind, type Found as Place, plain } from "./finder.ts";
-import { finding } from "./finding.ts";
+import { Board } from "./gamepad-keyboard.tsx";
 import { Cue, Sf } from "./glyphs.tsx";
+import { pages as menu, seek } from "./menu-search.ts";
 import { away, english, landmarks, type Plan, planOf, rough, spotOn } from "./places.ts";
-import { pointOf } from "./point.ts";
-import { useSeen } from "./seen.ts";
+import { finding } from "./search-client.ts";
 import { settings } from "./settings.tsx";
 import { NAMES } from "./tabs.ts";
 import { Button } from "./ui/button.tsx";
@@ -33,6 +32,7 @@ import {
 } from "./ui/command.tsx";
 import { Skeleton } from "./ui/skeleton.tsx";
 import { useView } from "./view.ts";
+import { useSeen } from "./visible-height.ts";
 
 const metres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "meter" })),
   kilometres = local(

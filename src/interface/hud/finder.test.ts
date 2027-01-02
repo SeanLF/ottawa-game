@@ -4,7 +4,7 @@ import { named } from "../../life/events/on.ts";
 import { WORLD } from "../../place/nature/distance/cover.ts";
 import type { Row as Street } from "./address.ts";
 import { alone, finder, type Row } from "./finder.ts";
-import { known } from "./known.ts";
+import { known } from "./known-places.ts";
 
 const here = { x: 0, y: 0 },
   flat = (f: ReturnType<typeof finder>, text: string, from = here) => f.search(text, from).flat();

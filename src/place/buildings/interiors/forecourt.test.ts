@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pavedAt } from "./approach.ts";
 import { doorsOf, placed } from "./blueprint.ts";
+import { pavedAt } from "./entrance-ramps.ts";
 import { HALLS } from "./halls.ts";
 
 const NEAR = 1e-6,

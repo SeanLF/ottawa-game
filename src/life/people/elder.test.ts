@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
+import { holder } from "./arm-poses.ts";
 import { ACTS, BARS, CANE, elder, gripAt, tipAt, treads } from "./elder.ts";
-import { holder } from "./holds.ts";
 import { person } from "./person.fixture.ts";
 
 const { frames, fps, speed } = ACTS.cane,

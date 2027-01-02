@@ -1,9 +1,9 @@
 import { grain } from "../../../base/core/chance.ts";
 import type { Stuff } from "./fittings.ts";
+import type { Side } from "./geometry-builder.ts";
 import type { Tools } from "./joinery.ts";
-import type { Side } from "./mason.ts";
 import type { Point } from "./plan.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 type Range = [number, number];
 const GREY = (v: number): Tint => [v, v, v],

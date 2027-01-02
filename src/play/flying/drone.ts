@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../../base/core/core.ts";
 import { share } from "../../base/core/curve.ts";
 import { rodBetween } from "../../base/drawing/shape.ts";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import { figure } from "../player/figure.ts";
 import { about } from "../rides/board.ts";
 import { tinted } from "../rides/parts.ts";

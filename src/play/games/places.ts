@@ -2,7 +2,7 @@ import { within } from "../../base/design/polygon.ts";
 import limits from "../../place/buildings/old-town/limits.json" with { type: "json" };
 import { marked } from "../../place/ground/roads/roads.ts";
 import { type Named, streetAt } from "../../place/ground/roads/streets.ts";
-import { byGrave } from "../police/grave.ts";
+import { byGrave } from "../police/war-memorial.ts";
 import type { Spot } from "./index.ts";
 import { placeRules } from "./register.ts";
 

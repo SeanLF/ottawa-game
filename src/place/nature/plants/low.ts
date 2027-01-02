@@ -23,7 +23,7 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { modelOf } from "../../../base/asset-loading/binary.ts";
-import { packed } from "../../../base/asset-loading/packed.ts";
+import { packed } from "../../../base/asset-loading/ktx2-loader.ts";
 import { family, identified, type MaterialLook, optionsOf } from "../../../base/contracts/material-looks.ts";
 import { hash, hashNode, smooth } from "../../../base/core/chance.ts";
 import { CELL, HALF, uni } from "../../../base/core/core.ts";

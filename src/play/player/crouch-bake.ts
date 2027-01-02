@@ -1,7 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../../life/people/body.ts";
-import { MINE } from "../../life/people/mine.ts";
+import { MINE } from "../../life/people/player-model.ts";
 import { onto, type RecordedPose } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";
 import takes from "./crouch-takes.json" with { type: "json" };

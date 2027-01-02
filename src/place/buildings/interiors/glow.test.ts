@@ -3,7 +3,7 @@ import { test } from "node:test";
 import * as THREE from "three";
 import { type Node, NodeFrame } from "three/webgpu";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { twin } from "../../../base/drawing/twin.ts";
+import { twin } from "../../../base/drawing/material-clone.ts";
 import { glow, pictureOf } from "./glow.ts";
 
 const plan = {

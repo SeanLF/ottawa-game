@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { type Extra, writer } from "../../../tools/models/glb.ts";
 import attire from "../../life/people/attire.json" with { type: "json" };
 import { lighter } from "../../life/people/coats.ts";
-import { io } from "../../life/people/source.ts";
+import { io } from "../../life/people/gltf-source.ts";
 import { bleed } from "../../place/nature/plants/pixels.ts";
 import { type Joined, joined, type Person, type Shape, type Skull, wrapped } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };

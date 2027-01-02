@@ -3,16 +3,16 @@ import { me, uni } from "../../../base/core/core.ts";
 import { note } from "../../../base/core/view.ts";
 import { world } from "../../../base/core/world.ts";
 import type { Parked, traffic } from "../../../life/traffic/traffic.ts";
+import { taken } from "../../../play/player/current-vehicle.ts";
 import { rows } from "../../../play/player/move.ts";
-import { taken } from "../../../play/player/taken.ts";
-import { shelf } from "../../../play/police/shelf.ts";
-import { pavedAt, slopeAt } from "./approach.ts";
-import { asking } from "./asks.ts";
+import { shelf } from "../../../play/police/garage-storage.ts";
 import { placed, type Stage } from "./blueprint.ts";
+import { pavedAt, slopeAt } from "./entrance-ramps.ts";
+import { asking } from "./interact-prompt.ts";
 import type { Point, Segment } from "./plan.ts";
-import { drawn } from "./relief.ts";
-import { Shell, type Spot, type Tint } from "./shell.ts";
+import { drawn } from "./procedural-textures.ts";
 import { plates } from "./signs.ts";
+import { Shell, type Spot, type Tint } from "./triangle-buffer.ts";
 import { asked, type Before, type Car, IDLE, offerOf, onward, type Valet } from "./valet.ts";
 
 export interface Street {

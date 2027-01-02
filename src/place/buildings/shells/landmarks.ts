@@ -7,7 +7,7 @@ import { type Crown, keepOut } from "../../../base/core/around.ts";
 import { me, stands, uni } from "../../../base/core/core.ts";
 import { past } from "../../../base/core/past.ts";
 import { world } from "../../../base/core/world.ts";
-import { drawnHigh } from "../../../base/drawing/drawn.ts";
+import { drawnHigh } from "../../../base/drawing/screen-size-limits.ts";
 import { dreamAt } from "../../../base/drawing/wave.ts";
 import limits from "../../../base/idle-work/limits.json" with { type: "json" };
 import { phone, spare, tablet } from "../../../base/quality/settings.ts";
@@ -15,7 +15,7 @@ import halls from "../../../life/public-transport/halls.json" with { type: "json
 import { surface as planks } from "../../ground/bridges/decks.ts";
 import { railOfFile, seated } from "../../ground/bridges/rails.ts";
 import { raise } from "../../ground/bridges/raised.ts";
-import { laidAt } from "../../ground/city-blocks/laid.ts";
+import { laidAt } from "../../ground/city-blocks/paving-areas.ts";
 import { climb } from "../../ground/house-steps/index.ts";
 import { fileOf } from "../../ground/stone-paving/coursed.ts";
 import { boxOf, holds as inRing } from "../../sport/rinks/ice.ts";

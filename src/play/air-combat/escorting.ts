@@ -7,7 +7,7 @@ import { sounds } from "../../base/sound/sounds.ts";
 import { FIGHTER } from "../../life/aircraft/hull.ts";
 import { FIELD, type Guest, jet, jets } from "../../life/aircraft/jet.ts";
 import { crafts } from "../../life/aircraft/run.ts";
-import { aside } from "../police/chase.ts";
+import { aside } from "../police/foot-pursuit.ts";
 import type { Site } from "../police/index.ts";
 import { arrive, type Body, type Escort, escort, escorts, flown, NONE, type Says, slot, type Wing } from "./escort.ts";
 import { fighting } from "./fighting.ts";

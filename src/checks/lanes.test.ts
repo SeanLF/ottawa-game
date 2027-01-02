@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Post } from "../base/core/room.ts";
 import type { Kind } from "../base/design/item-kind.ts";
-import { stands } from "../life/people/level.ts";
+import { stands } from "../life/people/walkability.ts";
 import { floorsOf, plates } from "../place/ground/bridges/deckfloor.ts";
 import { beside } from "../place/ground/roads/roads.ts";
 import { type Piece, shutBy } from "../place/ground/roads/shut.ts";

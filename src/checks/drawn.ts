@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from "three";
 import type { Mesh, Placing } from "../base/core/outline.ts";
 import type { Kind } from "../base/design/item-kind.ts";
-import { io, shellOf } from "../life/people/source.ts";
+import { io, shellOf } from "../life/people/gltf-source.ts";
 import { siteShapes } from "../place/buildings/petrol-stations/index.ts";
 import { fountainShapes } from "../place/street/fountains/shape.ts";
 import { meshesOf } from "../place/street/furniture/solid.ts";

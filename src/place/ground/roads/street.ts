@@ -6,7 +6,7 @@ import { attribute, min, step, vec3 } from "three/tsl";
 import { named } from "../../../base/drawing/blocks/named.ts";
 import { now } from "../../../base/drawing/blocks/now.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { oneCopy } from "../../../base/drawing/onecopy.ts";
+import { oneCopy } from "../../../base/drawing/free-after-upload.ts";
 import { along, facet, ribbons, type Spot } from "../bridges/drape.ts";
 
 interface Tile {

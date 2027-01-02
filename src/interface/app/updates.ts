@@ -1,9 +1,9 @@
 import { me } from "../../base/core/core.ts";
 import { PUBLIC } from "../../base/core/ways.ts";
 import { world } from "../../base/core/world.ts";
-import { awake as staysOn } from "../../base/quality/awake.ts";
-import { renewed } from "../../base/quality/fell.ts";
+import { renewed } from "../../base/quality/crash-history.ts";
 import { handheld } from "../../base/quality/settings.ts";
+import { awake as staysOn } from "../../base/quality/wake-lock.ts";
 import { left } from "../../play/saves/left.ts";
 import { aside, buildOf, upToDate } from "../browser-page/news.ts";
 import { faultOf } from "./faults.ts";

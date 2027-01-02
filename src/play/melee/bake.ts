@@ -1,7 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { MathUtils, Matrix4, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../../life/people/body.ts";
-import { MINE } from "../../life/people/mine.ts";
+import { MINE } from "../../life/people/player-model.ts";
 import { cell, type Pose } from "../../life/people/pose.ts";
 import { ACTS, player } from "../../life/people/swings.ts";
 

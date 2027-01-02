@@ -1,4 +1,4 @@
-import { MINE } from "../../life/people/mine.ts";
+import { MINE } from "../../life/people/player-model.ts";
 
 type Three = [number, number, number];
 export interface Heads {

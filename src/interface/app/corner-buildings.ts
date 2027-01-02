@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { flagCloth, flagMaterial, flagRows } from "../../base/drawing/blocks/flag.ts";
-import { oneDrawing } from "../../base/drawing/onecopy.ts";
+import { oneDrawing } from "../../base/drawing/free-after-upload.ts";
 import type { Built, kit } from "./corner-build.ts";
 
 export const house = (built: Built, tools: ReturnType<typeof kit>): THREE.Group => {

@@ -3,11 +3,11 @@ import { still, uni } from "../../base/core/core.ts";
 import type { Frame, Phase } from "../../base/core/steps.ts";
 import { see } from "../../base/core/view.ts";
 import { world } from "../../base/core/world.ts";
-import { behind } from "../../base/drawing/behind.ts";
+import { behind } from "../../base/drawing/paused-rendering.ts";
 import type { Step as Lack } from "../../base/drawing/probe.ts";
 import { behindDoor } from "../../base/sound/out.ts";
 import { tempo } from "../../play/games/tempo.ts";
-import * as dusk from "../hud/dusk.ts";
+import * as dusk from "../hud/backdrop-blur.ts";
 
 const PAGES = ["none", "world", "player"];
 

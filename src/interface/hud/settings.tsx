@@ -20,13 +20,13 @@ import { waiting as unmet } from "../../play/rides/needs.ts";
 import { all, known } from "../command-wheel/slots.ts";
 import lines from "./about.json" with { type: "json" };
 import { catalog } from "./catalog.ts";
-import type { Entry } from "./entries.ts";
 import { aim, apart, change, type Field, fieldsOf, groupsOf, rowsOf, type Waits } from "./fields.ts";
-import { registry } from "./parts.tsx";
-import { wayOf } from "./rove.ts";
-import { push, rest, type Way } from "./split.ts";
+import { wayOf } from "./focus-navigation.ts";
+import { push, rest, type Way } from "./gamepad-keyboard-layout.ts";
+import type { Entry } from "./menu-search.ts";
 import { NAMES } from "./tabs.ts";
 import { Popover, PopoverContent } from "./ui/popover.tsx";
+import { registry } from "./ui-registry.tsx";
 import { useFrame, useView } from "./view.ts";
 
 const about: Record<string, string> = {

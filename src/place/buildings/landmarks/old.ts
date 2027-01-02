@@ -1,4 +1,4 @@
-import { columns, rowOfLook } from "../../rendering/part.ts";
+import { columns, rowOfLook } from "../../rendering/facade-table.ts";
 import type { Coat, GableSpec } from "./gable.ts";
 import { ends, gable } from "./gable.ts";
 import type { Wall } from "./shape.ts";

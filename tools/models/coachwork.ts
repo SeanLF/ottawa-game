@@ -12,8 +12,8 @@ import {
   Quaternion,
   Vector3,
 } from "three";
-import { holes, smears } from "../../src/life/people/hull.ts";
-import { type Shell, shellOf } from "../../src/life/people/source.ts";
+import { type Shell, shellOf } from "../../src/life/people/gltf-source.ts";
+import { holes, smears } from "../../src/life/people/silhouette-check.ts";
 import { writer } from "./glb.ts";
 
 const [rides] = process.argv.slice(2),

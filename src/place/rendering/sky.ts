@@ -23,9 +23,9 @@ import { type Light, strip } from "../nature/sky/light.ts";
 import { mirror } from "./mirror.ts";
 import { mist } from "./mist.ts";
 import told from "./scans/told.json" with { type: "json" };
-import { evenly, loaded, picture } from "./sets.ts";
 import { nearShadowSize, shadowSize, twoShadows } from "./shadows.ts";
 import { stars } from "./stars.ts";
+import { evenly, loaded, picture } from "./texture-sets.ts";
 
 const colour = () =>
   uniform(new THREE.Color()).setGroup(renderGroup) as unknown as THREE.UniformNode<"vec3", THREE.Color>;

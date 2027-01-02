@@ -1,6 +1,6 @@
-import type { Mason } from "./mason.ts";
+import type { Mason } from "./geometry-builder.ts";
 import type { Point, Segment } from "./plan.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 const CURVE = 6,
   SLIM = 0.9;

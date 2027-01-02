@@ -4,7 +4,7 @@ import { me as self, uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
 import { moves } from "../../base/drawing/blocks/moves.ts";
 import { tremble } from "../../life/traffic/crawler.ts";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import { type Act as Clip, figure } from "../player/figure.ts";
 import { helmet } from "../player/helmet.ts";
 import type { Wheels } from "../player/move.ts";

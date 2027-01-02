@@ -8,7 +8,7 @@ import { type Look, lookOf } from "../../character/look.ts";
 import { chosen, chosenKey } from "../../character/who.ts";
 import { figure, MINE } from "../../player/figure.ts";
 import { MOVES } from "../../player/gait.ts";
-import type { Hold, Rides } from "../../player/hold.ts";
+import type { Hold, Rides } from "../../player/held-item.ts";
 import { about } from "../../rides/board.ts";
 import { type Act, carriage, type Now, REACHES, type Sheet, type Walk } from "./carriage.ts";
 import type { Piece } from "./guns.ts";

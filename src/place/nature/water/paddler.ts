@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { json } from "../../../base/core/fetch.ts";
-import type { Drawer } from "../../../play/player/cycle.ts";
+import type { Drawer } from "../../../play/player/bike-rider.ts";
 import { type Act, figure } from "../../../play/player/figure.ts";
 import { EYE, headless } from "../../../play/player/headless.ts";
 import { coat } from "./boats.ts";

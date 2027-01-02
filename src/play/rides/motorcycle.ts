@@ -5,7 +5,7 @@ import { MeshBasicNodeMaterial } from "three/webgpu";
 import { json } from "../../base/core/fetch.ts";
 import { moves } from "../../base/drawing/blocks/moves.ts";
 import { now } from "../../base/drawing/blocks/now.ts";
-import type { Drawer } from "../player/cycle.ts";
+import type { Drawer } from "../player/bike-rider.ts";
 import { type Act, figure } from "../player/figure.ts";
 import { helmet } from "../player/helmet.ts";
 import type { Wheels } from "../player/move.ts";

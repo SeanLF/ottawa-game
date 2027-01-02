@@ -4,7 +4,7 @@ import { me, uni } from "../../base/core/core.ts";
 import { headlights, type Lamped } from "../../life/traffic/headlights.ts";
 import { beacons } from "../../place/nature/sky/beacons.ts";
 import { type GlowLight, type Lit, lamps, litAt } from "../../place/street/furniture/lamps.ts";
-import { signals } from "../../place/street/street-life/signals.ts";
+import { signals } from "../../place/street/street-life/vehicle-lights.ts";
 import raw from "./items.json" with { type: "json" };
 import type { Place } from "./layout.ts";
 

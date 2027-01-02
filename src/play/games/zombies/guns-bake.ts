@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { writer } from "../../../../tools/models/glb.ts";
-import { io } from "../../../life/people/source.ts";
+import { io } from "../../../life/people/gltf-source.ts";
 
 interface GunRow {
   file: string;

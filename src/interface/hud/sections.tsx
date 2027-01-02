@@ -1,9 +1,9 @@
 import { cn } from "cn";
 import { useEffect, useRef } from "react";
 import { input } from "../../base/core/controls.ts";
+import { stops } from "./focus-navigation.ts";
 import type { Inside } from "./page.tsx";
-import { stops } from "./rove.ts";
-import { Hint } from "./thumbs.tsx";
+import { Hint } from "./stick-navigation.tsx";
 import { Button } from "./ui/button.tsx";
 
 export const Sections = <T extends string>({

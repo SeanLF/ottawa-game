@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import { cycle, type Drawer } from "../player/cycle.ts";
+import { cycle, type Drawer } from "../player/bike-rider.ts";
 import type { Wheels } from "../player/move.ts";
 import { board } from "./board.ts";
 import { carriage } from "./carriage.ts";

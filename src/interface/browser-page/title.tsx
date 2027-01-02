@@ -6,9 +6,9 @@ import { input } from "../../base/core/controls.ts";
 import { see, show } from "../../base/core/view.ts";
 import { saves } from "../../play/saves/index.ts";
 import { reads, up } from "../hud/credits.ts";
-import { Behind, Here, Rows, useRows } from "../hud/game.tsx";
-import { rove, wayOf } from "../hud/rove.ts";
-import { useThumbs } from "../hud/thumbs.tsx";
+import { rove, wayOf } from "../hud/focus-navigation.ts";
+import { Behind, Here, Rows, useRows } from "../hud/game-page.tsx";
+import { useThumbs } from "../hud/stick-navigation.tsx";
 import { useFrame, useView } from "../hud/view.ts";
 
 const none = (): void => undefined;

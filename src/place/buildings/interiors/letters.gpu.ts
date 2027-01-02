@@ -4,7 +4,7 @@ import { now } from "../../../base/drawing/blocks/now.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import { surfaced } from "../../rendering/surfaces.ts";
 import { letters, type Sign } from "./build.ts";
-import { onGpu } from "./ongpu.ts";
+import { onGpu } from "./gpu-test-setup.ts";
 
 const SIZE = 64,
   VISITS = 3;

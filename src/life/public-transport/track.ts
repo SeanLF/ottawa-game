@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { drawnOnce } from "../../base/asset-loading/holding.ts";
+import { drawnOnce } from "../../base/asset-loading/compressed-textures.ts";
 import { me, stands, uni } from "../../base/core/core.ts";
 import { past } from "../../base/core/past.ts";
 import { appear, type Held, hold } from "../../base/drawing/batch.ts";
 import { named } from "../../base/drawing/blocks/named.ts";
-import { oneCopy } from "../../base/drawing/onecopy.ts";
+import { oneCopy } from "../../base/drawing/free-after-upload.ts";
 import { dreamed } from "../../base/drawing/wave.ts";
 import { holds } from "../../place/ground/bridges/deckfloor.ts";
 import { lay } from "../../place/ground/bridges/decks.ts";

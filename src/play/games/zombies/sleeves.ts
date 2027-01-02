@@ -7,7 +7,7 @@ import { world } from "../../../base/core/world.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import { chillOf, coated, oldWear, rowOf, WORN, wearOf } from "../../../life/people/clothes.ts";
 import { frame, isHers } from "../../../life/people/frame.ts";
-import { MINE } from "../../../life/people/mine.ts";
+import { MINE } from "../../../life/people/player-model.ts";
 import { skies } from "../../../place/nature/sky/skies.ts";
 import { shiftOf } from "../../character/fitted.ts";
 import { worn } from "../../character/recipe.ts";

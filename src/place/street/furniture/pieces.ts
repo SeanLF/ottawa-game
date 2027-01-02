@@ -1,7 +1,7 @@
 import { Color } from "three";
 import type { Kind } from "../../../base/design/item-kind.ts";
 import { kindTop } from "../../../base/design/item-rules.ts";
-import { inFront, outOf, sideOf, spotOf } from "../../buildings/interiors/lanes.ts";
+import { inFront, outOf, sideOf, spotOf } from "../../buildings/interiors/doorway-lanes.ts";
 import type { Door } from "../../buildings/interiors/plan.ts";
 import { iced } from "../../sport/rinks/clear.ts";
 import { kindLight, lampTone, lightParts } from "./lamps.ts";

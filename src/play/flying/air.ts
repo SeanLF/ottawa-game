@@ -20,8 +20,8 @@ import {
 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { now } from "../../base/drawing/blocks/now.ts";
-import type { Riding } from "../player/cycle.ts";
-import { purr, rumble } from "../player/feel.ts";
+import type { Riding } from "../player/bike-rider.ts";
+import { purr, rumble } from "../player/haptics.ts";
 import { dust } from "../rides/dust.ts";
 import { FULL, type Stage } from "./stage.ts";
 import { wind } from "./wind.ts";

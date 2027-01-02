@@ -2,11 +2,11 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import * as THREE from "three/webgpu";
 import { expect, test } from "vitest";
-import { able } from "../../../base/asset-loading/holding.ts";
+import { able } from "../../../base/asset-loading/compressed-textures.ts";
 import { lifts } from "../../../base/core/core.ts";
 import { standIn } from "../../rendering/standin.ts";
-import { furnishing } from "./model.ts";
-import { onGpu } from "./ongpu.ts";
+import { furnishing } from "./furnishing-loader.ts";
+import { onGpu } from "./gpu-test-setup.ts";
 import { broughtBy } from "./plants.ts";
 
 test("two rooms show oak after one download and one upload", async () => {

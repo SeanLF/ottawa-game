@@ -2,21 +2,21 @@ import { z } from "zod";
 import { sortName } from "../../../base/design/item-kind.ts";
 import { AIRPORT } from "./airport.ts";
 import type { Blueprint } from "./blueprint.ts";
-import { CHAPTER } from "./chapter.ts";
 import { COMMONS } from "./commons.ts";
 import { FAIR } from "./fair.ts";
 import kinds from "./fittings.json" with { type: "json" };
+import { Mason, type Side } from "./geometry-builder.ts";
 import { HOTEL } from "./hotel.ts";
 import { JOINERY } from "./joinery.ts";
-import { MADE, pieceOf } from "./made.ts";
 import { MARKET } from "./market.ts";
-import { Mason, type Side } from "./mason.ts";
 import { MUSEUM } from "./museum.ts";
+import { CHAPTER } from "./parliament-library.ts";
 import { PARLOUR } from "./parlour.ts";
 import type { Point, Segment } from "./plan.ts";
+import { MADE, pieceOf } from "./procedural-pieces.ts";
 import { putSeat } from "./seats.ts";
-import type { Spot, Tint } from "./shell.ts";
 import { STATION } from "./station.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 const STUFFS = [
   "stone",

@@ -9,7 +9,7 @@ import { json } from "../../../base/core/fetch.ts";
 import { past } from "../../../base/core/past.ts";
 import { world } from "../../../base/core/world.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { company } from "../../../life/people/bodies.ts";
+import { company } from "../../../life/people/instanced-people.ts";
 import { garage, packed, type Vehicle } from "../../../life/traffic/wheels.ts";
 import { raise } from "../../ground/bridges/raised.ts";
 import { vapour } from "../landmarks/vapour.ts";

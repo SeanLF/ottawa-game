@@ -1,8 +1,8 @@
 import { me } from "../../base/core/core.ts";
 import { post } from "../../base/core/toasts.ts";
 import { note } from "../../base/core/view.ts";
-import type { Folk } from "../../life/people/folk.ts";
-import { utters } from "../../life/people/tongue.ts";
+import type { Folk } from "../../life/people/crowd.ts";
+import { utters } from "../../life/people/speech.ts";
 import words from "./scold.json" with { type: "json" };
 
 export const CHILD = 1.35;

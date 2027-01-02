@@ -1,5 +1,5 @@
 import { type Quaternion, Vector3 } from "three";
-import type { Hold } from "./holds.ts";
+import type { Hold } from "./arm-poses.ts";
 import { type Body, type Pose, rig } from "./pose.ts";
 import { facing } from "./stance.ts";
 

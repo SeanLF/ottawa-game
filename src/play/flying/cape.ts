@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { drawnOnce } from "../../base/asset-loading/holding.ts";
+import { drawnOnce } from "../../base/asset-loading/compressed-textures.ts";
 import { RED } from "../../life/events/guests.ts";
 
 const LONG = 1.25,

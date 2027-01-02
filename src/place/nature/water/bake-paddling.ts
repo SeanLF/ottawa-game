@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "../../../life/people/body.ts";
-import { lesson } from "../../../life/people/lesson.ts";
+import { lesson } from "../../../life/people/held-pose-baker.ts";
 import { cell } from "../../../life/people/pose.ts";
 import { paddler, sizeOf } from "./paddling.ts";
 import {

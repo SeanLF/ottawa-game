@@ -6,7 +6,7 @@ import sharp from "sharp";
 import { MathUtils } from "three";
 import { bodyOf, keptOf } from "../../people/body.ts";
 import { WORN } from "../../people/clothes.ts";
-import { hiddenPart } from "../../people/garments.ts";
+import { hiddenPart } from "../../people/clothing-masks.ts";
 import heads from "../../people/heads.json" with { type: "json" };
 import { PIECE } from "../../people/tailor.ts";
 import { BODIES, MILLI } from "./look.ts";

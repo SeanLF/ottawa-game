@@ -6,9 +6,9 @@ import { type Extra, writer } from "../../../tools/models/glb.ts";
 import { chance } from "../../base/core/chance.ts";
 import { bodyOf, keptOf, skullOf } from "./body.ts";
 import { gearOf } from "./gear.ts";
+import { io } from "./gltf-source.ts";
 import { hose, kilt, kiltRadius, sash, sporran } from "./highland.ts";
 import { bonnetRim, cloak, figured, gown, headwear, helmetRim, puffs } from "./period.ts";
-import { io } from "./source.ts";
 import {
   band,
   caster,
@@ -1215,7 +1215,9 @@ export const lighter = (
 };
 if (import.meta.main) {
   if (existsSync(`${to}/${CUT}.json`))
-    throw new Error(`${CUT} is there already and the page may read it: choose a new name here and in bodies.ts`);
+    throw new Error(
+      `${CUT} is there already and the page may read it: choose a new name here and in instanced-people.ts`,
+    );
   let bytes = 0;
   const skulls: Record<string, { skull: number[] }> = {};
   for (const id of only.length ? only : Object.keys(PEOPLE_ROWS)) {
