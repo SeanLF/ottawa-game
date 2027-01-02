@@ -1,6 +1,7 @@
 import math
 import pathlib
 import random
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
@@ -9,16 +10,30 @@ from scipy import ndimage
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "public/trees"
 SIDE = 1024
-LEAF = 0.2
 TWIG = (74, 62, 40, 255)
 SHADE = (8, 22, 6, 0)
-SIZES = {"sprig-maple": 384, "bunch-maple": 192}
-BOXES = [
-    [37, 20, 285, 280, 128, 275],
-    [338, 20, 545, 275, 447, 272],
-    [40, 295, 268, 590, 168, 588],
-    [358, 295, 545, 585, 427, 580],
-]
+SIZES = {"sprig": 384, "bunch": 192}
+TREES = {
+    "maple": {
+        "leaf": 0.2,
+        "step": 0.052,
+        "turn": 1.05,
+        "boxes": [
+            [37, 20, 285, 280, 128, 275],
+            [338, 20, 545, 275, 447, 272],
+            [40, 295, 268, 590, 168, 588],
+            [358, 295, 545, 585, 427, 580],
+        ],
+    },
+    "elm": {
+        "leaf": 0.17,
+        "step": 0.046,
+        "turn": 0.95,
+        "boxes": [[454, 22, 588, 250, 526, 249], [268, 32, 401, 238, 345, 237]],
+    },
+}
+TREE = sys.argv[1]
+LEAF, STEP, TURN, BOXES = TREES[TREE].values()
 SIDES = [
     (0.9, 1, 0.36),
     (0.84, -1, 0.4),
@@ -55,7 +70,7 @@ def laid(under, piece, at, blur, dark):
 
 
 def spray():
-    raw = Image.open(HERE / "raw/maple.webp").convert("RGBA")
+    raw = Image.open(HERE / f"raw/{TREE}.webp").convert("RGBA")
     k = raw.width / 600
     out = Image.new("RGBA", (SIDE, SIDE))
     pen = ImageDraw.Draw(out)
@@ -65,11 +80,11 @@ def spray():
         pen.line([tuple(v * SIDE for v in a), tuple(v * SIDE for v in b)], fill=TWIG, width=9 if a[0] == b[0] else 6)
     spots = []
     for a, b in twigs:
-        many = max(2, round(math.dist(a, b) / 0.052))
+        many = max(2, round(math.dist(a, b) / STEP))
         way = math.atan2(b[0] - a[0], a[1] - b[1])
         for i in range(1, many + 1):
             t = i / many
-            turn = way + ((i % 2) * 2 - 1) * (1.05 - 0.75 * (i == many)) + chance.uniform(-0.5, 0.5)
+            turn = way + ((i % 2) * 2 - 1) * (TURN - 0.75 * (i == many)) + chance.uniform(-0.5, 0.5)
             spots.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, turn))
     chance.shuffle(spots)
     for q, (x, y, turn) in enumerate(spots):
@@ -107,9 +122,9 @@ def save(picture, name):
     a = np.asarray(picture.resize((side, side), Image.Resampling.LANCZOS)).copy()
     near = ndimage.distance_transform_edt(a[..., 3] <= 100, return_distances=False, return_indices=True)
     a[..., :3] = a[..., :3][tuple(near)]
-    Image.fromarray(a).save(OUT / f"{name}.webp", quality=90, alpha_quality=100, exact=True, method=6)
+    Image.fromarray(a).save(OUT / f"{name}-{TREE}.webp", quality=90, alpha_quality=100, exact=True, method=6)
 
 
 one = spray()
-save(one, "sprig-maple")
-save(bough(one), "bunch-maple")
+save(one, "sprig")
+save(bough(one), "bunch")

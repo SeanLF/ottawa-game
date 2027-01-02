@@ -82,11 +82,14 @@ for (const [form, former] of Object.entries(rules.was))
         assert.ok(now.leaf <= was.leaf && now.all <= was.all, `${variant} ${level}: ${now.all}, before ${was.all}`);
       }
   });
-test("a grown form brings little to load, and the maple little to hold", () => {
-  const held = cards.beside
-    .map((name) => read(new Uint8Array(readFileSync(fileOf(`${name}.ktx2`)))))
-    .flatMap(({ levels, pixelWidth }) => levels.map((_, k) => Math.ceil(Math.max(1, pixelWidth >> k) / 4) ** 2 * 16))
-    .reduce((a, b) => a + b, 0);
-  assert.ok(held <= rules.pictures, `${held}`);
+test("a grown form brings little to load, and its two pictures little to hold", () => {
+  const heldBy = (leaf: string): number =>
+    cards.beside
+      .filter((name) => name.endsWith(`-${leaf}`))
+      .map((name) => read(new Uint8Array(readFileSync(fileOf(`${name}.ktx2`)))))
+      .flatMap(({ levels, pixelWidth }) => levels.map((_, k) => Math.ceil(Math.max(1, pixelWidth >> k) / 4) ** 2 * 16))
+      .reduce((a, b) => a + b, 0);
+  for (const leaf of new Set(cards.beside.map((name) => name.split("-")[1])))
+    assert.ok(heldBy(leaf) <= rules.pictures, `${leaf} ${heldBy(leaf)}`);
   for (const form of Object.keys(grown)) assert.ok(statSync(fileOf(`stand-${form}.glb`)).size <= rules.model, form);
 });

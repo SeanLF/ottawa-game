@@ -4,14 +4,15 @@
     "tall": { "leaf": "ash", "bark": "oak", "evergreen": 0, "look": "grown", "shade": 1 },
     "spruce": { "leaf": "pine", "bark": "pine", "evergreen": 1, "look": "spruce", "shade": 0.3 },
     "small": { "leaf": "ash", "bark": "willow", "evergreen": 0, "look": "grown", "shade": 1 },
-    "maple": { "leaf": "maple", "bark": "oak", "evergreen": 0, "look": "maple", "shade": 0.3 }
+    "maple": { "leaf": "maple", "bark": "oak", "evergreen": 0, "look": "maple", "shade": 0.3 },
+    "elm": { "leaf": "elm", "bark": "oak", "evergreen": 0, "look": "elm", "shade": 0.3 }
   },
   "kinds": {
     "maple": "maple",
     "oak": "broad",
     "linden": "broad",
     "willow": "broad",
-    "elm": "tall",
+    "elm": "elm",
     "locust": "tall",
     "birch": "small",
     "bloom": "small",
