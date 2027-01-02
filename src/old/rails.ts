@@ -36,7 +36,7 @@ const GAUGE = 0.7175,
   CANAL = 60,
   SPLIT = 2.6;
 const look = new Surface("old railway", () => {
-  const way = varying(attribute<"vec3">("way", "vec3")) as unknown as ReturnType<typeof vec3>,
+  const way = varying(attribute<"vec3">("way", "vec3")),
     kind = way.z.add(0.5).floor(),
     s = way.x,
     off = way.y.abs(),
@@ -85,8 +85,8 @@ const look = new Surface("old railway", () => {
     hole = kind.sub(1).abs().lessThan(0.5).and(woodR.lessThan(0.5)).and(px.lessThan(0.22)).select(float(0), float(1));
   return {
     look: "gravel",
-    pixel: base as unknown as ReturnType<typeof vec3>,
-    rough: steel.select(float(0.42), float(0.95)) as unknown as ReturnType<typeof float>,
+    pixel: base,
+    rough: steel.select(float(0.42), float(0.95)),
     hole,
   };
 });

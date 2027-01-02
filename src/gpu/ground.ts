@@ -55,13 +55,13 @@ export const sodOf = ({ noise }: World, xz: V2): V3 => {
       .mul(0.07);
   return mix(green, vec3(0.142, 0.128, 0.056), dry)
     .mul(smoothstep(0.3, 0.7, wide.g).mul(0.34).add(0.83))
-    .mul(mown.add(1)) as unknown as V3;
+    .mul(mown.add(1));
 };
 export const tufted = (xz: V2): F => {
   const lawnSeen = picture("lawn-c", true),
     blades = evenly(texture(lawnSeen, xz.div(1.7)).rgb).div(LAWN),
     tufts = evenly(texture(lawnSeen, vec2(xz.y, xz.x.negate()).div(7.3)).rgb).div(LAWN);
-  return blades.mul(tufts).pow(1.25) as unknown as F;
+  return blades.mul(tufts).pow(1.25);
 };
 const LAWN = 0.62,
   AROUND = [
@@ -71,7 +71,7 @@ const LAWN = 0.62,
     [1, 1],
   ].map(([x, y]) => vec2(x, y).mul(ROUNDED / CELL));
 const rounded = (seen: Seen, at: V2): V4 =>
-  AROUND.reduce<V4>((sum, step) => sum.add(look(seen, at.add(step)).mul(0.25)) as unknown as V4, vec4(0));
+  AROUND.reduce<V4>((sum, step) => sum.add(look(seen, at.add(step)).mul(0.25)), vec4(0));
 const SLAB = 1.5,
   JOINT = 0.006,
   TURN = -0.532,
@@ -90,7 +90,7 @@ const poured = ({ noise }: World, xz: V2): V3 => {
   return CONCRETE.mul(mix(1, speck, 0.3))
     .mul(each)
     .mul(stain)
-    .mul(line.mul(0.5).oneMinus()) as unknown as V3;
+    .mul(line.mul(0.5).oneMinus());
 };
 const tarred = (world: World, xz: V2, grid: V2): V3 => {
   const { road, share } = floors;
@@ -98,7 +98,7 @@ const tarred = (world: World, xz: V2, grid: V2): V3 => {
     .sample(xz.div(road.wide))
     .rgb.div(road.mean)
     .mul(road.tint)
-    .mul(mix(mended(world, xz, grid), 1, share)) as unknown as V3;
+    .mul(mix(mended(world, xz, grid), 1, share));
 };
 export interface Plot {
   air: Seen;
@@ -116,24 +116,24 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     seen = look(air, at).rgb,
     soft = look(air, at).level(float(4)).rgb,
     leafy = smoothstep(0.03, 0.11, seen.g.mul(2).sub(seen.r).sub(seen.b).div(evenly(seen).mul(3).add(0.004)));
-  const metres = (v: F): F => v.sub(0.502).mul(15.94) as unknown as F,
+  const metres = (v: F): F => v.sub(0.502).mul(15.94),
     ways = look(drive, at),
     ragged = spots(world.noise, 1.3, xz).a.sub(0.5).mul(0.9),
     edge = (v: Node): F => smoothstep(-0.12, 0.12, (v as F).add(ragged)),
     maskAt = mask ? rounded(mask, at) : null,
-    dream = dreamAt(vec2(positionWorld.x, positionWorld.z.negate()) as unknown as Node<"vec2">) as unknown as F,
+    dream = dreamAt(vec2(positionWorld.x, positionWorld.z.negate())),
     gone = dream.oneMinus(),
-    wayDream = maskAt ? smoothstep(-0.05, 0.05, metres(maskAt.r as unknown as F)) : float(0),
-    apronDream = maskAt ? smoothstep(-0.05, 0.05, metres(maskAt.g as unknown as F)) : float(0),
+    wayDream = maskAt ? smoothstep(-0.05, 0.05, metres(maskAt.r)) : float(0),
+    apronDream = maskAt ? smoothstep(-0.05, 0.05, metres(maskAt.g)) : float(0),
     stoneDream = max(wayDream, apronDream),
-    wetd = maskAt ? metres(maskAt.b as unknown as F) : float(-100),
+    wetd = maskAt ? metres(maskAt.b) : float(-100),
     dreamLawn = dream.mul(stoneDream.oneMinus()),
     dreamDamp = dreamLawn.mul(smoothstep(-2.6, -0.3, wetd)),
     dreamGreen = dreamLawn.mul(dreamDamp.oneMinus()),
     road = smoothstep(-0.05, 0.05, ways.r.sub(0.50196).mul(kerb)).mul(gone),
-    lawn = edge(metres(ways.g as unknown as F)),
+    lawn = edge(metres(ways.g)),
     bank = smoothstep(0.8, 0.93, normalWorldGeometry.y).oneMinus(),
-    plaza = maskAt ? smoothstep(-0.05, 0.05, metres(maskAt.g as unknown as F)) : float(0),
+    plaza = maskAt ? smoothstep(-0.05, 0.05, metres(maskAt.g)) : float(0),
     walk = pave ? edge(rounded(pave, at).r.sub(0.50196).mul(3.984)) : float(0),
     light = evenly(soft).clamp(0.08, 0.4),
     green = max(max(leafy.mul(plaza.oneMinus()), lawn, bank).mul(walk.oneMinus()), dreamGreen),
@@ -154,18 +154,18 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     laid = mix(mix(mix(seen.mul(0.6), turf, green), slabs, stone), black, road),
     rock = drop ? cliff(world, drop) : null,
     past = mix(mix(sod, earth, smoothstep(0.35, 0.6, spots(world.noise, 19, xz).r)), earth, road),
-    turned = mix(laid, past, old) as unknown as V3,
-    whole = (rock ? mix(turned, rock.colour, rock.share) : turned) as unknown as V3,
+    turned = mix(laid, past, old),
+    whole = rock ? mix(turned, rock.colour, rock.share) : turned,
     worn = trodden(world, whole, form.b),
     grown = green.mul(road.oneMinus()),
-    colour = mix(worn.colour, whole, grown) as unknown as V3,
-    rough = mix(worn.rough, 0.1, grown) as unknown as F;
+    colour = mix(worn.colour, whole, grown),
+    rough = mix(worn.rough, 0.1, grown);
   named("ground", m);
   const share = mix(
       mix(lieOf("lawn").snow, lieOf("walk").snow, stone),
       lieOf("road").snow,
       road.mul(old.oneMinus().mul(0.8).add(0.2)),
-    ) as unknown as F,
+    ),
     top = lying(world, {
       as: "road",
       share,
@@ -178,11 +178,11 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
           .mul(0.5)
           .clamp(0, 1),
         road,
-      ) as unknown as F,
+      ),
       normal: normalMap(
         mix(way.n.sample(xz.div(way.wide)), flagged.n.sample(askew), city.mul(stone)),
         vec2(mix(grown.oneMinus().mul(0.8).add(0.2), 0.7, road)),
-      ) as unknown as V3,
+      ),
     });
   m.colorNode = top.colour;
   m.roughnessNode = max(top.rough, grown.mul(0.85));

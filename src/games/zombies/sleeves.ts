@@ -24,8 +24,6 @@ const SHOULDER = [0.215, 1.378, 0.012] as const,
   ROWS = 34;
 const SHIRT = new THREE.Color("#e9e4d8");
 const NIGHT = vec3(0.34, 0.5, 0.78);
-type V2 = Node<"vec2">;
-type V3 = Node<"vec3">;
 type F = Node<"float">;
 const paints = () => ({
   coat: uniform(new THREE.Color()),
@@ -40,20 +38,20 @@ const threads = (): F => {
   const weave = positionGeometry.mul(900),
     thread = weave.x.add(weave.y).sin().mul(weave.y.sub(weave.z).sin()),
     close = smoothstep(0.2, 1.4, fwidth(weave).length()).oneMinus();
-  return thread.mul(close).mul(0.09).add(0.98) as unknown as F;
+  return thread.mul(close).mul(0.09).add(0.98);
 };
 const cloth = ({ coat, dim }: Paints): Surface =>
   new Surface(
     "own sleeve",
     () => {
-      const tint = varying(attribute<"vec2">("tint", "vec2")) as unknown as V2,
+      const tint = varying(attribute<"vec2">("tint", "vec2")),
         shirt = vec3(SHIRT.r, SHIRT.g, SHIRT.b);
       return {
         look: "cloth",
         pixel: mix(vec3(coat.r, coat.g, coat.b), shirt, tint.y)
           .mul(tint.x)
           .mul(threads())
-          .mul(dim) as unknown as V3,
+          .mul(dim),
       };
     },
     THREE.DoubleSide,
@@ -62,7 +60,7 @@ const palm = ({ glove, covered, gloved, dark }: Paints, bare: THREE.TextureNode)
   new Surface("own hand", () => {
     const joints = attribute<"vec4">("skinIndex", "vec4"),
       shares = attribute<"vec4">("skinWeight", "vec4"),
-      hand = varying(shares.dot(step(2.5, joints.mod(4)))) as unknown as F,
+      hand = varying(shares.dot(step(2.5, joints.mod(4)))),
       on = gloved.mul(step(0.3, hand)),
       seam = smoothstep(0.86, 0.9, positionGeometry.x.mul(420).add(positionGeometry.z.mul(260)).sin())
         .mul(step(hand, 0.8))
@@ -70,11 +68,9 @@ const palm = ({ glove, covered, gloved, dark }: Paints, bare: THREE.TextureNode)
         .oneMinus();
     return {
       look: "skin",
-      pixel: mix(bare.rgb, vec3(glove.r, glove.g, glove.b).mul(seam), on).mul(
-        mix(vec3(1), NIGHT, dark),
-      ) as unknown as V3,
-      rough: mix(0.8, 0.62, on) as unknown as F,
-      hole: covered.mul(step(hand, 0.12)).oneMinus() as unknown as F,
+      pixel: mix(bare.rgb, vec3(glove.r, glove.g, glove.b).mul(seam), on).mul(mix(vec3(1), NIGHT, dark)),
+      rough: mix(0.8, 0.62, on),
+      hole: covered.mul(step(hand, 0.12)).oneMinus(),
     };
   });
 const arm = (side: 0 | 1, shirt: boolean, hers: boolean): THREE.BufferGeometry => {

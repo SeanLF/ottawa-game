@@ -1,6 +1,5 @@
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraPosition,
@@ -59,7 +58,7 @@ const halos = ({ spots, glow, aims }: Lamps): THREE.Mesh => {
     const at = cameraProjectionMatrix.mul(view).toVar();
     at.xy.addAssign(positionGeometry.xy.mul(wide).div(screenSize).mul(at.w));
     return at;
-  })() as unknown as Node<"vec4">;
+  })();
   const core = smoothstep(share.mul(0.5), share.mul(1.25), out).oneMinus(),
     halo = out.oneMinus().max(0).pow(3).mul(light.faint);
   made.colorNode = tint.mul(core.add(halo)).mul(light.gain);

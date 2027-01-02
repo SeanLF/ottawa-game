@@ -38,7 +38,7 @@ export const snowfall = (scene: THREE.Scene) => {
     billboard("snow", {
       place,
       size: own.mul(7).fract().pow(2).mul(0.026).add(0.014),
-      shows: falls(place as unknown as V3)
+      shows: falls(place)
         .mul(step(own, much))
         .mul(smoothstep(0.8, 2.6, depth))
         .mul(smoothstep(8, 13, depth).oneMinus()),
@@ -73,7 +73,7 @@ export const rainfall = (scene: THREE.Scene) => {
     billboard("rain", {
       place,
       size: vec2(own.mul(0.006).add(0.007), own.mul(0.5).add(0.55)),
-      shows: falls(place as unknown as V3)
+      shows: falls(place)
         .mul(step(own, much))
         .mul(smoothstep(0.7, 2, depth))
         .mul(smoothstep(13, 19, depth).oneMinus()),

@@ -38,15 +38,12 @@ interface Hall {
   rooms?: RoomRow[];
   clad?: Record<string, string>;
 }
-interface Family {
-  rows?: { name?: string }[];
-}
 export interface Usage {
   used: number;
   names: string[];
   what: string;
 }
-const HOUSES = houses as unknown as HouseRow[],
+const HOUSES = houses,
   HALLS = [
     senate,
     court,
@@ -62,8 +59,8 @@ const HOUSES = houses as unknown as HouseRow[],
     airport,
     aberdeen,
     nature,
-  ] as unknown as Hall[],
-  KINDS = kinds as unknown as { families?: Record<string, Family> };
+  ],
+  KINDS = kinds;
 const COAT_MADE: Record<string, string[]> = {
   brick: ["brick"],
   ashlar: ["stone"],

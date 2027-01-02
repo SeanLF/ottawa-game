@@ -30,5 +30,5 @@ export const mist = (scene: THREE.Scene, own: THREE.Fog, noise: THREE.Texture, m
     soft = far.mul(DEEP).div(reach.y).mul(patch).mul(low).negate().exp().oneMinus(),
     clear = rangeFogFactor(reach.x, reach.y),
     whole = mix(clear, soft, smoothstep(0.1, 0.45, much));
-  (scene as unknown as { fogNode: unknown }).fogNode = fog(uniform(own.color), whole);
+  scene.fogNode = fog(uniform(own.color), whole);
 };

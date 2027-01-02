@@ -37,7 +37,7 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
     hex(row.leather),
     WORN.boots + (row.hat ? WORN.hat : 0) + (row.gloves ? WORN.gloves : 0),
   ],
-  habit = habits as unknown as Record<"old" | "sporty" | "student" | "office" | "plain" | "night", string[]>,
+  habit = habits,
   SUITS: Record<string, string> = {
     "suit-1": "Person in a suit",
     "serge-3": "Mountie",

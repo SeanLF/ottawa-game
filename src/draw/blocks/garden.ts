@@ -20,7 +20,7 @@ export const noise2 = (p: V2): F => {
     b = hashNode(i.add(vec2(1, 0))),
     c = hashNode(i.add(vec2(0, 1))),
     d = hashNode(i.add(vec2(1, 1)));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) as unknown as F;
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 };
 const wintered = (share: F, seed: F): F => step(hash1(seed.add(23)).mul(0.98).add(0.01), share) as F;
 const lightOf = (leaf: V3): F => leaf.dot(vec3(0.3, 0.6, 0.1)) as F;

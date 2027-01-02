@@ -1,11 +1,7 @@
 import type { Light } from "../design/item-kind.ts";
 import data from "./items.json" with { type: "json" };
 
-const { groups, sides, spacing } = data as unknown as {
-  groups: string[];
-  sides: string[][];
-  spacing: typeof data.spacing;
-};
+const { groups, sides, spacing } = data;
 
 export interface Exhibit {
   id: string;

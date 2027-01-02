@@ -202,16 +202,16 @@ const clothAt = (u: F, v: F, blows: F, beat: F, size: Node<"vec2">): V3 => {
     out = long.sin().mul(wave.swing).add(short.sin().mul(fold.swing)).mul(free).mul(strong),
     sag = u.mul(u).mul(wave.drop).mul(strong),
     along = u.sub(u.mul(u).mul(wave.gather).mul(strong));
-  return vec3(along.mul(size.x), v.sub(1).mul(size.y).add(rules.tall).sub(sag), out) as unknown as V3;
+  return vec3(along.mul(size.x), v.sub(1).mul(size.y).add(rules.tall).sub(sag), out);
 };
 const EPS = 0.02;
 const flying = (blows: F, beat: F, size: Node<"vec2">): { at: V3; up: V3 } => {
-  const u = uv().x as unknown as F,
-    v = uv().y as unknown as F,
+  const u = uv().x,
+    v = uv().y,
     at = clothAt(u, v, blows, beat, size),
-    along = clothAt(u.add(EPS) as unknown as F, v, blows, beat, size).sub(at),
-    over = clothAt(u, v.add(EPS) as unknown as F, blows, beat, size).sub(at);
-  return { at, up: along.cross(over).normalize() as unknown as V3 };
+    along = clothAt(u.add(EPS), v, blows, beat, size).sub(at),
+    over = clothAt(u, v.add(EPS), blows, beat, size).sub(at);
+  return { at, up: along.cross(over).normalize() };
 };
 export const flagSurface = (name = "country flag"): Surface =>
   new Surface(
@@ -224,27 +224,25 @@ export const flagSurface = (name = "country flag"): Surface =>
         plain = cell.lessThan(-0.5),
         lift = row.w,
         fly = row.z.mul(rules.width),
-        ink = texture(sheet(), vec2(uv().x, uv().y.oneMinus())).depth(
-          cell.add(0.5).floor().max(0).toInt(),
-        ) as unknown as Node<"vec4">,
-        size = uniformArray(
+        ink = texture(sheet(), vec2(uv().x, uv().y.oneMinus())).depth(cell.add(0.5).floor().max(0).toInt()),
+        size = uniformArray<"vec2">(
           sizes.map(([x, y]) => new THREE.Vector2(x, y)),
           "vec2",
-        ).element(cell.add(1.5).floor().toInt()) as unknown as Node<"vec2">,
+        ).element(cell.add(1.5).floor().toInt()),
         flown = flying(row.y, dye.w, size),
         radius = fly.mul(rules.stick.thick),
         pole = vec3(
           positionGeometry.x.mul(radius),
           positionGeometry.y.add(1).mul(lift.add(fly.mul(rules.tall))),
           positionGeometry.z.mul(radius),
-        ) as unknown as V3;
+        );
       return {
         look: "cloth",
-        hole: plain.or(cloth.not()).select(float(1), ink.a) as unknown as F,
-        pixel: cloth.select(plain.select(dye.rgb, ink.rgb), vec3(...rules.stick.colour)) as unknown as V3,
+        hole: plain.or(cloth.not()).select(float(1), ink.a),
+        pixel: cloth.select(plain.select(dye.rgb, ink.rgb), vec3(...rules.stick.colour)),
         shape: () => ({
-          at: cloth.select(flown.at.mul(fly).add(vec3(0, lift, 0)), pole) as unknown as V3,
-          up: cloth.select(flown.up, normalGeometry) as unknown as V3,
+          at: cloth.select(flown.at.mul(fly).add(vec3(0, lift, 0)), pole),
+          up: cloth.select(flown.up, normalGeometry),
         }),
       };
     },

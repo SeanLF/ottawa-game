@@ -58,7 +58,7 @@ const trodden = Object.assign(
             .mul(0.7)
             .mul(smoothstep(3, 7, how.y)),
         ),
-      pixel = mix(mixed, grass, green) as unknown as ReturnType<typeof vec3>,
+      pixel = mix(mixed, grass, green),
       hole = step(0, rim).mul(step(0.05, how.y));
     return { look: "gravel", pixel, hole };
   }),
