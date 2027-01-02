@@ -1,4 +1,5 @@
 import type * as THREE from "three";
+import type { Motion as Driven } from "../../base/contracts/vehicle-motion.ts";
 import type { cells } from "../../base/core/spatial-hash-cells.ts";
 import type { Team } from "../../place/buildings/old-town/horse-teams.ts";
 import type { Gate } from "../../place/ground/roads/junctions.ts";
@@ -6,7 +7,6 @@ import type { Nerve } from "../../place/street/street-life/driver-panic.ts";
 import type { Leg } from "../../place/street/street-life/rescue.ts";
 import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
 import type { Collection } from "../../place/street/street-life/works.ts";
-import type { Motion as Driven } from "../../play/player/move.ts";
 import type { Harm } from "../damage/dents-and-panes.ts";
 import type { Standing } from "../damage/parked-damage.ts";
 import type { Motion } from "../people/motion.ts";
@@ -246,3 +246,9 @@ export interface Ground {
 export type Discs = ReturnType<typeof cells<Disc>>;
 export type Spot = ReturnType<typeof blank>;
 export type Counts = (who: Ride | Box, g: Gate, left: number) => boolean;
+export interface ParkingLot {
+  ready: (model: string) => boolean;
+  park: (at: Omit<Parked, "kind" | "draw" | "yard">, his?: boolean) => Parked | null;
+  unpark: (one: Parked) => void;
+  take: (ride: Ride) => Taken | null;
+}

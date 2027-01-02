@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inside } from "./footprint-shapes.ts";
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
+
 import { sheet } from "./mesh-sheet.ts";
 import { DECKS, DOORS, FREE, floor, WALLS, welcome } from "./welcome.ts";
 
@@ -8,7 +9,7 @@ test("the visitor reaches the closed glazed doors across a paved forecourt", () 
   for (const door of DOORS) {
     assert.ok(door.width > 3);
     assert.equal(door.floor, 81);
-    assert.ok(WALLS.some((r) => inside(r, door.position[0], door.position[1])));
+    assert.ok(WALLS.some((r) => insidePolygon(r, door.position[0], door.position[1])));
     assert.ok(Number.isFinite(door.facing));
   }
   assert.deepEqual(DECKS, []);

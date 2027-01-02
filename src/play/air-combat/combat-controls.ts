@@ -13,6 +13,7 @@ import { flying, type Glow } from "./combat-renderer.ts";
 import { apart, type Foe, fight, free, goes, type Him, nose, type Point } from "./combat-rules.ts";
 import { begun, type Duel, fights, type Told, warns } from "./duel.ts";
 import type { Air } from "./escort-mission.ts";
+import { playedRadio } from "./radio-signal.ts";
 import { type Puff, smoke } from "./smoke.ts";
 import { marks } from "./target-markers.ts";
 import type { tracers } from "./tracers.ts";
@@ -44,12 +45,6 @@ const PUFFS = {
   pop: { size: 3, grows: 14, lasts: 2, tone: 1 },
 } satisfies Record<string, Puff>;
 const { play, rush, tone } = sounds();
-const radio = (): void =>
-  play((c) => {
-    rush(c, 0.16, 0.12, 2600, 2200, undefined, 0, "bandpass");
-    tone(c, 0.1, 0.1, 1150, 1150, "square", undefined, 0.1);
-    rush(c, 0.12, 0.5, 2100, 1700, undefined, 0.2, "bandpass");
-  });
 const heard = {
   shot: (): void =>
     play((c) => {
@@ -179,7 +174,7 @@ export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | n
       } else if (e.what === "rests") note({ symbol: "airplane", says: "All down. More are on their way." }, SAYS);
       else if (e.what === "wave") {
         note({ symbol: "airplane", says: "Here they come." }, SAYS);
-        radio();
+        playedRadio({ play, rush, tone });
       }
     }
   };
@@ -202,7 +197,7 @@ export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | n
         loads();
         duel = begun(him, t);
         note({ symbol: "airplane", says: "Follow us and land." }, SAYS);
-        radio();
+        playedRadio({ play, rush, tone });
       }
       if (duel) {
         const hands = input.layers.every((l) => BESIDE.has(l)),

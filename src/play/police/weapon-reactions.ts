@@ -1,6 +1,7 @@
 import { carried } from "../../base/controls/toggle-or-hold.ts";
 import { input } from "../../base/core/controls.ts";
 import { happen } from "../../base/core/game-events.ts";
+import { heard } from "../../base/core/hearing.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { note, see, show } from "../../base/core/ui-store.ts";
 import { world } from "../../base/core/world-settings.ts";
@@ -13,7 +14,7 @@ import { LESSONS, pretends } from "../../life/people/pretend.ts";
 import type { Loose } from "../../life/people/runaway-horses.ts";
 import { tumbling } from "../../life/physics/city-physics-bridge.ts";
 import { alarm } from "../../life/traffic/alarm.ts";
-import type { Ride } from "../../life/traffic/traffic.ts";
+import type { Ride } from "../../life/traffic/ride.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { chosen, tiny, young } from "../character/current-character.ts";
 import { long as lasts } from "../emotes/reply-rules.ts";
@@ -143,10 +144,6 @@ export const armed = (
         if (Math.hypot(p.x - x, p.y - y) < DUCKS && !hit.has(p) && !law.is(p))
           ducked.set(p, at + ((p.own * 0.618) % 1) * 0.3);
   });
-  const heard = (p: Person): { left: number; far: number } => ({
-    left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look),
-    far: Math.hypot(p.x - me.x, p.y - me.y),
-  });
   const playing = (p: Person): ReturnType<typeof pretends> => {
     const since = plays.get(p),
       now =
@@ -248,10 +245,10 @@ export const armed = (
     if (bleeds && !crowd.child(p)) wounds.push({ p, at: t + STILL });
     hit.set(p, t);
     if (far) bang = { x: me.x, y: me.y, t, far };
-    sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female"));
+    sounds.cry(heard(p, me), crowd.nameOf(p).startsWith("Female"));
     crowd.people
       .filter((q) => !hit.has(q) && !crowd.child(q) && !law.is(q))
-      .map(heard)
+      .map((point) => heard(point, me))
       .filter((q) => q.far < far)
       .sort((a, b) => a.far - b.far)
       .slice(0, SCREAMS)
@@ -317,7 +314,7 @@ export const armed = (
         since: uni.uT.value,
       });
     if (mountie && !law.hurt(p, part, push)) {
-      sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female"));
+      sounds.cry(heard(p, me), crowd.nameOf(p).startsWith("Female"));
       did(by ? "blow" : "bang");
       return;
     }

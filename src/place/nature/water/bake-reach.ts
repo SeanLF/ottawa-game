@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { bent } from "../../../base/core/geo-projection.ts";
 import type { Frame } from "../../../base/core/map-frame.ts";
-import { inside, type Point } from "../beach/sand-areas.ts";
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
+import type { Point } from "../beach/sand-areas.ts";
 import { beyond, joined, type Shape, seam, sizeOf } from "./bay-shapes.ts";
 
 const [map, old, file] = process.argv.slice(2),
@@ -77,7 +78,7 @@ const laser = async (shape: Shape): Promise<number[]> => {
       const wet = ([a, b]: number[]): boolean => {
         const u = (x + a) * 100,
           v = (y + b) * 100;
-        return inside(ring, u, v) && !shape.slice(1).some((r) => inside(r, u, v));
+        return insidePolygon(ring, u, v) && !shape.slice(1).some((r) => insidePolygon(r, u, v));
       };
       if (
         Math.max(Math.abs(x), Math.abs(y)) < FROM / 100 + 8 ||

@@ -3,6 +3,7 @@ import { cityOf } from "../../base/city-styles/city.ts";
 import type { Board } from "../../base/contracts/board.ts";
 import { input } from "../../base/core/controls.ts";
 import { happen, onHappen } from "../../base/core/game-events.ts";
+import { heard } from "../../base/core/hearing.ts";
 import { past } from "../../base/core/old-city-check.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { post } from "../../base/core/toast-queue.ts";
@@ -26,8 +27,9 @@ import { hurls, mayBeHit } from "../../life/physics/hit-detection.ts";
 import { rearOf } from "../../life/public-transport/articulation.ts";
 import { type BusOffer, busTake, helmed } from "../../life/public-transport/bus-takeover.ts";
 import { alarm } from "../../life/traffic/alarm.ts";
+import type { Parked, Ride } from "../../life/traffic/ride.ts";
 import type { Small } from "../../life/traffic/rounds.ts";
-import type { Parked, Ride, Traffic } from "../../life/traffic/traffic.ts";
+import type { Traffic } from "../../life/traffic/traffic.ts";
 import { heft, share, weightOf } from "../../life/traffic/vehicle-weight.ts";
 import { plume } from "../../life/traffic/water-spray.ts";
 import { clops } from "../../place/buildings/old-town/hoof-sounds.ts";
@@ -312,15 +314,10 @@ export const taking = (
         broken("vehicle");
     },
     says: (p, line) => {
-      sound.shout(heard(p), site.crowd()?.nameOf(p).startsWith("Female") ?? false);
+      sound.shout(heard(p, me), site.crowd()?.nameOf(p).startsWith("Female") ?? false);
       note({ symbol: "", says: line }, SHOW * 2);
     },
   });
-  const heard = (p: Spot) => {
-    const dx = p.x - me.x,
-      dy = p.y - me.y;
-    return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) };
-  };
   const modelOf = ({ bus, ride, stands, small }: Prize): string =>
     bus ? bus.model : ((ride ?? stands)?.model ?? small?.fleet ?? "horse");
   const mountOf = (p: Prize): Mount => {
@@ -657,7 +654,7 @@ export const taking = (
       if (k || !p) continue;
       first = p;
       says = line;
-      sound.shout(heard(p), id.startsWith("Female"));
+      sound.shout(heard(p, me), id.startsWith("Female"));
     }
     return { who: first, says };
   };
@@ -1162,7 +1159,7 @@ export const taking = (
         who = crowd?.alight(id, { ...to, z, face: way + Math.PI }) ?? null;
       if (who) {
         robbed.lost(who, kind, who.own, kind);
-        sound.shout(heard(who), id.startsWith("Female"));
+        sound.shout(heard(who, me), id.startsWith("Female"));
       }
       did("ride", who !== null, kind);
       return;
@@ -1497,7 +1494,7 @@ export const taking = (
     for (const r of street?.rides ?? [])
       if (r.eyes?.honks) {
         r.eyes.honks = false;
-        if (r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < HORNS) sound.horn(heard(r));
+        if (r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < HORNS) sound.horn(heard(r, me));
       }
     if (offered.carried || jet.now || (ride && rows[ride].found)) return;
     const him = { x: me.x, y: me.y, vx: Math.cos(pose.face) * pose.speed, vy: Math.sin(pose.face) * pose.speed };
@@ -1643,7 +1640,7 @@ export const taking = (
       show("game", board);
     }
   };
-  const beat = (at: Spot, lasts: number): void => sound.hooves(heard(at), lasts);
+  const beat = (at: Spot, lasts: number): void => sound.hooves(heard(at, me), lasts);
   const pulled = (): Loose[] => (site.street()?.rides ?? []).flatMap(({ team }) => (team && !team.gone ? [team] : []));
   const frees = (horse: object, way: number): boolean => {
     const street = site.street(),
@@ -1651,9 +1648,9 @@ export const taking = (
       b = r ? street?.unhitch(r, way) : null;
     if (!b) return false;
     site.crowd()?.herd.push(b);
-    sound.whinny(heard(b));
+    sound.whinny(heard(b, me));
     for (let k = 0; k < 6; k += 1)
-      sound.hooves(heard({ x: b.x + Math.cos(way) * k * 5, y: b.y + Math.sin(way) * k * 5 }), 0.4 + k * 0.4);
+      sound.hooves(heard({ x: b.x + Math.cos(way) * k * 5, y: b.y + Math.sin(way) * k * 5 }, me), 0.4 + k * 0.4);
     return true;
   };
   return {

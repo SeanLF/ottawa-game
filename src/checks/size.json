@@ -14,8 +14,8 @@
       "imports": 1
     },
     "src/play/games/zombies/index.ts": {
-      "lines": 1222,
-      "imports": 46
+      "lines": 1219,
+      "imports": 47
     },
     "src/place/nature/plants/goods-models/goods-pieces.ts": {
       "lines": 1428,
@@ -51,14 +51,14 @@
     },
     "src/play/player/player.ts": {
       "lines": 2409,
-      "imports": 110
+      "imports": 111
     },
     "src/play/police/index.ts": {
-      "lines": 2136,
-      "imports": 98
+      "lines": 2133,
+      "imports": 100
     },
     "src/life/traffic/traffic.ts": {
-      "lines": 2185,
+      "lines": 2184,
       "imports": 82
     }
   }

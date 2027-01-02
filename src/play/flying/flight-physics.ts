@@ -1,7 +1,8 @@
 import { z } from "zod";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { wrap } from "../../base/core/angle-wrap.ts";
 import { share } from "../../base/core/easing.ts";
-import { G, type Motion, type Wish } from "../player/move.ts";
+import { G, type Wish } from "../player/move.ts";
 import table from "./flyers.json" with { type: "json" };
 
 export type Fly = keyof typeof table;

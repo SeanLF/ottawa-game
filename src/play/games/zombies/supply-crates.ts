@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { instancedMesh } from "../../../base/drawing/instanced-mesh.ts";
 import { toned } from "../../melee/blade-geometry.ts";
 import { soft } from "../../rides/mesh-helpers.ts";
 import { type Gift, sizeAt } from "./drops.ts";
@@ -67,18 +68,18 @@ export const tins = (scene: THREE.Scene, stays: number) => {
       depthWrite: false,
       toneMapped: false,
     });
-  const many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
-    const mesh = new THREE.InstancedMesh(g, m, MOST);
-    Object.assign(mesh, { name, count: 0, visible: false });
-    scene.add(mesh);
-    return mesh;
-  };
   const boxes = {
-      heart: many(aid(), paint, "zombie-aid"),
-      rounds: many(rounds(), paint, "zombie-rounds"),
-      supplies: many(crate(), paint, "zombie-supplies"),
+      heart: instancedMesh(scene, aid(), paint, "zombie-aid", MOST),
+      rounds: instancedMesh(scene, rounds(), paint, "zombie-rounds", MOST),
+      supplies: instancedMesh(scene, crate(), paint, "zombie-supplies", MOST),
     },
-    rings = many(new THREE.RingGeometry(RING - 0.035, RING, 40).rotateX(-Math.PI / 2), light, "zombie-ring"),
+    rings = instancedMesh(
+      scene,
+      new THREE.RingGeometry(RING - 0.035, RING, 40).rotateX(-Math.PI / 2),
+      light,
+      "zombie-ring",
+      MOST,
+    ),
     all = [...Object.values(boxes), rings];
   const m = new THREE.Matrix4(),
     at = new THREE.Vector3(),

@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import { happen } from "../../base/core/game-events.ts";
+import { heard } from "../../base/core/hearing.ts";
 import { past } from "../../base/core/old-city-check.ts";
 import { CELL, me, name, uni } from "../../base/core/runtime-globals.ts";
 import { meshesIn } from "../../base/drawing/bundle-eligibility.ts";
@@ -46,10 +47,6 @@ const NEAR = 2,
   LATER = 8,
   BELLS = [2960, 3520] as const,
   FAR = 70;
-const about = ({ x, y }: { x: number; y: number }): { left: number; far: number } => ({
-  left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look),
-  far: Math.hypot(x - me.x, y - me.y),
-});
 const seenOn = (pane: Pane, at: Triple, way: Triple, near: number): (Seen & { far: number }) | null => {
   const p = through(pane, at, way);
   return p && Math.abs(p.far) <= near && Math.abs(p.u) <= pane.wide + EDGE && Math.abs(p.v) <= pane.high + EDGE
@@ -75,7 +72,7 @@ export const panes = (site: Site) => {
   const keeps = (p: Broken): void => {
     const same = all.filter((b) => b.front === p.front);
     if (same.length >= rule.most)
-      all.splice(all.indexOf(same.reduce((far, b) => (about(b).far > about(far).far ? b : far))), 1);
+      all.splice(all.indexOf(same.reduce((far, b) => (heard(b, me).far > heard(far, me).far ? b : far))), 1);
     all.push(p);
   };
   const before = (at: Triple, way: Triple): Seen | "open" | null => {
@@ -245,9 +242,9 @@ export const panes = (site: Site) => {
           many: Math.round(Math.min(rule.shards * 2, rule.shards * (0.4 + area / 4))),
           size: 0.34,
         });
-        say("glass", about(pane), { much: 1.4 });
-        say("glass", about(pane), { after: 0.09, much: 1, rate: 0.82 });
-        if (area > 3) say("crash", about(pane), { after: 0.05, much: 0.4, rate: 1.5 });
+        say("glass", heard(pane, me), { much: 1.4 });
+        say("glass", heard(pane, me), { after: 0.09, much: 1, rate: 0.82 });
+        if (area > 3) say("crash", heard(pane, me), { after: 0.05, much: 0.4, rate: 1.5 });
         alarm.raise({ kind: "glass", x: pane.x, y: pane.y, by: "player", t });
       }
       shows();
@@ -262,7 +259,7 @@ export const panes = (site: Site) => {
       if (all.length !== had) shows();
       for (let k = bells.length - 1; k >= 0; k -= 1) {
         const b = bells[k],
-          way = about(b);
+          way = heard(b, me);
         if (!rings(b.since, t)) {
           bells.splice(k, 1);
           continue;

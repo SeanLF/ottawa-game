@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { json } from "../../base/core/fetch.ts";
-import { moves } from "../../base/drawing/shader-nodes/moving-objects.ts";
+import { movedMeshGroup } from "../../base/drawing/moved-mesh-group.ts";
 import { years } from "../character/current-character.ts";
 import type { Drawer } from "../player/bike-rider.ts";
 import { type Act as Clip, figure } from "../player/figure.ts";
@@ -28,20 +28,13 @@ export const skis = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => 
     lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
     [, , , , , gs, ga, gu, ts, ta, tu] = gear[0][0],
     long = Math.hypot(gs - ts, ga - ta, gu - tu);
-  const pair = (g: THREE.BufferGeometry): THREE.Group => {
-    const both = new THREE.Group(),
-      mesh = moves(new THREE.Mesh(g, lit));
-    mesh.receiveShadow = true;
-    both.add(mesh);
-    return both;
-  };
   const board = ski(),
     stick = pole(long),
     sides = ([0, 1] as const).map((hand) => ({
       hand,
       sign: hand ? 1 : -1,
-      ski: pair(board),
-      pole: pair(stick),
+      ski: movedMeshGroup(board, lit),
+      pole: movedMeshGroup(stick, lit),
       now: [] as number[],
       spot: new THREE.Vector3(),
     })),

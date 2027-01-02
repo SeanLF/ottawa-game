@@ -2,7 +2,6 @@ import { uni } from "../../base/core/runtime-globals.ts";
 import { apart, nextGate } from "../../place/ground/roads/junctions.ts";
 import { rescue } from "../../place/street/street-life/rescue.ts";
 import { heeds } from "../../place/street/street-life/yield-rules.ts";
-import { young } from "../../play/character/current-character.ts";
 import { spot } from "./lane-paths.ts";
 import type { Discs, Ride, Spot, Way } from "./ride.ts";
 import { AHEAD, BESIDE, CELL } from "./traffic-limits.ts";
@@ -15,9 +14,10 @@ interface Needs {
   at: Spot;
   discs: Discs;
   nose: Spot;
+  young: () => boolean;
 }
 const ROOMY = 2;
-export const rightOfWay = ({ rides, ways, clock, chance, at, discs, nose }: Needs) => {
+export const rightOfWay = ({ rides, ways, clock, chance, at, discs, nose, young }: Needs) => {
   const yields = (
     from: {
       x: number;

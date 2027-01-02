@@ -2,6 +2,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "../../life/people/body.ts";
 import { elder, STROLLS } from "../../life/people/elder.ts";
 import { MINE } from "../../life/people/player-model.ts";
+import { ballTouches } from "./ball-touches.ts";
 
 const isStroll = (name: string): name is keyof typeof STROLLS => name in STROLLS;
 const [out] = process.argv.slice(2),
@@ -39,11 +40,7 @@ const acts = (go: string) => ({
     lies: act[`${go}-stand`],
     creeps: act[go],
   }),
-  balls = ["l", "r"].map((s) => {
-    const at = body.rest[of(`ball_${s}`)],
-      foot = body.rest[of(`foot_${s}`)];
-    return [kept.indexOf(of(`foot_${s}`)), ...round(at.clone().sub(foot).toArray()), +at.y.toFixed(5)];
-  });
+  balls = ballTouches(body, kept, round);
 writeFileSync(`${out}/${NAME}.bones`, new Uint16Array(cells.map(half)));
 writeFileSync(
   `${out}/${NAME}.json`,

@@ -1,3 +1,5 @@
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
+
 export type Point = [x: number, y: number];
 export interface Beach {
   name: string;
@@ -26,15 +28,6 @@ const nearest = (
     dy = by - ay,
     u = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return { far: Math.hypot(x - ax - dx * u, y - ay - dy * u), left: dx * (y - ay) - dy * (x - ax), u };
-};
-export const inside = (ring: readonly Point[], x: number, y: number): boolean => {
-  let within = false;
-  for (let k = 0, q = ring.length - 1; k < ring.length; q = k, k += 1) {
-    const [ax, ay] = ring[k],
-      [bx, by] = ring[q];
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) within = !within;
-  }
-  return within;
 };
 export const toWater = (shore: readonly Point[][], x: number, y: number): number => {
   let far = Infinity,
@@ -101,7 +94,7 @@ export const edges = (beaches: readonly Beach[], x0: number, y0: number, size = 
         i += 1
       ) {
         const at = j * size + i;
-        sand[at] = Math.max(sand[at], inside(b.sand, x0 + i + 0.5, y0 + j + 0.5) ? rim[at] : -rim[at]);
+        sand[at] = Math.max(sand[at], insidePolygon(b.sand, x0 + i + 0.5, y0 + j + 0.5) ? rim[at] : -rim[at]);
       }
   }
   const out = new Uint8Array(size * size * 2);

@@ -1,3 +1,4 @@
+import { heard } from "../../base/core/hearing.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import type { Person } from "../../life/people/crowd.ts";
 import { alarm } from "../../life/traffic/alarm.ts";
@@ -58,10 +59,6 @@ export const indoors = (
     began = 0,
     screams = 0,
     next = Infinity;
-  const heard = (p: { x: number; y: number }): { left: number; far: number } => ({
-    left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look),
-    far: Math.hypot(p.x - me.x, p.y - me.y),
-  });
   const targets = (): Target[] => {
     if (!house || oath()) return [];
     const { folk, standers } = house.souls(height());
@@ -119,14 +116,14 @@ export const indoors = (
     if (house) panic.bangs(house, height());
     const mountie = p !== undefined && guard.is(p);
     if (mountie && !guard.hurt(p, part, push)) {
-      sounds.cry(heard({ x, y }), high);
+      sounds.cry(heard({ x, y }, me), high);
       did(by ? "blow" : "bang");
       return;
     }
     if (mountie) guard.down(p);
     panic.hits(who, { x, y, z, face, own }, walks);
     wounds.push({ at: panic.of(who) ?? who, t: uni.uT.value + STILL });
-    sounds.cry(heard({ x, y }), high);
+    sounds.cry(heard({ x, y }, me), high);
     did(mountie ? "mountie" : by ? "blow" : "shot");
   };
   const loads = async (own: Range): Promise<void> => {
@@ -190,7 +187,7 @@ export const indoors = (
     alarm.raise({ kind: "shot", x: me.x, y: me.y, by: "player", t });
     if (first)
       targets()
-        .map(heard)
+        .map((point) => heard(point, me))
         .filter((q) => q.far < HEARD)
         .sort((a, b) => a.far - b.far)
         .slice(0, SCREAMS)
@@ -200,7 +197,7 @@ export const indoors = (
     if (!screams || t < next) return;
     const near = targets()
       .filter((p) => panic.of(p.who)?.does === "runs")
-      .map(heard)
+      .map((point) => heard(point, me))
       .filter((q) => q.far < HEARD);
     screams -= 1;
     next = t + EVERY * (0.7 + Math.random());

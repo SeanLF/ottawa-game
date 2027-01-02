@@ -1,5 +1,6 @@
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import type { Engine } from "../player/drive.ts";
-import { type Motion, parked, rows } from "../player/move.ts";
+import { parked, rows } from "../player/move.ts";
 import { smoothed } from "../player/route.ts";
 import { shoved, type Twist, turned } from "../player/shoved.ts";
 import { ahead, along, bends, fits, goes, paceOf } from "./car-steering.ts";

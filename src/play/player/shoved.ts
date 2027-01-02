@@ -1,4 +1,4 @@
-import type { Motion } from "./move.ts";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 
 export interface Twist {
   spin: number;

@@ -2,6 +2,7 @@ import { GetWoodPreset, WoodGenuses, WoodNodeMaterial } from "three/addons/mater
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { mix, normalGeometry } from "three/tsl";
 import * as THREE from "three/webgpu";
+import { area } from "../../../base/design/polygon-math.ts";
 import sizes from "./doors.json" with { type: "json" };
 import type { Point } from "./plan.ts";
 
@@ -35,13 +36,6 @@ interface Cut {
   outline: Ring;
   open: number;
 }
-const areaOf = (ring: Ring): number =>
-  Math.abs(
-    ring.reduce((sum, [x, y], k) => {
-      const [a, b] = ring[(k + 1) % ring.length];
-      return sum + x * b - a * y;
-    }, 0),
-  ) / 2;
 const topAt = (outline: Ring, x: number): number => {
   let top = -Infinity;
   for (let k = 0; k < outline.length; k += 1) {
@@ -89,7 +83,7 @@ const clipField = (
   if (xs.length < 2) return null;
   const top = xs.map((u): Point => [u, limit(u)]),
     ring: Point[] = [[from, y0], [x1, y0], ...top.reverse()];
-  return areaOf(ring) > 1e-6 ? ring : null;
+  return Math.abs(area(ring)) > 1e-6 ? ring : null;
 };
 const shapeOf = (ring: Ring): THREE.Shape => new THREE.Shape(ring.map(([x, y]) => new THREE.Vector2(x, y)));
 const pathOf = (ring: Ring): THREE.Path => new THREE.Path(ring.map(([x, y]) => new THREE.Vector2(x, y)));

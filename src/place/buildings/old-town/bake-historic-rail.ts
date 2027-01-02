@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { bent } from "../../../base/core/geo-projection.ts";
+import { area, distanceToSegments } from "../../../base/design/polygon-math.ts";
 import { pool } from "../../../play/player/water-lookup.ts";
 import { levelled } from "./canal-banks.ts";
 import { aside, ordered } from "./shunting-yard.ts";
@@ -50,11 +51,6 @@ const thinned = (line: Spot[], most: number): Spot[] => {
   return at ? [...thinned(line.slice(0, at + 1), most).slice(0, -1), ...thinned(line.slice(at), most)] : [a, b];
 };
 const round = (v: number): number => Math.round(v * 10) / 10;
-const area = (ring: Spot[]): number =>
-  ring.reduce((s, [x, y], k) => {
-    const [u, v] = ring[(k + 1) % ring.length];
-    return s + (x * v - u * y) / 2;
-  }, 0);
 const boxOf = (ring: Spot[]): { at: Spot; e: Spot; wide: number; deep: number } => {
   let best = { at: ring[0], e: [1, 0] as Spot, wide: Infinity, deep: Infinity };
   ring.forEach(([x, y], k) => {
@@ -183,15 +179,6 @@ const streets = [
   ...drawn.filter((s) => s.bridge),
 ];
 const kerbs = streets.flatMap(({ line }) => line.slice(2).flatMap((_, k) => (k % 2 ? [] : [line.slice(k, k + 4)])));
-const toStreet = (x: number, y: number): number =>
-  Math.min(
-    ...kerbs.map(([ax, ay, bx, by]) => {
-      const ex = bx - ax,
-        ey = by - ay,
-        t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)));
-      return Math.hypot(ax + ex * t - x, ay + ey * t - y);
-    }),
-  );
 const houses = of("building").map(({ tags, line }) => {
   const ring = line.slice(0, -1),
     {
@@ -208,7 +195,7 @@ const houses = of("building").map(({ tags, line }) => {
     [corner(0, deep), corner(0, 0), wide],
   ];
   const [a, b, back] = sides
-    .map((s) => ({ s, far: toStreet((s[0][0] + s[1][0]) / 2, (s[0][1] + s[1][1]) / 2) }))
+    .map((s) => ({ s, far: distanceToSegments(kerbs, (s[0][0] + s[1][0]) / 2, (s[0][1] + s[1][1]) / 2) }))
     .sort((p, q) => p.far - q.far)[0].s;
   return {
     name: tags.name ?? "",

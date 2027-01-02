@@ -1,4 +1,4 @@
-import type { Ride } from "../../life/traffic/traffic.ts";
+import type { Ride } from "../../life/traffic/ride.ts";
 import { ram } from "./ram.ts";
 
 interface Spot {

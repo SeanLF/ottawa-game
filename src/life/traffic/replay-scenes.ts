@@ -1,9 +1,9 @@
 import { drain, me, uni } from "../../base/core/runtime-globals.ts";
 import { world as town } from "../../base/core/world-settings.ts";
+import { settle, time } from "../../base/replay/fixed-page.ts";
 import { hails } from "../../place/street/sitting/greetings.ts";
 import { warnOf } from "../../place/street/street-life/danger-state.ts";
 import { today } from "../events/crowd-days/crowd-areas.ts";
-import { settle, time } from "./replay-page.ts";
 import { type Row, rowsOf } from "./replay-rows.ts";
 import { type Act, always, STREET, WAGONS } from "./replay-script.ts";
 import { type Spot, type Stage, staged } from "./replay-stage.ts";

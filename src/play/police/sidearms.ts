@@ -3,6 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { json } from "../../base/core/fetch.ts";
 import { uni } from "../../base/core/runtime-globals.ts";
+import { instancedMesh } from "../../base/drawing/instanced-mesh.ts";
 import type { Folk, Person } from "../../life/people/crowd.ts";
 
 type Row = [x: number, y: number, z: number, a: number, b: number, c: number, d: number];
@@ -28,21 +29,19 @@ export const sidearms = async (scene: THREE.Scene, crowd: Folk) => {
     if (o instanceof THREE.Mesh) shape = (o.geometry as THREE.BufferGeometry).clone().applyMatrix4(o.matrixWorld);
   });
   if (!shape) throw new Error("no pistol");
-  const many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
-    const mesh = new THREE.InstancedMesh(g, m, MOST);
-    Object.assign(mesh, { name, count: 0, visible: false });
-    scene.add(mesh);
-    return mesh;
-  };
-  const guns = many(
+  const guns = instancedMesh(
+      scene,
       shape,
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35 }),
       "sidearms",
+      MOST,
     ),
-    sparks = many(
+    sparks = instancedMesh(
+      scene,
       new THREE.IcosahedronGeometry(0.075, 1).scale(1, 1, 2.2),
       new THREE.MeshBasicMaterial({ color: 0xffe0a0, toneMapped: false }),
       "sidearm-flash",
+      MOST,
     );
   const body = new THREE.Matrix4(),
     one = new THREE.Matrix4(),

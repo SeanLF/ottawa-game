@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { digest } from "../../base/replay/digest.ts";
 import { asked, CITY, here, PAGE, page } from "./replay-page.ts";
 
 const KEPT = new URL("replay.json", import.meta.url),
@@ -11,7 +12,7 @@ const KEPT = new URL("replay.json", import.meta.url),
 test("two and a half minutes of traffic put every vehicle where they did before", { skip: !here }, async () => {
   page(20260616);
   const { replay, SCENES } = await import("./replay-scenes.ts"),
-    { digest, FIELDS } = await import("./replay-rows.ts");
+    { FIELDS } = await import("./replay-rows.ts");
   const renew = process.env.RENEW === "1",
     kept: Kept = renew ? { data: "", scenes: {} } : JSON.parse(readFileSync(KEPT, "utf8")),
     made: Kept = { data: "", scenes: {} },

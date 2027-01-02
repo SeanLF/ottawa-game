@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { instancedMesh } from "../../base/drawing/instanced-mesh.ts";
 import type { Person } from "../../life/people/crowd.ts";
 import { rod, soft, tinted } from "../rides/mesh-helpers.ts";
 
@@ -33,16 +34,17 @@ const shape = (): { rim: THREE.BufferGeometry; pane: THREE.BufferGeometry } => {
   return { rim: mergeGeometries(parts), pane: bent(new THREE.PlaneGeometry(WIDE, HIGH, 8, 1)) };
 };
 export const shields = (scene: THREE.Scene): ((all: readonly Person[]) => void) => {
-  const { rim, pane } = shape(),
-    many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
-      const mesh = new THREE.InstancedMesh(g, m, MOST);
-      Object.assign(mesh, { name, count: 0, visible: false });
-      scene.add(mesh);
-      return mesh;
-    };
+  const { rim, pane } = shape();
   const both = [
-    many(rim, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), "shield rims"),
-    many(
+    instancedMesh(
+      scene,
+      rim,
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
+      "shield rims",
+      MOST,
+    ),
+    instancedMesh(
+      scene,
       pane,
       new THREE.MeshStandardMaterial({
         color: 0xb9c6cc,
@@ -53,6 +55,7 @@ export const shields = (scene: THREE.Scene): ((all: readonly Person[]) => void) 
         depthWrite: false,
       }),
       "shields",
+      MOST,
     ),
   ];
   const body = new THREE.Matrix4(),

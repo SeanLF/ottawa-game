@@ -1,19 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { wrap } from "../../base/core/angle-wrap.ts";
-import {
-  bendPace,
-  type Lie,
-  type Motion,
-  parked,
-  roll,
-  rowOn,
-  rows,
-  STEP,
-  steered,
-  type Vehicle,
-  type Wish,
-} from "./move.ts";
+import { bendPace, type Lie, parked, roll, rowOn, rows, STEP, steered, type Vehicle, type Wish } from "./move.ts";
 
 const flat: Lie = { slope: 0, most: Infinity },
   go: Wish = { ahead: 1, side: 0, go: 1, brake: 0, hurry: false, look: 0 };

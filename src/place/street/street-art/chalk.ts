@@ -47,7 +47,7 @@ import {
 } from "./art-spots.ts";
 import { children } from "./children.ts";
 import { crewOf, type Hand } from "./drawing-hands.ts";
-import { ice } from "./ice-sculptures.ts";
+import { dyeOf, ice } from "./ice-sculptures.ts";
 import { type Lantern, lanternsOf } from "./lanterns.ts";
 import spots from "./spots.json" with { type: "json" };
 import { begin, weathered } from "./wash-away.ts";
@@ -100,7 +100,6 @@ const paving = async (tile: Block): Promise<(x: number, y: number) => number> =>
 };
 type F = Node<"float">;
 type V2 = Node<"vec2">;
-type V3 = Node<"vec3">;
 const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const { x, y, z, w } = uSeason.value;
   self.value.set(x, y, z, w);
@@ -108,20 +107,6 @@ const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
 const eye = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => {
   self.value.copy(uni.uMe.value);
 });
-const dyeOf = (k: F): V3 =>
-  k
-    .lessThan(0.5)
-    .select(
-      vec3(0.92, 0.42, 0.44),
-      k
-        .lessThan(1.5)
-        .select(
-          vec3(0.96, 0.62, 0.24),
-          k
-            .lessThan(2.5)
-            .select(vec3(0.48, 0.76, 0.52), k.lessThan(3.5).select(vec3(0.36, 0.6, 0.92), vec3(0.74, 0.84, 0.92))),
-        ),
-    );
 const chalkSurface = (sheet: THREE.Texture, wash: { value: number }): Surface => {
   const fade = uniform(0).onRenderUpdate((_, self) => {
     self.value = wash.value;

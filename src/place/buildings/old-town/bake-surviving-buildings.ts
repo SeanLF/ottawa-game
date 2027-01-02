@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { distanceToSegments } from "../../../base/design/polygon-math.ts";
 import { learns, lotsOf } from "../houses/house-lots.ts";
 
 type Spot = [x: number, y: number];
@@ -113,15 +114,6 @@ const holds = (walls: readonly Float32Array[], x: number, y: number): boolean =>
 };
 const rounded = (list: readonly number[]): number[] => list.map((v) => Math.round(v * 10) / 10);
 const kerbs = streets.flatMap(({ line }) => line.slice(2).flatMap((_, k) => (k % 2 ? [] : [line.slice(k, k + 4)])));
-const toStreet = (x: number, y: number): number =>
-  Math.min(
-    ...kerbs.map(([ax, ay, bx, by]) => {
-      const ex = bx - ax,
-        ey = by - ay,
-        t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)));
-      return Math.hypot(ax + ex * t - x, ay + ey * t - y);
-    }),
-  );
 const faced = ([ax, ay, bx, by, deep]: number[], use: string): number[] => {
   const wide = Math.hypot(bx - ax, by - ay),
     nx = (-(by - ay) / wide) * deep,
@@ -131,7 +123,9 @@ const faced = ([ax, ay, bx, by, deep]: number[], use: string): number[] => {
         [bx, by, bx + nx, by + ny, wide],
         [ax + nx, ay + ny, ax, ay, wide],
       ].sort(
-        (p, q) => toStreet((p[0] + p[2]) / 2, (p[1] + p[3]) / 2) - toStreet((q[0] + q[2]) / 2, (q[1] + q[3]) / 2),
+        (p, q) =>
+          distanceToSegments(kerbs, (p[0] + p[2]) / 2, (p[1] + p[3]) / 2) -
+          distanceToSegments(kerbs, (q[0] + q[2]) / 2, (q[1] + q[3]) / 2),
       )[0]
     : [ax, ay, bx, by, deep];
 };

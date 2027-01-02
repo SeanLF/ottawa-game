@@ -123,8 +123,6 @@ import { garage, packed, type Vehicle, type Yard } from "./vehicle-renderer.ts";
 import { heft } from "./vehicle-weight.ts";
 import { stateOf } from "./wheel-parts.ts";
 
-export type { Parked, Ride } from "./ride.ts";
-
 const GIVES = 1.2;
 const WAITED = 6,
   SEES = 0.9,
@@ -591,6 +589,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     at,
     discs,
     nose,
+    young,
   });
   const arrive = (fleet: "cars" | "bikes" | "ploughs" | "carts", early: boolean, requested?: WorkModel) => {
     const { works: serves } = cityOf(settings.get().style);

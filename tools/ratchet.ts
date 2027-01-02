@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path/posix";
 import { parseSync, Visitor } from "oxc-parser";
 import { z } from "zod";
+import { functionsOf, type Place } from "./twins.ts";
 
 const LONG = 1200,
   SCRIPT = /[.](ts|tsx|js|mjs|cjs)$/,
@@ -17,10 +18,11 @@ const counts = z.strictObject({
   swallowed: z.number(),
   jsonUnread: z.number(),
   decisions: z.number(),
+  twins: z.number(),
   long: z.record(z.string(), z.number()),
 });
 export type Counts = z.infer<typeof counts>;
-const SINGLE = ["casts", "moduleLets", "swallowed", "jsonUnread", "decisions"] as const,
+const SINGLE = ["casts", "moduleLets", "swallowed", "jsonUnread", "decisions", "twins"] as const,
   WIRING = "src/main.ts";
 
 type Node = { start: number; end: number };
@@ -35,9 +37,8 @@ const says = (node: unknown): boolean => {
   return !(body.type === "UnaryExpression" && body.operator === "void");
 };
 
-export function countsIn(path: string, source: string) {
-  const program = parseSync(path, source).program,
-    found = { casts: 0, moduleLets: 0, swallowed: 0, decisions: 0, unread: [] as string[] },
+export function countsIn(path: string, source: string, program = parseSync(path, source).program) {
+  const found = { casts: 0, moduleLets: 0, swallowed: 0, decisions: 0, unread: [] as string[] },
     imported = new Map<string, string>(),
     checked: Node[] = [],
     names: (Node & { name: string })[] = [],
@@ -107,22 +108,56 @@ export function countsIn(path: string, source: string) {
   return found;
 }
 
-export function countAll(files: Iterable<readonly [path: string, source: string]>): Counts {
-  const all: Counts = { casts: 0, moduleLets: 0, swallowed: 0, jsonUnread: 0, decisions: 0, long: {} },
-    unread = new Set<string>();
+export type TwinGroup = { shape: string; places: Place[] };
+
+const addTwinPlaces = (path: string, source: string, body: readonly unknown[], shapes: Map<string, Place[]>): void => {
+  if (!path.startsWith("src/") || TEST.test(path)) return;
+  for (const [shape, place] of functionsOf(path, source, body)) {
+    const places = shapes.get(shape);
+    if (places) places.push(place);
+    else shapes.set(shape, [place]);
+  }
+};
+
+const twinGroupsOf = (shapes: Map<string, Place[]>): TwinGroup[] =>
+  [...shapes.entries()]
+    .map(([shape, places]) => ({ shape, places }))
+    .filter(({ places }) => new Set(places.map((place) => place.file)).size > 1)
+    .sort(
+      (left, right) =>
+        Math.max(...right.places.map((place) => place.size)) - Math.max(...left.places.map((place) => place.size)) ||
+        left.places[0].file.localeCompare(right.places[0].file),
+    );
+
+function scan(files: Iterable<readonly [path: string, source: string]>): { counts: Counts; twins: TwinGroup[] } {
+  const all: Counts = { casts: 0, moduleLets: 0, swallowed: 0, jsonUnread: 0, decisions: 0, twins: 0, long: {} },
+    unread = new Set<string>(),
+    shapes = new Map<string, Place[]>();
   for (const [path, source] of files) {
     const lines = source.split("\n").length - (source.endsWith("\n") ? 1 : 0);
     if (lines > LONG) all.long[path] = lines;
     if (!SCRIPT.test(path)) continue;
-    const found = countsIn(path, source);
+    const program = parseSync(path, source).program,
+      found = countsIn(path, source, program);
     all.casts += found.casts;
     all.moduleLets += found.moduleLets;
     all.swallowed += found.swallowed;
     if (path === WIRING) all.decisions += found.decisions;
     if (PAGE.test(path) && !TEST.test(path)) for (const file of found.unread) unread.add(file);
+    addTwinPlaces(path, source, program.body, shapes);
   }
   all.jsonUnread = unread.size;
-  return all;
+  const twins = twinGroupsOf(shapes);
+  all.twins = twins.length;
+  return { counts: all, twins };
+}
+
+export function countAll(files: Iterable<readonly [path: string, source: string]>): Counts {
+  return scan(files).counts;
+}
+
+export function twinsOf(files: Iterable<readonly [path: string, source: string]>): TwinGroup[] {
+  return scan(files).twins;
 }
 
 export function judge(kept: Counts, now: Counts): { rose: string[]; fell: string[] } {
@@ -160,15 +195,27 @@ function* tracked(): Generator<[string, string]> {
 }
 
 if (import.meta.main) {
-  const kept = counts.parse(JSON.parse(readFileSync(KEPT, "utf8"))),
-    now = countAll(tracked());
-  if (process.argv.includes("--shrink")) writeFileSync(KEPT, `${JSON.stringify(shrunk(kept, now), null, 2)}\n`);
-  else {
-    const { rose, fell } = judge(kept, now);
-    for (const line of rose) console.error(`rose  ${line}`);
-    for (const line of fell) console.error(`fell  ${line}`);
-    if (rose.length) console.error(`ratchet: a number in ${KEPT} may only fall; bring the code back under it`);
-    if (fell.length) console.error("ratchet: lower the numbers with: node tools/ratchet.ts --shrink");
-    if (rose.length + fell.length) process.exit(1);
+  const kept = counts.parse(JSON.parse(readFileSync(KEPT, "utf8")));
+  if (process.argv.includes("--twins")) {
+    for (const { places } of twinsOf(tracked())) {
+      const files = new Set(places.map((place) => place.file)).size,
+        size = Math.max(...places.map((place) => place.size)),
+        listed = [...places]
+          .sort((left, right) => left.file.localeCompare(right.file) || left.line - right.line)
+          .map((place) => `${place.file}:${place.line} ${place.name}`)
+          .join(" | ");
+      console.log(`${files}x ${size} ${listed}`);
+    }
+  } else {
+    const now = countAll(tracked());
+    if (process.argv.includes("--shrink")) writeFileSync(KEPT, `${JSON.stringify(shrunk(kept, now), null, 2)}\n`);
+    else {
+      const { rose, fell } = judge(kept, now);
+      for (const line of rose) console.error(`rose  ${line}`);
+      for (const line of fell) console.error(`fell  ${line}`);
+      if (rose.length) console.error(`ratchet: a number in ${KEPT} may only fall; bring the code back under it`);
+      if (fell.length) console.error("ratchet: lower the numbers with: node tools/ratchet.ts --shrink");
+      if (rose.length + fell.length) process.exit(1);
+    }
   }
 }

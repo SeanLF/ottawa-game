@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import {
   crowdPace,
   helped,
   type Lie,
-  type Motion,
   parked,
   type Ride,
   roll,

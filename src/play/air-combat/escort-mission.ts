@@ -11,6 +11,7 @@ import { aside } from "../police/foot-pursuit.ts";
 import type { Site } from "../police/index.ts";
 import { fighting } from "./combat-controls.ts";
 import { arrive, type Body, type Escort, escort, escorts, flown, NONE, type Says, slot, type Wing } from "./escort.ts";
+import { playedRadio } from "./radio-signal.ts";
 import { tracers } from "./tracers.ts";
 
 const ID = -7101,
@@ -27,12 +28,6 @@ const ID = -7101,
     lost: "They have lost you.",
   };
 const { play, rush, tone } = sounds();
-const radio = (): void =>
-  play((c) => {
-    rush(c, 0.16, 0.12, 2600, 2200, undefined, 0, "bandpass");
-    tone(c, 0.1, 0.1, 1150, 1150, "square", undefined, 0.1);
-    rush(c, 0.12, 0.5, 2100, 1700, undefined, 0.2, "bandpass");
-  });
 const guns = (far: number): void =>
   play((c) => {
     for (let k = 0; k < 18; k += 1) {
@@ -142,7 +137,7 @@ export const escorting = (site: Site, won: (leaves: number) => void) => {
         waits = true;
       if (next.says) {
         note({ symbol: "airplane", says: WORDS[next.says] }, SAYS);
-        if (next.says !== "lost") radio();
+        if (next.says !== "lost") playedRadio({ play, rush, tone });
       }
       if (next.fires && wings.length) {
         burst = { until: t + (next.fires === "past" ? escort.burst : 1), kind: next.fires };

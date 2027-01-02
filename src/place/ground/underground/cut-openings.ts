@@ -1,3 +1,4 @@
+import { area } from "../../../base/design/polygon-math.ts";
 import type { Opening } from "./passages.ts";
 
 type Point = readonly [x: number, y: number];
@@ -5,11 +6,6 @@ const SIDE = 128,
   STEP = 2,
   CELLS = SIDE / STEP,
   LEAST = 1e-3;
-const area = (p: readonly Point[]): number =>
-  p.reduce((sum, [x, y], k) => {
-    const [u, v] = p[(k + 1) % p.length];
-    return sum + (x * v - u * y) / 2;
-  }, 0);
 const half = (p: readonly Point[], [ax, ay]: Point, [bx, by]: Point, side: 1 | -1): Point[] => {
   const off = ([x, y]: Point): number => side * ((bx - ax) * (y - ay) - (by - ay) * (x - ax));
   return p.flatMap((a, k): Point[] => {

@@ -1,6 +1,6 @@
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { type Box, offBoxes } from "../../base/core/body-collision.ts";
 import type { Round } from "./hull.ts";
-import type { Motion } from "./move.ts";
 
 type Point = Pick<Box, "x" | "y">;
 

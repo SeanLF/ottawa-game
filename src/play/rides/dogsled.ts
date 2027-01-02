@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { json } from "../../base/core/fetch.ts";
+import { movedMeshGroup } from "../../base/drawing/moved-mesh-group.ts";
 import { moves } from "../../base/drawing/shader-nodes/moving-objects.ts";
 import type { Drawer } from "../player/bike-rider.ts";
 import { type Act as Clip, figure } from "../player/figure.ts";
@@ -197,14 +198,7 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     all = new THREE.Group(),
     body = new THREE.Group(),
     lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
-  const pair = (g: THREE.BufferGeometry): THREE.Group => {
-    const both = new THREE.Group(),
-      mesh = moves(new THREE.Mesh(g, lit));
-    mesh.receiveShadow = true;
-    both.add(mesh);
-    return both;
-  };
-  const claw = pair(brake()),
+  const claw = movedMeshGroup(brake(), lit),
     runners = trail(scene, 2, 0.05, 0.4, "runner"),
     paws = trail(scene, 2, 0.34, 0.4, "paws", "0.75 * smoothstep(0.50, 0.62, noise2(vSpot * 8.0))"),
     snow = dust(scene);
@@ -216,7 +210,7 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
   ropes.receiveShadow = true;
   moves(ropes);
   me.whole.position.y = DECK;
-  body.add(pair(sled()), claw, me.whole);
+  body.add(movedMeshGroup(sled(), lit), claw, me.whole);
   all.name = "dogsled";
   all.visible = false;
   all.add(body, dogs.whole, ropes);

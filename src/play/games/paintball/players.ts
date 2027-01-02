@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Post } from "../../../base/core/body-collision.ts";
 import { json } from "../../../base/core/fetch.ts";
 import { me, uni } from "../../../base/core/runtime-globals.ts";
+import { instancedMesh } from "../../../base/drawing/instanced-mesh.ts";
 import type { Order, Person } from "../../../life/people/crowd.ts";
 import { headingTo } from "../../../life/people/steer.ts";
 import { crouched } from "../../player/crouch.ts";
@@ -82,14 +83,8 @@ export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) =>
     most = rules.each * 2,
     plain = (rough: number) =>
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide });
-  const many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
-    const mesh = new THREE.InstancedMesh(g, m, most);
-    Object.assign(mesh, { name, count: 0, visible: false });
-    scene.add(mesh);
-    return mesh;
-  };
-  const guns = many(marker(), plain(0.45), "paint-markers"),
-    masks = many(mask(), plain(0.3), "paint-masks");
+  const guns = instancedMesh(scene, marker(), plain(0.45), "paint-markers", most),
+    masks = instancedMesh(scene, mask(), plain(0.3), "paint-masks", most);
   const root = new THREE.Matrix4(),
     one = new THREE.Matrix4(),
     at = new THREE.Vector3(),

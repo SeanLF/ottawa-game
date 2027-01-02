@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Motion, parked, roll, rowOn, type Wish } from "../player/move.ts";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
+import { parked, roll, rowOn, type Wish } from "../player/move.ts";
 import { act, shaky, shove } from "./push-stroke.ts";
 
 const none: Wish = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 },

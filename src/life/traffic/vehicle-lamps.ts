@@ -3,7 +3,7 @@ import type { Box } from "../public-transport/bus-sightlines.ts";
 import transitKinds from "../public-transport/kinds.json" with { type: "json" };
 import { type FlightPose, flightLamp } from "./flight-lamp.ts";
 import { headlights, type Lamped, lampFault, lampOf, lampOfModel, lampTaken } from "./headlights.ts";
-import type { Ride } from "./traffic.ts";
+import type { Ride } from "./ride.ts";
 
 const SHIFTED: Record<string, number | undefined> = {
   bus: transitKinds.bus.front,

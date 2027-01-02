@@ -4,6 +4,7 @@ import { bodyOf, half, keptOf } from "../../life/people/body.ts";
 import { MINE } from "../../life/people/player-model.ts";
 import { library } from "../games/zombies/motion-capture.ts";
 import { onto, type RecordedPose } from "../games/zombies/pose-retargeting.ts";
+import { chainPose } from "./chained-pose.ts";
 import takes from "./crouch-takes.json" with { type: "json" };
 
 interface CrouchTake {
@@ -51,17 +52,7 @@ const body = bodyOf(MINE.person),
   rest = kept.map((b) => body.rest[b]),
   feet = ["foot_l", "foot_r"].map((f) => names.indexOf(f)),
   HEAD = names.indexOf("head");
-const chained = (turns: Quaternion[], hips: Vector3): Posed => {
-  const at: Vector3[] = [];
-  turns.forEach((_, k) =>
-    at.push(
-      above[k] < 0
-        ? hips.clone()
-        : rest[k].clone().sub(rest[above[k]]).applyQuaternion(turns[above[k]]).add(at[above[k]]),
-    ),
-  );
-  return { turns, hips, at };
-};
+const chained = (turns: Quaternion[], hips: Vector3): Posed => chainPose(above, rest, turns, hips);
 const balls = ["l", "r"].map((side) => body.rest[of(`ball_${side}`)].clone().sub(body.rest[of(`foot_${side}`)])),
   sole = Math.min(...["l", "r"].map((side) => body.rest[of(`ball_${side}`)].y));
 const soles = (p: Posed): Vector3[] => feet.map((f, k) => balls[k].clone().applyQuaternion(p.turns[f]).add(p.at[f])),

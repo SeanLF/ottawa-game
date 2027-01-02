@@ -3,7 +3,7 @@ import { input } from "../../base/core/controls.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { breaks, dents, wronged } from "../../life/damage/dents-and-panes.ts";
 import { jolted, type Standing, standing } from "../../life/damage/parked-damage.ts";
-import type { Ride } from "../../life/traffic/traffic.ts";
+import type { Ride } from "../../life/traffic/ride.ts";
 import type { View } from "../games/index.ts";
 import { tempo } from "../games/slow-motion.ts";
 import { type Blow, type Body, boxed, boxOf, type Part, struck, type Triple } from "../games/zombies/gun-state.ts";

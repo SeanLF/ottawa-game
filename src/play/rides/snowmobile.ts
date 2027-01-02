@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { json } from "../../base/core/fetch.ts";
 import { me as self, uni } from "../../base/core/runtime-globals.ts";
-import { moves } from "../../base/drawing/shader-nodes/moving-objects.ts";
+import { movedMeshGroup } from "../../base/drawing/moved-mesh-group.ts";
 import { tremble } from "../../life/traffic/snow-blower.ts";
 import type { Drawer } from "../player/bike-rider.ts";
 import { type Act as Clip, figure } from "../player/figure.ts";
@@ -172,13 +172,6 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     body = new THREE.Group(),
     lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide });
   const cap = await helmet(me, head, "bowl", [TODAY.helmet, DREAM.helmet], [lit]);
-  const pair = (g: THREE.BufferGeometry): THREE.Group => {
-    const both = new THREE.Group(),
-      mesh = moves(new THREE.Mesh(g, lit));
-    mesh.receiveShadow = true;
-    both.add(mesh);
-    return both;
-  };
   const kinds = [
     [TODAY, false],
     [DREAM, true],
@@ -186,14 +179,14 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     const hold = new THREE.Group(),
       p = paint as Paint,
       runners = [-1, 1].map((s) => {
-        const one = pair(runner(p));
+        const one = movedMeshGroup(runner(p), lit);
         one.position.set(PIVOT, 0.012, s * STANCE);
         return one;
       });
-    hold.add(pair(chassis(p, Boolean(electric))), ...runners);
+    hold.add(movedMeshGroup(chassis(p, Boolean(electric)), lit), ...runners);
     return { hold, runners };
   });
-  const steer = pair(bar()),
+  const steer = movedMeshGroup(bar(), lit),
     lugs = new THREE.InstancedMesh(
       new THREE.BoxGeometry(0.02, 0.034, WIDE * 0.98),
       new THREE.MeshStandardMaterial({ color: RUBBER, roughness: 0.9 }),
@@ -227,7 +220,7 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     );
   body.add(
     new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.03, 0.2).translate(-1.055, 0.66, 0), rear),
-    pair(band()),
+    movedMeshGroup(band(), lit),
     lugs,
     steer,
     glass,

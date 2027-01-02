@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { cityOf } from "../../base/city-styles/city.ts";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import {
   around,
   type Body,
@@ -125,7 +126,6 @@ import {
   build,
   crowdPace,
   G,
-  type Motion,
   parked,
   roll,
   rowOn,

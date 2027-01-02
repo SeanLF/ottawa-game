@@ -1,4 +1,5 @@
 import { happen } from "../../base/core/game-events.ts";
+import { heard } from "../../base/core/hearing.ts";
 import { past } from "../../base/core/old-city-check.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { lights } from "../../interface/hud/beacon-state.ts";
@@ -236,19 +237,14 @@ export const officers = async (
     });
     b.rides = false;
     b.off = { since: bolts ? -Infinity : t, side };
-    if (bolts) sound.whinny(heard(p));
+    if (bolts) sound.whinny(heard(p, me));
   };
   const riders = who.filter((id) => id.startsWith("Male"));
-  const heard = (p: Spot) => {
-    const dx = p.x - me.x,
-      dy = p.y - me.y;
-    return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) };
-  };
   const call = (p: Spot): void => {
     const t = uni.uT.value;
     if (t - called < CALLS) return;
     called = t;
-    sound.call(heard(p));
+    sound.call(heard(p, me));
   };
   const send = (rides: boolean, hidden: boolean): void => {
     const at = post(
@@ -508,7 +504,7 @@ export const officers = async (
         else if ((rides || (now.does === "aims" && b.does === "aims")) && t > b.shoots && t - b.struck > JOLTS) {
           b.shoots = t + health.aim.each * (0.6 + Math.random() * 0.8);
           b.fired = t;
-          sound.shot(heard(p));
+          sound.shot(heard(p, me));
           if (Math.random() < odds(far, speed) * crouched().hit * (rides ? SWAYS : 1)) {
             const part = where(Math.random());
             if (!covered([p.x, p.y, p.z + (rides ? MUZZLE.horse : MUZZLE.foot)], part)) hits.push(part);
@@ -522,7 +518,7 @@ export const officers = async (
       const loud = [...on].filter(([, b]) => b.rides && b.does === "runs").sort((a, b) => a[1].far - b[1].far)[0];
       if (loud && (beat -= dt * speedOf(loud[0])) < 0) {
         beat = HOOVES;
-        sound.hooves(heard(loud[0]), HOOVES / rules.gallops);
+        sound.hooves(heard(loud[0], me), HOOVES / rules.gallops);
       }
       gathers(t, slow && !flees && !rolls && high < THERE);
       if (seen || also) last = { x: me.x, y: me.y };
@@ -727,8 +723,8 @@ export const officers = async (
       Object.assign(p, to);
       Object.assign(b, { rides: false, off: { since: -Infinity, side: 1 }, fell: uni.uT.value, does: "walks" });
       hand = null;
-      sound.shout(heard(p), false);
-      sound.whinny(heard(to));
+      sound.shout(heard(p, me), false);
+      sound.whinny(heard(to, me));
     },
     bolts: (p: Person, way: number): void => {
       const { x, y, z, face } = p,
@@ -740,10 +736,10 @@ export const officers = async (
       Object.assign(p, { x: x - Math.sin(face) * BESIDE, y: y + Math.cos(face) * BESIDE });
       if (b) Object.assign(b, { rides: false, off: { since: -Infinity, side: 1 }, fell: uni.uT.value, does: "walks" });
       hand = null;
-      sound.shout(heard(p), false);
-      sound.whinny(heard({ x, y }));
+      sound.shout(heard(p, me), false);
+      sound.whinny(heard({ x, y }, me));
       for (let k = 0; k < 6; k += 1)
-        sound.hooves(heard({ x: x + Math.cos(way) * k * 5, y: y + Math.sin(way) * k * 5 }), 0.4 + k * 0.4);
+        sound.hooves(heard({ x: x + Math.cos(way) * k * 5, y: y + Math.sin(way) * k * 5 }, me), 0.4 + k * 0.4);
     },
     hurt: (p: Person, part: Part, much = 1): boolean => {
       const left =

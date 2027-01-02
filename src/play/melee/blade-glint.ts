@@ -10,7 +10,7 @@ const box = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const b = uNeonBox.value;
   self.value.set(b.x, b.y, b.z, 0);
 });
-const edgeHue = (): V3 => {
+export const edgeHue = (): V3 => {
   const at = vec2(positionWorld.x, positionWorld.z.negate()),
     q = at.sub(box.xy).mul(box.z),
     edge = float(1).sub(smoothstep(0.42, 0.49, q.sub(0.5).abs().x.max(q.sub(0.5).abs().y))),

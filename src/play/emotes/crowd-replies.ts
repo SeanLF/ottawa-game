@@ -4,7 +4,7 @@ import { note } from "../../base/core/ui-store.ts";
 import { world } from "../../base/core/world-settings.ts";
 import type { Folk, Order, Person } from "../../life/people/crowd.ts";
 import { utters } from "../../life/people/speech.ts";
-import type { Ride } from "../../life/traffic/traffic.ts";
+import type { Ride } from "../../life/traffic/ride.ts";
 import { answer, type Does, honker, long, word } from "./reply-rules.ts";
 
 const LESSON = "manners-1",

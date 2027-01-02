@@ -1,11 +1,11 @@
 import type * as THREE from "three";
 import { openIce } from "../../../base/contracts/surfaces.ts";
+import type { Motion } from "../../../base/contracts/vehicle-motion.ts";
 import { wrap } from "../../../base/core/angle-wrap.ts";
 import { input } from "../../../base/core/controls.ts";
 import { past } from "../../../base/core/old-city-check.ts";
 import { me, uni } from "../../../base/core/runtime-globals.ts";
 import { world } from "../../../base/core/world-settings.ts";
-import type { Motion } from "../../../play/player/move.ts";
 import { day } from "../../street/daily-schedule/index.ts";
 import { boxOf, kept } from "../rinks/ice-sheets.ts";
 import { track } from "./course-geometry.ts";

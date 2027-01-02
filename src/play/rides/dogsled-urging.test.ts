@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Motion, parked, roll, rowOn, STEP } from "../player/move.ts";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
+import { parked, roll, rowOn, STEP } from "../player/move.ts";
 import { idle, whipped } from "./dogsled-urging.ts";
 
 const after = (steps: [ahead: number, seconds: number][]): boolean => {

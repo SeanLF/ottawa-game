@@ -1,21 +1,16 @@
-import { Quaternion, Vector3 } from "three";
+import { Vector3 } from "three";
 import frame from "./bake-bikes.json" with { type: "json" };
-import { type Body, type Pose, rig } from "./pose.ts";
+import { type Body, facing, type Pose, rig } from "./pose.ts";
 import { SEAT } from "./sitting.ts";
 
 export const ACTS = { drives: { frames: 24, fps: 9, speed: 0 } } as const;
 export const REINS = [0.075, SEAT + 0.27, 0.34] as const;
-const RAD = Math.PI / 180,
-  UP = new Vector3(0, 1, 0),
-  LEFT = new Vector3(1, 0, 0),
-  SIDES = [
+const SIDES = [
     ["l", 1],
     ["r", -1],
   ] as const,
   FEET = 0.46;
-const v = (x: number, y: number, z: number) => new Vector3(x, y, z),
-  facing = (yaw: number, nod: number): Quaternion =>
-    new Quaternion().setFromAxisAngle(UP, yaw * RAD).multiply(new Quaternion().setFromAxisAngle(LEFT, nod * RAD));
+const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
 export const coachman = (body: Body) => {
   const { of, rest, foot, start, grip } = rig(body),
     thigh = rest("pelvis").y - rest("thigh_l").y;

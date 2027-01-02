@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { me } from "../../base/core/runtime-globals.ts";
 import { world as town } from "../../base/core/world-settings.ts";
 import { heard } from "./replay-page.ts";
-import { type Ride, type Traffic, traffic } from "./traffic.ts";
+import type { Ride } from "./ride.ts";
+import { type Traffic, traffic } from "./traffic.ts";
 
 export type Spot = { x: number; y: number };
 type World = Parameters<typeof traffic>[1];
