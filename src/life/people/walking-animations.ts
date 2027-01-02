@@ -1,7 +1,7 @@
 import { uni } from "../../base/core/runtime-globals.ts";
 import { gait as treads } from "../../play/rides/gaits.ts";
 import { beatAt, movingOf, shifted, stillOf } from "./animation-frames.ts";
-import type { CrowdState } from "./crowd-state.ts";
+import { ENDS } from "./crowd-limits.ts";
 import { doing } from "./habits.ts";
 import type { Kind } from "./instanced-people.ts";
 import type { Part, Person } from "./person.ts";
@@ -9,7 +9,6 @@ import type { Part, Person } from "./person.ts";
 const CADENCE = 2.7,
   RUNS = 1.7,
   STARTS = 0.2;
-export const ENDS = 0.12;
 
 interface Needs {
   all: Kind[];
@@ -17,7 +16,7 @@ interface Needs {
   parts: WeakMap<Person, Part>;
 }
 
-export const walkingAnimations = (_state: CrowdState, needs: Needs) => {
+export const walkingAnimations = (needs: Needs) => {
   const { all, chance, parts } = needs;
   const missing = new Set<string>();
   const untaught = (name: string, acts: Record<string, number[]>): number[] => {

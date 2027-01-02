@@ -1,15 +1,14 @@
 import { me, uni } from "../../base/core/runtime-globals.ts";
+import { ENDS, NONE } from "./crowd-limits.ts";
 import type { CrowdState } from "./crowd-state.ts";
 import { bumps, type Gait, gives, walks as paces, sideOf, skirts } from "./gait.ts";
 import { apart, enters as entersAt, staying } from "./obstacles.ts";
 import { orca } from "./orca.ts";
-import { NONE } from "./people-arriving.ts";
 import type { Near, Part, Person, World } from "./person.ts";
 import { berth } from "./personal-space.ts";
 import { HURRY } from "./reporter-animations.ts";
 import { isLow } from "./unhoused.ts";
 import { may } from "./walkability.ts";
-import { ENDS } from "./walking-animations.ts";
 import { dry } from "./walking-ground.ts";
 import { beside, heads, keeps, keepsPace, lagOf, narrower, type Spot, tucks, yields } from "./walking-together.ts";
 

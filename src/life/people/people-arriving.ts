@@ -5,7 +5,7 @@ import limits from "../../base/idle-work/limits.json" with { type: "json" };
 import { crew, throng, tick } from "../../place/street/daily-schedule/index.ts";
 import { thronged } from "../events/crowd-days/crowd-areas.ts";
 import { table as attire, attired, passes } from "./attire.ts";
-import { REACH } from "./carried-goods-and-dogs.ts";
+import { NONE, REACH } from "./crowd-limits.ts";
 import type { CrowdState } from "./crowd-state.ts";
 import { staysOf } from "./crowd-types.ts";
 import { gait } from "./gait.ts";
@@ -13,7 +13,7 @@ import { type Air, DOORED, doing, freeOf, kindFor, LEARNT, type Member, ONCE, ty
 import type { Company } from "./instanced-people.ts";
 import { edgeOf, type Nook, type Sort } from "./nooks.ts";
 import { planted as plantedAt } from "./obstacles.ts";
-import type { Near, Order, Part, Person, World } from "./person.ts";
+import type { Order, Part, Person, World } from "./person.ts";
 import { backwards } from "./reporter-animations.ts";
 import { suits } from "./suits.ts";
 import { upright } from "./unhoused.ts";
@@ -25,7 +25,6 @@ import { GRID, middle, spot, type Way, wayBy } from "./ways.ts";
 
 const KERB = 2.2,
   APART = 1.6;
-export const NONE: readonly Near[] = [];
 
 interface Needs {
   act: (kind: number, name: string, pace?: number) => number[];
@@ -456,5 +455,5 @@ export const peopleArriving = (state: CrowdState, needs: Needs) => {
     p.forth = forth;
     p.side = aside(ways[to], p.s, forth, margin(ways[to]));
   };
-  return { arrive, clear, count, enter, next, outworn, planted, wardrobe: () => wardrobe };
+  return { arrive, clear, count, enter, next, outworn, planted, wardrobe };
 };

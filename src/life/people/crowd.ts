@@ -11,8 +11,9 @@ import { aside as dodge } from "../../play/rides/dodge-rules.ts";
 import type { Lent } from "../physics/fallen-bodies.ts";
 import type { Sort as Skeleton } from "../physics/ragdoll-pieces.ts";
 import { aftermath } from "./aftermath.ts";
-import { carriedGoodsAndDogs, REACH } from "./carried-goods-and-dogs.ts";
+import { carriedGoodsAndDogs } from "./carried-goods-and-dogs.ts";
 import { chillOf, rowOf } from "./clothes.ts";
+import { ENDS, REACH } from "./crowd-limits.ts";
 import { crowdUsual } from "./crowd-size.ts";
 import { startState } from "./crowd-state.ts";
 import { dogs } from "./dogs.ts";
@@ -37,7 +38,7 @@ import { thinks } from "./update-throttle.ts";
 import { closed, passing, track, veer } from "./veer.ts";
 import { unseen } from "./visibility.ts";
 import { grades, may } from "./walkability.ts";
-import { ENDS, walkingAnimations } from "./walking-animations.ts";
+import { walkingAnimations } from "./walking-animations.ts";
 import { footfall } from "./walking-ground.ts";
 import { beside, clears, keeps, keepUp, slides, tarries, tucks } from "./walking-together.ts";
 import { GRID, makeWays, spot } from "./ways.ts";
@@ -92,7 +93,7 @@ export const folk = async (
   const parts = new WeakMap<Person, Part>();
 
   const state = startState();
-  const { act, shift, rides, legs, stroll } = walkingAnimations(state, { all, chance, parts });
+  const { act, shift, rides, legs, stroll } = walkingAnimations({ all, chance, parts });
   const { arrive, clear, count, enter, next, outworn, planted, wardrobe } = peopleArriving(state, {
     act,
     air,
@@ -234,7 +235,7 @@ export const folk = async (
     const usual = crowdUsual(me.dream, state.share, state.total, quality().people),
       want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, state.rule?.least ?? 0);
     const { rain, chill } = air();
-    if (state.dressing && wardrobe().of(chill)) state.dressing = false;
+    if (state.dressing && wardrobe.of(chill)) state.dressing = false;
     let left = people.length;
     const gone = new Set<Person>();
     for (let k = people.length - 1; k >= 0; k -= 1) {

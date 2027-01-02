@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { me, uni, wrap } from "../../base/core/runtime-globals.ts";
 import { carried } from "./carried.ts";
+import { REACH } from "./crowd-limits.ts";
 import type { CrowdState } from "./crowd-state.ts";
 import { gaze, sight } from "./gaze.ts";
 import { COLOURS } from "./habits.ts";
@@ -13,7 +14,6 @@ import { may } from "./walkability.ts";
 import { beside, keepUp } from "./walking-together.ts";
 
 const BOLT = 5;
-export const REACH = 150;
 
 interface Needs {
   all: Company["all"];
