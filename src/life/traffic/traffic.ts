@@ -8,7 +8,6 @@ import { flashOf } from "../../base/contracts/vehicles.ts";
 import { happen } from "../../base/core/game-events.ts";
 import { past } from "../../base/core/old-city-check.ts";
 import { json, lots, me, uni } from "../../base/core/runtime-globals.ts";
-import { offSegment } from "../../base/core/solid-volume.ts";
 import { cellOf, cells } from "../../base/core/spatial-hash-cells.ts";
 import { layers, world as settings } from "../../base/core/world-settings.ts";
 import { now as skyNow } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
@@ -45,14 +44,12 @@ import {
   calm as unshaken,
 } from "../../place/street/street-life/driver-panic.ts";
 import { horns } from "../../place/street/street-life/horns.ts";
-import { kerbs } from "../../place/street/street-life/kerb.ts";
 import { fault, hurry, late, manners } from "../../place/street/street-life/manners.ts";
 import { isStall, marketStreets } from "../../place/street/street-life/market.ts";
 import { admired } from "../../place/street/street-life/onlookers.ts";
 import { HELD, housed, stood as standsOn } from "../../place/street/street-life/parking.ts";
 import { type Leg, lampsOf, leads, nearest, rescue } from "../../place/street/street-life/rescue.ts";
 import { queued as behind, frets } from "../../place/street/street-life/temper.ts";
-import type { On } from "../../place/street/street-life/tickets.ts";
 import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
 import { signals } from "../../place/street/street-life/vehicle-lights.ts";
 import { barred } from "../../place/street/street-life/vehicle-obstacles.ts";
@@ -119,8 +116,9 @@ import { closed, lost, routePlanning } from "./route-planning.ts";
 import { geared, lever, still, tremble } from "./snow-blower.ts";
 import { berth, due, hold } from "./snow-plough.ts";
 import { spray } from "./snow-spray.ts";
+import { streetQueries } from "./street-queries.ts";
 import rules from "./traffic.json" with { type: "json" };
-import { AHEAD, CELL, NEWS, REACH } from "./traffic-limits.ts";
+import { AHEAD, CELL, GRID, NEWS, REACH } from "./traffic-limits.ts";
 import { garage, packed, type Vehicle, type Yard } from "./vehicle-renderer.ts";
 import { heft } from "./vehicle-weight.ts";
 import { stateOf } from "./wheel-parts.ts";
@@ -137,7 +135,6 @@ const WAITED = 6,
 const RAMP_PAINT = "#e8e9e4";
 const STAYS = 90,
   NEAR = 55,
-  GRID = 64,
   MOST = 220,
   WHOLE = 180,
   SPARE = 2.4,
@@ -269,26 +266,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const rides: Ride[] = [],
     parked: Parked[] = [],
     discs = cells(CELL, (): Disc => ({ x: 0, y: 0, z: 0, r: 0, who: null, walks: null, him: false, stuck: false }));
-  const lay = (
-    x: number,
-    y: number,
-    z: number,
-    r: number,
-    who: Ride | Box | null,
-    walks: Walker | null = null,
-    him = false,
-    stuck = false,
-  ) => {
-    const d = discs.add(x, y);
-    d.x = x;
-    d.y = y;
-    d.z = z;
-    d.r = r;
-    d.who = who;
-    d.walks = walks;
-    d.him = him;
-    d.stuck = stuck;
-  };
+  const { limit, streets, kerb, taken, free, lay } = streetQueries({ ways, near, discs, net });
   const stops = (who: Ride): boolean => {
     const g = nextGate(who);
     return g !== undefined && g.a - who.s - who.front < 5;
@@ -339,15 +317,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     head = blank();
   const height = (x: number, y: number, up: boolean) =>
     up ? (world.deck(x, y) ?? world.height(x, y)) : footing(world.height(x, y), world.deck(x, y));
-  const free = (x: number, y: number, r: number) => {
-    for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i += 1)
-      for (let j = Math.floor((y - r) / CELL); j <= Math.floor((y + r) / CELL); j += 1)
-        for (let q = discs.first(i, j); q >= 0; q = discs.next(q)) {
-          const o = discs.all[q];
-          if (Math.hypot(o.x - x, o.y - y) < r + o.r) return false;
-        }
-    return true;
-  };
   const peak = (level: number): number => Math.max(0, Math.min(1, (level - 0.7) / 0.25));
   const rushed = (level: number): number => level * (1 + (rules.cars.rush - 1) * peak(level));
   const quieter = (w: (typeof ways)[number], fleet: "cars" | "bikes"): boolean => {
@@ -833,31 +802,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const stays: Counts = (who, g, left) => !holds(who, g.knot, g.exit) && (who.v * who.v) / 5 < left,
     bars: Counts = (who, g) => !("gates" in who) || stops(who) || (who.v < 0.25 && !holds(who, g.knot)),
     point: [number, number] = [0, 0];
-  const taken = (
-    m: Mover,
-    g: Gate,
-    x: number,
-    y: number,
-    s: number,
-    spare: number,
-    counts: Counts,
-    left: number,
-  ): boolean => {
-    for (let i = -1; i < 2; i += 1)
-      for (let j = -1; j < 2; j += 1)
-        for (let q = discs.first(Math.floor(x / CELL) + i, Math.floor(y / CELL) + j); q >= 0; q = discs.next(q)) {
-          const o = discs.all[q];
-          if (
-            o.who !== null &&
-            o.who !== m &&
-            !apart(o.z - m.z, s - m.s) &&
-            Math.hypot(o.x - x, o.y - y) < o.r + m.wide / 2 + spare &&
-            counts(o.who, g, left)
-          )
-            return true;
-        }
-    return false;
-  };
   const may = {
     green: (m: Mover, g: Gate) => {
       if (g.light < 0 || !lit() || (m as Ride).escape || (m as Ride).nerve.does === "flees") return true;
@@ -2140,62 +2084,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     green: (k: number, dx: number, dy: number) => green(k, dx, dy, clock),
     red: (k: number, dx: number, dy: number) =>
       lit() && !dark.has(k) && lamp(k, side(net.lights[k][3], dx, dy), clock) === "red",
-  };
-  const limit = (x: number, y: number): number | null => {
-    let best = 12,
-      pace: number | null = null;
-    for (const k of near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) {
-      const w = ways[k];
-      if (w.rank < 0) continue;
-      for (let q = 2; q < w.at.length; q += 2) {
-        const d = offSegment(w.at, x, y, q - 2);
-        if (d < best) {
-          best = d;
-          pace = w.pace;
-        }
-      }
-    }
-    return pace;
-  };
-  const signsAt = new Map(
-    (net.stops ?? []).filter(([, , light]) => light === -1).map(([way, end, , before]) => [way * 2 + end, before]),
-  );
-  const streets = (x: number, y: number, dx: number, dy: number): On[] =>
-    [...(near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? [])].flatMap((k): On[] => {
-      const w = ways[k];
-      let best: { d: number; right: number; cos: number; s: number } | null = null;
-      for (let q = 2; q < w.at.length; q += 2) {
-        const ax = w.at[q - 2],
-          ay = w.at[q - 1],
-          ux = w.at[q] - ax,
-          uy = w.at[q + 1] - ay,
-          l = Math.hypot(ux, uy) || 1,
-          t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / l / l)),
-          d = Math.hypot(x - ax - ux * t, y - ay - uy * t);
-        if (d < 14 && (!best || d < best.d))
-          best = {
-            d,
-            right: ((x - ax) * uy - (y - ay) * ux) / l,
-            cos: (ux * dx + uy * dy) / l,
-            s: w.far[q / 2 - 1] + l * t,
-          };
-      }
-      if (!best || Math.abs(best.right) < best.d - 0.5) return [];
-      const goes = best.cos > 0.85 ? 1 : best.cos < -0.85 ? -1 : 0,
-        line = goes ? signsAt.get(k * 2 + (goes > 0 ? 1 : 0)) : undefined,
-        left = goes > 0 ? w.long - best.s : best.s;
-      return [{ street: w, right: best.right, goes, sign: line === undefined || left < line ? null : left - line }];
-    });
-  const kerb = (x: number, y: number, within: number, wide: number): ReturnType<typeof kerbs> => {
-    const i = Math.floor(x / GRID),
-      j = Math.floor(y / GRID);
-    return kerbs(
-      ways,
-      new Set([-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => [...(near.get(`${i + a},${j + b}`) ?? [])]))),
-      { x, y },
-      within,
-      wide,
-    );
   };
   const ready = (model: string): boolean => {
     const home = housed([street, depot, stable?.yard], model);
