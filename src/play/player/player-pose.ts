@@ -1,18 +1,16 @@
 import * as THREE from "three";
 import type { Motion } from "../../base/contracts/vehicle-motion.ts";
-import { me, uni } from "../../base/core/runtime-globals.ts";
+import { me } from "../../base/core/runtime-globals.ts";
 import { world } from "../../base/core/world-settings.ts";
-import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { sky } from "../flying/balloon-controls.ts";
 import type { Fly } from "../flying/flight-physics.ts";
-import { waits } from "../rides/surface-needs.ts";
 import { tricks } from "../tricks/index.ts";
 import type { rig } from "./camera-rig.ts";
 import { UPRIGHT } from "./crouch.ts";
 import { taken } from "./current-vehicle.ts";
 import type { dogTeam } from "./dog-team.ts";
 import type { Air } from "./leaps.ts";
-import { rows, type Vehicle } from "./move.ts";
+import type { Vehicle } from "./move.ts";
 import type { photography } from "./photo.ts";
 import { LOW } from "./player-limits.ts";
 import type { PlayerState } from "./player-state.ts";
@@ -34,47 +32,14 @@ interface Needs {
   photo: ReturnType<typeof photography>;
   surface: (x: number, y: number, z: number) => number;
   riding: () => Vehicle | null;
-  indoors: () => Inside | null;
+  laced: () => boolean;
+  leaps: () => Air | null;
   rest: () => number;
   balloon: () => boolean;
 }
 
 export const playerPose = (state: PlayerState, needs: Needs) => {
-  const { m, view, camera, footing, dogs, sitting, photo, surface, riding, indoors, rest, balloon } = needs;
-  const laced = (): boolean => {
-    const { ride } = world.get();
-    return (
-      ride === "skates" &&
-      footing.now === null &&
-      !photo.left &&
-      !indoors() &&
-      waits(rows.skates.needs, uni.uSeason.value.x) === null
-    );
-  };
-  const leaps = (): Air | null => {
-    if (
-      photo.left ||
-      state.trip ||
-      sitting.now ||
-      state.fling ||
-      state.flying ||
-      state.flew ||
-      state.aloft ||
-      riding() ||
-      (state.stage && state.stage.act !== "lands") ||
-      state.drop
-    )
-      return null;
-    const over = me.lift - rest(),
-      falls = over > 0.02;
-    return state.hop || falls
-      ? {
-          up: (state.hop ? state.leap : 0) + (falls ? state.fall : 0),
-          over: state.hop + Math.max(0, over),
-          jumped: state.jumped,
-        }
-      : null;
-  };
+  const { m, view, camera, footing, dogs, sitting, photo, surface, riding, laced, leaps, rest, balloon } = needs;
   const pose = () => ({
     trips: state.trip !== null,
     sat: satAt(small.sat),
@@ -143,5 +108,5 @@ export const playerPose = (state: PlayerState, needs: Needs) => {
     eyes: photo.left ? null : camera.position,
     known: state.eye !== null && state.blown === null,
   });
-  return { laced, leaps, pose };
+  return pose;
 };

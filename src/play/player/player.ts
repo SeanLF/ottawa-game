@@ -67,13 +67,17 @@ import { playerModes } from "./player-modes.ts";
 import { playerPose } from "./player-pose.ts";
 import { playerPosture } from "./player-posture.ts";
 import { playerPropulsion } from "./player-propulsion.ts";
+import { playerStance } from "./player-stance.ts";
 import { startState } from "./player-state.ts";
 import { playerSubsteps } from "./player-substeps.ts";
 import type { Ways } from "./player-surroundings.ts";
 import { playerThrows } from "./player-throws.ts";
 import { playerTricks } from "./player-tricks.ts";
+import { playerTumbling } from "./player-tumbling.ts";
+import { playerWalking } from "./player-walking.ts";
 import { playerWallPower } from "./player-wall-power.ts";
 import { playerWheels } from "./player-wheels.ts";
+import { playerWishes } from "./player-wishes.ts";
 import { rideFooting } from "./ride-footing.ts";
 import { seating } from "./seating.ts";
 import { shore } from "./shore.ts";
@@ -509,7 +513,8 @@ export const player = (ways: Ways) => {
     twist,
     pains,
   });
-  const { laced, leaps, pose } = playerPose(state, {
+  const { laced, leaps } = playerStance(state, { footing, sitting, photo, riding, indoors, rest });
+  const pose = playerPose(state, {
     m,
     view,
     camera,
@@ -519,7 +524,8 @@ export const player = (ways: Ways) => {
     photo,
     surface: (x, y, z) => surface(x, y, z),
     riding,
-    indoors,
+    laced,
+    leaps,
     rest,
     balloon: () => balloon(),
   });
@@ -543,19 +549,9 @@ export const player = (ways: Ways) => {
     laced: () => laced(),
   });
   const wheels = playerWheels(state, { m, twist, surface, onIce, own, rest, falls });
-  const { propels, sliding } = playerPropulsion(state, {
-    m,
-    ways,
-    photo,
-    view,
-    wheels,
-    rest,
-    barred,
-    drowned,
-    surface,
-    balloon,
-    headroom,
-  });
+  const { walks: walksOn, sliding } = playerWalking(state, { m, view, barred, drowned, headroom });
+  const tumblesAlong = playerTumbling(state, { m, ways, rest, drowned, surface });
+  const propels = playerPropulsion(state, { m, photo, wheels, rest, balloon, walks: walksOn, tumblesAlong });
   const crosses = playerCrossing(state, {
     m,
     ways,
@@ -571,19 +567,8 @@ export const player = (ways: Ways) => {
   });
   const stride = startStride();
   const { dwells, feels } = playerImpacts(state, { m, own, riding, shotOf, pains });
-  const { reads, looks, wishes } = playerIntent(state, {
-    m,
-    sitting,
-    photo,
-    own,
-    bound: () => bound,
-    dwells,
-    dogs,
-    nearby,
-    gather: gathered,
-    upright,
-    lowers,
-  });
+  const { reads, looks } = playerIntent(state, { sitting, photo, own, bound: () => bound, dwells });
+  const wishes = playerWishes(state, { m, photo, own, dogs, nearby, gather: gathered, upright, lowers });
   const performs = playerTricks(state, {
     m,
     photo,

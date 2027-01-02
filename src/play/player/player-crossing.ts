@@ -7,14 +7,13 @@ import { hallowed } from "../../life/aircraft/abandoned-aircraft.ts";
 import { bursts } from "../../life/aircraft/crash-explosions.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { CRASH, flyers, hurts } from "../flying/flight-physics.ts";
-import { articulatedAngle } from "./articulation.ts";
-import { atCar } from "./contact.ts";
 import { crouch, slid } from "./crouch.ts";
 import { rumble } from "./haptics.ts";
 import type { playerJetFlight } from "./jet-flight.ts";
 import type { Moment } from "./moment.ts";
 import type { nearbyScene } from "./nearby.ts";
 import type { photography } from "./photo.ts";
+import { playerBending } from "./player-bending.ts";
 import type { playerCollisions } from "./player-collisions.ts";
 import { AGAIN, HIGH, HUSH, RECOIL } from "./player-limits.ts";
 import type { PlayerState } from "./player-state.ts";
@@ -40,7 +39,8 @@ interface Needs {
 
 export const playerCrossing = (state: PlayerState, needs: Needs) => {
   const { m, ways, photo, nearby, free, rest, frame, hits, blows, pains, sliding } = needs;
-  const { solid, roof } = ways.land;
+  const { roof } = ways.land;
+  const bends = playerBending({ m, ways, nearby, frame, hits });
   let crashed = -Infinity;
   const crashes = (lost: number): boolean => {
     const now = performance.now() / 1000;
@@ -49,26 +49,6 @@ export const playerCrossing = (state: PlayerState, needs: Needs) => {
     rumble("wall", 1, 1, 260);
     pains("crash", hurts(lost));
     return true;
-  };
-  const bends = ({ articulated, from }: Moment): void => {
-    if (articulated && from) {
-      const angle = articulatedAngle(from, { x: me.x, y: me.y, face: m.face }, articulated.joint ?? 0, {
-        walls: nearby.walls,
-        boxes: nearby.boxes,
-        body: frame(),
-        solid,
-      });
-      if (angle !== null) articulated.joint = angle;
-      else {
-        const dx = from.x - me.x,
-          dy = from.y - me.y;
-        me.x = from.x;
-        me.y = from.y;
-        m.face = from.face;
-        hits.meets((at) => atCar(dx, dy, at, "articulated bus"));
-        m.vx = m.vy = 0;
-      }
-    }
   };
   const shifts = (moment: Moment, mx: number, my: number): void => {
     const { dt, room, ride, perch } = moment;

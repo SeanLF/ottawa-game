@@ -1,9 +1,7 @@
 import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { me } from "../../base/core/runtime-globals.ts";
-import { world } from "../../base/core/world-settings.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { strides } from "../character/current-character.ts";
-import { lands } from "../flying/landing-stages.ts";
 import { feet } from "../skills/index.ts";
 import type { playerBalloonAndParachute } from "./balloon-and-parachute.ts";
 import { crouch } from "./crouch.ts";
@@ -12,12 +10,12 @@ import { PULL } from "./leaps.ts";
 import type { Moment } from "./moment.ts";
 import { build, rows, type Vehicle } from "./move.ts";
 import type { photography } from "./photo.ts";
-import { LOW, STEP_UP } from "./player-limits.ts";
+import { playerAirborne } from "./player-airborne.ts";
+import { STEP_UP } from "./player-limits.ts";
 import type { PlayerState } from "./player-state.ts";
 import { NEAR, reaches, STEP, strolls } from "./treads.ts";
 
-const FALLING = 4,
-  GUARDS = { ...rows.walk, ...rows.skates.guards };
+const GUARDS = { ...rows.walk, ...rows.skates.guards };
 
 interface Needs {
   m: Motion;
@@ -35,6 +33,7 @@ interface Needs {
 
 export const playerPosture = (state: PlayerState, needs: Needs) => {
   const { m, photo, headroom, rest, indoors, riding, falls, drops, climbs, balloon, laced } = needs;
+  const soars = playerAirborne(state, { photo, rest, balloon });
   const measures = (moment: Moment): void => {
     const { wish } = moment;
     const room = indoors(),
@@ -90,29 +89,6 @@ export const playerPosture = (state: PlayerState, needs: Needs) => {
     } else if (state.drop && !photo.left) drops(state.drop, dt, wish, up);
     else if (!ride) climbs(dt, up);
     moment.up = up;
-  };
-  const soars = ({ dt, room, ride, lift0 }: Moment): void => {
-    state.flying =
-      state.aloft &&
-      !ride &&
-      !room &&
-      (state.flying || state.rises !== null || state.stage?.act === "off" || me.lift - rest() > LOW);
-    if (ride || room || photo.left || state.trip || state.fling) {
-      state.soars = false;
-      state.stage = null;
-    } else if (me.lift > rest() + 0.02) {
-      state.soars = state.flying
-        ? world.get().fly === "arms" && !balloon()
-        : !balloon() && state.flew && (state.soars || (me.lift - rest() > LOW && state.fall < -FALLING));
-      state.sank = (lift0 - me.lift) / dt;
-    } else if (state.soars && !state.aloft) {
-      state.soars = false;
-      state.shoots = 0;
-      state.stage = lands(state.sank);
-    }
-    if (state.flying) state.flew = true;
-    else if (!state.stage && me.lift <= rest() + 0.02) state.flew = false;
-    if (!state.hop && me.lift <= rest() + 0.02) state.jumped = false;
   };
   return (moment: Moment): void => {
     const { dt, wish } = moment;
