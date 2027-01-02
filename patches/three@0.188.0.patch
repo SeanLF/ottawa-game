@@ -610,16 +610,3 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..a2b46d181d12d2fe28f6d6ac504798d3
  
  		}
  
-diff --git a/src/renderers/common/RenderObject.js b/src/renderers/common/RenderObject.js
-index 27277ae09d13829825f1fe874a6e7bfd1ef7e8b2..59df38893c88387092e674f8860b5b3c19c92097 100644
---- a/src/renderers/common/RenderObject.js
-+++ b/src/renderers/common/RenderObject.js
-@@ -383,6 +383,8 @@ class RenderObject {
- 			this.attributes = null;
- 			this.attributesId = null;
- 
-+			this.dispose();
-+
- 		};
- 
- 		/**
