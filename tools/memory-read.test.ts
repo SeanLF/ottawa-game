@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { keptIn, type Reading, wrongIn } from "./memory-read.ts";
+import { keptIn, type Reading, shapesOf, wrongIn } from "./memory-read.ts";
 
 const at = (step: string, page: number, graphics = 300, drawn = 2210, shaded = 900): Reading => ({
     step,
@@ -10,10 +10,13 @@ const at = (step: string, page: number, graphics = 300, drawn = 2210, shaded = 9
     shapes: 100,
     drawn,
     shaded,
+    programs: 300,
+    alike: 7,
   }),
   limits = {
     most: { page: 1000, textures: 250, shapes: 150, drawn: 2400, shaded: 1000 },
     growth: { page: 20, graphics: 10 },
+    shaders: { programs: 360, alike: 10 },
     walk: { most: { page: 1100, textures: 260, shapes: 120, graphics: 400 } },
   };
 
@@ -70,4 +73,18 @@ test("after the walk the page has its own limit and the triangles keep the gener
         `${step} ${what}`,
       );
     }
+});
+test("too many shader modules, or too many that differ only by a number, are named", () => {
+  assert.deepEqual(wrongIn([{ ...at("walk", 500), programs: 361, alike: 11 }], limits), [
+    "walk: programs 361 shader modules, allowed 360",
+    "walk: alike 11 shader modules, allowed 10",
+  ]);
+});
+test("two shaders that differ only by a number or a name's count have one shape", () => {
+  const [own, bare] = shapesOf("let nodeVar4 = nodeUniform2 * 0.42;"),
+    [same] = shapesOf("let nodeVar9 = nodeUniform7 * 0.42;"),
+    [other, otherBare] = shapesOf("let nodeVar4 = nodeUniform2 * 0.5;");
+  assert.equal(same, own);
+  assert.notEqual(other, own);
+  assert.equal(otherBare, bare);
 });

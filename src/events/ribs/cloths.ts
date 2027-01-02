@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   faceDirection,
@@ -25,9 +24,6 @@ const MOST = 12,
   CELL = 0.43,
   COUNTER = { left: -5.76, right: 2.44, top: 1.06, out: 1.965 },
   HINGE = FACE.wide / 2 - FACE.wing;
-type V2 = Node<"vec2">;
-type V3 = Node<"vec3">;
-type V4 = Node<"vec4">;
 const front = (): THREE.BufferGeometry => {
   const at: number[] = [],
     up: number[] = [],
@@ -121,11 +117,11 @@ export const cloths = async (scene: THREE.Object3D) => {
     () => {
       const face = attribute<"vec3">("face", "vec3"),
         cornerAt = attribute<"vec2">("corner", "vec2"),
-        faceV = varying(face.xy) as unknown as V2,
+        faceV = varying(face.xy),
         uv = varying(
           vec2(cornerAt.x.add(face.x.mul(FACE.dots)).div(wide), cornerAt.y.add(face.y.mul(FACE.dots)).div(tall)),
-        ) as unknown as V2,
-        seen = texture(sheet, uv) as unknown as V4,
+        ),
+        seen = texture(sheet, uv),
         foldR = mx_noise_float(vec2(faceV.x.mul(1.1).add(3), faceV.y.mul(2.7).add(3)))
           .mul(0.5)
           .add(0.5)
@@ -136,9 +132,9 @@ export const cloths = async (scene: THREE.Object3D) => {
               .add(0.5)
               .mul(0.4),
           ),
-        tinted = seen.rgb.mul(float(0.86).add(foldR.mul(0.22))) as unknown as V3,
+        tinted = seen.rgb.mul(float(0.86).add(foldR.mul(0.22))),
         back = faceDirection.lessThan(0),
-        base = back.select(tinted.mul(0.33).add(0.1134), tinted) as unknown as V3,
+        base = back.select(tinted.mul(0.33).add(0.1134), tinted),
         lamp = float(0.1)
           .add(faceV.y.mul(-1.1).exp().mul(0.55))
           .add(faceV.y.sub(FACE.tall).abs().mul(-1).exp().mul(0.5)),
@@ -155,10 +151,10 @@ export const cloths = async (scene: THREE.Object3D) => {
         glow: base
           .mul(vec3(1, 0.76, 0.48))
           .mul(now.night)
-          .mul(lamp) as unknown as V3,
+          .mul(lamp),
         shape: () => ({
-          at: vec3(x, y, positionGeometry.z.add(sway)) as unknown as V3,
-          up: normalGeometry as unknown as V3,
+          at: vec3(x, y, positionGeometry.z.add(sway)),
+          up: normalGeometry,
         }),
       };
     },
