@@ -123,7 +123,7 @@ const hill = async (): Promise<THREE.Object3D> => {
 
 const policeDrone = async (): Promise<THREE.Object3D> => {
   const { looks } = await import("../../play/police/drones.ts"),
-    [whole] = looks(new THREE.Group() as unknown as THREE.Scene).all;
+    [whole] = looks(new THREE.Scene()).all;
   whole.visible = true;
   return centred(whole);
 };

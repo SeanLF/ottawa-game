@@ -89,12 +89,12 @@ test("a face given back as soon as it was sent, while its shader may still be bu
         };
       };
     material.colorNode = node.sample(uv()).add(1);
-    const first = stand(),
-      work = renderer.compileAsync(scene, camera);
+    const first = stand();
     let sent = false;
     (scene.children[0].userData.face as THREE.Texture).onUpdate = () => {
       sent = true;
     };
+    const work = renderer.compileAsync(scene, camera);
     for (let k = 0; k < moment || !sent; k += 1)
       await new Promise((done) => {
         requestAnimationFrame(() => setTimeout(done, 1));
