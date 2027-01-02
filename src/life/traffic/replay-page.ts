@@ -33,11 +33,11 @@ const SHAMS: Record<string, string> = {
     "export const recorded = () => ({ wants: () => {}, say: (what, from, how) => globalThis.replaySaid([what, from?.left, from?.far, how?.rate]) });",
 };
 
-export const page = (seed: number): void => {
+export const page = (seed: number, more: Record<string, string> = {}): void => {
   fixPage({
     seed,
     start: Date.UTC(2026, 5, 16, 12),
-    shams: SHAMS,
+    shams: { ...SHAMS, ...more },
     read,
     globals: { replaySaid: (what: unknown) => heard.push(what) },
   });
