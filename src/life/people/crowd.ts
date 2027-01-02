@@ -10,19 +10,17 @@ import { carriedGoodsAndDogs } from "./carried-goods-and-dogs.ts";
 import { chillOf, rowOf } from "./clothes.ts";
 import { crowdFilling } from "./crowd-filling.ts";
 import { crowdFrame } from "./crowd-frame.ts";
-import { ALONG } from "./crowd-limits.ts";
 import { startState } from "./crowd-state.ts";
 import { crowdTimes } from "./crowd-times.ts";
 import { dogs } from "./dogs.ts";
-import { halts } from "./gait.ts";
-import { gaze, sight } from "./gaze.ts";
-import { type Air, QUIET, SLOWED } from "./habits.ts";
+import { type Air, QUIET } from "./habits.ts";
 import { company } from "./instanced-people.ts";
 import { keepingDistance } from "./keeping-distance.ts";
 import { pushed as pushedAt } from "./obstacles.ts";
 import { ordersToPeople } from "./orders-to-people.ts";
 import { peopleArriving } from "./people-arriving.ts";
 import type { Dog, Order, Part, Person, Rule, World } from "./person.ts";
+import { personDrawing } from "./person-drawing.ts";
 import { personFollowing } from "./person-following.ts";
 import { personHeading } from "./person-heading.ts";
 import { personMounted } from "./person-mounted.ts";
@@ -32,13 +30,11 @@ import { blankTurn } from "./person-turn.ts";
 import { personWaking } from "./person-waking.ts";
 import { props } from "./props.ts";
 import type { Loose } from "./runaway-horses.ts";
-import { isLow } from "./unhoused.ts";
 import { grades } from "./walkability.ts";
 import { walkingAnimations } from "./walking-animations.ts";
 import { footfall } from "./walking-ground.ts";
 import { GRID, makeWays, spot } from "./ways.ts";
 
-const SHARED = [1, 2, 3, 5, 6, 7] as const;
 const outside = (): Air => {
     const { hour, month } = town.get(),
       { snow, rain } = skies();
@@ -194,6 +190,12 @@ export const folk = async (
     settle,
     world,
   });
+  const { animates, carries, draws } = personDrawing(state, {
+    draw,
+    goods: { carry, hangs, hears, heel },
+    loose,
+    walking: { legs, rides },
+  });
   const turn = blankTurn();
 
   const step = (dt: number) => {
@@ -211,77 +213,21 @@ export const folk = async (
       catchesUp(turn);
       if (ridesShoulders(turn)) continue;
       dropsCompanyPose(turn);
-      const { part, dt, wasX, wasY } = turn;
       hearsOrders(turn);
       goesHome(turn);
       followsOrders(turn);
       getsOutOfTheWay(turn);
       changesPose(turn);
       takesStand(turn);
-      const { order, tied, lead, holds } = turn;
-      if (!keepsCompany(turn) && p.pace && !holds) goesOwnWay(turn);
-      if (part) {
-        const g = part.gait,
-          far = dt > 0 ? Math.hypot(p.x - wasX, p.y - wasY) / dt : 0;
-        if (!lead && (holds || (!order && !p.pace))) halts(g);
-        g.vx = dt > 0 ? (p.x - wasX) / dt : 0;
-        g.vy = dt > 0 ? (p.y - wasY) / dt : 0;
-        if (order?.ill !== undefined || order?.backs || tied) g.v += (far - g.v) * Math.min(1, dt * 9);
-        if (order?.mount) rides(p, part, far < g.v ? far : g.v);
-        else if (order?.since === undefined) legs(p, part, g.v);
-      }
-      if (part) {
-        part.rolled += Math.hypot(p.x - wasX, p.y - wasY);
-        part.look +=
-          ((part.shown === "phone" || part.shown === "sleeps"
-            ? 0
-            : gaze(
-                uni.uT.value,
-                p.own,
-                me.lift < 3 ? sight(p, me) : null,
-                part.mate ? sight(p, part.mate) : null,
-                part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null,
-              )) -
-            part.look) *
-          Math.min(1, dt * 5);
-        if (part.stood) carry(part.stood.at, { ...part, shown: part.stood.what });
-        if (!order || part.shown === "pram" || isLow(part.shown) || SLOWED[part.shown] || order.act === "films")
-          carry(p, part);
-        if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && state.rule?.pet?.(part.dog)))
-          loose(part, p);
-        else heel(p, part, dt);
-      }
-      const face = order?.mount ? p.face - ALONG : p.face;
-      p.drawn = draw.put(
-        p.kind,
-        p.x,
-        p.y,
-        p.z + (order?.high ?? 0),
-        face,
-        p.size,
-        p.act,
-        p.own,
-        order && !order.from ? 0 : part?.look,
-        order?.ill,
-        part?.does.as === "old",
-      );
-      if (part?.does.pack) hangs(p, order?.high ?? 0, face);
-      if (part?.does.ears && !order?.ill) hears(p, order?.high ?? 0, face, order && !order.from ? 0 : part.look);
-      if (order?.mount && part?.hoofs) {
-        const { acts } = all[order.mount.kind],
-          { now, was } = part.hoofs;
-        trod[0] = acts[now][0];
-        trod[4] = acts[was][0];
-        for (const k of SHARED) trod[k] = p.act[k] ?? (k === 5 ? 1 : 0);
-        draw.put(order.mount.kind, p.x, p.y, p.z, face, p.size, trod);
-      }
+      if (!keepsCompany(turn) && p.pace && !turn.holds) goesOwnWay(turn);
+      animates(turn);
+      carries(turn);
+      draws(turn);
     }
     for (const d of state.strays) roam(d, dt);
     state.rule?.placed?.();
     state.street?.placed?.();
   };
-  const trod = [0, 1, 0, 0, 0, 1, 0, 0] as Person["act"];
-
   return {
     step,
     rest,
