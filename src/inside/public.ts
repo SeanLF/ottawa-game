@@ -68,6 +68,7 @@ export const visitors = async (scene: THREE.Scene, roofed = true, staff: readonl
     isles: readonly Island[],
     ready: (p: Public) => void,
     given: readonly Guest[] = [],
+    had?: readonly (readonly Guest[])[],
   ): Work {
     const all: (Guest & { kind: number; own: number; size: number; moves: number[] })[] = [],
       on = riders(plan).map((r, k) => ({
@@ -76,8 +77,11 @@ export const visitors = async (scene: THREE.Scene, roofed = true, staff: readonl
         own: k * 53 + 9,
         moves: act((k * 7) % grown, r.act, k),
       }));
-    for (const s of plan.stories) {
-      for (const g of [...(yield* placing(s, puts, plan)), ...isles.filter((i) => i.z === s.floor).flatMap(met)]) {
+    for (const [n, s] of plan.stories.entries()) {
+      for (const g of [
+        ...(had?.[n] ?? (yield* placing(s, puts, plan))),
+        ...isles.filter((i) => i.z === s.floor).flatMap(met),
+      ]) {
         const k = all.length,
           own = g.body ? whoOf(everybody, g.body) : -1,
           kind =
