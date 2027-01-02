@@ -4,6 +4,7 @@ import { CELL, me, name } from "../../../base/core/runtime-globals.ts";
 import { tall } from "../../../base/core/solid-registry.ts";
 import { roofHeight } from "../../../base/design/roof-meshes.ts";
 import { flight } from "../../../base/drawing/view-distance.ts";
+import { openAt } from "../../buildings/building-models/landmark-years.ts";
 import { overAt, passes } from "../../buildings/passages/index.ts";
 import { below } from "../../buildings/passages/passage-openings.ts";
 import { rootOf } from "../../nature/plants/trunks.ts";
@@ -66,17 +67,18 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     return (block?.older ?? block)?.waterKind?.(x, y) ?? (put.pond(x, y) !== null ? "canal" : null);
   };
   const cell = (t: Block, x: number, y: number) => Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL);
-  const solid = (x: number, y: number): boolean => {
-    const t = at(x, y);
-    if (!t) return waits(x, y) || put.house(x, y) > 0;
-    if (put.gone(x, y) || low(x, y) !== null) return false;
-    const k = cell(t, x, y),
-      old = t.older;
-    if (old && (old.tops[k] > 0 || t.tops[k] > 0)) return old.tops[k] > 0;
-    return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1 && !passes(x, y);
-  };
+  const gone = (x: number, y: number): boolean => openAt(x, y) || put.gone(x, y),
+    solid = (x: number, y: number): boolean => {
+      const t = at(x, y);
+      if (!t) return waits(x, y) || put.house(x, y) > 0;
+      if (gone(x, y) || low(x, y) !== null) return false;
+      const k = cell(t, x, y),
+        old = t.older;
+      if (old && (old.tops[k] > 0 || t.tops[k] > 0)) return old.tops[k] > 0;
+      return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1 && !passes(x, y);
+    };
   const house = (x: number, y: number, up: number): number => {
-    if (put.gone(x, y)) return 0;
+    if (gone(x, y)) return 0;
     const near = up > HIGH && !me.dream,
       drawn = near ? put.top(x, y) : null,
       floor = drawn === null ? null : height(x, y);

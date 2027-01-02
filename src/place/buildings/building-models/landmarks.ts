@@ -33,6 +33,7 @@ import { asks, levelAt, spare as mayGo, until, watch } from "./detail-levels.ts"
 import { drawnShape } from "./instance-shapes.ts";
 import { LEVELS, type Mark, marks, seenOn, WITHOUT } from "./landmark-marks.ts";
 import { loadLevel, type Level as ModelLevel } from "./landmark-model.ts";
+import { standsNow } from "./landmark-years.ts";
 import type { Shape } from "./model-collision.ts";
 import { firm } from "./solid-models.ts";
 
@@ -224,7 +225,8 @@ export const landmarks = async (scene: THREE.Scene) => {
           mark.own.some(hidden) ||
           dream > 0.98 ||
           (mark.outside && typeof me.indoors === "number" && Math.hypot(mark.mx - me.x, mark.my - me.y) < mark.r) ||
-          (!mark.only && missing?.(mark))
+          !standsNow(mark) ||
+          (!mark.only && !mark.part && missing?.(mark))
             ? -1
             : levelAt(levels, far, how);
       if (now >= 0) {
@@ -278,8 +280,8 @@ export const landmarks = async (scene: THREE.Scene) => {
   };
   const ways: Parameters<typeof pierceMore>[0] = [];
   for (const m of list) {
-    const later = !m.only && missing(m),
-      stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past(m.mx, m.my) : () => true;
+    const later = !m.only && !m.part && missing(m),
+      stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past(m.mx, m.my) : () => standsNow(m);
     const { walls, through } = climb(m.file, m.walls ?? [], stands);
     held.set(m, { crown: walls.length ? keepOut(walls, stands) : null, by: null });
     ways.push(...through);

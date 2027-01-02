@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../../base/asset-loading/binary.ts";
 import { levelsOf, marks, startsOf } from "../../place/buildings/building-models/landmark-marks.ts";
 import { type Level, loadLevel } from "../../place/buildings/building-models/landmark-model.ts";
+import { rows as parts, standsIn } from "../../place/buildings/building-models/landmark-parts.ts";
 import kinds from "../../place/buildings/petrol-stations/kinds.json" with { type: "json" };
 import sitesData from "../../place/buildings/petrol-stations/sites.json" with { type: "json" };
 import { layout, shape } from "../../place/buildings/petrol-stations/station-layout.ts";
@@ -118,7 +119,12 @@ const makeOf = async (row: BuildingRow): Promise<THREE.Object3D> => {
   if (row.kind === "placed") return centered((await load(row.file)).clone(true), row);
   known ??= marks().then((all) => new Map(all.map((mark) => [mark.file, levelsOf(mark)])));
   const levels = (await known).get(row.source) ?? [levelOf(row)],
-    whole = async (level: Level) => centered((await loadLevel(row.source, level)).group, row),
+    year = new Date().getFullYear(),
+    files = [row.source, ...parts.filter((part) => part.of === row.source && standsIn(part, year)).map((p) => p.file)],
+    whole = async (level: Level) => {
+      const models = await Promise.all(files.map((file) => loadLevel(file, level)));
+      return centered(new THREE.Group().add(...models.map(({ group }) => group)), row);
+    },
     made = await whole(levelOf(row));
   made.userData.simpler = startsOf(levels)
     .filter(({ level, from }) => from > 0 && level !== levelOf(row))

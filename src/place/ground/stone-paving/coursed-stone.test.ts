@@ -9,7 +9,7 @@ test("a redrawn building takes its new file at every distance", () => {
     ["mid", "2-mid"],
     ["far", "far"],
   ])
-    assert.equal(fileOf("west-block", level), `west-block-walled-1-${end}`);
+    assert.equal(fileOf("west-block", level), `west-block-open-1-${end}`);
 });
 
 test("the two finished roofs use versioned files at all existing distances", () => {

@@ -1,0 +1,18 @@
+{
+  "from": "west-block",
+  "whole": "west-block-walled-1",
+  "open": "west-block-open-1",
+  "roof": "west-block-glass-roof-1",
+  "court": "west-block-courtyard-1",
+  "turn": 329,
+  "glazed": ["glass_window", "painted_metal"],
+  "frame": [-27.5, 28.0, -4.5, 45.0],
+  "rings": [[0, 19.6], [6, 21.6], [13, 23.2], [23, 24.4]],
+  "rim": { "low": 18.1, "high": 19.75, "wide": 0.5 },
+  "off": { "close": 0.2, "near": 0.25, "2-mid": 0.4, "far": 0.8 },
+  "inset": 3.4,
+  "bays": { "apart": 5.2, "edge": 3.2 },
+  "shafts": { "at": [[20.0, -1.6], [20.5, 37.1]], "wide": 1.5, "low": -4, "high": 17.9 },
+  "floor": { "lift": 0.1, "step": 4, "tone": "#9a8f7c" },
+  "place": { "x": -305.17, "y": 307.64, "z": 83.13, "turn": -0.008702732805587149 }
+}

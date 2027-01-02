@@ -117,6 +117,16 @@
         "painted_wood",
         "sandstone_rough",
         "sandstone_smooth"
+      ],
+      "west-block-courtyard-1": [
+        "copper_brown",
+        "iron",
+        "painted_wood",
+        "sandstone_rough",
+        "sandstone_smooth"
+      ],
+      "west-block-glass-roof-1": [
+        "painted_metal"
       ]
     }
   }

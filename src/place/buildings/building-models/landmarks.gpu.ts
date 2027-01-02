@@ -2,7 +2,10 @@ import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { me } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { fileOf } from "../../ground/stone-paving/coursed-stone.ts";
 import { deviceOf } from "../../rendering/device.ts";
+import { rows } from "./landmark-parts.ts";
 import { landmarks } from "./landmarks.ts";
 
 const MODELS = "/models/",
@@ -12,6 +15,8 @@ const MODELS = "/models/",
   UNSEEN = 30,
   LONG = 6000,
   FACES = { far: 1, mid: 6, near: 12, close: 20 } as const,
+  PARTED = rows[0].of,
+  listed = { file: FILE },
   MARK = { name: "", file: FILE, x: 0, y: 0, z: 0, turn: 0, own: [], r: 5, mx: 0, my: 0, mid: true };
 type Level = keyof typeof FACES;
 const renderer = new THREE.WebGPURenderer({ antialias: false }),
@@ -30,6 +35,9 @@ beforeAll(async () => {
   const files = new Map<string, ArrayBuffer>();
   for (const level of Object.keys(FACES) as Level[])
     files.set(`${MODELS}${FILE}${level === "mid" ? "-2" : ""}-${level}.glb`, await model(level));
+  for (const file of [PARTED, ...rows.filter(({ of }) => of === PARTED).map((row) => row.file)])
+    for (const level of Object.keys(FACES) as Level[])
+      files.set(`${MODELS}${fileOf(file, level)}.glb`, await model(level));
   window.fetch = async (from, how) => {
     const { pathname } = new URL(from instanceof Request ? from.url : from, location.href),
       file = files.get(pathname);
@@ -37,7 +45,7 @@ beforeAll(async () => {
       served.push(pathname);
       return new Response(file.slice(0));
     }
-    if (pathname === `${MODELS}index.json`) return Response.json([MARK]);
+    if (pathname === `${MODELS}index.json`) return Response.json([{ ...MARK, ...listed }]);
     return pathname.startsWith(MODELS) ? Response.json([]) : real(from, how);
   };
   await renderer.init();
@@ -111,4 +119,23 @@ test("a version whose shaders are still being built is not let go", async () => 
   expect(step()).toBe("close,mid, mid shown");
   built(0);
   await comes(OFF.out, OUT);
+}, 60000);
+test("a part of a landmark is drawn in its own years only, and comes back with them", async () => {
+  listed.file = PARTED;
+  const scene = new THREE.Scene(),
+    sights = await landmarks(scene),
+    look = (x: number, y: number) => Math.hypot(x - me.x, y - me.y),
+    drawn = (): string => {
+      sights.show(() => false, undefined, { fine: true, spread: true, look });
+      return sights.list.flatMap(({ file, part }) => (part && sights.shown(file) ? [part.part] : [])).join();
+    },
+    inCity = async (style: "today" | "old", parts: string) => {
+      world.set({ style });
+      await expect.poll(drawn, { timeout: 15000, interval: 20 }).toBe(parts);
+      await expect.poll(() => sights.shown(PARTED) !== null).toBe(true);
+    };
+  Object.assign(me, { x: OFF.in, y: 0, look: Math.PI });
+  await inCity("today", "glass roof");
+  await inCity("old", "courtyard");
+  await inCity("today", "glass roof");
 }, 60000);

@@ -1,0 +1,25 @@
+{
+ "why": "Parts of a landmark that did not always stand. `of`: the file of the landmark. `file`: the model of the part, drawn at the place of the landmark. `from`: the first year it stands; `until`: the first year it is gone. `opens`: the yard in which one can stand while the part is there, in metres of the city. `walls`: what stops one in it.",
+ "kinds": { "glass roof": "glass on steel over a yard", "courtyard": "the walls and the floor of an open yard" },
+ "parts": [
+  {
+   "of": "west-block",
+   "part": "glass roof",
+   "file": "west-block-glass-roof-1",
+   "from": 2018,
+   "source": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/projects-in-parliamentary-precinct/west-block-project.html"
+  },
+  {
+   "of": "west-block",
+   "part": "courtyard",
+   "file": "west-block-courtyard-1",
+   "until": 2011,
+   "source": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/projects-in-parliamentary-precinct/west-block-project.html",
+   "opens": [[-326.49, 296.36], [-284.53, 321.07], [-262.86, 284.28], [-304.82, 259.56]],
+   "walls": [
+    [[-288.52, 317.56], [-287.45, 318.19], [-287.14, 319.4], [-287.77, 320.47], [-288.98, 320.78], [-290.05, 320.15], [-290.36, 318.94], [-289.73, 317.87]],
+    [[-268.45, 284.47], [-267.38, 285.1], [-267.07, 286.3], [-267.7, 287.38], [-268.9, 287.69], [-269.97, 287.06], [-270.28, 285.85], [-269.65, 284.78]]
+   ]
+  }
+ ]
+}

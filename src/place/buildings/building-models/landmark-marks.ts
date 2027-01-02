@@ -7,6 +7,7 @@ import type { Dial } from "../landmarks/clock.ts";
 import looks from "../landmarks/looks.json" with { type: "json" };
 import type { Through } from "../passages/passage-openings.ts";
 import type { Level } from "./landmark-model.ts";
+import { type PartRow, parted } from "./landmark-parts.ts";
 
 type City = "today" | "solarpunk";
 export interface Mark {
@@ -40,6 +41,7 @@ export interface Mark {
   only?: State["style"][];
   dial?: Dial;
   vapour?: number[][];
+  part?: PartRow;
 }
 
 const PICTURE = { high: 1762, angle: 68 },
@@ -60,7 +62,7 @@ export const seenOn = (table: typeof LEVELS, high: number, file = ""): typeof LE
 const read = (file: string): Promise<Mark[]> =>
   fetch(`/models/${file}`).then((answer) => (answer.ok ? (answer.json() as Promise<Mark[]>) : []));
 export const marks = async (): Promise<Mark[]> =>
-  (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map(read))).flat();
+  parted((await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map(read))).flat());
 export const levelsOf = ({ levels, mid, flock }: Pick<Mark, "levels" | "mid" | "flock">): Level[] =>
   (["close", "near", "mid", "far"] as const).filter((level) =>
     level === "mid" ? Boolean(mid) : (levels?.includes(level) ?? true) && !(flock && level === "far"),
