@@ -1,6 +1,7 @@
 import { spare, tablet } from "../detail/settings.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { furnishing } from "./model.ts";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, uni } from "../core/core";
 import { crowds as companies } from "../people/crowds.ts";
@@ -252,8 +253,7 @@ export const hall = (
       }
       const got: { root: THREE.Group | null } = { root: null };
       yield* wait([
-        loader
-          .loadAsync(piece.file.startsWith("/") ? piece.file : `/models/shop/${piece.file}`)
+        furnishing(loader, piece.file.startsWith("/") ? piece.file : `/models/shop/${piece.file}`)
           .then((g) => {
             brought.push(...broughtBy(g.scene));
             return planted(id, g.scene);

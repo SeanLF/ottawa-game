@@ -93,6 +93,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     retired = retiring(KEPT);
   able.reads = renderer.extensions.has("WEBGL_compressed_texture_astc");
   able.packs = spare && able.reads;
+  able.basis = able.reads || real.hasFeature("texture-compression-etc2") || real.hasFeature("texture-compression-bc");
   if (device) {
     if (spare) inPortions(device);
     tellsUploads(real.info);

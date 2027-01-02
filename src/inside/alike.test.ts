@@ -64,3 +64,22 @@ test("the same picture worn in another way stays its own", async () => {
   assert.equal(one.material.map, one.map);
   assert.equal(two.material.map, two.map);
 });
+
+test("a transferred Basis view still shares identical pictures and keeps different ones apart", async () => {
+  const had: Pictures = new Map(),
+    [one, two, other] = [file([]), file([]), file([])];
+  for (const item of [one, two, other]) {
+    const bytes = new ArrayBuffer(8);
+    bytes.transfer();
+    item.gltf.parser.json = {
+      textures: [{ extensions: { KHR_texture_basisu: { source: 0 } } }],
+      images: [{ bufferView: 0 }],
+      bufferViews: [{ buffer: 0, byteOffset: 1, byteLength: 1 }],
+    };
+    item.gltf.parser.getDependency = async (kind: string) =>
+      kind === "buffer" ? new Uint8Array([item === one ? 5 : 6, item === other ? 2 : 1]).buffer : bytes;
+    await alike(item.gltf, had);
+  }
+  assert.equal(two.material.map, one.map);
+  assert.equal(other.material.map, other.map);
+});

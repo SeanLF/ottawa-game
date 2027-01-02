@@ -1,0 +1,15 @@
+{
+  "basis": {
+    "/low/fern-page.webp": "/low/fern-page-1.ktx2",
+    "/low/fern-cards.webp": "/low/fern-cards-1.ktx2",
+    "/low/daisy-cards.webp": "/low/daisy-cards-1.ktx2",
+    "/trees/willow-clump.webp": "/trees/willow-clump-1.ktx2",
+    "/wild/coats-5.webp": "/wild/coats-6.ktx2",
+    "/wild/found-1.webp": "/wild/found-2.ktx2"
+  },
+  "astc": {
+    "/trees/sprig-ash.webp": "/trees/sprig-ash-1.ktx2",
+    "/trees/sprig-oak.webp": "/trees/sprig-oak-1.ktx2",
+    "/trees/sprig-pine.webp": "/trees/sprig-pine-1.ktx2"
+  }
+}
