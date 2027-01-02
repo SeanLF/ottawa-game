@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { box, join, rod } from "../../../base/drawing/shape.ts";
+import { box, join, paint, rod } from "../../../base/drawing/shape.ts";
 
 type Tone = readonly number[];
 type Size = readonly [x: number, y: number, z: number];
@@ -13,15 +13,14 @@ const BARK: Tone = [0.12, 0.085, 0.055],
   SOOT: Tone = [0.02, 0.018, 0.016];
 const toned = (g: THREE.BufferGeometry, tone: Tone): THREE.BufferGeometry => {
   const n = g.attributes.position.count;
-  g.setAttribute(
-    "color",
-    new THREE.Float32BufferAttribute(
-      Array.from({ length: n * 3 }, (_, k) => tone[k % 3] * (0.9 + 0.2 * (((k / 3) | 0) % 4 < 2 ? 1 : 0))),
-      3,
-    ),
-  );
   g.deleteAttribute("uv");
-  return g;
+  const made = paint(g, new THREE.Color(tone[0], tone[1], tone[2])),
+    colour = made.getAttribute("color");
+  for (let k = 0; k < n; k += 1) {
+    const lit = 0.9 + 0.2 * (k % 4 < 2 ? 1 : 0);
+    colour.setXYZ(k, tone[0] * lit, tone[1] * lit, tone[2] * lit);
+  }
+  return made;
 };
 const block = ([x, y, z]: Size, [a, b, c]: Size, tone: Tone, turn = 0): THREE.BufferGeometry =>
   toned(box([x, y, z], { at: [a, b, c], turn: [0, turn, 0] }), tone);

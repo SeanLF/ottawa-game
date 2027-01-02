@@ -3,6 +3,7 @@ import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeom
 import { float, mix, positionWorld, smoothstep, step, texture, uniform, uv, vec2, vec3, vertexColor } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { paint } from "../../base/drawing/shape.ts";
 import { FULL, glow as neonGlow, uNeonBox } from "../../place/buildings/cyberpunk/values.ts";
 import type { BladeId } from "./blades.ts";
 import { EDGE } from "./edge.ts";
@@ -24,19 +25,13 @@ const edgeHue = (): V3 => {
 };
 
 export const toned = (g: THREE.BufferGeometry, tone: number, shine = 0): THREE.BufferGeometry => {
-  const c = new THREE.Color(tone),
-    n = g.getAttribute("position").count,
-    bare = g.index ? g.toNonIndexed() : g,
+  const bare = g.index ? g.toNonIndexed() : g,
     many = bare.getAttribute("position").count;
-  bare.setAttribute(
-    "color",
-    new THREE.Float32BufferAttribute(Array.from({ length: Math.max(n, many) }, () => [c.r, c.g, c.b]).flat(), 3),
-  );
-  bare.setAttribute(
+  paint(bare, tone);
+  return bare.setAttribute(
     "uv",
-    new THREE.Float32BufferAttribute(Array.from({ length: Math.max(n, many) }, () => [0, shine]).flat(), 2),
+    new THREE.Float32BufferAttribute(Array.from({ length: many }, () => [0, shine]).flat(), 2),
   );
-  return bare;
 };
 export const turned = (line: [r: number, y: number][], tone: number, sides = 20, shine = 0) =>
   toned(

@@ -1,25 +1,22 @@
 import * as THREE from "three";
 import { uni } from "../../base/core/core.ts";
-import { box, join, rod } from "../../base/drawing/shape.ts";
+import { box, join, paint, rod } from "../../base/drawing/shape.ts";
 import { dry } from "../../place/nature/winter/snowfall.ts";
 import { offered } from "../../place/street/sitting/places.ts";
 import type { Section } from "./coach.ts";
 import { type Block, type Ends, INSIDE, JOINT, LID, lining, NOSE, type Paint } from "./lining.ts";
 import { CAB, FLOOR, polesOf, TOP } from "./seats.ts";
 
-const dyed = (g: THREE.BufferGeometry, paint: Paint): THREE.BufferGeometry => {
+const dyed = (g: THREE.BufferGeometry, tone: Paint): THREE.BufferGeometry => {
   const up = g.getAttribute("normal"),
-    out = new Float32Array(up.count * 3);
+    made = paint(g, new THREE.Color(tone[0], tone[1], tone[2])),
+    colour = made.getAttribute("color");
   for (let k = 0; k < up.count; k += 1) {
     const lit = 0.78 + 0.22 * Math.abs(up.getY(k)) - 0.14 * Math.abs(up.getZ(k));
-    out.set(
-      paint.map((c) => c * lit),
-      k * 3,
-    );
+    colour.setXYZ(k, tone[0] * lit, tone[1] * lit, tone[2] * lit);
   }
-  g.setAttribute("color", new THREE.BufferAttribute(out, 3));
-  g.deleteAttribute("uv");
-  return g;
+  made.deleteAttribute("uv");
+  return made;
 };
 const built = (blocks: Block[], more: THREE.BufferGeometry[] = []): THREE.BufferGeometry =>
   join([

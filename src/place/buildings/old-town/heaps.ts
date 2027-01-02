@@ -20,7 +20,7 @@ import { CELL, HALF, me } from "../../../base/core/core.ts";
 import type { Post, Topped } from "../../../base/core/room.ts";
 import { world } from "../../../base/core/world.ts";
 import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { join, box as shapeBox } from "../../../base/drawing/shape.ts";
+import { join, paint, box as shapeBox } from "../../../base/drawing/shape.ts";
 import { barrier } from "../../street/furniture/fences.ts";
 import set from "./yards.json" with { type: "json" };
 import type { Shape, Thing } from "./yards.ts";
@@ -52,14 +52,8 @@ const made = (g: THREE.BufferGeometry, tone: Tone, how = PLAIN): THREE.BufferGeo
   const whole = g.index ? g.toNonIndexed() : g,
     n = whole.attributes.position.count;
   whole.deleteAttribute("uv");
-  whole.setAttribute(
-    "color",
-    new THREE.BufferAttribute(
-      Float32Array.from({ length: n * 3 }, (_, k) => tone[k % 3]),
-      3,
-    ),
-  );
-  return whole.setAttribute("made", new THREE.BufferAttribute(new Float32Array(n).fill(how), 1));
+  const painted = paint(whole, new THREE.Color(tone[0], tone[1], tone[2]));
+  return painted.setAttribute("made", new THREE.BufferAttribute(new Float32Array(n).fill(how), 1));
 };
 const box = ([w, h, d]: Tone, [x, y, z]: Tone, tone: Tone, how = PLAIN): THREE.BufferGeometry =>
   made(shapeBox([w, h, d], { at: [x, y, z] }), tone, how);

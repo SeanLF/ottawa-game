@@ -19,6 +19,7 @@ import {
   Vector3,
 } from "three";
 import leaf from "../../base/drawing/leaf.json" with { type: "json" };
+import { rodBetween } from "../../base/drawing/shape.ts";
 import { toolOf } from "../../place/nature/water/tools.ts";
 import courts from "../../place/sport/courts/courts.json" with { type: "json" };
 import glyphs from "./glyphs.json" with { type: "json" };
@@ -58,17 +59,8 @@ const held = (b: Builder, { at = [0, 0, 0], turn = [0, 0, 0], size = 1 }: Placed
   );
   const add = (g: BufferGeometry, colour: Colour, m = new Matrix4(), o: { kind?: number } = {}) =>
     b.add(g, colour, { ...o, m: own.clone().multiply(m) });
-  const bar = (a: number[], c: number[], r: number, colour: Colour, sides = 8) => {
-    const from = p3(...triple(a)),
-      way = p3(...triple(c)).sub(from),
-      long = way.length(),
-      mid = from.addScaledVector(way, 0.5);
-    add(
-      new CylinderGeometry(r, r, long, b.fine ? sides : 3, 1, true),
-      colour,
-      new Matrix4().compose(mid, new Quaternion().setFromUnitVectors(Y, way.normalize()), p3(1, 1, 1)),
-    );
-  };
+  const bar = (a: number[], c: number[], r: number, colour: Colour, sides = 8) =>
+    add(rodBetween(triple(a), triple(c), r, { sides: b.fine ? sides : 3, open: true }), colour);
   const bent = (points: number[][], r: number, colour: Colour) => {
     for (let k = 1; k < points.length; k += b.fine ? 1 : 2)
       bar(points[k - 1], points[Math.min(points.length - 1, k + (b.fine ? 0 : 1))], r, colour, 7);

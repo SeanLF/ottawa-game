@@ -3,7 +3,7 @@ import { cameraPosition } from "three/tsl";
 import { me, uni } from "../../../base/core/core.ts";
 import { billboard, flock } from "../../../base/drawing/blocks/billboard.ts";
 import { now } from "../../../base/drawing/blocks/now.ts";
-import { box, join } from "../../../base/drawing/shape.ts";
+import { box, join, paint } from "../../../base/drawing/shape.ts";
 import { bursting, type Lit } from "../../nature/sky/sweeps.ts";
 
 const MOST = 48,
@@ -14,11 +14,8 @@ const MOST = 48,
   WINDOW = 0.42,
   OPEN = 1.15;
 const tinted = (g: THREE.BufferGeometry, tone: number): THREE.BufferGeometry => {
-  const n = g.getAttribute("position").count,
-    c = new THREE.Color(tone);
   g.deleteAttribute("uv");
-  g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3));
-  return g;
+  return paint(g, tone);
 };
 const leaf = (): THREE.BufferGeometry =>
   join([

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { json } from "../../base/core/fetch.ts";
 import { moves } from "../../base/drawing/blocks/moves.ts";
+import { rodBetween } from "../../base/drawing/shape.ts";
 import { years } from "../character/who.ts";
 import type { Drawer } from "../player/cycle.ts";
 import { type Act, figure } from "../player/figure.ts";
@@ -31,22 +32,15 @@ const R = 0.1,
 const HEAD = new THREE.Vector3(0.455, 0.2, 0),
   BAR = new THREE.Vector3(0.4, 1.03, 0),
   up = new THREE.Vector3(0, 1, 0);
-const between = (a: THREE.Vector3, b: THREE.Vector3, r: number, colour: number) => {
-  const d = b.clone().sub(a);
-  return tinted(
-    new THREE.CylinderGeometry(r, r, d.length(), 14)
-      .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize()))
-      .translate(...a.clone().add(b).multiplyScalar(0.5).toArray()),
-    colour,
-  );
-};
 const at = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const deck = () =>
   mergeGeometries([
     tinted(soft(0.56, 0.028, 0.135, 0.012).translate(-0.03, TOP - 0.016, 0), DECK),
     tinted(soft(0.48, 0.006, 0.112, 0.002).translate(-0.03, TOP - 0.001, 0), DARK),
-    between(at(0.24, TOP - 0.016, 0), HEAD, 0.021, DECK),
-    ...[-1, 1].map((s) => between(at(-0.29, TOP - 0.02, s * 0.045), at(REAR, R, s * 0.032), 0.01, METAL)),
+    tinted(rodBetween(at(0.24, TOP - 0.016, 0), HEAD, 0.021, { sides: 14 }), DECK),
+    ...[-1, 1].map((s) =>
+      tinted(rodBetween(at(-0.29, TOP - 0.02, s * 0.045), at(REAR, R, s * 0.032), 0.01, { sides: 14 }), METAL),
+    ),
     tinted(
       new THREE.CylinderGeometry(R + 0.014, R + 0.014, 0.046, 16, 1, true, 1.75, 1.75)
         .rotateX(Math.PI / 2)
@@ -56,12 +50,15 @@ const deck = () =>
   ]);
 const steer = () =>
   mergeGeometries([
-    between(HEAD.clone().lerp(BAR, -0.06), HEAD.clone().lerp(BAR, 0.2), 0.026, DARK),
-    between(HEAD, BAR, 0.016, METAL),
-    between(BAR.clone().setZ(-0.235), BAR.clone().setZ(0.235), 0.012, METAL),
+    tinted(rodBetween(HEAD.clone().lerp(BAR, -0.06), HEAD.clone().lerp(BAR, 0.2), 0.026, { sides: 14 }), DARK),
+    tinted(rodBetween(HEAD, BAR, 0.016, { sides: 14 }), METAL),
+    tinted(rodBetween(BAR.clone().setZ(-0.235), BAR.clone().setZ(0.235), 0.012, { sides: 14 }), METAL),
     ...[-1, 1].flatMap((s) => [
-      between(BAR.clone().setZ(s * 0.13), BAR.clone().setZ(s * 0.245), 0.018, BRIGHT),
-      between(at(HEAD.x + 0.004, HEAD.y - 0.02, s * 0.034), at(FRONT, R, s * 0.034), 0.011, METAL),
+      tinted(rodBetween(BAR.clone().setZ(s * 0.13), BAR.clone().setZ(s * 0.245), 0.018, { sides: 14 }), BRIGHT),
+      tinted(
+        rodBetween(at(HEAD.x + 0.004, HEAD.y - 0.02, s * 0.034), at(FRONT, R, s * 0.034), 0.011, { sides: 14 }),
+        METAL,
+      ),
     ]),
     tinted(soft(0.03, 0.036, 0.05, 0.01).translate(BAR.x + 0.03, BAR.y - 0.07, 0), DARK),
   ]);

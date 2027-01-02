@@ -1,14 +1,11 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { paint, rodBetween } from "../../base/drawing/shape.ts";
 
 export const tinted = (g: THREE.BufferGeometry, colour: number): THREE.BufferGeometry => {
-  const own = g.index ? g.toNonIndexed() : g,
-    c = new THREE.Color(colour),
-    count = own.getAttribute("position").count,
-    rgb = new Float32Array(count * 3);
-  for (let k = 0; k < count; k += 1) rgb.set([c.r, c.g, c.b], k * 3);
+  const own = g.index ? g.toNonIndexed() : g;
   own.deleteAttribute("uv");
-  return own.setAttribute("color", new THREE.BufferAttribute(rgb, 3));
+  return paint(own, colour);
 };
 export const soft = (x: number, y: number, z: number, r: number) => new RoundedBoxGeometry(x, y, z, 2, r);
 type Ring = readonly [x: number, low: number, high: number, half: number, square?: number];
@@ -57,15 +54,4 @@ export const rod = (
   b: readonly [number, number, number],
   r: number,
   tone: number,
-) => {
-  const from = new THREE.Vector3(...a),
-    way = new THREE.Vector3(...b).sub(from),
-    long = way.length();
-  return tinted(
-    new THREE.CylinderGeometry(r, r, long, 9)
-      .translate(0, long / 2, 0)
-      .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.divideScalar(long)))
-      .translate(...a),
-    tone,
-  );
-};
+) => tinted(rodBetween(a, b, r, { sides: 9 }), tone);

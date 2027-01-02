@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { join, box as shapeBox, rod as shapeRod } from "../../../base/drawing/shape.ts";
+import { join, paint, box as shapeBox, rod as shapeRod } from "../../../base/drawing/shape.ts";
 import look from "./look.json" with { type: "json" };
 
 type Tone = readonly [r: number, g: number, b: number];
@@ -13,15 +13,9 @@ const IRON: Tone = [0.028, 0.036, 0.032],
 const dyed = (g: THREE.BufferGeometry, tone: Tone, shine = 0): THREE.BufferGeometry => {
   const n = g.attributes.position.count;
   g.deleteAttribute("uv");
-  g.setAttribute(
-    "color",
-    new THREE.BufferAttribute(
-      Float32Array.from({ length: n * 3 }, (_, k) => tone[k % 3]),
-      3,
-    ),
-  );
-  g.setAttribute("shine", new THREE.BufferAttribute(new Float32Array(n).fill(shine), 1));
-  return g;
+  const made = paint(g, new THREE.Color(tone[0], tone[1], tone[2]));
+  made.setAttribute("shine", new THREE.BufferAttribute(new Float32Array(n).fill(shine), 1));
+  return made;
 };
 const rod = (low: number, high: number, from: number, to: number, sides: number, tone: Tone, shine = 0, open = true) =>
   dyed(shapeRod(high, low, to - from, { at: [0, (from + to) / 2, 0], sides, open }), tone, shine);

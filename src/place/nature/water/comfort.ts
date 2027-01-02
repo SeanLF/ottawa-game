@@ -5,6 +5,7 @@ import * as THREE from "three/webgpu";
 import { now } from "../../../base/drawing/blocks/now.ts";
 import { skatingFlag } from "../../../base/drawing/blocks/weather.ts";
 import { oneDrawing } from "../../../base/drawing/onecopy.ts";
+import { paint } from "../../../base/drawing/shape.ts";
 import type { Cover } from "../../street/furniture/covers.ts";
 import { steam } from "../../street/furniture/steam.ts";
 import { fire } from "../../street/props/fire.ts";
@@ -16,11 +17,9 @@ const { winter } = rules,
   [long, deep, high] = winter.hut,
   MANY = winter.count;
 const painted = (g: THREE.BufferGeometry, code: number) => {
-  const c = new THREE.Color(code),
-    n = g.getAttribute("position").count;
-  g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3));
-  g.deleteAttribute("uv");
-  return g.index ? g.toNonIndexed() : g;
+  const own = paint(g, code);
+  own.deleteAttribute("uv");
+  return own.index ? own.toNonIndexed() : own;
 };
 const cups = () =>
   mergeGeometries(

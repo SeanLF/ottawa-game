@@ -1,19 +1,15 @@
 import {
   BoxGeometry,
-  BufferAttribute,
   type BufferGeometry,
-  Color,
   CylinderGeometry,
   DoubleSide,
-  Matrix4,
   MeshStandardMaterial,
   PlaneGeometry,
-  Quaternion,
   SphereGeometry,
   TorusGeometry,
-  Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { paint, rodBetween } from "../../base/drawing/shape.ts";
 import { DRUMS, STICKS, type Three } from "./hold.ts";
 
 const BLACK = 0x121113,
@@ -25,28 +21,7 @@ const BLACK = 0x121113,
   SHELL = 0x16203f,
   SKIN = 0xeeeae0,
   WOOD = 0xb77a3a,
-  FELT = 0xf1efe8,
-  UP = new Vector3(0, 1, 0);
-const v = ([x, y, z]: Three): Vector3 => new Vector3(x, y, z),
-  inked = (g: BufferGeometry, colour: number): BufferGeometry => {
-    const n = g.getAttribute("position").count,
-      c = new Color(colour),
-      all = new Float32Array(n * 3);
-    for (let k = 0; k < n; k += 1) c.toArray(all, k * 3);
-    return g.setAttribute("color", new BufferAttribute(all, 3));
-  };
-const rod = (from: Three, to: Three, thick: number, colour: number, end = thick, sides = 8): BufferGeometry => {
-  const a = v(from),
-    way = v(to).sub(a),
-    long = way.length();
-  return inked(new CylinderGeometry(end, thick, long, sides), colour).applyMatrix4(
-    new Matrix4().compose(
-      a.addScaledVector(way, 0.5),
-      new Quaternion().setFromUnitVectors(UP, way.normalize()),
-      new Vector3(1, 1, 1),
-    ),
-  );
-};
+  FELT = 0xf1efe8;
 const along = (from: Three, to: Three, t: number): Three => [
   from[0] + (to[0] - from[0]) * t,
   from[1] + (to[1] - from[1]) * t,
@@ -55,13 +30,18 @@ const along = (from: Three, to: Three, t: number): Three => [
 const pipe = (from: Three, to: Three, thick: number, rings: readonly number[]): BufferGeometry[] => {
   const long = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
   return [
-    rod(from, to, thick, BLACK, thick * 1.05),
-    ...rings.map((t) => rod(along(from, to, t), along(from, to, t + 0.022 / long), thick * 1.75, IVORY, thick * 1.75)),
-    rod(along(from, to, 0.97), to, thick * 1.7, SILVER, thick * 1.5),
+    paint(rodBetween(from, to, thick, { end: thick * 1.05 }), BLACK),
+    ...rings.map((t) =>
+      paint(
+        rodBetween(along(from, to, t), along(from, to, t + 0.022 / long), thick * 1.75, { end: thick * 1.75 }),
+        IVORY,
+      ),
+    ),
+    paint(rodBetween(along(from, to, 0.97), to, thick * 1.7, { end: thick * 1.5 }), SILVER),
   ];
 };
 const ball = (at: Three, [x, y, z]: Three, colour: number, wide = 12, high = 8): BufferGeometry =>
-  inked(new SphereGeometry(1, wide, high), colour)
+  paint(new SphereGeometry(1, wide, high), colour)
     .scale(x, y, z)
     .translate(...at);
 const pipes = (): BufferGeometry[] => {
@@ -69,7 +49,7 @@ const pipes = (): BufferGeometry[] => {
     bass: Three = [0.175, 0.72, -0.24],
     head: Three = [0.17, -0.11, 0.06];
   const cloth = (colour: number, rim: number, out: number): BufferGeometry => {
-    const g = inked(new PlaneGeometry(1, 1, 6, 6), colour),
+    const g = paint(new PlaneGeometry(1, 1, 6, 6), colour),
       at = g.getAttribute("position");
     for (let k = 0; k < at.count; k += 1) {
       const s = rim + (at.getX(k) + 0.5) * (1 - 2 * rim),
@@ -87,15 +67,15 @@ const pipes = (): BufferGeometry[] => {
   };
   return [
     ball([0.172, -0.26, 0.085], [0.075, 0.125, 0.165], BAG, 16, 12),
-    rod([0.172, -0.25, 0.17], [0.112, -0.2, 0.275], 0.085, BAG, 0.024, 14),
+    paint(rodBetween([0.172, -0.25, 0.17], [0.112, -0.2, 0.275], 0.085, { end: 0.024, sides: 14 }), BAG),
     ...pipe([0.14, -0.17, 0.19], [0.025, 0.1, 0.165], 0.011, [0.25, 0.6]),
-    rod([0.025, 0.1, 0.165], [0.006, 0.125, 0.128], 0.007, IVORY),
+    paint(rodBetween([0.025, 0.1, 0.165], [0.006, 0.125, 0.128], 0.007), IVORY),
     ...pipe([0.105, -0.2, 0.27], [-0.01, -0.53, 0.325], 0.012, [0.12]),
-    rod([-0.01, -0.53, 0.325], [-0.012, -0.545, 0.328], 0.026, IVORY, 0.016),
+    paint(rodBetween([-0.01, -0.53, 0.325], [-0.012, -0.545, 0.328], 0.026, { end: 0.016 }), IVORY),
     ...pipe(stock, bass, 0.016, [0.18, 0.45, 0.7]),
     ...pipe([0.2, -0.13, 0.05], [0.29, 0.42, -0.2], 0.014, [0.22, 0.6]),
     ...pipe([0.215, -0.14, 0.08], [0.37, 0.38, -0.13], 0.014, [0.22, 0.6]),
-    rod(along(stock, bass, 0.66), [0.36, 0.33, -0.12], 0.006, GOLD),
+    paint(rodBetween(along(stock, bass, 0.66), [0.36, 0.33, -0.12], 0.006), GOLD),
     cloth(GOLD, 0, 0),
     cloth(RED, 0.07, 0.004),
     cloth(RED, 0.07, -0.004),
@@ -108,24 +88,25 @@ const hung = (does: "side" | "tenor", colour: number): BufferGeometry[] => {
       deep,
     } = DRUMS[does],
     hoop = (h: number): BufferGeometry =>
-      rod([x, h - 0.018, z], [x, h + 0.018, z], round + 0.008, IVORY, round + 0.008, 24);
+      paint(rodBetween([x, h - 0.018, z], [x, h + 0.018, z], round + 0.008, { end: round + 0.008, sides: 24 }), IVORY);
   return [
-    rod([x, y - deep, z], [x, y, z], round, colour, round, 24),
-    inked(new CylinderGeometry(round - 0.006, round - 0.006, 0.004, 24), SKIN).translate(x, y + 0.02, z),
+    paint(rodBetween([x, y - deep, z], [x, y, z], round, { end: round, sides: 24 }), colour),
+    paint(new CylinderGeometry(round - 0.006, round - 0.006, 0.004, 24), SKIN).translate(x, y + 0.02, z),
     hoop(y),
     hoop(y - deep),
     ...Array.from({ length: 10 }, (_, k) => {
       const a = (k / 10) * Math.PI * 2;
-      return rod(
-        [x + Math.sin(a) * (round + 0.004), y - deep, z + Math.cos(a) * (round + 0.004)],
-        [x + Math.sin(a + 0.3) * (round + 0.004), y, z + Math.cos(a + 0.3) * (round + 0.004)],
-        0.003,
+      return paint(
+        rodBetween(
+          [x + Math.sin(a) * (round + 0.004), y - deep, z + Math.cos(a) * (round + 0.004)],
+          [x + Math.sin(a + 0.3) * (round + 0.004), y, z + Math.cos(a + 0.3) * (round + 0.004)],
+          0.003,
+          { end: 0.003, sides: 4 },
+        ),
         FELT,
-        0.003,
-        4,
       );
     }),
-    inked(new BoxGeometry(0.05, 0.02, z - round - 0.08), FELT).translate(x, y + 0.03, (z - round + 0.1) / 2),
+    paint(new BoxGeometry(0.05, 0.02, z - round - 0.08), FELT).translate(x, y + 0.03, (z - round + 0.1) / 2),
   ];
 };
 const great = (): BufferGeometry[] => {
@@ -136,14 +117,26 @@ const great = (): BufferGeometry[] => {
     } = DRUMS.bass,
     half = deep / 2,
     hoop = (side: number): BufferGeometry =>
-      rod([x + side * (half - 0.02), y, z], [x + side * (half + 0.02), y, z], round + 0.01, RED, round + 0.01, 32);
+      paint(
+        rodBetween([x + side * (half - 0.02), y, z], [x + side * (half + 0.02), y, z], round + 0.01, {
+          end: round + 0.01,
+          sides: 32,
+        }),
+        RED,
+      );
   return [
-    rod([x - half, y, z], [x + half, y, z], round, SHELL, round, 32),
+    paint(rodBetween([x - half, y, z], [x + half, y, z], round, { end: round, sides: 32 }), SHELL),
     hoop(-1),
     hoop(1),
     ...[-1, 1].flatMap((side) => [
-      rod([x + side * (half + 0.018), y, z], [x + side * (half + 0.024), y, z], round - 0.012, SKIN, round - 0.012, 32),
-      inked(new TorusGeometry(round - 0.03, 0.004, 4, 32), SHELL)
+      paint(
+        rodBetween([x + side * (half + 0.018), y, z], [x + side * (half + 0.024), y, z], round - 0.012, {
+          end: round - 0.012,
+          sides: 32,
+        }),
+        SKIN,
+      ),
+      paint(new TorusGeometry(round - 0.03, 0.004, 4, 32), SHELL)
         .rotateY(Math.PI / 2)
         .translate(x + side * (half + 0.025), y, z),
     ]),
@@ -152,16 +145,16 @@ const great = (): BufferGeometry[] => {
 const mace = (): BufferGeometry[] => {
   const { long, behind } = STICKS.mace;
   return [
-    rod([0, -behind + 0.05, 0], [0, long * 0.72, 0], 0.017, WOOD, 0.013, 10),
-    rod([0, long * 0.72, 0], [0, long, 0], 0.013, SILVER, 0.005),
+    paint(rodBetween([0, -behind + 0.05, 0], [0, long * 0.72, 0], 0.017, { end: 0.013, sides: 10 }), WOOD),
+    paint(rodBetween([0, long * 0.72, 0], [0, long, 0], 0.013, { end: 0.005 }), SILVER),
     ball([0, -behind - 0.02, 0], [0.055, 0.05, 0.055], SILVER, 14, 10),
-    rod([0, -behind + 0.02, 0], [0, -behind + 0.13, 0], 0.03, SILVER, 0.019, 12),
+    paint(rodBetween([0, -behind + 0.02, 0], [0, -behind + 0.13, 0], 0.03, { end: 0.019, sides: 12 }), SILVER),
     ball([0, -behind - 0.085, 0], [0.024, 0.026, 0.024], GOLD, 10, 6),
-    rod([0, -behind - 0.075, 0], [0, -behind - 0.055, 0], 0.036, GOLD, 0.03, 12),
+    paint(rodBetween([0, -behind - 0.075, 0], [0, -behind - 0.055, 0], 0.036, { end: 0.03, sides: 12 }), GOLD),
   ];
 };
 const stick = (long: number, behind: number, tip: BufferGeometry, thick = 0.007): BufferGeometry[] => [
-  rod([0, -behind, 0], [0, long, 0], thick, WOOD, thick * 0.7, 6),
+  paint(rodBetween([0, -behind, 0], [0, long, 0], thick, { end: thick * 0.7, sides: 6 }), WOOD),
   tip,
 ];
 const made = {

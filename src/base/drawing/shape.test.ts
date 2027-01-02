@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BoxGeometry, type BufferGeometry, CylinderGeometry } from "three";
+import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry, Vector3 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { box, join, rod } from "./shape.ts";
+import { box, join, paint, rod, rodBetween } from "./shape.ts";
 
 const same = (made: BufferGeometry, old: BufferGeometry): void => {
   assert.deepEqual(Object.keys(made.attributes).sort(), Object.keys(old.attributes).sort());
@@ -74,6 +74,27 @@ test("rod matches the old rotated post", () => {
   same(
     rod(0.11, 0.09, 2.4, { at: [1, 0.5, -2], turn: [0, 0, Math.PI / 2], sides: 7 }),
     new CylinderGeometry(0.11, 0.09, 2.4, 7).rotateZ(Math.PI / 2).translate(1, 0.5, -2),
+  );
+});
+test("paint colours every vertex and returns the same geometry", () => {
+  const made = new BoxGeometry(1, 2, 3),
+    colour = 0x336699,
+    c = new Color(colour);
+  assert.equal(paint(made, colour), made);
+  const at = made.attributes.color;
+  assert.equal(at.itemSize, 3);
+  assert.equal(at.count, made.attributes.position.count);
+  const rgb = Array.from(at.array),
+    want = Array.from(new Float32Array([c.r, c.g, c.b]));
+  for (let k = 0; k < at.count; k += 1) assert.deepEqual(rgb.slice(k * 3, k * 3 + 3), want);
+});
+test("rodBetween runs a cylinder from one point to another", () => {
+  same(rodBetween([0, 0, 0], [0, 2, 0], 0.2, { end: 0.1, sides: 8, open: true }), oldRod(0.2, 0.1, 0, 2, 8, true));
+  const a = new Vector3(0.3, -0.4, 0.5),
+    b = new Vector3(-0.2, 0.8, 1.1);
+  same(
+    rodBetween(a, b, 0.05, { end: 0.02, sides: 9, open: true }),
+    rodBetween([0.3, -0.4, 0.5], [-0.2, 0.8, 1.1], 0.05, { end: 0.02, sides: 9, open: true }),
   );
 });
 test("join matches mergeGeometries and refuses mixed shapes", () => {

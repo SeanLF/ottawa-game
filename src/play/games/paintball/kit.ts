@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { paint } from "../../../base/drawing/shape.ts";
 
 const BLACK = 0x17191b,
   STEEL = 0x4a5156,
@@ -9,15 +10,9 @@ const BLACK = 0x17191b,
   BLUE = 0x163c70,
   VOID = 0x050505;
 const toned = (g: THREE.BufferGeometry, tone: number): THREE.BufferGeometry => {
-  const own = g.index ? g.toNonIndexed() : g,
-    c = new THREE.Color(tone),
-    n = own.getAttribute("position").count;
+  const own = g.index ? g.toNonIndexed() : g;
   own.deleteAttribute("uv");
-  own.setAttribute(
-    "color",
-    new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3),
-  );
-  return own;
+  return paint(own, tone);
 };
 type Line = readonly (readonly [number, number])[];
 const milled = (side: Line, wide: number, tone: number, edge = 0.0025): THREE.BufferGeometry =>

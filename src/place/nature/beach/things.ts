@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { fract, fwidth, mix, positionGeometry, smoothstep, varying, vec2 } from "three/tsl";
 import { MeshStandardNodeMaterial } from "three/webgpu";
-import { join, box as shapeBox } from "../../../base/drawing/shape.ts";
+import { join, paint, box as shapeBox } from "../../../base/drawing/shape.ts";
 
 const WHITE = "#f0ebe0",
   TIMBER = "#b08a5a",
@@ -13,13 +13,9 @@ const WHITE = "#f0ebe0",
   DROP = 0.42;
 export const NET = { long: 8.5, top: 2.43, deep: 1 };
 const dyed = (g: THREE.BufferGeometry, tone: string): THREE.BufferGeometry => {
-  const flat = g.index ? g.toNonIndexed() : g,
-    c = new THREE.Color(tone),
-    n = flat.attributes.position.count,
-    colour = new Float32Array(n * 3);
-  for (let k = 0; k < n; k += 1) c.toArray(colour, k * 3);
+  const flat = g.index ? g.toNonIndexed() : g;
   flat.deleteAttribute("uv");
-  flat.setAttribute("color", new THREE.BufferAttribute(colour, 3));
+  paint(flat, tone);
   flat.computeVertexNormals();
   return flat;
 };

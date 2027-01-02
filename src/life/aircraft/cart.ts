@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { join as joined } from "../../base/drawing/shape.ts";
+import { join as joined, rodBetween } from "../../base/drawing/shape.ts";
 import { painted } from "../../place/street/furniture/forms.ts";
 
 export type Load = "open" | "curtain";
@@ -52,27 +52,22 @@ const FRAME = "#70757a",
   ];
 const soft = (size: Three, [x, y, z]: Three, code: string, round = 0.03): THREE.BufferGeometry =>
   painted(new RoundedBoxGeometry(...size, 2, round).translate(x, y, z), code);
-const rod = (from: Three, to: Three, radius: number, code: string): THREE.BufferGeometry => {
-  const a = new THREE.Vector3(...from),
-    way = new THREE.Vector3(...to).sub(a),
-    shape = new THREE.CylinderGeometry(radius, radius, way.length(), 6);
-  shape.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize()));
-  return painted(shape.translate(a.x + way.x / 2, a.y + way.y / 2, a.z + way.z / 2), code);
-};
 const wheel = (x: number, z: number): THREE.BufferGeometry[] => [
   painted(new THREE.TorusGeometry(0.15, 0.07, 8, 16).translate(x, 0.22, z), TYRE),
   painted(new THREE.CylinderGeometry(0.11, 0.11, 0.1, 12).rotateX(Math.PI / 2).translate(x, 0.22, z), RIM),
-  rod([x, 0.22, z], [x, 0.52, z * 0.8], 0.035, FRAME),
+  painted(rodBetween([x, 0.22, z], [x, 0.52, z * 0.8], 0.035, { sides: 6 }), FRAME),
 ];
 const chassis = (): THREE.BufferGeometry[] => [
   soft([2.65, 0.12, 1.7], [0, 0.6, 0], DECK),
   ...[-0.95, 0.95].flatMap((x) => [-0.78, 0.78].flatMap((z) => wheel(x, z))),
-  rod([1.3, 0.55, -0.4], [1.72, 0.42, 0], 0.035, FRAME),
-  rod([1.3, 0.55, 0.4], [1.72, 0.42, 0], 0.035, FRAME),
-  rod([-1.3, 0.55, 0], [-1.7, 0.42, 0], 0.035, FRAME),
-  ...[-1.27, 1.27].flatMap((x) => [-0.8, 0.8].map((z) => rod([x, 0.6, z], [x, 1.78, z], 0.035, FRAME))),
-  ...[-0.8, 0.8].map((z) => rod([-1.27, 1.78, z], [1.27, 1.78, z], 0.03, FRAME)),
-  ...[-1.27, 1.27].map((x) => rod([x, 1.78, -0.8], [x, 1.78, 0.8], 0.03, FRAME)),
+  painted(rodBetween([1.3, 0.55, -0.4], [1.72, 0.42, 0], 0.035, { sides: 6 }), FRAME),
+  painted(rodBetween([1.3, 0.55, 0.4], [1.72, 0.42, 0], 0.035, { sides: 6 }), FRAME),
+  painted(rodBetween([-1.3, 0.55, 0], [-1.7, 0.42, 0], 0.035, { sides: 6 }), FRAME),
+  ...[-1.27, 1.27].flatMap((x) =>
+    [-0.8, 0.8].map((z) => painted(rodBetween([x, 0.6, z], [x, 1.78, z], 0.035, { sides: 6 }), FRAME)),
+  ),
+  ...[-0.8, 0.8].map((z) => painted(rodBetween([-1.27, 1.78, z], [1.27, 1.78, z], 0.03, { sides: 6 }), FRAME)),
+  ...[-1.27, 1.27].map((x) => painted(rodBetween([x, 1.78, -0.8], [x, 1.78, 0.8], 0.03, { sides: 6 }), FRAME)),
   soft([2.68, 0.09, 1.74], [0, 1.83, 0], ROOF, 0.044),
 ];
 const curtains = (): THREE.BufferGeometry[] =>

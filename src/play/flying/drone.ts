@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../../base/core/core.ts";
 import { share } from "../../base/core/curve.ts";
+import { rodBetween } from "../../base/drawing/shape.ts";
 import type { Drawer } from "../player/cycle.ts";
 import { figure } from "../player/figure.ts";
 import { about } from "../rides/board.ts";
@@ -21,15 +22,6 @@ const R = 0.6,
   CANVAS = 0xd9c9a3,
   DARK = 0x2b2622,
   CORNERS = [1, 3, 5, 7].map((k) => (k * Math.PI) / 4);
-const rod = (a: THREE.Vector3, b: THREE.Vector3, r: number, tone: number) => {
-  const way = b.clone().sub(a);
-  return tinted(
-    new THREE.CylinderGeometry(r, r, way.length(), 10)
-      .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize()))
-      .translate(...a.clone().add(b).multiplyScalar(0.5).toArray()),
-    tone,
-  );
-};
 const planks = (): THREE.BufferGeometry[] =>
   Array.from({ length: Math.round((2 * R) / PLANK) }, (_, k) => {
     const z = -R + (k + 0.5) * PLANK,
@@ -68,9 +60,9 @@ const metal = (): THREE.BufferGeometry[] => [
       s = Math.sin(a),
       at = (r: number, y: number) => new THREE.Vector3(c * r, y, s * r);
     return [
-      rod(at(R - 0.1, -0.07), at(OUT + DUCT * 0.95, -0.07), 0.013, BRASS),
+      tinted(rodBetween(at(R - 0.1, -0.07), at(OUT + DUCT * 0.95, -0.07), 0.013, { sides: 10 }), BRASS),
       tinted(new THREE.CylinderGeometry(0.04, 0.05, 0.09, 16).translate(c * OUT, -0.035, s * OUT), BRASS),
-      rod(at(R - 0.16, -0.05), at(R - 0.02, -FEET), 0.012, BRASS),
+      tinted(rodBetween(at(R - 0.16, -0.05), at(R - 0.02, -FEET), 0.012, { sides: 10 }), BRASS),
       tinted(
         new THREE.SphereGeometry(0.026, 12, 8).scale(1, 0.6, 1).translate(c * (R - 0.02), -FEET, s * (R - 0.02)),
         DARK,

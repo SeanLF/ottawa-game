@@ -4,7 +4,6 @@ import {
   CatmullRomCurve3,
   Color,
   type ColorRepresentation,
-  CylinderGeometry,
   Euler,
   ExtrudeGeometry,
   Float32BufferAttribute,
@@ -15,6 +14,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
+import { rodBetween } from "../../base/drawing/shape.ts";
 import { KIND } from "../traffic/lamps.ts";
 import { heap } from "./source.ts";
 
@@ -75,17 +75,8 @@ export const builder = (fine: boolean) => {
   };
   const tube = (points: Vector3[], r: number, colour: ColorRepresentation, o: TubeOptions = {}) => {
     if (points.length === 2) {
-      const [a, b] = points,
-        way = b.clone().sub(a),
-        g = new CylinderGeometry(o.thin ?? r, r, way.length(), fine ? (o.sides ?? 10) : 5, 1);
-      add(g, colour, {
-        ...o,
-        m: new Matrix4().compose(
-          a.clone().add(b).multiplyScalar(0.5),
-          new Quaternion().setFromUnitVectors(p3(0, 1, 0), way.normalize()),
-          p3(1, 1, 1),
-        ),
-      });
+      const [a, b] = points;
+      add(rodBetween(a, b, r, { end: o.thin, sides: fine ? (o.sides ?? 10) : 5 }), colour, { ...o, m: new Matrix4() });
       return;
     }
     add(

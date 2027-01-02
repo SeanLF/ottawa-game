@@ -1,18 +1,14 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { paint } from "../../../base/drawing/shape.ts";
 import { swung } from "./carver.ts";
 
 const WOOD = [0.36, 0.2, 0.09],
   STEEL = [0.42, 0.44, 0.46],
   CHISEL = { butt: 0.09, long: 0.24, down: -0.1 },
   SWING = { up: 0.34, back: 0.16 };
-const painted = (g: THREE.BufferGeometry, [r, green, b]: number[], y: number): THREE.BufferGeometry => {
-  const n = g.translate(0, y, 0).attributes.position.count;
-  return g.setAttribute(
-    "color",
-    new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [r, green, b]).flat(), 3),
-  );
-};
+const painted = (g: THREE.BufferGeometry, [r, green, b]: number[], y: number): THREE.BufferGeometry =>
+  paint(g.translate(0, y, 0), new THREE.Color(r, green, b));
 export const tools = (scene: THREE.Object3D) => {
   const stuff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
     make = (parts: THREE.BufferGeometry[]) =>
