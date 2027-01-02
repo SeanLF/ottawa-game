@@ -1,8 +1,8 @@
-import steps from "../inside/steps.json" with { type: "json" };
-import stands from "./stands.json" with { type: "json" };
-import halls from "../../life/transit/halls.json" with { type: "json" };
-import { roofsTaken } from "../sites/index.ts";
 import { footprint, inside, offWall, type Row } from "../../face/shell/owner.ts";
+import halls from "../../life/transit/halls.json" with { type: "json" };
+import steps from "../inside/steps.json" with { type: "json" };
+import { roofsTaken } from "../sites/index.ts";
+import stands from "./stands.json" with { type: "json" };
 
 interface Site {
   rows: Row[];

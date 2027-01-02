@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { restoredAs } from "../../base/core/state.ts";
 import { isDrawn } from "../../face/chrome/open.ts";
 import events from "../../life/events/events.json" with { type: "json" };
 import shows from "../../life/events/shows.json" with { type: "json" };
 import { HALLS } from "../../place/inside/halls.ts";
 import rides from "../player/rides.json" with { type: "json" };
-import { restoredAs } from "../../base/core/state.ts";
 import table from "./feats.json" with { type: "json" };
 import places from "./places.json" with { type: "json" };
-import { both, far, type Feat, type Going, type Now, raise, row, shape } from "./rules.ts";
+import { both, type Feat, far, type Going, type Now, raise, row, shape } from "./rules.ts";
 
 const feats = table.map((r) => row.parse(r)),
   none: Going = { kept: { won: {}, had: {}, told: [] }, times: {} },

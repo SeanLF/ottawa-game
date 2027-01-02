@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import bank from "../../base/sound/bank.json" with { type: "json" };
 import posts from "../../play/taking/guards.json" with { type: "json" };
+import shows from "../events/shows.json" with { type: "json" };
 import { DRUMS, handAt, STICKS, STRIKES } from "./hold.ts";
 import { beatAt, meets, nowOf, pieces, placeAt, stand, table, wayOf } from "./ranks.ts";
 import { drill, GUARD, type One, onMap, placeOf, showOf, type Unit } from "./shows.ts";
-import { dueOf, idle, turned } from "./when.ts";
 import { minds } from "./watching.ts";
-import shows from "../events/shows.json" with { type: "json" };
+import { dueOf, idle, turned } from "./when.ts";
 
 const MEMORIAL = { x: 87.407, y: 342.872 },
   near = (a: number, b: number, by: number, says?: string): void => {

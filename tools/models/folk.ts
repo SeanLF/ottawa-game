@@ -1,7 +1,8 @@
-import { Document, NodeIO, type GLTF, type TypedArray } from "@gltf-transform/core";
+import { readFileSync } from "node:fs";
+import { Document, type GLTF, NodeIO, type TypedArray } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
-import { readFileSync } from "node:fs";
+
 const [from, to] = process.argv.slice(2),
   list = JSON.parse(readFileSync(`${to}/index.json`, "utf8"));
 await Promise.all([MeshoptEncoder.ready, S.ready]);

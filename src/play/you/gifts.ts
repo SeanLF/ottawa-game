@@ -1,5 +1,5 @@
-import { honours } from "../feats";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
+import { honours } from "../feats/index.ts";
 import { given } from "./recipe.ts";
 
 export const gifts = (): void => {

@@ -1,6 +1,6 @@
+import { PUBLIC } from "../../base/core/ways.ts";
 import { aside } from "../page/news.ts";
 import { HERE, read, unpack } from "./hand.ts";
-import { PUBLIC } from "../../base/core/ways.ts";
 
 const PATIENCE = 1500,
   STUCK = 3000,

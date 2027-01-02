@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
-import { Matrix4, Quaternion, Vector3 } from "three";
 import type { Object3D, SkinnedMesh } from "three";
+import { Matrix4, Quaternion, Vector3 } from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
-import { FILES, type Pose, POSES } from "./statues.ts";
+import { FILES, POSES, type Pose } from "./statues.ts";
 
 interface Whole {
   v: Float32Array;

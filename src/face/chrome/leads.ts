@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Inside } from "./page";
+import type { Inside } from "./page.tsx";
 import { stops } from "./rove.ts";
 
 export type Leads = "tiles" | "rows" | "scroll";

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { plate, toned, turned } from "../../melee/shapes.ts";
 import { EDGE } from "../../melee/edge.ts";
+import { plate, toned, turned } from "../../melee/shapes.ts";
 import { marker as paintMarker } from "../paintball/kit.ts";
 import type { GunId } from "./guns.ts";
 

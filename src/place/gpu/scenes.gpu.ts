@@ -1,5 +1,5 @@
-import { afterAll, expect, test } from "vitest";
 import * as THREE from "three/webgpu";
+import { afterAll, expect, test } from "vitest";
 import { roomShaders } from "../../base/draw/room-shaders.ts";
 import { begin } from "./index.ts";
 

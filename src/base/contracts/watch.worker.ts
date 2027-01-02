@@ -1,4 +1,4 @@
-import { faults } from "./answers";
+import { faults } from "./answers.ts";
 
 self.addEventListener("message", ({ data: { path, body } }: MessageEvent<{ path: string; body: ArrayBuffer }>) => {
   const wrong = faults(path, JSON.parse(new TextDecoder().decode(body)));

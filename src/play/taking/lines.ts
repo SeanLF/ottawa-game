@@ -1,5 +1,5 @@
-import { pick } from "../../base/cities/city.ts";
 import { z } from "zod";
+import { pick } from "../../base/cities/city.ts";
 import type { State } from "../../base/core/world.ts";
 import raw from "./lines.json" with { type: "json" };
 

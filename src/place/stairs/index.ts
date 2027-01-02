@@ -1,17 +1,17 @@
 import * as THREE from "three";
 import { attribute } from "three/tsl";
-import { cellOf } from "../../base/core/cells";
-import { Surface } from "../../base/draw/blocks/surface.ts";
+import { cellOf } from "../../base/core/cells.ts";
 import { hash } from "../../base/core/chance.ts";
-import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
-import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";
-import { built } from "../water/stone";
-import { BOTH, DREAM, face, type Heap, heap, type Spot, TODAY } from "../water/sweep";
-import { beds } from "./beds";
-import { rampAt } from "../under";
-import { type Cut, type Flight, flight, footed, type Stair, flatAt, standing, stepsOf } from "./flight";
-import { bandsOf } from "./painted";
-import rules from "./stairs.json";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { guests, type Spot as Plant, plotOf } from "../green/shrubs.ts";
+import { rampAt } from "../under/index.ts";
+import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds.ts";
+import { built } from "../water/stone.ts";
+import { BOTH, DREAM, face, type Heap, heap, type Spot, TODAY } from "../water/sweep.ts";
+import { beds } from "./beds.ts";
+import { type Cut, type Flight, flatAt, flight, footed, type Stair, standing, stepsOf } from "./flight.ts";
+import { bandsOf } from "./painted.ts";
+import rules from "./stairs.json" with { type: "json" };
 
 const all = new Map<number, ReturnType<typeof stepsOf>[]>(),
   CELL = 64,

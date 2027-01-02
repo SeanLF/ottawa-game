@@ -1,6 +1,6 @@
-import * as THREE from "three/webgpu";
 import { attribute, float, length, positionGeometry, smoothstep, varying, vec2, vec3 } from "three/tsl";
-import type { Put } from "./furnish";
+import * as THREE from "three/webgpu";
+import type { Put } from "./furnish.ts";
 
 const MORE = 0.32;
 export const contact = (puts: readonly Put[]) => {

@@ -1,6 +1,6 @@
-import { blend } from "../../base/draw/wave";
-import { uFront, uNeon, uNeonEnds, uNeonFull } from "../../base/core/values.ts";
 import * as THREE from "three";
+import { uFront, uNeon, uNeonEnds, uNeonFull } from "../../base/core/values.ts";
+import { blend } from "../../base/draw/wave.ts";
 
 export { uNeon, uNeonFull };
 export const WIDE = 256,

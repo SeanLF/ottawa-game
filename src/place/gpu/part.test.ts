@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dyed } from "../houses/sink.ts";
-import { CHOICE, CITY, finishAt, LOOKS, rowOf, ROWS_IN_ALL, single, surfaceOf } from "./part.ts";
-import table from "./openings.json" with { type: "json" };
-import styles from "../landmarks/styles.json" with { type: "json" };
 import buildings from "../landmarks/buildings.json" with { type: "json" };
+import styles from "../landmarks/styles.json" with { type: "json" };
+import table from "./openings.json" with { type: "json" };
+import { CHOICE, CITY, finishAt, LOOKS, ROWS_IN_ALL, rowOf, single, surfaceOf } from "./part.ts";
 
 test("walls keep brick, while trim, boards, metal and stone keep their own finish", () => {
   assert.equal(finishAt(dyed("#aa6644", "brick")[3]), "brick");

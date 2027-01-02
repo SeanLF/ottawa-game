@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { oneDrawing } from "../../base/draw/onecopy.ts";
-import type { ItemRow, Place } from "./items-layout.ts";
 import data from "./items.json" with { type: "json" };
+import type { ItemRow, Place } from "./items-layout.ts";
 
 const { field, label, sign, spacing } = data;
 

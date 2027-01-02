@@ -1,5 +1,3 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   float,
@@ -14,11 +12,13 @@ import {
   varying,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
 import { shown } from "../../base/draw/blocks/shown.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
 import type { Board } from "./boards.ts";
-import { type Loop, type Point } from "./turn.ts";
+import type { Loop, Point } from "./turn.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

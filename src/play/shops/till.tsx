@@ -1,21 +1,21 @@
 import { cn } from "cn";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Sf } from "../../face/chrome/glyphs";
-import { type Inside, Page } from "../../face/chrome/page";
+import { past } from "../../base/core/past.ts";
+import { world } from "../../base/core/world.ts";
+import { Sf } from "../../face/chrome/glyphs.tsx";
+import { type Inside, Page } from "../../face/chrome/page.tsx";
 import { rove, wayOf } from "../../face/chrome/rove.ts";
-import { Cap, Hint, useThumbs } from "../../face/chrome/thumbs";
-import { Button } from "../../face/chrome/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "../../face/chrome/ui/dialog";
-import { Glide } from "../../face/chrome/ui/glide";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../face/chrome/ui/tabs";
-import { useView } from "../../face/chrome/view";
-import { past } from "../../base/core/past";
+import { Cap, Hint, useThumbs } from "../../face/chrome/thumbs.tsx";
+import { Button } from "../../face/chrome/ui/button.tsx";
+import { Dialog, DialogContent, DialogTitle } from "../../face/chrome/ui/dialog.tsx";
+import { Glide } from "../../face/chrome/ui/glide.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../face/chrome/ui/tabs.tsx";
+import { useView } from "../../face/chrome/view.ts";
 import { money } from "../purse/rules.ts";
-import { world } from "../../base/core/world";
 import { counter } from "./counter.ts";
-import { Order } from "./order";
-import { atOnce, bars, bought, lasts, many, sells, sold, tagged, type Trade, type Ware } from "./rules.ts";
-import { About, Balance, Tiles, usePurse, WareTile } from "./tile";
+import { Order } from "./order.tsx";
+import { atOnce, bars, bought, lasts, many, sells, sold, type Trade, tagged, type Ware } from "./rules.ts";
+import { About, Balance, Tiles, usePurse, WareTile } from "./tile.tsx";
 
 type Side = "buy" | "sell";
 const SIDES: readonly Side[] = ["buy", "sell"],

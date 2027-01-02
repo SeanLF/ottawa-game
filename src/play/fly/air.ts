@@ -1,7 +1,6 @@
-import * as THREE from "three/webgpu";
 import {
-  attribute,
   atan,
+  attribute,
   cameraPosition,
   cameraProjectionMatrix,
   cameraViewMatrix,
@@ -19,12 +18,13 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
-import { purr, rumble } from "../player/feel";
-import type { Riding } from "../player/cycle";
-import { dust } from "../rides/dust";
+import type { Riding } from "../player/cycle.ts";
+import { purr, rumble } from "../player/feel.ts";
+import { dust } from "../rides/dust.ts";
 import { FULL, type Stage } from "./stage.ts";
-import { wind } from "./wind";
+import { wind } from "./wind.ts";
 
 const MOTES = 260,
   ROOM = 34,

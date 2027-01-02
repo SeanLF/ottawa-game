@@ -1,9 +1,9 @@
-import { Mesh, KIT, inFrame, behind } from "./mesh.ts";
-import type { Slot } from "./slots.ts";
 import type { Rect } from "./joinery.ts";
-import { ring, glass, bars, split, panel } from "./joinery.ts";
-import { WHITE } from "./slots.ts";
+import { bars, glass, panel, ring, split } from "./joinery.ts";
 import type { Spot } from "./mesh.ts";
+import { behind, inFrame, KIT, Mesh } from "./mesh.ts";
+import type { Slot } from "./slots.ts";
+import { WHITE } from "./slots.ts";
 
 export type RiserKind = "panel" | "stone" | "tile";
 export type AwningPart = "whole" | "dark" | "light";

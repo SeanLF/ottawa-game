@@ -1,7 +1,7 @@
 import type * as THREE from "three";
-import { me, sunWay, uni } from "../../base/core/core";
-import { phone, phoneMax, quality, spare, tablet } from "../../base/detail/settings";
-import { shadowSize } from "../gpu/shadows";
+import { me, sunWay, uni } from "../../base/core/core.ts";
+import { phone, phoneMax, quality, spare, tablet } from "../../base/detail/settings.ts";
+import { shadowSize } from "../gpu/shadows.ts";
 
 const STEP = 14;
 export const shade = (renderer: THREE.WebGLRenderer, sun: THREE.DirectionalLight) => {

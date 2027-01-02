@@ -1,9 +1,9 @@
-import { pictureOf } from "./pictures.ts";
 import { cn } from "cn";
 import { useSyncExternalStore } from "react";
-import { Sf } from "../../face/chrome/glyphs";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
+import { Sf } from "../../face/chrome/glyphs.tsx";
 import { ones } from "./people.ts";
+import { pictureOf } from "./pictures.ts";
 import { pure, ready } from "./recipe.ts";
 
 export const Faces = ({ className, chosen }: { className?: string; chosen?: () => void }) => {

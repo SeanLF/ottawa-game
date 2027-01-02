@@ -1,5 +1,3 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   atan,
   cameraViewMatrix,
@@ -7,20 +5,22 @@ import {
   fwidth,
   max,
   mix,
+  normalView,
   positionGeometry,
   positionViewDirection,
-  normalView,
   smoothstep,
   step,
   uv,
   vec2,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { family } from "../../base/contracts/material-looks.ts";
 import { named } from "../../base/draw/blocks/named.ts";
+import { fountainWet, spots } from "../../base/draw/blocks/weather.ts";
 import told from "../fountains/fountain.json" with { type: "json" };
 import { Stuff } from "./light.ts";
-import { fountainWet, spots } from "../../base/draw/blocks/weather.ts";
 import * as shapes from "./shapes.ts";
 import { stoneSkin, type World } from "./skins.ts";
 

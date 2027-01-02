@@ -1,7 +1,7 @@
 import { DataUtils } from "three";
+import { response } from "../../base/core/fetch.ts";
 import type { Sort } from "../physics/body.ts";
 import { joined, type Take, type Takes, takesFrom } from "./getup.ts";
-import { response } from "../../base/core/fetch.ts";
 
 const FOLK = "/models/folk",
   ALL = "getup-1",

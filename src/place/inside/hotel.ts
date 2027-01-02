@@ -1,8 +1,8 @@
 import { MathUtils } from "three";
 import type { Tools } from "./joinery.ts";
 import type { Point } from "./plan.ts";
-import type { Spot, Tint } from "./shell.ts";
 import { putSeat } from "./seats.ts";
+import type { Spot, Tint } from "./shell.ts";
 
 const GREY = (v: number): Tint => [v, v, v],
   SCREEN: Tint = [0.02, 0.02, 0.025],

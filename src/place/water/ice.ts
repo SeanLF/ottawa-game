@@ -1,8 +1,8 @@
+import type { Post, Topped } from "../../base/core/room.ts";
 import { ASHLAR, BOARD, CANVAS, LAMP, OAK, PAINT } from "./kinds.ts";
 import { placed, type Stop, wide } from "./lane.ts";
-import type { Post, Topped } from "../../base/core/room.ts";
 import rules from "./life.json" with { type: "json" };
-import { beam, BOTH, face, FROST, type Heap, ICE, ICE_TODAY, type Spot } from "./sweep.ts";
+import { BOTH, beam, FROST, face, type Heap, ICE, ICE_TODAY, type Spot } from "./sweep.ts";
 
 const LEGS = 1.6,
   RIDGE = 0.89,

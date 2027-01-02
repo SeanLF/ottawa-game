@@ -1,7 +1,7 @@
-import { packed } from "./columns.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BufferAttribute, BufferGeometry, DataTexture } from "three";
+import { packed } from "./columns.ts";
 import { blended, type Fine } from "./fine.ts";
 
 const face = (x: number): Fine => {

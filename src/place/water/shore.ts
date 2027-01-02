@@ -1,7 +1,7 @@
 import { MathUtils } from "three";
-import rules from "./shore.json" with { type: "json" };
 import { ASHLAR, BOARD, MOSSY, SLAB, SOIL } from "./kinds.ts";
-import { beam, BOTH, DREAM, type Edge, type Heap, type Node, type Point, sweep } from "./sweep.ts";
+import rules from "./shore.json" with { type: "json" };
+import { BOTH, beam, DREAM, type Edge, type Heap, type Node, type Point, sweep } from "./sweep.ts";
 
 export interface Run {
   kind: (typeof KINDS)[number];

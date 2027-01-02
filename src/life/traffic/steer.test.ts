@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calm, flanked, free, line, LINES, peeks, rings, room, swerve } from "./steer.ts";
+import { calm, flanked, free, LINES, line, peeks, rings, room, swerve } from "./steer.ts";
 
 interface Body {
   x: number;

@@ -1,11 +1,11 @@
 import type * as THREE from "three/webgpu";
-import { me, still, uni } from "../../base/core/core";
+import { me, still, uni } from "../../base/core/core.ts";
 import { see } from "../../base/core/view.ts";
-import { cover } from "../loading-cover";
 import { hides } from "../../base/detail/mapped.ts";
 import { phone } from "../../base/detail/settings.ts";
-import type { begin } from "../../place/gpu";
+import type { begin } from "../../place/gpu/index.ts";
 import type { Buildings } from "../../place/inside/buildings.ts";
+import { cover } from "../loading-cover/index.ts";
 
 type Gpu = Awaited<ReturnType<typeof begin>>;
 

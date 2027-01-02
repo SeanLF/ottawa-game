@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { type Net, smoothed } from "../player/route.ts";
-import { type Motion, parked } from "../player/move.ts";
 import { share } from "../../life/traffic/weight.ts";
+import { type Motion, parked } from "../player/move.ts";
+import { type Net, smoothed } from "../player/route.ts";
 import { across, type Bar, NEAR, pops, swings } from "./bar.ts";
 import { entries, onward, type Spot, wayTo } from "./lanes.ts";
 import {
@@ -615,30 +615,28 @@ const drives = (
       to = car.clear.off ? ahead(line, 0, Math.min(far, 5 + Math.max(0, v) * 0.5), car.clear.off) : straight.to;
       want = Math.min(straight.pace, behind(car.clear, size.front, e.brake));
       car.off = 0;
+    } else if (car.line.length < 2) {
+      to = { x: car.x + Math.cos(m.face) * 9, y: car.y + Math.sin(m.face) * 9 };
+      want = 0;
     } else {
-      if (car.line.length < 2) {
-        to = { x: car.x + Math.cos(m.face) * 9, y: car.y + Math.sin(m.face) * 9 };
-        want = 0;
-      } else {
-        if (Math.floor(t / 0.1) !== Math.floor((t - dt) / 0.1))
-          car.clear = dodges(car.line, car.k, v, size.wide, car.off, things, city.solid);
-        car.off += Math.max(-4.5 * dt, Math.min(4.5 * dt, car.clear.off - car.off));
-        to = ahead(car.line, car.k, LOOK.least + Math.max(0, v) * LOOK.each, car.off);
-        want = Math.min(
-          top,
-          bends(
-            car.line,
-            car.k,
-            v,
-            e,
-            r.care,
-            known && (car.does === "chases" || car.does === "rams") ? Math.max(6, him.speed) : 0,
-          ),
-          behind(car.clear, size.front, e.brake),
-        );
-        if (city.street?.(car.goal) === false)
-          want = Math.min(want, Math.sqrt(2 * 5 * Math.max(0, off(car, car.line[car.line.length - 1]) - 2)));
-      }
+      if (Math.floor(t / 0.1) !== Math.floor((t - dt) / 0.1))
+        car.clear = dodges(car.line, car.k, v, size.wide, car.off, things, city.solid);
+      car.off += Math.max(-4.5 * dt, Math.min(4.5 * dt, car.clear.off - car.off));
+      to = ahead(car.line, car.k, LOOK.least + Math.max(0, v) * LOOK.each, car.off);
+      want = Math.min(
+        top,
+        bends(
+          car.line,
+          car.k,
+          v,
+          e,
+          r.care,
+          known && (car.does === "chases" || car.does === "rams") ? Math.max(6, him.speed) : 0,
+        ),
+        behind(car.clear, size.front, e.brake),
+      );
+      if (city.street?.(car.goal) === false)
+        want = Math.min(want, Math.sqrt(2 * 5 * Math.max(0, off(car, car.line[car.line.length - 1]) - 2)));
     }
     if (car.squad)
       want = opens(car, him, r)

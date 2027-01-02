@@ -1,4 +1,4 @@
-import type { Frame } from "./frame";
+import type { Frame } from "./frame.ts";
 
 type Pair = [number, number];
 const X = [-0.0577, -0.2209, 0.1052, -1380.87, 8.3617],

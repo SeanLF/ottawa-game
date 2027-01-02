@@ -1,5 +1,5 @@
-import { chance } from "../../base/core/chance.ts";
 import { z } from "zod";
+import { chance } from "../../base/core/chance.ts";
 import raw from "./bystanders.json" with { type: "json" };
 
 const DOES = [

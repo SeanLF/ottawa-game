@@ -1,6 +1,6 @@
 import { Group, PointLight } from "three";
 import { now } from "../../base/draw/blocks/now.ts";
-import { type Glow, mixTint, readTint, type Rgb } from "./glow.ts";
+import { type Glow, mixTint, type Rgb, readTint } from "./glow.ts";
 import rules from "./halo.json" with { type: "json" };
 import { type Loop, outward, pointOn } from "./turn.ts";
 

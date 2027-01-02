@@ -1,8 +1,8 @@
 import { Vector3 } from "three";
 import { onto } from "../../play/games/zombies/onto.ts";
 import { library } from "../../play/games/zombies/recorded.ts";
-import frame from "../people/bikes.json" with { type: "json" };
 import { bake } from "../people/bakes.ts";
+import frame from "../people/bikes.json" with { type: "json" };
 import { type Body, rig } from "../people/pose.ts";
 import { facing, type Triple } from "../people/stance.ts";
 import { MOVES } from "./moves.ts";

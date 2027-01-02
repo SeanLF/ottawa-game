@@ -1,17 +1,17 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
-import { attribute, fwidth, mix, positionGeometry, smoothstep, step, texture, uniform, varying, vec3 } from "three/tsl";
-import { Surface } from "../../../base/draw/blocks/surface.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { chillOf, coated, oldWear, rowOf, wearOf, WORN } from "../../../life/people/clothes";
-import { MINE } from "../../../life/people/mine";
-import { past } from "../../../base/core/past";
+import { attribute, fwidth, mix, positionGeometry, smoothstep, step, texture, uniform, varying, vec3 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { past } from "../../../base/core/past.ts";
+import { world } from "../../../base/core/world.ts";
+import { Surface } from "../../../base/draw/blocks/surface.ts";
+import { chillOf, coated, oldWear, rowOf, WORN, wearOf } from "../../../life/people/clothes.ts";
 import { frame, isHers } from "../../../life/people/frame.ts";
+import { MINE } from "../../../life/people/mine.ts";
+import { skies } from "../../../place/sky/skies.ts";
 import { shiftOf } from "../../you/fitted.ts";
 import { worn } from "../../you/recipe.ts";
-import { chosen, who } from "../../you/who";
-import { skies } from "../../../place/sky/skies";
-import { world } from "../../../base/core/world";
+import { chosen, who } from "../../you/who.ts";
 import { along, ring } from "./cloth.ts";
 
 export const WRIST = [0.575, 1.055, 0.076] as const;

@@ -1,4 +1,4 @@
-import { input } from "../../../base/core/controls";
+import { input } from "../../../base/core/controls.ts";
 
 const SCAN = { lasts: 9, rests: 3, says: "Look through the walls" };
 export const scan = (now: () => number, may: () => boolean) => {

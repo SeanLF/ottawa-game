@@ -1,14 +1,14 @@
 import { Frustum, Matrix4, Sphere, Vector3 } from "three";
-import { me } from "../../../base/core/core";
-import type { Folk, Person } from "../../../life/people/folk";
+import { me } from "../../../base/core/core.ts";
+import type { Folk, Person } from "../../../life/people/folk.ts";
 import type { Stage } from "..";
-import type { Wave } from "../register";
-import type { Front } from "../shelter";
+import { choosePlace, distance, type Place, solemn } from "../places.ts";
+import type { Wave } from "../register.ts";
+import { placeRules } from "../register.ts";
+import type { Front } from "../shelter.ts";
 import { type Field, field, kept } from "./field.ts";
 import type { Spot } from "./hunt.ts";
 import { type Eye, lair, sees } from "./lair.ts";
-import { choosePlace, distance, solemn, type Place } from "../places.ts";
-import { placeRules } from "../register.ts";
 import { begins, countOf, due, flows, owes, sent, type Tide, waveAt, waveCenter, whichOf } from "./tide.ts";
 
 const STALE = 2.5,

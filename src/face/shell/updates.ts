@@ -1,16 +1,16 @@
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
 import { PUBLIC } from "../../base/core/ways.ts";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
 import { awake as staysOn } from "../../base/detail/awake.ts";
 import { renewed } from "../../base/detail/fell.ts";
-import { handheld } from "../../base/detail/settings";
-import { aside, buildOf, upToDate } from "../page/news";
+import { handheld } from "../../base/detail/settings.ts";
 import { left } from "../../play/saves/left.ts";
-import { faultOf } from "./faults";
+import { aside, buildOf, upToDate } from "../page/news.ts";
+import { faultOf } from "./faults.ts";
 import { onRelease } from "./here.ts";
 import { arrived } from "./link.ts";
-import { live } from "./live";
-import { moveOn } from "./move";
+import { live } from "./live.ts";
+import { moveOn } from "./move.ts";
 import { newer, seldom, touches, unseen } from "./newer.ts";
 import { tell } from "./tell.ts";
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { choosePlace, solemn, shielded, type Streets, wayOut } from "./places.ts";
+import { choosePlace, type Streets, shielded, solemn, wayOut } from "./places.ts";
 
 const site: Streets = {
   walks: [

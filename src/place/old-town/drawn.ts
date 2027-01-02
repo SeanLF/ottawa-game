@@ -1,5 +1,5 @@
-import { wrap } from "../../base/core/angle.ts";
 import { z } from "zod";
+import { wrap } from "../../base/core/angle.ts";
 import raw from "./teams.json" with { type: "json" };
 
 export interface Drawn {

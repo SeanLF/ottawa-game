@@ -1,4 +1,4 @@
-import type { Spot } from "../green/shrubs";
+import type { Spot } from "../green/shrubs.ts";
 import type { Flight } from "./flight.ts";
 import rules from "./stairs.json" with { type: "json" };
 

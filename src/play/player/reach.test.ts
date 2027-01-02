@@ -1,9 +1,9 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
+import { endsOf, railsOf } from "./rails.ts";
 import { flanks, reach, swings } from "./reach.ts";
 import { pool } from "./wet.ts";
-import { endsOf, railsOf } from "./rails.ts";
 
 const flat = () => 0;
 test("the camera goes all the way back in the open and stops before a wall behind you", () => {

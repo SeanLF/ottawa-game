@@ -1,10 +1,10 @@
 import { cn } from "cn";
 import { useEffect, useRef } from "react";
-import { input } from "../../base/core/controls";
-import { Sf } from "../../face/chrome/glyphs";
-import { Button } from "../../face/chrome/ui/button";
-import { useFrame } from "../../face/chrome/view";
-import names from "./names.json";
+import { input } from "../../base/core/controls.ts";
+import { Sf } from "../../face/chrome/glyphs.tsx";
+import { Button } from "../../face/chrome/ui/button.tsx";
+import { useFrame } from "../../face/chrome/view.ts";
+import names from "./names.json" with { type: "json" };
 import { type Portrait as Live, portrait, type Sight } from "./portrait.ts";
 
 const DRAG = 0.011,

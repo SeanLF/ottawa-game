@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { float, mix, uniform, vec3 } from "three/tsl";
 import { type Node, Texture, TextureNode } from "three/webgpu";
-import { rowOf } from "../../contracts/surfaces.ts";
 import { cleared } from "../../../place/winter/cleared.ts";
+import { rowOf } from "../../contracts/surfaces.ts";
 import { lying, roofCover } from "./weather.ts";
 
 const count = (...outputs: Node[]) => {

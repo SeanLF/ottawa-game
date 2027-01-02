@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Aperture } from "../../base/contracts/picture";
+import type { Aperture } from "../../base/contracts/picture.ts";
 
 export type Opening = Aperture;
 interface Box {

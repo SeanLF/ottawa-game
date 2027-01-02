@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import kinds from "../../../builder/kinds.json" with { type: "json" };
-import { families, familyOf, family, settingsOf } from "./families.ts";
+import { families, family, familyOf, settingsOf } from "./families.ts";
 import { forms } from "./works.ts";
 
 test("every variant in the table exists as a shape", () => {

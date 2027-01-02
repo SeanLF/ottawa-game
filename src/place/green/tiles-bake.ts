@@ -1,7 +1,7 @@
-import { dice } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import { bleed } from "./pixels";
-import { SIZE, TILES, type Tile } from "./tiles";
+import { dice } from "../../base/core/chance.ts";
+import { bleed } from "./pixels.ts";
+import { SIZE, TILES, type Tile } from "./tiles.ts";
 
 const FROM: Partial<Record<Tile, string>> = {
   broad: "linden-clump",

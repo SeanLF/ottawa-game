@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { arts, bays, BLOCKS, onEntry, slotted } from "./arts.ts";
 import data from "./arts.json" with { type: "json" };
+import { arts, BLOCKS, bays, onEntry, slotted } from "./arts.ts";
 import { wallsOf } from "./shape.ts";
 import { sheet } from "./sheet.ts";
 

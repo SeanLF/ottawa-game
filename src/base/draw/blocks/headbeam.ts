@@ -1,5 +1,5 @@
-import * as THREE from "three/webgpu";
 import { instanceColor, positionGeometry, smoothstep } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { now } from "./now.ts";
 
 const drawn = (): THREE.MeshBasicNodeMaterial => {

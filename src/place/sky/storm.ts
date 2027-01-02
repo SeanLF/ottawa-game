@@ -1,10 +1,10 @@
 import type * as THREE from "three";
-import { LineSegments2 } from "three/addons/lines/webgpu/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { LineSegments2 } from "three/addons/lines/webgpu/LineSegments2.js";
 import { Line2NodeMaterial } from "three/webgpu";
 import { me } from "../../base/core/core.ts";
-import { now } from "../../base/draw/blocks/now.ts";
 import { uSky } from "../../base/core/values.ts";
+import { now } from "../../base/draw/blocks/now.ts";
 import { bolt, glowAt, LASTS } from "./bolt.ts";
 
 const APART = [6, 16],

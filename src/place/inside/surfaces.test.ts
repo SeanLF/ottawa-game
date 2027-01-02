@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import raw from "./surfaces.json" with { type: "json" };
 import { PICTURES, ROLES, SHARED, surfaceRow } from "./surface-rows.ts";
+import raw from "./surfaces.json" with { type: "json" };
 
 const PLAIN = new Set(["glow", "glass", "frost"]);
 

@@ -1,9 +1,9 @@
 import { Vector3 } from "three";
-import { me, uni } from "../../base/core/core";
+import { me, uni } from "../../base/core/core.ts";
 import { ear } from "../../base/sound/ear.ts";
 import { out } from "../../base/sound/out.ts";
 import { heardAt, LATE, loudness } from "./hearing.ts";
-import { LASTS, PLANES, whereIs } from "./snowbirds";
+import { LASTS, PLANES, whereIs } from "./snowbirds.ts";
 
 const LOUD = 0.2,
   places = Array.from(

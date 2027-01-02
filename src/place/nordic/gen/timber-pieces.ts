@@ -1,10 +1,10 @@
 import { chance } from "../../../base/core/chance.ts";
-import { Mesh, KIT, inFrame } from "./mesh.ts";
-import type { Spot, Point } from "./mesh.ts";
-import type { Colour } from "./slots.ts";
-import { shaded, WHITE, colour } from "./slots.ts";
-import { ring } from "./joinery.ts";
 import { gate, gateHead, gateLeaf, treeRing, yardSign } from "./court-pieces.ts";
+import { ring } from "./joinery.ts";
+import type { Point, Spot } from "./mesh.ts";
+import { inFrame, KIT, Mesh } from "./mesh.ts";
+import type { Colour } from "./slots.ts";
+import { colour, shaded, WHITE } from "./slots.ts";
 
 const wood = "larch";
 const metal = "metal_corrugated";

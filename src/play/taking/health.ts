@@ -1,6 +1,6 @@
+import { z } from "zod";
 import type { Part } from "../games/zombies/gun.ts";
 import raw from "./health.json" with { type: "json" };
-import { z } from "zod";
 
 const amount = z.number().positive(),
   blows = z.strictObject({ head: amount, chest: amount, belly: amount, leg: amount });

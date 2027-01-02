@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { DataUtils, Matrix4, Vector3 } from "three";
-import { carriage, type Sheet } from "../games/zombies/carriage.ts";
 import type { Pane } from "../../life/harm/harm.ts";
+import { carriage, type Sheet } from "../games/zombies/carriage.ts";
 import { beside, lowered, mirrored, shoulderAt } from "./window.ts";
 
 const pane = (x: [number, number], y: [number, number], z: [number, number]): Pane => ({

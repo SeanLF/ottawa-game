@@ -1,7 +1,7 @@
+import settings from "./outline.json" with { type: "json" };
 import { type Hull, roundsOf } from "./outline.ts";
 import type { Post, Topped } from "./room.ts";
 import { type Line, nearestPoint } from "./solid.ts";
-import settings from "./outline.json" with { type: "json" };
 
 type Point = readonly [number, number];
 export interface Outlined {

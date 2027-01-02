@@ -2,12 +2,12 @@ import { chance } from "../../base/core/chance.ts";
 import type { Spot } from "../houses/outline.ts";
 import { onYard } from "./dock.ts";
 import { sheds } from "./harbour.ts";
-import { builtAt, inTown, isOpen, trades } from "./limits.ts";
-import { BED, onRailway, railwayIn } from "./railway.ts";
-import { on, type Plot, type Use } from "./stock.ts";
 import lasting from "./lasting.json" with { type: "json" };
-import stock from "./stock.json" with { type: "json" };
+import { builtAt, inTown, isOpen, trades } from "./limits.ts";
 import type { Net } from "./net.ts";
+import { BED, onRailway, railwayIn } from "./railway.ts";
+import stock from "./stock.json" with { type: "json" };
+import { on, type Plot, type Use } from "./stock.ts";
 import type { Kerbs } from "./street.ts";
 
 export interface Lot extends Plot {

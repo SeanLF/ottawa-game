@@ -1,57 +1,57 @@
-import { wrap } from "../../base/core/angle.ts";
-import { json } from "../../base/core/fetch.ts";
-import { attribute, int, ivec2, instanceIndex, texture, textureLoad, uniform, vec2 } from "three/tsl";
-import { now } from "../../base/draw/blocks/now.ts";
-import { bonesIn } from "../../base/draw/blocks/pose.ts";
-import { features } from "./expression.ts";
-import { crowdPose } from "./person-pose.ts";
-import { personSurface } from "./person-surface.ts";
-import { moves as casting } from "../../base/draw/blocks/moves.ts";
-import { bytesOf, modelOf } from "../../base/packed/binary";
 import * as THREE from "three";
-import type { TextureNode } from "three/webgpu";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, uni } from "../../base/core/core";
-import { sheet } from "./closet";
-import { pedestrian, share } from "./columns.ts";
-import { once } from "../../base/core/once";
+import { attribute, instanceIndex, int, ivec2, texture, textureLoad, uniform, vec2 } from "three/tsl";
+import type { TextureNode } from "three/webgpu";
+import { wrap } from "../../base/core/angle.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { json } from "../../base/core/fetch.ts";
+import { once } from "../../base/core/once.ts";
+import { past } from "../../base/core/past.ts";
+import { world } from "../../base/core/world.ts";
+import { moves as casting } from "../../base/draw/blocks/moves.ts";
+import { now } from "../../base/draw/blocks/now.ts";
+import { bonesIn } from "../../base/draw/blocks/pose.ts";
+import { sendRows } from "../../base/draw/rows.ts";
+import { bytesOf, modelOf } from "../../base/packed/binary.ts";
+import limits from "../../base/visit/limits.json" with { type: "json" };
+import { skies } from "../../place/sky/skies.ts";
+import { sheet } from "./closet.ts";
 import {
   BARE,
+  CUTS,
   chillOf,
   coated,
-  CUTS,
+  coatOf,
   GREY,
   ILL,
   indoors,
   olden,
   oldWear,
   received,
-  robed,
   rimOf,
+  robed,
   rowOf,
   SERGE,
-  coatOf,
   swimsuit,
   type Wear,
-  wearOf,
   WORN,
-} from "./clothes";
-import { packedLook } from "./gaze";
-import { talking, uttered } from "./tongue.ts";
-import type { Rows } from "./motion";
-import { past } from "../../base/core/past";
-import { sendRows } from "../../base/draw/rows";
-import { clears, FACES, faces as lent, puts } from "./fine";
-import { faceOf } from "./face-share.ts";
-import heads from "./heads.json";
-import { type Head, headOf, leaves, lends, REACH } from "./heads";
+  wearOf,
+} from "./clothes.ts";
+import { pedestrian, share } from "./columns.ts";
 import { crowds } from "./crowds.ts";
+import { features } from "./expression.ts";
+import { faceOf } from "./face-share.ts";
+import { clears, FACES, faces as lent, puts } from "./fine.ts";
+import { packedLook } from "./gaze.ts";
+import heads from "./heads.json" with { type: "json" };
+import { type Head, headOf, leaves, lends, REACH } from "./heads.ts";
 import { nearest, type User } from "./lent.ts";
-import { type Met, type Mood, moodOf } from "./mood";
-import { skies } from "../../place/sky/skies";
-import { world } from "../../base/core/world";
-import limits from "../../base/visit/limits.json";
+import { type Met, type Mood, moodOf } from "./mood.ts";
+import type { Rows } from "./motion.ts";
+import { crowdPose } from "./person-pose.ts";
+import { personSurface } from "./person-surface.ts";
+import { talking, uttered } from "./tongue.ts";
 
 type Motions = TextureNode & { value: THREE.DataTexture };
 export interface Seat {

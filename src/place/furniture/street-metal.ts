@@ -1,4 +1,4 @@
-import { BufferGeometry } from "three";
+import type { BufferGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { join as joined } from "../../base/draw/shape.ts";
 import { GLASS } from "./aimed.ts";

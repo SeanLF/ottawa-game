@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import events from "./events.json" with { type: "json" };
-import { nearestRamp, runs } from "./own.ts";
 import rows from "./own.json" with { type: "json" };
+import { nearestRamp, runs } from "./own.ts";
 
 test("a skater who stands makes no sound, and glides louder the faster they go", () => {
   const row = rows.skates;

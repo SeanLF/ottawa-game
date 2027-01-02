@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { globSync, readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parseSync, Visitor } from "oxc-parser";
-import { test } from "node:test";
 import { WHAT, type What } from "./happens.ts";
 
 const DIR = new URL("../../play/feats/", import.meta.url);

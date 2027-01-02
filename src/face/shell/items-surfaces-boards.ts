@@ -1,9 +1,9 @@
-import { colourOf } from "./items-surfaces-colours.ts";
 import * as THREE from "three";
 import looks from "../../base/contracts/material-looks.json" with { type: "json" };
 import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
-import surfaces from "../../place/inside/surfaces.json" with { type: "json" };
 import type { Role } from "../../place/inside/surface-rows.ts";
+import surfaces from "../../place/inside/surfaces.json" with { type: "json" };
+import { colourOf } from "./items-surfaces-colours.ts";
 
 type LookRow = { [key: string]: unknown };
 export type PavingRow = { wide: number; tint: string; picture?: string };

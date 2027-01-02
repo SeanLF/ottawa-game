@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import type { Emitter } from "../furniture/glows.ts";
 import { outlineOf as doorOutline, type Opening } from "../../base/contracts/arch.ts";
+import type { Emitter } from "../furniture/glows.ts";
 import { pointed } from "./gothic.ts";
 import type { Point, Segment } from "./plan.ts";
-import { Shell, type Spot, type Tint } from "./shell.ts";
 import type { Setting } from "./seats.ts";
+import { Shell, type Spot, type Tint } from "./shell.ts";
 
 export type Side = readonly [out: number, up: number];
 export interface Hole extends Pick<Opening, "head" | "spring"> {

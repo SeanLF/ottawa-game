@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLEAR, polesOf, seatsOf, standsOf, taken } from "./seats.ts";
 import { hash2 } from "../../base/core/chance.ts";
+import { CLEAR, polesOf, seatsOf, standsOf, taken } from "./seats.ts";
 
 const bus = { room: [2.1, -9.2] as [number, number], doors: [1.42, -4.2] };
 test("a bus has a full cabin of seats, none in a doorway or in the cab", () => {

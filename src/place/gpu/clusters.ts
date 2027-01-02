@@ -1,5 +1,5 @@
-import * as THREE from "three/webgpu";
 import { createMeshlets, type Meshlets } from "three/addons/utils/MeshletGeometryUtils.js";
+import * as THREE from "three/webgpu";
 
 interface List {
   name: string;

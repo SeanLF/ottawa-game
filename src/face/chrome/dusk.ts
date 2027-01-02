@@ -1,4 +1,4 @@
-import { live } from "./view";
+import { live } from "./view.ts";
 
 const SMALL = [32, 18] as const,
   SOFT = [256, 144] as const;

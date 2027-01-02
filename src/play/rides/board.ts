@@ -1,13 +1,13 @@
 import * as THREE from "three";
+import { uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
-import { uni } from "../../base/core/core";
-import type { Drawer } from "../player/cycle";
-import { figure } from "../player/figure";
 import { moves } from "../../base/draw/blocks/moves.ts";
-import { nodded } from "./knock.ts";
-import { bent } from "../tricks/tuck.ts";
+import type { Drawer } from "../player/cycle.ts";
+import { figure } from "../player/figure.ts";
 import type { Wheels } from "../player/move.ts";
-import { years } from "../you/who";
+import { bent } from "../tricks/tuck.ts";
+import { years } from "../you/who.ts";
+import { nodded } from "./knock.ts";
 
 export interface About {
   id: string;

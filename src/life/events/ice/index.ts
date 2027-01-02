@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { uni } from "../../../base/core/core";
+import { uni } from "../../../base/core/core.ts";
 import { carvingGeometry } from "./geometry.ts";
-import { front, ice, shine } from "./look";
-import { plinthOf, SNOW } from "./plinths";
+import { front, ice, shine } from "./look.ts";
+import { plinthOf, SNOW } from "./plinths.ts";
 
 export interface Carved {
   name: string;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { gzipSync } from "node:zlib";
 import { test } from "node:test";
+import { gzipSync } from "node:zlib";
 import { larger, MARGIN, type Piece, pieces, sizeOf, standing, TABLE, WORDS } from "./pieces.ts";
 
 const table = (...houses: [x: number, y: number, long: number, wide: number, wall: number][]): Uint16Array => {

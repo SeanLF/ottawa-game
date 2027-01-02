@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
-import { type Moment, type Path, spot, type Spot } from "../../life/transit/timetable.ts";
+import { wrap } from "../../base/core/angle.ts";
+import { type Moment, type Path, type Spot, spot } from "../../life/transit/timetable.ts";
 import rules from "./trams.json" with { type: "json" };
 
 export interface Led {

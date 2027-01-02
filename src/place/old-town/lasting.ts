@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { learns, lotsOf } from "../houses/lot.ts";
 
 type Spot = [x: number, y: number];

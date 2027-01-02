@@ -5,8 +5,8 @@ import { meetsPart, stuffOf } from "../../place/furniture/aimed.ts";
 import { guns } from "../../play/games/zombies/guns.ts";
 import { blades } from "../../play/melee/blades.ts";
 import { bitAt, ends, type Spill } from "./bits.ts";
-import { type Broken, broken, isSame, packed, type Pane, plainPane } from "./panes.ts";
-import { shots, things, wears, windows, type Worn } from "./rule.ts";
+import { type Broken, broken, isSame, type Pane, packed, plainPane } from "./panes.ts";
+import { shots, things, type Worn, wears, windows } from "./rule.ts";
 
 const strikes = (name: string, much: number, times: number, apart = 1): number | null => {
   let was: Worn | undefined;

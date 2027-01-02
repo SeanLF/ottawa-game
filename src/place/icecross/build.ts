@@ -1,12 +1,12 @@
-import * as THREE from "three";
-import { post } from "../rinks/build";
-import type { Post, Topped } from "../../base/core/room";
-import { BOARD, CANVAS, OAK, PAINT, SNOW } from "../water/kinds";
-import { built } from "../water/stone";
-import { beam, BOTH, face, heap, type Heap, type Spot } from "../water/sweep";
+import type * as THREE from "three";
+import type { Post, Topped } from "../../base/core/room.ts";
+import { post } from "../rinks/build.ts";
+import { BOARD, CANVAS, OAK, PAINT, SNOW } from "../water/kinds.ts";
+import { built } from "../water/stone.ts";
+import { BOTH, beam, face, type Heap, heap, type Spot } from "../water/sweep.ts";
 import type { Course } from "./course.ts";
-import ground from "./ground.json";
-import { ice } from "./look";
+import ground from "./ground.json" with { type: "json" };
+import { ice } from "./look.ts";
 
 const DECK = 0.32,
   UNDER = 0.72,

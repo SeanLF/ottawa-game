@@ -1,9 +1,9 @@
-import { Mesh, KIT, inFrame } from "./mesh.ts";
-import type { Spot, Point } from "./mesh.ts";
-import { WHITE } from "./slots.ts";
-import { panel, ring, glass, bars } from "./joinery.ts";
 import { cap } from "./cap-lamp.ts";
+import { bars, glass, panel, ring } from "./joinery.ts";
+import type { Point, Spot } from "./mesh.ts";
+import { inFrame, KIT, Mesh } from "./mesh.ts";
 import type { Slot } from "./slots.ts";
+import { WHITE } from "./slots.ts";
 
 const wood = "painted_wood";
 const stone = "cut_stone";

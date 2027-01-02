@@ -1,9 +1,9 @@
-import type { Slot } from "./slots.ts";
-import { Mesh, inFrame, KIT } from "./mesh.ts";
-import type { Spot, Point } from "./mesh.ts";
-import { WHITE } from "./slots.ts";
-import type { Trim } from "./pieces.ts";
 import { ring } from "./joinery.ts";
+import type { Point, Spot } from "./mesh.ts";
+import { inFrame, KIT, Mesh } from "./mesh.ts";
+import type { Trim } from "./pieces.ts";
+import type { Slot } from "./slots.ts";
+import { WHITE } from "./slots.ts";
 
 export type LintelKind = "flat" | "hood" | "soldier" | "arch";
 export type Hand = "low" | "high";

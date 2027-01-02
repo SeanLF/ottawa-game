@@ -1,7 +1,7 @@
-import rows from "./stages.json" with { type: "json" };
 import { all, named, open, type Style, stands } from "../../life/events/on.ts";
 import { away, stand } from "./ear.ts";
 import { carried } from "./mix.ts";
+import rows from "./stages.json" with { type: "json" };
 
 export interface Stage {
   id: string;

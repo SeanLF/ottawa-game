@@ -1,5 +1,5 @@
-import { type Hint, way } from "../../base/contracts/hint.ts";
 import { z } from "zod";
+import { type Hint, way } from "../../base/contracts/hint.ts";
 import raw from "./guide.json" with { type: "json" };
 
 const counted = [

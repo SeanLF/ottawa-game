@@ -1,6 +1,5 @@
-import { MathUtils } from "three";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { Quaternion, Vector3 } from "three";
+import { MathUtils, Quaternion, Vector3 } from "three";
 import { bake } from "../../people/bakes.ts";
 import { bodyOf, half, keptOf } from "../../people/body.ts";
 import { type Body, cell, rig } from "../../people/pose.ts";

@@ -1,6 +1,6 @@
-import { afterEach, expect, test, vi } from "vitest";
-import * as THREE from "three/webgpu";
 import { texture, uv } from "three/tsl";
+import * as THREE from "three/webgpu";
+import { afterEach, expect, test, vi } from "vitest";
 import { deviceOf } from "../../place/gpu/device.ts";
 import { fineUniforms } from "./fine.ts";
 

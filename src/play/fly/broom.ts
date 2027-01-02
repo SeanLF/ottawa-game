@@ -1,11 +1,11 @@
-import { share } from "../../base/core/curve.ts";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../../base/core/core";
-import type { Drawer } from "../player/cycle";
-import { tinted } from "../rides/parts";
+import { uni } from "../../base/core/core.ts";
+import { share } from "../../base/core/curve.ts";
+import type { Drawer } from "../player/cycle.ts";
+import { tinted } from "../rides/parts.ts";
 import type { Flyer } from "./flight.ts";
-import { aloft, flying, slope, solid } from "./parts";
+import { aloft, flying, slope, solid } from "./parts.ts";
 import { STICK } from "./stick.ts";
 
 const ASH = 0x9a6a3c,

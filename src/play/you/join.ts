@@ -1,7 +1,6 @@
-import { MathUtils } from "three";
-import { Vector3 } from "three";
-import { caster, PIECE, slimmed } from "../../life/people/tailor.ts";
+import { MathUtils, Vector3 } from "three";
 import { frame } from "../../life/people/frame.ts";
+import { caster, PIECE, slimmed } from "../../life/people/tailor.ts";
 import rows from "./parts.json" with { type: "json" };
 
 export interface Shape {

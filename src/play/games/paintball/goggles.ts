@@ -1,4 +1,3 @@
-import * as THREE from "three/webgpu";
 import {
   attribute,
   float,
@@ -12,6 +11,7 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { now } from "../../../base/draw/blocks/now.ts";
 
 const FAR = 0.4,

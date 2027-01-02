@@ -1,16 +1,16 @@
 import type * as THREE from "three";
-import { company } from "../../life/people/bodies";
-import { uni } from "../../base/core/core";
+import { uni } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
+import { company } from "../../life/people/bodies.ts";
 import { rowOf } from "../../life/people/clothes.ts";
-import type { Put } from "./furnish";
-import { type Guest, placing, riders } from "./guests";
+import { type Coat, coats, wearOf } from "./coats.ts";
+import type { Put } from "./furnish.ts";
+import { type Guest, placing, riders } from "./guests.ts";
+import { due, type Island, type Mover, met, playing, where } from "./islands.ts";
 import { type Plight, panic } from "./panic.ts";
-import { due, met, type Island, type Mover, playing, where } from "./islands";
-import type { Plan } from "./plan";
-import { world } from "../../base/core/world";
-import { type Coat, coats, wearOf } from "./coats";
+import type { Plan } from "./plan.ts";
+import type { Work } from "./ready.ts";
 import { whoOf } from "./who.ts";
-import type { Work } from "./ready";
 
 const FAR = 62,
   OTHER = 34,

@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
+import { expect, test } from "vitest";
 import { keepsShaders } from "./kept.ts";
 import { unlessLeft } from "./left.ts";
 import type { Inner } from "./rest.ts";

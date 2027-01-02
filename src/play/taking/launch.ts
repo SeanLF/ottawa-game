@@ -1,26 +1,26 @@
-import { cityOf } from "../../base/cities/city";
 import * as THREE from "three";
-import { clear } from "../air/hunter.ts";
+import { cityOf } from "../../base/cities/city.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { note } from "../../base/core/view.ts";
-import { me, uni } from "../../base/core/core";
-import type { Body } from "../games/zombies/gun.ts";
-import { sounds } from "../../base/sound/sounds.ts";
-import { WORN } from "../../life/people/clothes.ts";
-import { sirens } from "../player/calls";
-import { offered } from "../../place/sitting/places.ts";
+import { world } from "../../base/core/world.ts";
 import { ear } from "../../base/sound/ear.ts";
 import { out as door } from "../../base/sound/out.ts";
-import { recorded } from "../../base/sound/recorded";
-import { signals } from "../../place/street/signals";
-import { coat, solid } from "../../place/water/boats";
+import { recorded } from "../../base/sound/recorded.ts";
+import { sounds } from "../../base/sound/sounds.ts";
+import { WORN } from "../../life/people/clothes.ts";
+import { offered } from "../../place/sitting/places.ts";
+import { signals } from "../../place/street/signals.ts";
+import { coat, solid } from "../../place/water/boats.ts";
 import { flooding } from "../../place/water/flood.ts";
-import type { waterside } from "../../place/water/life";
+import type { waterside } from "../../place/water/life.ts";
 import { cutter, DEEP, LAMPS, letters } from "../../place/water/police.ts";
-import { world } from "../../base/core/world";
+import { clear } from "../air/hunter.ts";
+import type { Body } from "../games/zombies/gun.ts";
+import { sirens } from "../player/calls.ts";
 import { aside } from "./chase.ts";
 import { table } from "./drivers.ts";
+import type { Site } from "./index.ts";
 import { allowed, type Him, NONE, type Patrol, patrol, patrols, struck } from "./patrol.ts";
-import type { Site } from ".";
 
 const ID = -7201,
   SAYS = 5200,

@@ -1,18 +1,18 @@
-import { say } from "../../base/core/words.ts";
-import { Act } from "./act";
 import { cn } from "cn";
-import { Drawing } from "./drawings";
-import { Sf, Slot } from "./glyphs";
 import type { Hint } from "../../base/contracts/hint.ts";
-import { partsOf } from "./guide.ts";
-import type { Lesson } from "./lesson";
-import { Sizing } from "./sizing";
-import { Card } from "./ui/card";
-import { input } from "../../base/core/controls";
-import { ask } from "../../base/core/core";
+import { input } from "../../base/core/controls.ts";
+import { ask } from "../../base/core/core.ts";
 import { hush } from "../../base/core/view.ts";
-import { useView } from "./view";
-import { Button } from "./ui/button";
+import { say } from "../../base/core/words.ts";
+import { Act } from "./act.tsx";
+import { Drawing } from "./drawings.tsx";
+import { Sf, Slot } from "./glyphs.tsx";
+import { partsOf } from "./guide.ts";
+import type { Lesson } from "./lesson.ts";
+import { Sizing } from "./sizing.tsx";
+import { Button } from "./ui/button.tsx";
+import { Card } from "./ui/card.tsx";
+import { useView } from "./view.ts";
 
 const Words = ({ says }: { says: string }) => (
   <>

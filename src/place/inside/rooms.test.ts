@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STYLES } from "../../base/contracts/city.ts";
-import { HALLS } from "./halls.ts";
 import { countersOf, servedAt } from "./counters.ts";
+import { HALLS } from "./halls.ts";
 import { pointed, ROOMS, STALLS, together } from "./rooms.ts";
 
 const deck = ROOMS.find((r) => r.name === "Observation Deck");

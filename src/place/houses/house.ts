@@ -5,11 +5,11 @@ import { afar } from "./afar.ts";
 import { front } from "./front.ts";
 import { between, gables, gablesOn, type Slope } from "./gables.ts";
 import { type Room, TOWER } from "./lot.ts";
+import { pierced, window } from "./opening.ts";
 import { filled, inset, length, type Ring, type Side, sideOf } from "./outline.ts";
 import { type Bones, bonesOf, gabled, ridged } from "./ridge.ts";
-import { pierced, window } from "./opening.ts";
 import type { Face, Row } from "./shape.ts";
-import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, sink, type Tone } from "./sink.ts";
+import { box, dim, dyed, type Frame, flat, pane, rect, type Sink, sink, type Tone } from "./sink.ts";
 
 export interface Ask {
   row: Row;

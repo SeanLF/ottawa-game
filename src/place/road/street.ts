@@ -1,13 +1,13 @@
 import * as THREE from "three";
-import { named } from "../../base/draw/blocks/named.ts";
-import { attribute, min, step, vec3 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { Surface } from "../../base/draw/blocks/surface.ts";
+import { attribute, min, step, vec3 } from "three/tsl";
+import { named } from "../../base/draw/blocks/named.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import { along, facet, ribbons, type Spot } from "../bridge/drape";
+import { Surface } from "../../base/draw/blocks/surface.ts";
 import { oneCopy } from "../../base/draw/onecopy.ts";
+import { along, facet, ribbons, type Spot } from "../bridge/drape.ts";
 
 interface Tile {
   group: THREE.Group;

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { type Ground, lay } from "../../play/player/disc";
 import { sign } from "../../base/draw/blocks/signs.ts";
+import { type Ground, lay } from "../../play/player/disc.ts";
 import { pointer, ringSkin } from "./ring.ts";
 
 export interface Hit {

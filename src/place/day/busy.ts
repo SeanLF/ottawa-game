@@ -1,5 +1,5 @@
 import { about, type Day, move } from "./date.ts";
-import { type Table, table, type Use, USES } from "./shape.ts";
+import { type Table, table, USES, type Use } from "./shape.ts";
 
 export type Mix = readonly number[];
 export const HOMES: Mix = USES.map((u) => (u === "home" ? 1 : 0));

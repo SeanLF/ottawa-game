@@ -1,7 +1,7 @@
 import type * as Rapier from "@dimforge/rapier3d-compat";
 import { type Engine, POST } from "./groups.ts";
-import { POST_ROW } from "./wire.ts";
 import numbers from "./numbers.json" with { type: "json" };
+import { POST_ROW } from "./wire.ts";
 
 const { high, grip } = numbers.posts;
 export const posts = (R: Engine, world: Rapier.World) => {

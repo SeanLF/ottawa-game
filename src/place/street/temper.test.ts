@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { besides, hurries, frets, queued, tired } from "./temper.ts";
+import { besides, frets, hurries, queued, tired } from "./temper.ts";
 
 const luck = Array.from({ length: 200 }, (_, k) => k),
   does = (wait: number, behind = false) => new Set(luck.map((own) => frets(wait, 99, own, behind)));

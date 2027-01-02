@@ -1,6 +1,3 @@
-import { glintNode } from "../../base/core/chance.ts";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraProjectionMatrix,
@@ -18,11 +15,14 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { recorded } from "../../base/sound/recorded.ts";
-import { sounds } from "../../base/sound/sounds.ts";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { glintNode } from "../../base/core/chance.ts";
+import { pieces, sources } from "../../base/draw/blocks/billboard.ts";
 import { clouds } from "../../base/draw/blocks/masks.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import { pieces, sources } from "../../base/draw/blocks/billboard.ts";
+import { recorded } from "../../base/sound/recorded.ts";
+import { sounds } from "../../base/sound/sounds.ts";
 import { type Blast, type Flames, piece, row, type Soot } from "./blast.ts";
 
 type F = Node<"float">;

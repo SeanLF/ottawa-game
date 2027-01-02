@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { heckled, type Heckle, QUIET } from "./heckle.ts";
+import { type Heckle, heckled, QUIET } from "./heckle.ts";
 import table from "./heckles.json" with { type: "json" };
 import { row } from "./rules.ts";
 

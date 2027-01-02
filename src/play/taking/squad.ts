@@ -1,6 +1,6 @@
 import { wrap } from "../../base/core/angle.ts";
-import type { Folk, Person } from "../../life/people/folk";
 import { WORN } from "../../life/people/clothes.ts";
+import type { Folk, Person } from "../../life/people/folk.ts";
 import type { Part } from "../games/zombies/gun.ts";
 import { rules } from "./pursuit.ts";
 

@@ -1,5 +1,5 @@
 import { hash2 } from "../../base/core/chance.ts";
-import type { Section } from "./coach";
+import type { Section } from "./coach.ts";
 
 export const FLOOR = 0.4,
   TOP = 0.85,

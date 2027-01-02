@@ -10,15 +10,27 @@ import {
   useRef,
   useState,
 } from "react";
-import { factsOf } from "../chrome/facts.ts";
-import { Keys, Sf } from "../chrome/glyphs";
-import { sceneOf } from "../chrome/parts";
-import { Badge } from "../chrome/ui/badge";
-import { Kbd } from "../chrome/ui/kbd";
-import { useView } from "../chrome/view";
 import { say } from "../../base/core/words.ts";
 import { shelf } from "../../play/taking/shelf.ts";
-import { aboutOf, barred, lit, nameOf, numberOf, open, pushed, seenAs, slotsOf, wants as wanted, wheel } from ".";
+import { factsOf } from "../chrome/facts.ts";
+import { Keys, Sf } from "../chrome/glyphs.tsx";
+import { sceneOf } from "../chrome/parts.tsx";
+import { Badge } from "../chrome/ui/badge.tsx";
+import { Kbd } from "../chrome/ui/kbd.tsx";
+import { useView } from "../chrome/view.ts";
+import {
+  aboutOf,
+  barred,
+  lit,
+  nameOf,
+  numberOf,
+  open,
+  pushed,
+  seenAs,
+  slotsOf,
+  wants as wanted,
+  wheel,
+} from "./index.ts";
 import { partOf } from "./quarters.ts";
 import { pages, type Slot } from "./slots.ts";
 import { begins, moves, RESTS, type Touch } from "./thumb.ts";

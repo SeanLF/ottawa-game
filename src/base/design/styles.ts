@@ -1,4 +1,4 @@
-import { read } from "./catalog";
-import told from "./styles.json";
+import { read } from "./catalog.ts";
+import told from "./styles.json" with { type: "json" };
 
 export const styles = told.map(read);

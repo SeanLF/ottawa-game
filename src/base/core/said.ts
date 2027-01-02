@@ -1,6 +1,6 @@
-import { local } from "./words.ts";
 import { z } from "zod";
 import { type Link, TABS } from "../contracts/tabs.ts";
+import { local } from "./words.ts";
 
 const MOST = 40,
   KEY = "said";

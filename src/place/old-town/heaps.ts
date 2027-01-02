@@ -1,6 +1,4 @@
-import { chance, grainNode } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   float,
@@ -16,14 +14,16 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { box as shapeBox, join } from "../../base/draw/shape.ts";
-import { CELL, HALF, me } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import { chance, grainNode } from "../../base/core/chance.ts";
+import { CELL, HALF, me } from "../../base/core/core.ts";
+import type { Post, Topped } from "../../base/core/room.ts";
+import { world } from "../../base/core/world.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import { barrier } from "../furniture/fences";
-import type { Post, Topped } from "../../base/core/room";
-import { world } from "../../base/core/world";
-import type { Shape, Thing } from "./yards";
-import set from "./yards.json";
+import { join, box as shapeBox } from "../../base/draw/shape.ts";
+import { barrier } from "../furniture/fences.ts";
+import set from "./yards.json" with { type: "json" };
+import type { Shape, Thing } from "./yards.ts";
 
 type Tone = readonly [r: number, g: number, b: number];
 type Height = (x: number, y: number) => number | null;

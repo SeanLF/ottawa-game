@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { plain, PUBLIC, way } from "./ways.ts";
+import { PUBLIC, plain, way } from "./ways.ts";
 
 test("every answer of the data server has a file of its own, with an ending", () => {
   assert.deepEqual(["/tile/-3/24", "/air/0/-7", "/kinds"].map(plain), [

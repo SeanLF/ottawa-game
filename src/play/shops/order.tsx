@@ -1,20 +1,20 @@
-import { young } from "../you/who";
 import { cn } from "cn";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { Sf } from "../../face/chrome/glyphs";
+import { past } from "../../base/core/past.ts";
+import { world } from "../../base/core/world.ts";
+import { Sf } from "../../face/chrome/glyphs.tsx";
 import { toneOf } from "../../face/chrome/hud.ts";
-import { type Inside, Page } from "../../face/chrome/page";
-import { Cap, useThumbs } from "../../face/chrome/thumbs";
-import { Badge } from "../../face/chrome/ui/badge";
-import { Button } from "../../face/chrome/ui/button";
-import { DialogTitle } from "../../face/chrome/ui/dialog";
-import { useView } from "../../face/chrome/view";
-import { past } from "../../base/core/past";
+import { type Inside, Page } from "../../face/chrome/page.tsx";
+import { Cap, useThumbs } from "../../face/chrome/thumbs.tsx";
+import { Badge } from "../../face/chrome/ui/badge.tsx";
+import { Button } from "../../face/chrome/ui/button.tsx";
+import { DialogTitle } from "../../face/chrome/ui/dialog.tsx";
+import { useView } from "../../face/chrome/view.ts";
 import { money } from "../purse/rules.ts";
-import { world } from "../../base/core/world";
+import { young } from "../you/who.ts";
 import { counter, type Shop } from "./counter.ts";
 import { credit, type Dish, heals, type Menu, pays } from "./menus.ts";
-import { Balance, usePurse } from "./tile";
+import { Balance, usePurse } from "./tile.tsx";
 
 const ENJOY = 1400,
   FULL = 100,

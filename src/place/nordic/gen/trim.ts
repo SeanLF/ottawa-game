@@ -1,13 +1,13 @@
-import type { Slot } from "./slots.ts";
-import type { Site, Hole } from "./site.ts";
-import type { Spot } from "./mesh.ts";
-import { trimSlot, hexOf, tintOf, shaded, STONE, colour } from "./slots.ts";
-import type { LintelKind } from "./trim-pieces.ts";
-import type { Roof } from "./roof.ts";
-import { underCornice } from "./cornice.ts";
-import { QUOINS } from "./trim-pieces.ts";
 import type { Unit } from "./chain.ts";
+import { underCornice } from "./cornice.ts";
 import { fitted } from "./kit.ts";
+import type { Spot } from "./mesh.ts";
+import type { Roof } from "./roof.ts";
+import type { Hole, Site } from "./site.ts";
+import type { Slot } from "./slots.ts";
+import { colour, hexOf, STONE, shaded, tintOf, trimSlot } from "./slots.ts";
+import type { LintelKind } from "./trim-pieces.ts";
+import { QUOINS } from "./trim-pieces.ts";
 
 const WOODEN = new Set<Slot>(["clapboard", "timber", "metal_corrugated", "painted_metal"]);
 const RIBBON = new Set(["strip", "curtain", "factory", "slit"]);

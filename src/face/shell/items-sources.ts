@@ -1,20 +1,20 @@
-import type { Exhibit } from "./items-layout.ts";
-import { animalSource } from "./items-animals.ts";
+import data from "./items.json" with { type: "json" };
 import { airSource } from "./items-air.ts";
-import { eventSource } from "./items-events.ts";
-import { buildingSource } from "./items-buildings.ts";
+import { animalSource } from "./items-animals.ts";
 import { artSource } from "./items-art.ts";
+import { buildingSource } from "./items-buildings.ts";
+import { candidateSource } from "./items-candidates.ts";
+import { eventSource } from "./items-events.ts";
 import { insideSource } from "./items-inside.ts";
+import type { Exhibit } from "./items-layout.ts";
 import { personSource } from "./items-people.ts";
 import { ridesSource } from "./items-rides.ts";
+import type { Source } from "./items-source.ts";
 import { sportSource } from "./items-sport.ts";
+import { stationSource } from "./items-stations.ts";
 import { surfaceSource } from "./items-surfaces.ts";
 import { treeSource } from "./items-trees.ts";
 import { vehicleSource } from "./items-vehicles.ts";
-import { stationSource } from "./items-stations.ts";
-import { candidateSource } from "./items-candidates.ts";
-import type { Source } from "./items-source.ts";
-import data from "./items.json" with { type: "json" };
 
 const shrubSource: Source = {
   name: "shrub",

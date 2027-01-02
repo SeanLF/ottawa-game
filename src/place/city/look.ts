@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { named } from "../../base/draw/blocks/named.ts";
 import { CELL } from "../../base/core/core.ts";
+import { named } from "../../base/draw/blocks/named.ts";
+import type { Roads } from "../old-town/ground.ts";
 import { townly } from "../old-town/limits.ts";
-import type { Roads } from "../old-town/ground";
-import type { Block } from "./block";
+import type { Block } from "./block.ts";
 
 const BARE = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat);
 BARE.needsUpdate = true;

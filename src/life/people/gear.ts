@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { cloth, PIECE, type Shares } from "./tailor.ts";
+import { type cloth, PIECE, type Shares } from "./tailor.ts";
 
 const UP = new Vector3(0, 1, 0),
   TURN = Math.PI * 2,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bent, lampsAmong, lines, paced, pairsOf, sag, type Spot } from "./street.ts";
+import { bent, lampsAmong, lines, paced, pairsOf, type Spot, sag } from "./street.ts";
 
 test("a round corner starts and ends on the straight parts and never turns by more than twenty degrees at once", () => {
   const line = bent([

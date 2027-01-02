@@ -1,14 +1,14 @@
 import * as THREE from "three";
-import { me } from "../../base/core/core";
-import { heightOf, placed, type Stage } from "./blueprint";
-import type { Laid } from "./fittings";
-import { Mason } from "./mason";
-import type { Point } from "./plan";
-import rules from "./revolve.json";
-import { coasts, pushed, type Turning } from "./revolve";
-import type { Tint } from "./shell";
-
+import { me } from "../../base/core/core.ts";
+import { heightOf, placed, type Stage } from "./blueprint.ts";
+import type { Laid } from "./fittings.ts";
+import { Mason } from "./mason.ts";
+import type { Point } from "./plan.ts";
+import rules from "./revolve.json" with { type: "json" };
+import { coasts, pushed, type Turning } from "./revolve.ts";
 import { HIGH, wings } from "./rotor.ts";
+import type { Tint } from "./shell.ts";
+
 const PANES = 5,
   NEAR = 1,
   LEAP = 1.2,

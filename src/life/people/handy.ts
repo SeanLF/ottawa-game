@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { phoneIn } from "./sitting";
+import { phoneIn } from "./sitting.ts";
 
 const SIZE = [0.074, 0.156, 0.009] as const,
   HELD = [0, 1].map((k) => {

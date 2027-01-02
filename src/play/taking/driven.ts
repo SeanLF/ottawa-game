@@ -1,10 +1,10 @@
-import { sirens } from "../player/calls";
-import type { player } from "../player/player";
-import { taken } from "../player/taken";
-import { signal } from "../rides/call";
-import type { runaway } from "../../place/street/runaway";
 import type { Walkers } from "../../life/people/port.ts";
-import type { taking } from "./index";
+import type { runaway } from "../../place/street/runaway.ts";
+import { sirens } from "../player/calls.ts";
+import type { player } from "../player/player.ts";
+import { taken } from "../player/taken.ts";
+import { signal } from "../rides/call.ts";
+import type { taking } from "./index.ts";
 
 type Takes = ReturnType<typeof taking>;
 

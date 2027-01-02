@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { oneCopy } from "../../base/draw/onecopy.ts";
-import type { Plate, Point, Segment } from "./plan";
+import type { Plate, Point, Segment } from "./plan.ts";
 
 export type Spot = [x: number, y: number, z: number];
 export type Tint = [r: number, g: number, b: number];

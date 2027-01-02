@@ -1,7 +1,7 @@
 import { crownOf } from "./cornice.ts";
-import { KIT, Mesh, type Frame, type Point, type Spot } from "./mesh.ts";
+import { type Frame, KIT, Mesh, type Point, type Spot } from "./mesh.ts";
 import { COPING } from "./roof.ts";
-import { shaded, type Slot, WHITE } from "./slots.ts";
+import { type Slot, shaded, WHITE } from "./slots.ts";
 import { chimneyHead, DORMER, dormer, dormerRoof } from "./trim-pieces.ts";
 
 type Line = [Point, Point];

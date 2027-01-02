@@ -1,12 +1,11 @@
 import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
 import ClusteredLightsNode from "three/addons/tsl/lighting/ClusteredLightsNode.js";
-import { LightsNode, type Node, type NodeBuilder, type NodeFrame } from "three/webgpu";
 import {
   BRDF_GGX,
-  Fn,
-  If,
   dot,
+  Fn,
   getDistanceAttenuation,
+  If,
   int,
   luminance,
   normalView,
@@ -17,6 +16,7 @@ import {
   specularF90,
   vec3,
 } from "three/tsl";
+import { LightsNode, type Node, type NodeBuilder, type NodeFrame } from "three/webgpu";
 
 type V3 = Node<"vec3">;
 type F = Node<"float">;

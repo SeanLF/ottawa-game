@@ -13,11 +13,11 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { named } from "../../base/draw/blocks/named.ts";
-import { Stuff } from "./light.ts";
-import { floors } from "./floors.ts";
-import { lying, spots, type World } from "../../base/draw/blocks/weather.ts";
 import { chanceNode } from "../../base/core/chance.ts";
+import { named } from "../../base/draw/blocks/named.ts";
+import { lying, spots, type World } from "../../base/draw/blocks/weather.ts";
+import { floors } from "./floors.ts";
+import { Stuff } from "./light.ts";
 import { shownHere } from "./years.ts";
 
 type F = Node<"float">;

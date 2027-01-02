@@ -1,8 +1,8 @@
-import { named } from "../../base/draw/blocks/named.ts";
 import * as THREE from "three";
+import { type Held, hold } from "../../base/draw/batch.ts";
+import { named } from "../../base/draw/blocks/named.ts";
 import { oneCopy } from "../../base/draw/onecopy.ts";
-import { hold, type Held } from "../../base/draw/batch.ts";
-import type { Heap } from "./sweep";
+import type { Heap } from "./sweep.ts";
 
 const material = named("shore", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }));
 

@@ -1,7 +1,7 @@
 import { cn } from "cn";
-import { touch } from "../../base/core/controls";
+import { touch } from "../../base/core/controls.ts";
 import { say } from "../../base/core/words.ts";
-import { Sf } from "./glyphs";
+import { Sf } from "./glyphs.tsx";
 
 const Part = ({ says, rows, round = false }: { says: string; rows: typeof touch.moves; round?: boolean }) => (
   <section className="min-w-0">

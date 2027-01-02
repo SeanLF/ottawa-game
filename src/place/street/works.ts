@@ -1,5 +1,5 @@
-import { beaconsOf } from "../../base/contracts/vehicles.ts";
 import { z } from "zod";
+import { beaconsOf } from "../../base/contracts/vehicles.ts";
 import raw from "./works.json" with { type: "json" };
 import routes from "./works-route.json" with { type: "json" };
 

@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
 import type { Skid } from "../physics/skids.ts";
 import { bodyOf, crashing, type Other, type Site, type Slides, spotOf } from "./cars.ts";
 import { homeward } from "./line.ts";

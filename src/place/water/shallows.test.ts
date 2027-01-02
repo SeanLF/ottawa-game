@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { REEDS, shallows, STEPS, STRIDE, under } from "./shallows.ts";
-import type { Run } from "./shore.ts";
+import { REEDS, STEPS, STRIDE, shallows, under } from "./shallows.ts";
 import rules from "./shore.json" with { type: "json" };
+import type { Run } from "./shore.ts";
 
 const LEVEL = 63.75,
   corner = (x: number, y: number) => [x, y, LEVEL, Math.min(-y, y + 30), 1, 0.3, 15, 15, 0.8],

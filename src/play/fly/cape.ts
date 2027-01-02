@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { RED } from "../../life/events/guests.ts";
 import { drawnOnce } from "../../base/packed/holding.ts";
+import { RED } from "../../life/events/guests.ts";
 
 const LONG = 1.25,
   WIDE = 0.98,

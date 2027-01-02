@@ -4,10 +4,10 @@ import { EXTMeshoptCompression } from "@gltf-transform/extensions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, DoubleSide, Matrix3, Matrix4, Ray, Triangle, Vector3 } from "three";
 import { type HitPointInfo, MeshBVH } from "three-mesh-bvh";
+import { keptOf } from "./body.ts";
 import rules from "./fine.json" with { type: "json" };
 import { bent, fitted } from "./fitting.ts";
 import { BALLS, FACE, MARKS, model, SKIN, WHOLE } from "./ict.ts";
-import { keptOf } from "./body.ts";
 import { io } from "./source.ts";
 
 const [PEOPLE, ICT, BODIES, TO, ...only] = process.argv.slice(2),

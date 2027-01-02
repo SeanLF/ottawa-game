@@ -1,7 +1,7 @@
-import { expect, test } from "vitest";
-import * as THREE from "three/webgpu";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import * as THREE from "three/webgpu";
+import { expect, test } from "vitest";
 import { alike, type Pictures } from "./alike.ts";
 import { onGpu } from "./ongpu.ts";
 

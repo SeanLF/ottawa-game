@@ -1,8 +1,8 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
 import { aloft, crafts, type Helm, type Run } from "./run.ts";
-import { type Act, aerobatic, type Asks, type Clear, fits, over, stunts, tapped, type Taps } from "./stunts.ts";
+import { type Act, type Asks, aerobatic, type Clear, fits, over, stunts, type Taps, tapped } from "./stunts.ts";
 
 const DT = 1 / 60,
   helm: Helm = { ahead: 1, side: 0, hurry: false, up: 0, tilt: 0, look: 0 },

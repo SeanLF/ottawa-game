@@ -1,15 +1,14 @@
-import { cap } from "../../base/controls/caps.ts";
 import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
-import { layered } from "../../base/core/controls";
-import type { PadKey } from "../../base/contracts/controls.ts";
+import type { Family, PadKey } from "../../base/contracts/controls.ts";
+import { cap } from "../../base/controls/caps.ts";
 import { fitted } from "../../base/controls/console.ts";
-import type { Family } from "../../base/contracts/controls.ts";
 import { glyphs, keyOn } from "../../base/controls/family.ts";
+import { layered } from "../../base/core/controls.ts";
 import type { Side } from "./guide.ts";
-import { Kbd } from "./ui/kbd";
-import { useView } from "./view";
 import { buttonPicture, pictureOf } from "./open.ts";
+import { Kbd } from "./ui/kbd.tsx";
+import { useView } from "./view.ts";
 
 const symbols: Record<string, string> = import.meta.glob<string>("./symbols/*.webp", {
   query: "?inline",

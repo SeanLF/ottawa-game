@@ -1,6 +1,6 @@
-import { hood, type Hole, outline, window } from "./opening.ts";
+import { type Hole, hood, outline, window } from "./opening.ts";
 import type { Row } from "./shape.ts";
-import { dim, flat, type Frame, pane, type Sink, type Tone } from "./sink.ts";
+import { dim, type Frame, flat, pane, type Sink, type Tone } from "./sink.ts";
 
 type Gables = NonNullable<Row["roof"]["gables"]>;
 type Point = readonly [u: number, v: number];

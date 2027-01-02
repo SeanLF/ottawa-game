@@ -1,5 +1,4 @@
-import { roofCover } from "../../base/draw/blocks/weather.ts";
-import { sineNode } from "../../base/core/chance.ts";
+import type { Texture } from "three";
 import {
   attribute,
   cameraPosition,
@@ -18,13 +17,14 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import type { Texture } from "three";
 import type { Node } from "three/webgpu";
-import { Surface } from "../../base/draw/blocks/surface.ts";
+import { sineNode } from "../../base/core/chance.ts";
 import { now } from "../../base/draw/blocks/now.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { roofCover } from "../../base/draw/blocks/weather.ts";
+import { evenly } from "../gpu/sets.ts";
 import type { Files } from "./files.ts";
 import { goneOf, heightOf, holeOf, ownerAt, season } from "./land.ts";
-import { evenly } from "../gpu/sets.ts";
 import { brickTones, paleTones, type Shade } from "./tones.ts";
 
 type F = Node<"float">;

@@ -1,19 +1,19 @@
 import * as THREE from "three";
-import { named } from "../../base/draw/blocks/named.ts";
-import { appear, hold, type Held } from "../../base/draw/batch.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, stands, uni } from "../../base/core/core";
-import { dreamed } from "../../base/draw/wave.ts";
-import { holds } from "../../place/bridge/deckfloor";
-import { lay } from "../../place/bridge/decks";
-import { block, face, type Heap, heap, raise } from "../../place/bridge/masonry";
-import { drawnOnce } from "../../base/packed/holding.ts";
-import { past } from "../../base/core/past";
-import { halls, wellsOf } from "./concourse";
-import { shown, type When } from "./shown";
-import { BRIDGE, nearest, type Path, rail, spot, type Timetable, TUNNEL } from "./timetable";
-import { type Above, mouthTop } from "./mouth";
+import { me, stands, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { appear, type Held, hold } from "../../base/draw/batch.ts";
+import { named } from "../../base/draw/blocks/named.ts";
 import { oneCopy } from "../../base/draw/onecopy.ts";
+import { dreamed } from "../../base/draw/wave.ts";
+import { drawnOnce } from "../../base/packed/holding.ts";
+import { holds } from "../../place/bridge/deckfloor.ts";
+import { lay } from "../../place/bridge/decks.ts";
+import { block, face, type Heap, heap, raise } from "../../place/bridge/masonry.ts";
+import { halls, wellsOf } from "./concourse.ts";
+import { type Above, mouthTop } from "./mouth.ts";
+import { shown, type When } from "./shown.ts";
+import { BRIDGE, nearest, type Path, rail, spot, type Timetable, TUNNEL } from "./timetable.ts";
 
 export interface Station {
   name: string;

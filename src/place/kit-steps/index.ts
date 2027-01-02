@@ -1,9 +1,9 @@
-import type { Outline } from "../../base/core/around";
-import { lay } from "../bridge/decks";
-import type { Edges } from "../../base/core/room";
-import type { Through } from "../through/open";
+import type { Outline } from "../../base/core/around.ts";
+import type { Edges } from "../../base/core/room.ts";
+import { lay } from "../bridge/decks.ts";
+import type { Through } from "../through/open.ts";
 import found from "./steps.json" with { type: "json" };
-import { laid, type Row, type Steps, under } from "./tread";
+import { laid, type Row, type Steps, under } from "./tread.ts";
 
 const all: (Steps & Edges & { stands: () => boolean })[] = [],
   NEAR = 12,

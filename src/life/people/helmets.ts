@@ -1,15 +1,15 @@
+import { statSync, writeFileSync } from "node:fs";
 import {
   BufferAttribute,
   BufferGeometry,
-  Color,
-  SphereGeometry,
-  TubeGeometry,
   CatmullRomCurve3,
-  TorusGeometry,
+  Color,
   Matrix4,
+  SphereGeometry,
+  TorusGeometry,
+  TubeGeometry,
   Vector3,
 } from "three";
-import { statSync, writeFileSync } from "node:fs";
 import { writer } from "../../../tools/models/glb.ts";
 import { heap, io } from "./source.ts";
 

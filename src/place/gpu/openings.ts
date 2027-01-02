@@ -1,16 +1,14 @@
-import { dreamAt, settled } from "../../base/draw/blocks/dream.ts";
-import { FLATS, LIVED_TOWERS, LUCK } from "../houses/lot.ts";
-import { chanceNode } from "../../base/core/chance.ts";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { attribute, float, max, min, mix, smoothstep, step, uniformArray, varying, vec2, vec3, vec4 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { chanceNode } from "../../base/core/chance.ts";
+import { dreamAt, settled } from "../../base/draw/blocks/dream.ts";
 import { lights, shut } from "../../base/draw/blocks/now.ts";
-import { CHOICE, CITY, FINISHES, finishOf, rowOf, ROWS_IN_ALL, single, STEPS, STYLES, TONES } from "./part.ts";
-
-import { covering, detailOf, meanOf, revealShade, type RoomView, sashOf, stoneOf, viewSlip } from "./window.ts";
-
+import { FLATS, LIVED_TOWERS, LUCK } from "../houses/lot.ts";
+import { CHOICE, CITY, FINISHES, finishOf, ROWS_IN_ALL, rowOf, STEPS, STYLES, single, TONES } from "./part.ts";
 import type { Ledges } from "./wear.ts";
 import window from "./window.json" with { type: "json" };
+import { covering, detailOf, meanOf, type RoomView, revealShade, sashOf, stoneOf, viewSlip } from "./window.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

@@ -1,6 +1,6 @@
+import { float, positionWorld, smoothstep, texture, uv, vec2 } from "three/tsl";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { float, positionWorld, smoothstep, texture, uv, vec2 } from "three/tsl";
 
 type F = Node<"float">;
 export const sawn = (noise: THREE.Texture): { shade: F; rough: F } => {

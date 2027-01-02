@@ -1,18 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { nearestIn } from "../../base/core/outlined.ts";
+import { clearOf } from "../../base/core/room.ts";
+import { footed } from "../../checks/feet.ts";
+import { passes } from "../../play/player/room.ts";
+import { tradeOf } from "../../play/shops/rules.ts";
+import { facet } from "../bridge/drape.ts";
+import type { Sign } from "../buildings/signs.ts";
 import { corrected } from "../city/shops.ts";
 import { table as day } from "../day/shape.ts";
-import { facet } from "../bridge/drape.ts";
 import { inTheWay } from "../furniture/down.ts";
 import { type Fences, run } from "../furniture/fences.ts";
-import { footed } from "../../checks/feet.ts";
 import type { Stock } from "../furniture/stock.ts";
-import { passes } from "../../play/player/room.ts";
-import { clearOf } from "../../base/core/room.ts";
 import { standing } from "../houses/lot.ts";
 import { outlines } from "../houses/outline.ts";
-import type { Sign } from "../buildings/signs.ts";
-import { tradeOf } from "../../play/shops/rules.ts";
 import { apart, planOf as hallPlan } from "./blueprint.ts";
 import { courted } from "./court.ts";
 import type { Piece, Put } from "./furnish.ts";
@@ -22,22 +23,21 @@ import { lanes } from "./lanes.ts";
 import { layout, planOf, sillAt } from "./layout.ts";
 import places from "./places.json" with { type: "json" };
 import { on, type Plan, type Point, type Segment } from "./plan.ts";
+import table from "./premises.json" with { type: "json" };
 import {
   before,
   boxOf,
   claimed,
   crosses,
+  type Front,
+  type House,
   idOf,
   kindOf,
   kinds,
+  type Premise,
   paged,
   premises,
-  type Front,
-  type House,
-  type Premise,
 } from "./premises.ts";
-import table from "./premises.json" with { type: "json" };
-import { nearestIn } from "../../base/core/outlined.ts";
 import { ground as standsOf } from "./rounds.ts";
 import { greets, tillAt } from "./till.ts";
 

@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { Hold } from "../../player/hold";
-import { type GunId, guns, rolled, slid, sprung } from "./guns.ts";
 import { endsOf, gleams } from "../../melee/edge.ts";
+import type { Hold } from "../../player/hold.ts";
+import { recorded } from "./bearer.ts";
+import { type GunId, guns, rolled, slid, sprung } from "./guns.ts";
 import { made } from "./made.ts";
 import { steelwork } from "./steelwork.ts";
-import { recorded } from "./bearer";
 
 export interface Look {
   aim: number;

@@ -1,12 +1,12 @@
 import { cn } from "cn";
 import { type CSSProperties, type ReactNode, useId } from "react";
-import { input } from "../../base/core/controls";
+import type { Way } from "../../base/contracts/hint.ts";
+import { cap } from "../../base/controls/caps.ts";
 import { isPadKey, keyOn } from "../../base/controls/family.ts";
 import { keyName } from "../../base/controls/resolve.ts";
-import { cap } from "../../base/controls/caps.ts";
-import type { Way } from "../../base/contracts/hint.ts";
-import { PadPicture } from "./pad";
-import { useView } from "./view";
+import { input } from "../../base/core/controls.ts";
+import { PadPicture } from "./pad.tsx";
+import { useView } from "./view.ts";
 
 type Moves = Way["moves"];
 const far = (px: number): CSSProperties => ({ "--far": `${px}px` }) as CSSProperties;

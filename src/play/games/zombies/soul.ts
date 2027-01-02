@@ -22,6 +22,7 @@ export interface Happens {
   turns: number;
 }
 export { long };
+
 const LIES = 1.1,
   HEALS = long("backs") + LIES + long("wake"),
   KNEELS = long("wake") / 2;

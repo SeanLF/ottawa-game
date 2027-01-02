@@ -4,7 +4,7 @@ import { type Car, placed } from "../../place/sitting/aboard.ts";
 import type { Aboard, Seat } from "../../place/sitting/places.ts";
 import { alights, landing, twice } from "../../place/sitting/rest.ts";
 import { berthIn, besides, type Carrier, his, said, seatOn, settled } from "./along.ts";
-import type { Section } from "./coach";
+import type { Section } from "./coach.ts";
 import { seatsOf, taken } from "./seats.ts";
 
 const section: Section = {

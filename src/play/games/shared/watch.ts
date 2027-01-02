@@ -1,5 +1,5 @@
-import { wrap } from "../../../base/core/angle.ts";
 import { z } from "zod";
+import { wrap } from "../../../base/core/angle.ts";
 import data from "./watch.json" with { type: "json" };
 
 const n = z.number().positive();

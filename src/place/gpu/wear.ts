@@ -1,4 +1,3 @@
-import type { Node } from "three/webgpu";
 import {
   abs,
   float,
@@ -12,6 +11,7 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import type { World } from "../../base/draw/blocks/weather.ts";
 import WEAR from "./wear.json" with { type: "json" };
 

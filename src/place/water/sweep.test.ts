@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import {
-  beam,
   BOTH,
-  face,
-  heap,
-  sweep,
+  beam,
   type Edge,
+  face,
   type Heap,
+  heap,
   type Node,
   type Point,
   type Spot,
+  sweep,
   TODAY,
 } from "./sweep.ts";
 

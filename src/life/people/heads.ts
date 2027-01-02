@@ -1,9 +1,9 @@
+import type * as THREE from "three";
 import { holder } from "../../base/core/holder.ts";
-import * as THREE from "three";
-import { unpack } from "../../base/packed/packed";
-import { phone } from "../../base/detail/settings";
-import { type FineUniforms, fineUniforms } from "./fine";
-import rows from "./heads.json";
+import { phone } from "../../base/detail/settings.ts";
+import { unpack } from "../../base/packed/packed.ts";
+import { type FineUniforms, fineUniforms } from "./fine.ts";
+import rows from "./heads.json" with { type: "json" };
 import { roomIn } from "./lent.ts";
 
 export interface Head {

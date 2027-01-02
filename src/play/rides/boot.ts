@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { hull, rod, soft, tinted } from "./parts";
+import { hull, rod, soft, tinted } from "./parts.ts";
 
 const QUIET = { shell: 0x2c3137, cuff: 0x3a4148, toe: 0x23272c, sole: 0x8a5a34, lace: 0xd9cfbb, hub: 0xc8643a },
   STEEL = 0xc6ced3,

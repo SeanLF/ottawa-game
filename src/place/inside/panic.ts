@@ -1,13 +1,13 @@
 import { wrap } from "../../base/core/angle.ts";
-import { me, uni } from "../../base/core/core";
-import type { Folk, Order, Person } from "../../life/people/folk";
+import { me, uni } from "../../base/core/core.ts";
 import { staying } from "../../base/core/outlined.ts";
+import type { Folk, Order, Person } from "../../life/people/folk.ts";
 import { long } from "../../play/games/zombies/soul.ts";
 import { cover, type Exit, heads, type Map as Known, mapped, nearest, reacts, type Way } from "./flight.ts";
-import type { Inside } from "./index";
+import type { Inside } from "./index.ts";
 import { spotOf } from "./lanes.ts";
 import type { Ramp } from "./plan.ts";
-import type { Public } from "./public";
+import type { Public } from "./public.ts";
 
 export interface Plight {
   does: "hears" | "runs" | "ducks" | "hit";

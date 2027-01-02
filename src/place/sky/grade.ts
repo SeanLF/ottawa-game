@@ -1,5 +1,5 @@
-import type { Light, Rgb } from "./light";
 import row from "./grade.json" with { type: "json" };
+import type { Light, Rgb } from "./light.ts";
 
 export interface Grade {
   fill: number;

@@ -1,7 +1,7 @@
-import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
-import { Shell } from "./shell.ts";
+import { expect, test } from "vitest";
 import { onGpu } from "./ongpu.ts";
+import { Shell } from "./shell.ts";
 
 const SIZE = 32;
 const room = (): Shell => {
@@ -25,7 +25,7 @@ const room = (): Shell => {
   return s;
 };
 const done = <T>(work: Generator<unknown, T>): T => {
-  for (;;) {
+  while (true) {
     const { done: ended, value } = work.next();
     if (ended) return value as T;
   }

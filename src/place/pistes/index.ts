@@ -1,17 +1,17 @@
-import { skiSnow } from "../../base/contracts/surfaces.ts";
-import { snowCover } from "../../base/draw/blocks/weather.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import { attribute, float, fwidth, mix, mx_noise_float, smoothstep, uniform, varying, vec2, vec3 } from "three/tsl";
-import { me, uni } from "../../base/core/core";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { skies } from "../sky/skies";
-import { world } from "../../base/core/world";
+import type { Node } from "three/webgpu";
+import { skiSnow } from "../../base/contracts/surfaces.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { uSeason } from "../../base/core/values.ts";
-import { covered, finer, near, pieces, type Piste, sideways, unpacked } from "./lines.ts";
+import { world } from "../../base/core/world.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { snowCover } from "../../base/draw/blocks/weather.ts";
+import { skies } from "../sky/skies.ts";
+import { covered, finer, near, type Piste, pieces, sideways, unpacked } from "./lines.ts";
 import { rolls } from "./ride.ts";
-import { rollers } from "./rollers";
-import { skiers } from "./skiers";
+import { rollers } from "./rollers.ts";
+import { skiers } from "./skiers.ts";
 
 const REACH = 320,
   MOVED = 60,

@@ -1,8 +1,8 @@
-import { layoutOf, USES } from "./gen/js/facade.js";
 import { dressed } from "./gen/dress.ts";
 import { fittingsOf } from "./gen/fittings.ts";
 import { CORNER, dressLots, LEFT, RIGHT, useRules } from "./gen/fronts.ts";
 import { buildHouse } from "./gen/house.ts";
+import { layoutOf, USES } from "./gen/js/facade.js";
 import { Kit } from "./gen/kit.ts";
 import { sideFrame } from "./gen/side.ts";
 import { settled } from "./gen/slots.ts";

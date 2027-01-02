@@ -1,7 +1,7 @@
 import * as THREE from "three";
+import { fract, fwidth, mix, positionGeometry, smoothstep, varying, vec2 } from "three/tsl";
 import { MeshStandardNodeMaterial } from "three/webgpu";
-import { fwidth, fract, mix, positionGeometry, smoothstep, vec2, varying } from "three/tsl";
-import { box as shapeBox, join } from "../../base/draw/shape.ts";
+import { join, box as shapeBox } from "../../base/draw/shape.ts";
 
 const WHITE = "#f0ebe0",
   TIMBER = "#b08a5a",

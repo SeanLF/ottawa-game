@@ -1,5 +1,5 @@
 import * as T from "three";
-import { fauna } from "../../../life/wild/draw";
+import { fauna } from "../../../life/wild/draw.ts";
 import { eased, type Held, poseOf, type Stance } from "../../../life/wild/pose.ts";
 import type { Mood } from "./rules.ts";
 

@@ -1,8 +1,8 @@
+import { bars, glass, panel, ring, room, split } from "./joinery.ts";
 import type { Layout } from "./js/facade.js";
-import { Mesh, KIT } from "./mesh.ts";
-import { ring, glass, bars, split, room, panel } from "./joinery.ts";
-import type { Slot } from "./slots.ts";
 import type { Spot } from "./mesh.ts";
+import { KIT, Mesh } from "./mesh.ts";
+import type { Slot } from "./slots.ts";
 import { WHITE } from "./slots.ts";
 
 export type WindowKind = Layout["window"]["kind"];

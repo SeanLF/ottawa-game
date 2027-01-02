@@ -1,7 +1,7 @@
-import type { Node } from "three/webgpu";
-import aboard from "./aboard.json" with { type: "json" };
 import { attribute, float, If, int, ivec2, mix, smoothstep, vec2, vec3, vec4 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import type { Bones } from "../../base/draw/blocks/pose.ts";
+import aboard from "./aboard.json" with { type: "json" };
 import { MOST } from "./gaze.ts";
 
 type F = Node<"float">;

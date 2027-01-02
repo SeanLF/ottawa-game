@@ -1,6 +1,6 @@
 import { z } from "zod";
-import raw from "./material-looks.json" with { type: "json" };
 import { leafNames } from "./leaf-looks.ts";
+import raw from "./material-looks.json" with { type: "json" };
 import type { Pattern } from "./paving.ts";
 import patterns from "./paving-patterns.json" with { type: "json" };
 

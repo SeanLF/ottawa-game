@@ -1,5 +1,5 @@
-import { speck } from "../../base/core/chance.ts";
 import { z } from "zod";
+import { speck } from "../../base/core/chance.ts";
 import raw from "./blast.json" with { type: "json" };
 
 const much = z.number().positive();

@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { cameraPosition } from "three/tsl";
-import { box, join } from "../../base/draw/shape.ts";
-import { me, uni } from "../../base/core/core";
+import { me, uni } from "../../base/core/core.ts";
 import { billboard, flock } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
+import { box, join } from "../../base/draw/shape.ts";
 import { bursting, type Lit } from "../sky/sweeps.ts";
 
 const MOST = 48,

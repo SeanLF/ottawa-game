@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { pieceOf, variantsOf } from "../../base/design/festival.ts";
-import { LEVELS } from "./rows.ts";
-import { shown } from "./events.ts";
 import { maskOf, paintOf, paints } from "./event-paint.ts";
+import { shown } from "./events.ts";
+import { LEVELS } from "./rows.ts";
 
 for (const family of ["tulips", "stage"] as const) {
   for (const level of LEVELS) {

@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import type { WebGLRenderer } from "three";
-import * as THREE from "three/webgpu";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import * as THREE from "three/webgpu";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { drain, lifts } from "../../base/core/core.ts";
 import { preparesRoomsWith } from "../../base/draw/room-shaders.ts";
 import { able } from "../../base/packed/holding.ts";

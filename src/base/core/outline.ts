@@ -1,5 +1,5 @@
-import type { Span } from "./solid.ts";
 import settings from "./outline.json" with { type: "json" };
+import type { Span } from "./solid.ts";
 
 type Point = readonly [out: number, side: number];
 export interface Hull extends Span {

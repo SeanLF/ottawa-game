@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { company } from "../../life/people/bodies";
-import { uni } from "../../base/core/core";
+import { uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
-import { DECK, pole, ski } from "../../play/rides/planks";
-import { goers, type Habit } from "./goers";
+import { company } from "../../life/people/bodies.ts";
+import { DECK, pole, ski } from "../../play/rides/planks.ts";
+import { goers, type Habit } from "./goers.ts";
 import type { Piste } from "./lines.ts";
 import type { Held } from "./poses.ts";
 

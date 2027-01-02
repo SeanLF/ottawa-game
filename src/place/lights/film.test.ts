@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { named } from "../../life/events/on.ts";
 import stages from "../../base/sound/stages.json" with { type: "json" };
+import { named } from "../../life/events/on.ts";
 import { onWall, reel, type Season, seen } from "./film.ts";
 import table from "./hill.json" with { type: "json" };
 import { scenes } from "./scenes.ts";

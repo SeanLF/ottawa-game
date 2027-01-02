@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { type Frame, outdoorStep, peopleStep, type Phase, stepIn, stepping, type Step } from "./steps.ts";
+import { type Frame, outdoorStep, type Phase, peopleStep, type Step, stepIn, stepping } from "./steps.ts";
 
 const frame: Frame = {
   dt: 0.016,

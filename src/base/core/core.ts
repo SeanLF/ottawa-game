@@ -1,27 +1,29 @@
 import { wrap } from "./angle.ts";
-export { wrap };
+
 export { json } from "./fetch.ts";
+export { wrap };
+
+import * as THREE from "three";
+import { windows } from "../../life/crash/rule.ts";
+import { spare, tablet } from "../detail/settings.ts";
+import { uNear } from "../draw/nearby.ts";
+import { type Pixels, pixels } from "../draw/pixels.ts";
 import { dice } from "./chance.ts";
 import { holder } from "./holder.ts";
-import * as THREE from "three";
-import { spare, tablet } from "../detail/settings.ts";
-import { type Pixels, pixels } from "../draw/pixels.ts";
-import { windows } from "../../life/crash/rule.ts";
-import { uNear } from "../draw/nearby.ts";
 import { uRoads, uRoadsAt } from "./swept.ts";
 import {
   uFront,
   uGarden,
   uIce,
   uLit,
-  uNight,
-  uOld,
-  uWave,
-  uSeason,
   uNeon,
   uNeonEnds,
   uNeonFull,
+  uNight,
+  uOld,
+  uSeason,
   uShut,
+  uWave,
   uWet,
 } from "./values.ts";
 

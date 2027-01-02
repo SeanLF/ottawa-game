@@ -1,6 +1,6 @@
-import { dice } from "../../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { dice } from "../../../base/core/chance.ts";
 import { begins, type Match, next, pulls, TUG } from "./match.ts";
 
 const round = (seed: number, side: 1 | -1 | 0, taps: number): { m: Match; t: number } => {

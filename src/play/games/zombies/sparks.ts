@@ -4,8 +4,8 @@ import {
   ApplyForce,
   AxisAngleGenerator,
   BatchedRenderer,
-  Bezier,
   type Behavior,
+  Bezier,
   ColorOverLife,
   ColorRange,
   ConeEmitter,
@@ -16,8 +16,8 @@ import {
   LimitSpeedOverLife,
   Matrix4,
   ParticleSystem,
-  PiecewiseBezier,
   type ParticleSystemParameters,
+  PiecewiseBezier,
   Quaternion,
   RandomQuatGenerator,
   RenderMode,
@@ -26,9 +26,9 @@ import {
   Vector3,
   Vector4,
 } from "three.quarks";
-import { uni } from "../../../base/core/core";
+import { uni } from "../../../base/core/core.ts";
 import { clouds } from "../../../base/draw/blocks/masks.ts";
-import type { Triple } from "./gun";
+import type { Triple } from "./gun.ts";
 
 const LONGEST = 1.7,
   DARK = 0.3,

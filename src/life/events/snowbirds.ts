@@ -1,5 +1,4 @@
-import { MathUtils } from "three";
-import { CubicInterpolant, Vector3 } from "three";
+import { CubicInterpolant, MathUtils, Vector3 } from "three";
 import show from "./snowbirds.json" with { type: "json" };
 
 export interface Placed {

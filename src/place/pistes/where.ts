@@ -1,5 +1,5 @@
-import { cellsWithin } from "../../face/page/curtain.ts";
 import limits from "../../base/visit/limits.json" with { type: "json" };
+import { cellsWithin } from "../../face/page/curtain.ts";
 
 export type Cells = readonly string[];
 export interface TrailCells {

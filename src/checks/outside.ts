@@ -1,4 +1,12 @@
-import { adisoke, ADISOKE_EDGES } from "../place/landmarks/adisoke.ts";
+import { railEdges } from "../base/core/rail.ts";
+import { nearestPoint } from "../base/core/solid.ts";
+import { abutments } from "../place/bridge/abutment.ts";
+import type { Deck } from "../place/bridge/decks.ts";
+import type { Edge } from "../place/bridge/parapet.ts";
+import { RAILS, type RailKind, railOn, railsAlong, railsAmong, slopeOf } from "../place/bridge/rails.ts";
+import type { Firm } from "../place/houses/sink.ts";
+import type { Solid } from "../place/inside/solids.ts";
+import { ADISOKE_EDGES, adisoke } from "../place/landmarks/adisoke.ts";
 import {
   CORNERS,
   dufferin,
@@ -10,23 +18,15 @@ import {
   UPPER,
   UPPER_EDGES,
 } from "../place/landmarks/bridges.ts";
-import { cliff, CLIFF_DECKS, CLIFF_EDGES } from "../place/landmarks/cliff.ts";
-import { COLLEGE, college, COLLEGE_EDGES } from "../place/landmarks/college.ts";
-import { DECKS as KIWEKI, EDGES, kiweki } from "../place/landmarks/kiweki.ts";
+import { CLIFF_DECKS, CLIFF_EDGES, cliff } from "../place/landmarks/cliff.ts";
+import { COLLEGE, COLLEGE_EDGES, college } from "../place/landmarks/college.ts";
+import { EDGES, DECKS as KIWEKI, kiweki } from "../place/landmarks/kiweki.ts";
 import { DECKS as PIDABAN, pidaban } from "../place/landmarks/pidaban.ts";
 import { office, PLACE } from "../place/landmarks/postoffice.ts";
 import type { sheet } from "../place/landmarks/sheet.ts";
 import { railings, type Spiral } from "../place/stairs/spiral.ts";
-import type { Deck } from "../place/bridge/decks.ts";
-import { type RailKind, RAILS, railOn, railsAlong, railsAmong, slopeOf } from "../place/bridge/rails.ts";
-import type { Solid } from "../place/inside/solids.ts";
 import { endsOf, railsOf } from "../play/player/rails.ts";
-import { abutments } from "../place/bridge/abutment.ts";
-import type { Edge } from "../place/bridge/parapet.ts";
-import { nearestPoint } from "../base/core/solid.ts";
-import { railEdges } from "../base/core/rail.ts";
-import type { Firm } from "../place/houses/sink.ts";
-import { differences, type Difference, type Triangle } from "./solids.ts";
+import { type Difference, differences, type Triangle } from "./solids.ts";
 
 const ROW = 8,
   EVERY = 2;

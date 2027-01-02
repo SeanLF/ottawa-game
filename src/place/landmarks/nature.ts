@@ -1,5 +1,5 @@
-import place from "./nature.json" with { type: "json" };
 import { frameOf, pen, sidesOf } from "./classic.ts";
+import place from "./nature.json" with { type: "json" };
 import type { sheet } from "./sheet.ts";
 import { hood, pierced, spot } from "./walls.ts";
 

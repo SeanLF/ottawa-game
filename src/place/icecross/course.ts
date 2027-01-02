@@ -1,5 +1,5 @@
-import { wrap } from "../../base/core/angle.ts";
 import { MathUtils } from "three";
+import { wrap } from "../../base/core/angle.ts";
 import raw from "./course.json" with { type: "json" };
 
 type Point = readonly [x: number, y: number];

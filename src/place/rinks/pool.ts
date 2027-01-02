@@ -1,4 +1,3 @@
-import * as THREE from "three/webgpu";
 import {
   abs,
   attribute,
@@ -17,14 +16,15 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import * as THREE from "three/webgpu";
+import { type SolidSegment, segmentSolid } from "../../base/core/solid.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import { segmentSolid, type SolidSegment } from "../../base/core/solid.ts";
-import { ASHLAR } from "../water/kinds";
-import { built } from "../water/stone";
-import { surface } from "../water/surface";
-import { beam, BOTH, heap, type Spot } from "../water/sweep";
-import { mesh, type Pool } from "./pools";
-import { type Loop, outward, type Point, pointOn } from "./turn";
+import { ASHLAR } from "../water/kinds.ts";
+import { built } from "../water/stone.ts";
+import { surface } from "../water/surface.ts";
+import { BOTH, beam, heap, type Spot } from "../water/sweep.ts";
+import { mesh, type Pool } from "./pools.ts";
+import { type Loop, outward, type Point, pointOn } from "./turn.ts";
 
 const DROPS = 46;
 const spray = (jets: Point[], level: number) => {

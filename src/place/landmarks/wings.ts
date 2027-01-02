@@ -1,7 +1,7 @@
 import { FRAME, IRON, RUBBLE, SASH, SLATE, STONE, TRIM } from "./centre.ts";
 import { pen, sidesOf } from "./classic.ts";
-import type { sheet } from "./sheet.ts";
 import { panel, pointed, spot, storey } from "./gothic.ts";
+import type { sheet } from "./sheet.ts";
 
 type Point = number[];
 type Side = ReturnType<typeof sidesOf>[number];

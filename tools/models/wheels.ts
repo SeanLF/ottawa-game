@@ -1,10 +1,11 @@
-import { mkdirSync, readFileSync, copyFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { NodeIO, type Node as GltfNode, type Root } from "@gltf-transform/core";
+import { type Node as GltfNode, NodeIO, type Root } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { type Extra, slim, writer } from "./glb.ts";
+
 const [from, to] = process.argv.slice(2),
   here = createRequire(import.meta.url),
   lib = new URL("../../node_modules/three/examples/jsm/libs/draco/gltf/", import.meta.url).pathname,

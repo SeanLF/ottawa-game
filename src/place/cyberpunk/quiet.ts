@@ -1,5 +1,5 @@
-import look from "./look.json";
-import { hush, mayGlow, type Zone, zonesOf } from "./rules";
+import look from "./look.json" with { type: "json" };
+import { hush, mayGlow, type Zone, zonesOf } from "./rules.ts";
 
 const zones: Zone[] = [],
   plain: Zone[] = [],

@@ -1,16 +1,16 @@
 import * as THREE from "three";
+import { uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
-import { uni } from "../../base/core/core";
-import type { Drawer } from "../player/cycle";
-import { type Act as Clip, figure } from "../player/figure";
+import type { Drawer } from "../player/cycle.ts";
+import { type Act as Clip, figure } from "../player/figure.ts";
 import type { Wheels } from "../player/move.ts";
-import { HIGH } from "./boot";
-import { dust } from "./dust";
+import { years } from "../you/who.ts";
+import { HIGH } from "./boot.ts";
+import { dust } from "./dust.ts";
 import { nodded } from "./knock.ts";
-import { type Feet, shoes } from "./shoes";
+import { type Feet, shoes } from "./shoes.ts";
 import { type Act, act, shaky } from "./stroke.ts";
-import { trail } from "./trail";
-import { years } from "../you/who";
+import { trail } from "./trail.ts";
 
 interface About {
   id: string;

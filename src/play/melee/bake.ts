@@ -1,6 +1,5 @@
-import { MathUtils } from "three";
 import { existsSync, writeFileSync } from "node:fs";
-import { Matrix4, Vector3 } from "three";
+import { MathUtils, Matrix4, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../../life/people/body.ts";
 import { MINE } from "../../life/people/mine.ts";
 import { cell, type Pose } from "../../life/people/pose.ts";

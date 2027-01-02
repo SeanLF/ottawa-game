@@ -1,16 +1,16 @@
 import { atPoint, cityOf, SOLAR, TODAY } from "../cities/city.ts";
-import { input } from "../core/controls";
-import { me, uni } from "../core/core";
-import { past } from "../core/past";
+import { input } from "../core/controls.ts";
+import { me, uni } from "../core/core.ts";
+import { past } from "../core/past.ts";
 import { outdoorStep, peopleStep, type Step } from "../core/steps.ts";
-import { flow, world } from "../core/world";
-import { type Ground, air as airs } from "./air";
-import { lies } from "./mix";
-import { murmur } from "./murmur";
-import { music } from "./music";
-import { type Now, own } from "./own";
-import { stagehand } from "./stage";
-import { type Him, type Rolls, street as rumbles } from "./street";
+import { flow, world } from "../core/world.ts";
+import { air as airs, type Ground } from "./air.ts";
+import { lies } from "./mix.ts";
+import { murmur } from "./murmur.ts";
+import { music } from "./music.ts";
+import { type Now, own } from "./own.ts";
+import { stagehand } from "./stage.ts";
+import { type Him, type Rolls, street as rumbles } from "./street.ts";
 
 const CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 

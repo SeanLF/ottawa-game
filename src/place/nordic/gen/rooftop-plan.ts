@@ -1,15 +1,15 @@
-import type { Point } from "./mesh.ts";
-import type { House } from "./style.ts";
-import { roofOf, floorOf, facetsOf, planeOf, heightAt } from "./roof.ts";
-import { sideFrame } from "./side.ts";
-import { dormersOf } from "./dormers.ts";
-import { timberRoof } from "./timber-plan.ts";
-import type { Roof } from "./roof.ts";
-import { chance } from "./js/lots.js";
-import { LINES, TERRACE } from "./roof-pieces.ts";
 import type { Dormer } from "./dormers.ts";
+import { dormersOf } from "./dormers.ts";
+import { chance } from "./js/lots.js";
+import type { Point } from "./mesh.ts";
 import { inFrame } from "./mesh.ts";
+import type { Roof } from "./roof.ts";
+import { facetsOf, floorOf, heightAt, planeOf, roofOf } from "./roof.ts";
+import { LINES, TERRACE } from "./roof-pieces.ts";
+import { sideFrame } from "./side.ts";
 import { ROOF_SLOT } from "./slots.ts";
+import type { House } from "./style.ts";
+import { timberRoof } from "./timber-plan.ts";
 
 export type Stand = {
   piece: string;

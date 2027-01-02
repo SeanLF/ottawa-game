@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import attire from "../../life/people/attire.json" with { type: "json" };
-import habits from "../../life/people/habits.json" with { type: "json" };
-import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
-import drivers from "../../play/taking/drivers.json" with { type: "json" };
 import { attired } from "../../life/people/attire.ts";
 import { carried } from "../../life/people/carried.ts";
+import { olden, oldWear, received, rowOf, WORN } from "../../life/people/clothes.ts";
+import habits from "../../life/people/habits.json" with { type: "json" };
 import { COLOURS, LEARNT } from "../../life/people/habits.ts";
 import { palmAct, placed } from "../../life/people/holding.ts";
-import { olden, oldWear, received, rowOf, WORN } from "../../life/people/clothes.ts";
+import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
+import drivers from "../../play/taking/drivers.json" with { type: "json" };
 import { costumeOf, nameOf } from "../../play/you/costumes.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { FRONT_EAST, type Source } from "./items-source.ts";

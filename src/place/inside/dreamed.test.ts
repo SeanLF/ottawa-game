@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dreamed } from "./dreamed.ts";
 import { fill, type Piece } from "./furnish.ts";
-import type { Plan } from "./plan.ts";
 import places from "./places.json" with { type: "json" };
+import type { Plan } from "./plan.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318",
   up = await fetch(`${CITY}/frame`).then(

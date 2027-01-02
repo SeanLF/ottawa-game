@@ -18,7 +18,7 @@
       "imports": 46
     },
     "src/place/green/shop/pieces.ts": {
-      "lines": 1427,
+      "lines": 1428,
       "imports": 3
     },
     "src/place/inside/market.ts": {
@@ -30,7 +30,7 @@
       "imports": 18
     },
     "src/main.ts": {
-      "lines": 1445,
+      "lines": 1447,
       "imports": 190
     },
     "src/place/landmarks/make.ts": {

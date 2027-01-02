@@ -1,5 +1,5 @@
-import { grain } from "../../base/core/chance.ts";
 import * as THREE from "three";
+import { grain } from "../../base/core/chance.ts";
 import { BONES } from "./bones.ts";
 import type { Tools } from "./joinery.ts";
 import type { Point } from "./plan.ts";

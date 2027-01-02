@@ -11,8 +11,8 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { writer } from "../../../tools/models/glb.ts";
 import { umbrella } from "./brolly-shape.ts";
-import PROP_FILES from "./prop-files.json" with { type: "json" };
 import { TILT } from "./press.ts";
+import PROP_FILES from "./prop-files.json" with { type: "json" };
 import { type AddOptions, type Builder, builder, DARK, KIND, p3, RUBBER, STEEL } from "./shapes.ts";
 import { io } from "./source.ts";
 

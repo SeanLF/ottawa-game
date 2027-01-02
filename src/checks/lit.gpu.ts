@@ -1,15 +1,15 @@
-import { afterAll, beforeAll, expect, test } from "vitest";
-import * as THREE from "three/webgpu";
 import { texture, uniform, vec3 } from "three/tsl";
-import { groundSkin } from "../place/gpu/ground.ts";
-import { houseSkins, painted, pavingSkin } from "../place/gpu/skins.ts";
-import { loaded } from "../place/gpu/sets.ts";
-import { personSurface } from "../life/people/person-surface.ts";
-import { SERGE } from "../life/people/clothes.ts";
-import { surfaced } from "../place/gpu/surfaces.ts";
-import { thingSkin } from "../place/gpu/thing.ts";
+import * as THREE from "three/webgpu";
+import { afterAll, beforeAll, expect, test } from "vitest";
 import { now } from "../base/draw/blocks/now.ts";
 import type { World } from "../base/draw/blocks/weather.ts";
+import { SERGE } from "../life/people/clothes.ts";
+import { personSurface } from "../life/people/person-surface.ts";
+import { groundSkin } from "../place/gpu/ground.ts";
+import { loaded } from "../place/gpu/sets.ts";
+import { houseSkins, painted, pavingSkin } from "../place/gpu/skins.ts";
+import { surfaced } from "../place/gpu/surfaces.ts";
+import { thingSkin } from "../place/gpu/thing.ts";
 
 const SIZE = 64;
 const noiseData = new Uint8Array(64 * 64 * 4);

@@ -1,12 +1,11 @@
-import { MathUtils } from "three";
 import { readFileSync } from "node:fs";
-import { ShapeUtils, Vector2 } from "three";
-import { DUFFERIN, dug, HALF, SAPPERS, WALL } from "../old-town/quay.ts";
+import { MathUtils, ShapeUtils, Vector2 } from "three";
 import { RAILS } from "../bridge/rails.ts";
+import { DUFFERIN, dug, HALF, SAPPERS, WALL } from "../old-town/quay.ts";
 import { penOf } from "./bands.ts";
 import { frameOf, pen, type sidesOf } from "./classic.ts";
-import type { sheet } from "./sheet.ts";
 import { spot, storey } from "./gothic.ts";
+import type { sheet } from "./sheet.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;

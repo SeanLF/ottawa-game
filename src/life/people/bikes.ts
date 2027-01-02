@@ -1,9 +1,9 @@
 import { statSync, writeFileSync } from "node:fs";
-import { BoxGeometry, ExtrudeGeometry, Matrix4, Shape, TorusGeometry, type Vector3 } from "three";
 import type { ColorRepresentation } from "three";
+import { BoxGeometry, ExtrudeGeometry, Matrix4, Shape, TorusGeometry, type Vector3 } from "three";
 import { writer } from "../../../tools/models/glb.ts";
 import frame from "./bikes.json" with { type: "json" };
-import { builder, type Builder, DARK, KIND, LEATHER, p3, PART, RUBBER, STEEL, WICKER, WOOD } from "./shapes.ts";
+import { type Builder, builder, DARK, KIND, LEATHER, PART, p3, RUBBER, STEEL, WICKER, WOOD } from "./shapes.ts";
 import { io } from "./source.ts";
 
 interface Fit {

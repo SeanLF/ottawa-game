@@ -1,5 +1,5 @@
 import { ease } from "../core/ease.ts";
-import { frames, type Frame } from "./frames.ts";
+import { type Frame, frames } from "./frames.ts";
 import { tunes } from "./out.ts";
 import { pour as air } from "./pour.ts";
 
@@ -170,7 +170,7 @@ export const decoded = async (
   const pour = async (): Promise<void> => {
     reader = (await air(address, off.signal)).body.getReader();
     let rest: Uint8Array = new Uint8Array();
-    for (;;) {
+    while (true) {
       await room();
       const { value, done } = await reader.read();
       if (done) throw new Error("no answer");

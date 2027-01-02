@@ -1,4 +1,4 @@
-import { column, cornices, front, frameOf, pen, sidesOf, type Style } from "./classic.ts";
+import { column, cornices, frameOf, front, pen, type Style, sidesOf } from "./classic.ts";
 import type { sheet } from "./sheet.ts";
 
 type Point = number[];

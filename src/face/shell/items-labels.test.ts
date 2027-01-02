@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import data from "./items.json" with { type: "json" };
 import { labelsOf } from "./items-labels.ts";
 import { layout } from "./items-layout.ts";
-import data from "./items.json" with { type: "json" };
 
 const EYE = 1.7;
 

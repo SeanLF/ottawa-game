@@ -1,7 +1,7 @@
-import { diceWide } from "../../base/core/chance.ts";
 import { readFileSync, writeFileSync } from "node:fs";
-import { RAFT } from "./timber.ts";
+import { diceWide } from "../../base/core/chance.ts";
 import { type Point, type Rings, within } from "../../base/design/polygon.ts";
+import { RAFT } from "./timber.ts";
 
 interface Shape {
   z: number;

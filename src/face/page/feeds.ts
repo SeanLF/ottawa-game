@@ -1,4 +1,4 @@
-import type { Live } from "../../base/core/calendar";
+import type { Live } from "../../base/core/calendar.ts";
 
 export const weatherNow = async (): Promise<Live | null> => {
   const r = await fetch("/weather");

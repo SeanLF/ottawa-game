@@ -1,7 +1,7 @@
-import { onWork } from "../furniture/works";
-import { stairAt } from "../stairs";
-import { passes } from "../through";
-import { rampAt } from "../under";
+import { onWork } from "../furniture/works.ts";
+import { stairAt } from "../stairs/index.ts";
+import { passes } from "../through/index.ts";
+import { rampAt } from "../under/index.ts";
 
 const ROOM = 0.5,
   X = [0, ROOM, -ROOM, 0, 0],

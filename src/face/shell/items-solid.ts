@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { shapeOf } from "../../place/buildings/modelled.ts";
 import { type Box, GAP, HEAD, type SolidSource, WAIST } from "../../base/core/solids.ts";
+import { shapeOf } from "../../place/buildings/modelled.ts";
 import { CLOTH, FLOOD, GLOW } from "../../place/furniture/forms.ts";
 import type { Round } from "../../place/green/stems.ts";
 import { SOLE, STEP } from "../../play/player/treads.ts";

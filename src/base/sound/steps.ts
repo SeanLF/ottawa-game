@@ -1,6 +1,6 @@
-import { sounds } from "./sounds.ts";
 import type { Air } from "../../play/player/leaps.ts";
 import { recorded } from "./recorded.ts";
+import { sounds } from "./sounds.ts";
 
 const GROUNDS = ["stone", "asphalt", "inside", "wood", "gravel", "grass", "snow", "earth"] as const;
 export type Ground = (typeof GROUNDS)[number];

@@ -1,11 +1,11 @@
-import { chromium, type Browser, type Locator, type Page } from "playwright";
+import { type Browser, chromium, type Locator, type Page } from "playwright";
 import sharp from "sharp";
+import entrance from "./entrance.json" with { type: "json" };
 import { doorsOf, enterTwice, placeOf } from "./entrance.ts";
 import { wrongVisits } from "./entrance-read.ts";
 import { EARLY } from "./entrance-watch.ts";
-import entrance from "./entrance.json" with { type: "json" };
-import { blackIn, consoleError, isPictureEmpty, samePixels, shareOfOneColour, tabsWrong } from "./robot-read.ts";
 import plan from "./robot.json" with { type: "json" };
+import { blackIn, consoleError, isPictureEmpty, samePixels, shareOfOneColour, tabsWrong } from "./robot-read.ts";
 
 const base = (process.argv[2] ?? "http://127.0.0.1:8670/").replace(/\/?$/, "/"),
   fixed = (still: boolean): string => {

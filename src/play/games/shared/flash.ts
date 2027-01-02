@@ -1,5 +1,4 @@
 import * as T from "three";
-import { MeshBasicNodeMaterial } from "three/webgpu";
 import {
   float,
   normalViewGeometry,
@@ -9,6 +8,7 @@ import {
   varying,
   vec3,
 } from "three/tsl";
+import { MeshBasicNodeMaterial } from "three/webgpu";
 
 export const flash = (reach: number, angle: number) => {
   const material = new MeshBasicNodeMaterial({

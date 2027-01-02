@@ -1,8 +1,9 @@
+import { statSync } from "node:fs";
 import { type Document, getBounds, type Mesh, NodeIO, type Primitive } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, meshopt, prune, weld } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
-import { statSync } from "node:fs";
+
 const [src, out] = process.argv.slice(2),
   last = src.split("/").pop();
 if (!last) throw new Error("no last");

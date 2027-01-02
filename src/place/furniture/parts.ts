@@ -3,7 +3,7 @@ import type { Post } from "../../base/core/room.ts";
 import type { Span } from "../../base/core/solid.ts";
 import { SEAM } from "./ink.ts";
 import type { Item } from "./solid.ts";
-import type { Group } from "./stage";
+import type { Group } from "./stage.ts";
 
 export interface Part {
   shape: string;

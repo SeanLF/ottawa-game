@@ -1,9 +1,9 @@
 import { ease } from "../core/ease.ts";
-import { sounds } from "./sounds.ts";
+import { EMPTY, joins, type Line, next, speaks } from "../core/turn.ts";
 import { bring, clipOf, even, waveOf } from "./clips.ts";
 import { dips, voices } from "./out.ts";
+import { sounds } from "./sounds.ts";
 import table from "./told.json" with { type: "json" };
-import { EMPTY, joins, type Line, next, speaks } from "../core/turn.ts";
 import { voiceOf } from "./voice.ts";
 
 const { play } = sounds(),

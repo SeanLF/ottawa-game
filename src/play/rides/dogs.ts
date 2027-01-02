@@ -1,7 +1,6 @@
-import { sineNode } from "../../base/core/chance.ts";
-import { response } from "../../base/core/fetch.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   attribute,
   float,
@@ -17,13 +16,14 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Node } from "three/webgpu";
+import { sineNode } from "../../base/core/chance.ts";
+import { response } from "../../base/core/fetch.ts";
 import { moves } from "../../base/draw/blocks/moves.ts";
 import { type Bones, bonesIn } from "../../base/draw/blocks/pose.ts";
-import type { Placed, Parts } from "../../base/draw/blocks/surface.ts";
+import type { Parts, Placed } from "../../base/draw/blocks/surface.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import type { Act } from "../player/figure";
+import type { Act } from "../player/figure.ts";
 import type { Doing } from "./gangline.ts";
 
 interface About {

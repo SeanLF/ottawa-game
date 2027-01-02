@@ -1,6 +1,6 @@
-import { me } from "../../base/core/core";
-import type { Inside } from "./index.ts";
+import { me } from "../../base/core/core.ts";
 import { apart } from "./blueprint.ts";
+import type { Inside } from "./index.ts";
 
 const STRAYS = 20;
 

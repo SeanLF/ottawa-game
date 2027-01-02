@@ -1,7 +1,7 @@
 import { column, frameOf, grown, pen, sidesOf } from "./classic.ts";
 import { letters } from "./extras.ts";
-import { arch, hood, pierced, spot } from "./walls.ts";
 import type { sheet } from "./sheet.ts";
+import { arch, hood, pierced, spot } from "./walls.ts";
 import { word } from "./word.ts";
 
 type Point = number[];

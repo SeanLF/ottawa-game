@@ -2,9 +2,8 @@
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "cn";
-
-import { Button } from "@/face/chrome/ui/button";
-import { Sf } from "@/face/chrome/glyphs";
+import { Sf } from "@/face/chrome/glyphs.tsx";
+import { Button } from "@/face/chrome/ui/button.tsx";
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;

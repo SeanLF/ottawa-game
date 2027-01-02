@@ -1,21 +1,32 @@
 import * as THREE from "three";
-import { note } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
-import { me, uni } from "../../base/core/core";
-import type { Folk } from "../../life/people/folk";
-import { sounds } from "../../base/sound/sounds.ts";
-import { happen } from "../../base/core/happens";
-import { ahead, boards, calls, complains, guided, numbers, type Press, pressed, signed, sirens } from "../player/calls";
-import { taken } from "../player/taken";
-import { recorded } from "../../base/sound/recorded";
 import { beaconsOf } from "../../base/contracts/vehicles.ts";
-import { lampsOf } from "../../place/street/rescue";
-import { type Signals, signals } from "../../place/street/signals";
-import type { Traffic } from "../../life/traffic/traffic";
-import { world } from "../../base/core/world";
-import { workModel, works } from "../../place/street/works";
-import { stopsign } from "./stopsign";
-import { DEEP, LAMPS } from "../../place/water/police";
+import { input } from "../../base/core/controls.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { happen } from "../../base/core/happens.ts";
+import { note } from "../../base/core/view.ts";
+import { world } from "../../base/core/world.ts";
+import { recorded } from "../../base/sound/recorded.ts";
+import { sounds } from "../../base/sound/sounds.ts";
+import type { Folk } from "../../life/people/folk.ts";
+import type { Traffic } from "../../life/traffic/traffic.ts";
+import { lampsOf } from "../../place/street/rescue.ts";
+import { type Signals, signals } from "../../place/street/signals.ts";
+import { workModel, works } from "../../place/street/works.ts";
+import { DEEP, LAMPS } from "../../place/water/police.ts";
+import {
+  ahead,
+  boards,
+  calls,
+  complains,
+  guided,
+  numbers,
+  type Press,
+  pressed,
+  signed,
+  sirens,
+} from "../player/calls.ts";
+import { taken } from "../player/taken.ts";
+import { stopsign } from "./stopsign.ts";
 
 const YIELDS = 0.3;
 interface Site {

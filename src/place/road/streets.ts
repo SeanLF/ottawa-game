@@ -1,5 +1,7 @@
 export type Named = [name: string, line: number[]];
+
 import { offSegment } from "../../base/core/solid.ts";
+
 let then: Named[] | null = null;
 const waters: Named[] = [];
 export const formerly = (toLocal: (lng: number, lat: number) => readonly [number, number]): Named[] => {

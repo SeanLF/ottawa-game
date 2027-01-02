@@ -1,11 +1,11 @@
-import { share } from "../../base/core/curve.ts";
 import * as THREE from "three";
+import { share } from "../../base/core/curve.ts";
 import { moves } from "../../base/draw/blocks/moves.ts";
-import type { Drawer } from "../player/cycle";
-import { paint } from "../../life/planes/look";
-import { kinds, shared } from "../../life/planes/shapes";
+import { paint } from "../../life/planes/look.ts";
+import { kinds, shared } from "../../life/planes/shapes.ts";
+import type { Drawer } from "../player/cycle.ts";
 import type { Flyer } from "./flight.ts";
-import { aloft, slope } from "./parts";
+import { aloft, slope } from "./parts.ts";
 
 const RED = new THREE.Color(0xc4281c),
   STATE = 3;

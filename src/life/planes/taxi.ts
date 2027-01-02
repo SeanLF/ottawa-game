@@ -1,5 +1,5 @@
-import bridges from "./bridges.json" with { type: "json" };
 import { CRASH } from "../../play/fly/flight.ts";
+import bridges from "./bridges.json" with { type: "json" };
 import { KINDS, offBody, offWing } from "./hull.ts";
 import type { Run } from "./run.ts";
 

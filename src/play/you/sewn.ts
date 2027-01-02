@@ -1,7 +1,7 @@
 import { MathUtils, Vector2, Vector3 } from "three";
+import frame from "../../life/people/frame.json" with { type: "json" };
 import { band, caster, closest, evened, type Shares } from "../../life/people/tailor.ts";
 import type { RawShape } from "./packed.ts";
-import frame from "../../life/people/frame.json" with { type: "json" };
 
 type Skinned = { v: number[][]; n: number[][]; t: number[][] };
 export type Round = { d: number; a: number; r: number };

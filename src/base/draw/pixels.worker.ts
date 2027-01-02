@@ -1,6 +1,6 @@
-import { free } from "./onecopy";
-import { layered } from "../packed/astc";
-import type { Asked } from "./pixels";
+import { layered } from "../packed/astc.ts";
+import { free } from "./onecopy.ts";
+import type { Asked } from "./pixels.ts";
 
 const pen = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
 self.addEventListener("message", async ({ data: asked }: MessageEvent<Asked>) => {

@@ -1,9 +1,9 @@
-import { BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Path, PlaneGeometry, Shape as Outline } from "three";
+import { BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Shape as Outline, Path, PlaneGeometry } from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
-import { box as shapeBox, rod } from "../../base/draw/shape.ts";
+import { rod, box as shapeBox } from "../../base/draw/shape.ts";
 import { curve, tube } from "../landmarks/maman.ts";
-import { PRINT } from "./print.ts";
 import { alphaOf, finishOf } from "./finish.ts";
+import { PRINT } from "./print.ts";
 
 export type Spot = readonly [x: number, y: number];
 export type Bead = readonly [x: number, y: number, z: number, r: number];

@@ -1,7 +1,7 @@
 import { alarm } from "../../life/traffic/alarm.ts";
-import { me } from "../core/core";
-import { sounds } from "./sounds.ts";
+import { me } from "../core/core.ts";
 import { type Heard, recorded } from "./recorded.ts";
+import { sounds } from "./sounds.ts";
 
 interface Body {
   x: number;

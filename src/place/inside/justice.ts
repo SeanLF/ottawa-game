@@ -1,4 +1,4 @@
-import { cityOf, among } from "../../base/cities/city.ts";
+import { among, cityOf } from "../../base/cities/city.ts";
 import { heightOf, placed, type Style } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
 

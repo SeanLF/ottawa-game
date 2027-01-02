@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { bodyOf, PEOPLE } from "../../life/people/body.ts";
-import rows from "./life.json" with { type: "json" };
 import { hulls, ribs } from "./hulls.ts";
+import rows from "./life.json" with { type: "json" };
 import { paddler } from "./paddling.ts";
 import {
   type Act,

@@ -1,14 +1,14 @@
-import { diceWide } from "../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { diceWide } from "../../base/core/chance.ts";
 import { ACTS } from "./elder.ts";
-import { ABOVE, BELOW } from "./parents.ts";
-import { ASKS } from "./press.ts";
-import { MADE, WALKS as NIGHTS } from "./nightly.ts";
-import { LOW, WALKS } from "./unhoused.ts";
 import { doing, fits, kindFor, LEARNT, party, ROWS, SLOWED } from "./habits.ts";
 import { HOLDS } from "./holds.ts";
 import { MOVES } from "./moves.ts";
+import { MADE, WALKS as NIGHTS } from "./nightly.ts";
+import { ABOVE, BELOW } from "./parents.ts";
+import { ASKS } from "./press.ts";
+import { LOW, WALKS } from "./unhoused.ts";
 
 const many = (stand: boolean, hour: number, chill = 0, rain = 0) => {
   const chance = diceWide(7);

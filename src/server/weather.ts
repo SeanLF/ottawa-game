@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Live } from "../base/core/calendar";
+import type { Live } from "../base/core/calendar.ts";
 import clouds from "./clouds.json" with { type: "json" };
 
 const BASE = "https://api.weather.gc.ca/collections/",

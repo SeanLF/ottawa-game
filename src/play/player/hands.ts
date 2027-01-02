@@ -1,6 +1,6 @@
-import { input } from "../../base/core/controls";
-import { me } from "../../base/core/core";
-import { fingers } from "../../life/traffic/fingers";
+import { input } from "../../base/core/controls.ts";
+import { me } from "../../base/core/core.ts";
+import { fingers } from "../../life/traffic/fingers.ts";
 
 const EASE = 90;
 const SPREADS = 0.006,

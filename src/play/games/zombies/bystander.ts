@@ -1,6 +1,6 @@
-import type { Triple } from "./gun";
-import type { Kind } from "../register";
-import type { State } from "./soul";
+import type { Kind } from "../register.ts";
+import type { Triple } from "./gun.ts";
+import type { State } from "./soul.ts";
 
 const GRAZES = 1.7,
   SKIRTS = 45;

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { rowOf } from "../../life/people/clothes.ts";
-import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
 import vehicles from "../../base/contracts/vehicles.json" with { type: "json" };
 import { driverNameOf } from "../../base/contracts/vehicles.ts";
+import { rowOf } from "../../life/people/clothes.ts";
+import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
 import { alongOf, driverOf, lineOf, people, table, temperOf, whoOf } from "./drivers.ts";
 import { rides } from "./taking.ts";
 

@@ -1,5 +1,5 @@
-import { chance } from "../../base/core/chance.ts";
 import { BODY_SPECS, carSeats } from "../../../vendor/slop-newyork/cars.js";
+import { chance } from "../../base/core/chance.ts";
 import aboard from "./aboard.json" with { type: "json" };
 import raw from "./riding.json" with { type: "json" };
 import type { Place } from "./sitting.ts";

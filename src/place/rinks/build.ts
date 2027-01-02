@@ -1,18 +1,18 @@
 import * as THREE from "three";
-import { BENCH, bench, type Place } from "../water/ice";
-import { BOARD, IRON, LAMP, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds";
-import { beam, BOTH, DREAM, face, FROST, heap, type Heap, ICE, type Spot, TODAY } from "../water/sweep";
-import { built } from "../water/stone";
 import { hash } from "../../base/core/chance.ts";
-import type { Post, Topped } from "../../base/core/room";
-import { segmentSolid, type SolidSegment } from "../../base/core/solid.ts";
-import rules from "./rinks.json" with { type: "json" };
-import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world } from "./turn";
-import { boardMesh, type Glow } from "./glow";
-import { boardsOf } from "./boards.ts";
-import { halo } from "./halo";
+import type { Post, Topped } from "../../base/core/room.ts";
+import { type SolidSegment, segmentSolid } from "../../base/core/solid.ts";
 import type { Fixture } from "../furniture/lamps.ts";
-import { sheet } from "./sheet";
+import { BENCH, bench, type Place } from "../water/ice.ts";
+import { BOARD, IRON, LAMP, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds.ts";
+import { built } from "../water/stone.ts";
+import { BOTH, beam, DREAM, FROST, face, type Heap, heap, ICE, type Spot, TODAY } from "../water/sweep.ts";
+import { boardsOf } from "./boards.ts";
+import { boardMesh, type Glow } from "./glow.ts";
+import { halo } from "./halo.ts";
+import rules from "./rinks.json" with { type: "json" };
+import { sheet } from "./sheet.ts";
+import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world } from "./turn.ts";
 
 export interface Rink {
   name: string;

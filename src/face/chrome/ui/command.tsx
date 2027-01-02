@@ -1,8 +1,8 @@
-import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import { cn } from "cn";
+import type * as React from "react";
 
-import { Sf } from "@/face/chrome/glyphs";
+import { Sf } from "@/face/chrome/glyphs.tsx";
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
@@ -96,4 +96,4 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
   );
 }
 
-export { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandShortcut };
+export { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut };

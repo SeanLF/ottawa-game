@@ -1,5 +1,5 @@
-import rows from "./parts.json" with { type: "json" };
 import { faced } from "./join.ts";
+import rows from "./parts.json" with { type: "json" };
 import { coverOf, type Recipe } from "./recipe.ts";
 
 type Three = [number, number, number];

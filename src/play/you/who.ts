@@ -1,8 +1,8 @@
-import { world } from "../../base/core/world";
-import { type Years, ages } from "./ages.ts";
+import { world } from "../../base/core/world.ts";
 import type { Feet } from "../player/move.ts";
-import { isYoung } from "./young.ts";
+import { ages, type Years } from "./ages.ts";
 import { keyOf, pure, type Recipe, tailor } from "./recipe.ts";
+import { isYoung } from "./young.ts";
 
 let seen: Recipe | null = null,
   key = "",

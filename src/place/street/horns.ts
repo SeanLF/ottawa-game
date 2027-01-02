@@ -1,7 +1,7 @@
-import { workModel, works } from "./works";
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
+import { recorded } from "../../base/sound/recorded.ts";
 import { sounds } from "../../base/sound/sounds.ts";
-import { recorded } from "../../base/sound/recorded";
+import { workModel, works } from "./works.ts";
 
 interface Place {
   x: number;

@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { canopy } from "../fly/canopy";
+import { canopy } from "../fly/canopy.ts";
 import { type Drop, dropped } from "../fly/chute.ts";
-import { solid } from "../fly/parts";
-import { tinted } from "../rides/parts";
+import { solid } from "../fly/parts.ts";
+import { tinted } from "../rides/parts.ts";
 import type { Foe, Missile, Point } from "./fight.ts";
 
 const MOST = 8,

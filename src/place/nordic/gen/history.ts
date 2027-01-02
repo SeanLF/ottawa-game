@@ -1,8 +1,8 @@
 import table from "./data/changes.json" with { type: "json" };
 import timber from "./data/timber.json" with { type: "json" };
+import type { Layout } from "./js/facade.js";
 import { chance } from "./js/lots.js";
 import type { Style } from "./style.ts";
-import type { Layout } from "./js/facade.js";
 
 type Kind = keyof typeof table.changes;
 type Dated<K> = { kind: K; year: number; why: string };

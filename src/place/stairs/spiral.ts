@@ -1,5 +1,5 @@
-import { RAILS } from "../bridge/rails.ts";
 import { railEdges } from "../../base/core/rail.ts";
+import { RAILS } from "../bridge/rails.ts";
 
 export interface Spiral {
   id: number;

@@ -1,5 +1,4 @@
-import { MathUtils } from "three";
-import { Matrix4, Quaternion, Vector3 } from "three";
+import { MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Frame } from "../../life/people/frame.ts";
 
 const LEANS = 0.46,

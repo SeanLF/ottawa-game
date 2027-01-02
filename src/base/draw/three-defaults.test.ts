@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { type Node, parseSync, Visitor } from "oxc-parser";
 import looks from "../contracts/material-looks.json" with { type: "json" };

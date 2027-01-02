@@ -1,10 +1,10 @@
-import type { Site, Hole } from "./site.ts";
 import type { Opening } from "./js/facade.js";
-import { isWooden } from "./trim.ts";
-import { hexOf, shaded, colour, tintOf, STONE } from "./slots.ts";
-import { inFrame } from "./mesh.ts";
-import { rounded, fitted } from "./kit.ts";
+import { fitted, rounded } from "./kit.ts";
 import type { Spot } from "./mesh.ts";
+import { inFrame } from "./mesh.ts";
+import type { Hole, Site } from "./site.ts";
+import { colour, hexOf, STONE, shaded, tintOf } from "./slots.ts";
+import { isWooden } from "./trim.ts";
 
 const DEEP = 1.35;
 const SLAB = 0.2;

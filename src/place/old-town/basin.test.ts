@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formerlyAt } from "../road/streets.ts";
+import { heap } from "../water/sweep.ts";
 import table from "./basin.json" with { type: "json" };
 import { docked, holds, LEVEL, QUAY, quayside, ring, sides, toRing, yardAt } from "./dock.ts";
 import { netOf } from "./net.ts";
 import { unwalled } from "./unwalled.ts";
 import { edges, floors, timber, yard } from "./wharf.ts";
-import { heap } from "../water/sweep.ts";
 
 const mid = [430, 330] as const,
   dry = [600, 330] as const;

@@ -1,6 +1,6 @@
-import * as THREE from "three/webgpu";
-import { getNormalFromDepth, getViewPosition, sample, screenUV, smoothstep, step, uniform, vec4 } from "three/tsl";
 import { ssr } from "three/addons/tsl/display/SSRNode.js";
+import { getNormalFromDepth, getViewPosition, sample, screenUV, smoothstep, step, uniform, vec4 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import rules from "./mirrored.json" with { type: "json" };
 
 type V4 = THREE.Node<"vec4">;

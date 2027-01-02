@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { STYLES } from "../contracts/city.ts";
 import { blend } from "../draw/wave.ts";
 import { CITIES } from "./city.ts";
-import { LAYERS, setAt, type At, type Layer } from "./sets.ts";
-import { STYLES } from "../contracts/city.ts";
+import { type At, LAYERS, type Layer, setAt } from "./sets.ts";
 
 const quiet: At = { style: "today", wave: { x: 0, y: 0, z: 0, w: 1 }, front: { x: 0, y: 0, z: 0, w: 0 } };
 

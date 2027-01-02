@@ -1,6 +1,6 @@
 import { BoxGeometry, type BufferGeometry, Quaternion, Vector3 } from "three";
-import { block, disc, PAINT, painted, WOOD } from "./forms.ts";
 import { join as joined } from "../../base/draw/shape.ts";
+import { block, disc, PAINT, painted, WOOD } from "./forms.ts";
 
 type Spot = readonly [x: number, y: number, z: number];
 const UP = new Vector3(0, 1, 0);

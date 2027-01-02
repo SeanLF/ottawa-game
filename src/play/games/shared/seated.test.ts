@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { struck } from "../zombies/gun.ts";
 import { hideSitter, seatKey, sitterGone } from "../../../place/sitting/gone.ts";
+import { struck } from "../zombies/gun.ts";
 import { sitterBody, staysSpared } from "./seated.ts";
 
 const sitter = {

@@ -1,5 +1,5 @@
-import { BOTH, face, type Heap, type Node, type Spot } from "../water/sweep";
-import type { Sheet } from "./dig";
+import { BOTH, face, type Heap, type Node, type Spot } from "../water/sweep.ts";
+import type { Sheet } from "./dig.ts";
 
 export const lay = (h: Heap, { v, t }: Sheet, kind: number, show = BOTH) => {
   for (let k = 0; k < t.length; k += 3) {
@@ -22,4 +22,4 @@ export const nodesOf = (n: number[]): Node[] => {
     return { x, y, ox, oy, level, top, s };
   });
 };
-export { barriers } from "./barriers";
+export { barriers } from "./barriers.ts";

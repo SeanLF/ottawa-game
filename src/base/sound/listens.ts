@@ -1,11 +1,11 @@
+import { feats, honours } from "../../play/feats/index.ts";
 import { cheat } from "../core/cheat.ts";
 import { ease } from "../core/ease.ts";
-import { see, store } from "../core/view.ts";
-import { honours, feats } from "../../play/feats";
 import { onHappen } from "../core/happens.ts";
+import { onRing } from "../core/toasts.ts";
+import { see, store } from "../core/view.ts";
 import { cries, leaves } from "./crier.ts";
 import { best, type Moment, moment, tuned } from "./moments.ts";
-import { onRing } from "../core/toasts.ts";
 import { readies, recorded, stops, tells } from "./told.ts";
 
 const SIZES: Record<string, Moment> = { common: "small", rare: "large", "very rare": "rare" },

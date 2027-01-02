@@ -1,5 +1,5 @@
 import { port } from "../../base/core/system.ts";
-import type { Transit } from "./index";
+import type { Transit } from "./index.ts";
 
 export interface Line {
   rides: () => Transit["rides"];

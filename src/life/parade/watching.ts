@@ -1,4 +1,4 @@
-import type { Folk, Order, Person } from "../people/folk";
+import type { Folk, Order, Person } from "../people/folk.ts";
 
 const LESSON = "cheers-1",
   NEAR = 20,

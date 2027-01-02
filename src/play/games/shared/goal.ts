@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import { say } from "../../../base/core/words.ts";
-import { marker } from "../marker";
+import { marker } from "../marker.ts";
 import type { Light } from "./guards.ts";
 import { leads, type Rise } from "./route.ts";
 import type { Spot } from "./watch.ts";

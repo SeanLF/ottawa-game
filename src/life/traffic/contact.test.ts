@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three/webgpu";
-import { contacts } from "./contact.ts";
 import rules from "./contact.json" with { type: "json" };
+import { contacts } from "./contact.ts";
 
 test("one depth-tested contact batch follows different footprints and their road slope", () => {
   const scene = new THREE.Scene(),

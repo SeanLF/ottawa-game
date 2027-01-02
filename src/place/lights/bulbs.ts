@@ -1,4 +1,5 @@
 import { chance } from "../../base/core/chance.ts";
+
 const EVERY_TURN = 2.39996,
   chanceAt = (n: number): number => chance(n, 0, 0, 4.1);
 export const bulbsOn = (tall: number, round: number, usual: number): number =>

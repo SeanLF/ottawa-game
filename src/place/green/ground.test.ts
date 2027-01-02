@@ -1,6 +1,6 @@
-import { dice } from "../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { dice } from "../../base/core/chance.ts";
 import { drawnAt, lean, seat, steep } from "./ground.ts";
 
 const n = 65,

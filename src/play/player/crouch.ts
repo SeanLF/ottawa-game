@@ -1,5 +1,5 @@
-import { smooth } from "../../base/core/curve.ts";
 import { z } from "zod";
+import { smooth } from "../../base/core/curve.ts";
 import raw from "./crouch.json" with { type: "json" };
 
 const size = z.number().positive(),

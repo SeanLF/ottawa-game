@@ -1,11 +1,11 @@
-import type { FilterSpecification, GeoJSONSource, Map as Chart } from "maplibre-gl";
 import type { FeatureCollection } from "geojson";
-import type { World } from "../page/chrome";
-import { toLngLat } from "../../base/core/frame";
-import { drawing } from "../../place/inside/drawing";
-import type { Plan } from "../../place/inside/plan";
+import type { Map as Chart, FilterSpecification, GeoJSONSource } from "maplibre-gl";
+import { toLngLat } from "../../base/core/frame.ts";
+import { drawing } from "../../place/inside/drawing.ts";
+import type { Plan } from "../../place/inside/plan.ts";
+import type { World } from "../page/chrome.tsx";
 import { FLOOR, floorLayers } from "./floorlook.ts";
-import type { Look } from "./look";
+import type { Look } from "./look.ts";
 import type { Seen } from "./pane.ts";
 import { storeys } from "./storeys.ts";
 

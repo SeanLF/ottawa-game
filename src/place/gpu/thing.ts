@@ -1,10 +1,10 @@
 import { abs, attribute, float, varying, vec3 } from "three/tsl";
-import { MARKS } from "../furniture/finish.ts";
 import { spots, type World } from "../../base/draw/blocks/weather.ts";
-import { Stuff } from "./light";
-import { calm, painted } from "./skins";
-import { across } from "./wear";
+import { MARKS } from "../furniture/finish.ts";
+import type { Stuff } from "./light.ts";
+import { calm, painted } from "./skins.ts";
 import { sawn } from "./timber.ts";
+import { across } from "./wear.ts";
 
 const CODES = { wood: 1, dyed: 2, cloth: 3, leaf: 4, glass: 5, glow: 6, flood: 14, raw: 12, snow: 13 };
 export const thingSkin = (world: World): Stuff => {

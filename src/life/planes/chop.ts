@@ -1,6 +1,6 @@
-import { quiet } from "./quiet";
 import { ear } from "../../base/sound/ear.ts";
 import { out } from "../../base/sound/out.ts";
+import { quiet } from "./quiet.ts";
 
 const BEATS = 13,
   MUCH = 1.5,

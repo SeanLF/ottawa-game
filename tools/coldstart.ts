@@ -1,7 +1,7 @@
+import { devices, webkit } from "playwright";
+import plan from "./coldstart.json" with { type: "json" };
 import { type Cold, readCold, wrongCold } from "./coldstart-read.ts";
 import { SLOW } from "./coldstart-slow.ts";
-import plan from "./coldstart.json" with { type: "json" };
-import { devices, webkit } from "playwright";
 
 const base = process.argv[2] ?? "http://127.0.0.1:8489/",
   build = Number(process.env.BUILD ?? plan.build),

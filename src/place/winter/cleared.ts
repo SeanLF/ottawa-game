@@ -1,5 +1,3 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   exp,
@@ -13,8 +11,10 @@ import {
   vec2,
   vec4,
 } from "three/tsl";
-import { now } from "../../base/draw/blocks/now.ts";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { LATE, uRoads, uRoadsAt } from "../../base/core/swept.ts";
+import { now } from "../../base/draw/blocks/now.ts";
 import rules from "./winter.json" with { type: "json" };
 
 type F = Node<"float">;

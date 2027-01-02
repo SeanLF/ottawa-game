@@ -1,6 +1,6 @@
-import { isGun, guns } from "../../play/games/zombies/guns.ts";
-import { blades, isBlade } from "../../play/melee/blades.ts";
 import flyers from "../../play/fly/flyers.json" with { type: "json" };
+import { guns, isGun } from "../../play/games/zombies/guns.ts";
+import { blades, isBlade } from "../../play/melee/blades.ts";
 import rides from "../../play/player/rides.json" with { type: "json" };
 import type { Slot } from "../wheel/slots.ts";
 

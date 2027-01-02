@@ -1,15 +1,15 @@
+import { cityOf } from "../../base/cities/city.ts";
 import { wrap } from "../../base/core/angle.ts";
-import { cityOf } from "../../base/cities/city";
+import { me, uni } from "../../base/core/core.ts";
 import { note } from "../../base/core/view.ts";
-import { me, uni } from "../../base/core/core";
+import { world } from "../../base/core/world.ts";
 import { sounds } from "../../base/sound/sounds.ts";
 import { FIGHTER } from "../../life/planes/hull.ts";
-import { FIELD, type Guest, jet, jets } from "../../life/planes/jet";
+import { FIELD, type Guest, jet, jets } from "../../life/planes/jet.ts";
 import { crafts } from "../../life/planes/run.ts";
 import { aside } from "../taking/chase.ts";
-import type { Site } from "../taking";
-import { world } from "../../base/core/world";
-import { arrive, type Body, escort, type Escort, escorts, flown, NONE, type Says, slot, type Wing } from "./escort.ts";
+import type { Site } from "../taking/index.ts";
+import { arrive, type Body, type Escort, escort, escorts, flown, NONE, type Says, slot, type Wing } from "./escort.ts";
 import { fighting } from "./fighting.ts";
 import { tracers } from "./tracers.ts";
 

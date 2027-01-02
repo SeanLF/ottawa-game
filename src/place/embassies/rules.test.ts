@@ -1,8 +1,9 @@
-import { modern } from "../../base/cities/city.ts";
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clear, catalogue, type Ground } from "./rules.ts";
 import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { modern } from "../../base/cities/city.ts";
+import { catalogue, clear, type Ground } from "./rules.ts";
+
 const ground: Ground = { solid: () => false, height: () => 10, wet: () => null, track: () => false, posts: () => [] },
   kerb = () => ({ off: 5, dx: 1, dy: 0, nx: 0, ny: 1 });
 test("flags stand on clear ground, never on a wall, tree, bike lane or road", () => {

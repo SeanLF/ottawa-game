@@ -1,8 +1,3 @@
-import { plantCover, plantSnow } from "../../base/draw/blocks/weather.ts";
-import { chanceNode } from "../../base/core/chance.ts";
-import * as shapes from "./shapes";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   faceDirection,
@@ -21,7 +16,12 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { Leaf } from "./light";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { chanceNode } from "../../base/core/chance.ts";
+import { plantCover, plantSnow } from "../../base/draw/blocks/weather.ts";
+import { Leaf } from "./light.ts";
+import * as shapes from "./shapes.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

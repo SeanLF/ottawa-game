@@ -1,9 +1,9 @@
-import { sineNode } from "../../base/core/chance.ts";
-import * as THREE from "three/webgpu";
 import { attribute, mix, modelViewMatrix, smoothstep, step, texture, uv, varying, vec2, vec3, vec4 } from "three/tsl";
+import * as THREE from "three/webgpu";
+import { sineNode } from "../../base/core/chance.ts";
 import { pieces } from "../../base/draw/blocks/billboard.ts";
-import { now } from "../../base/draw/blocks/now.ts";
 import { clouds } from "../../base/draw/blocks/masks.ts";
+import { now } from "../../base/draw/blocks/now.ts";
 import type { Point } from "./fight.ts";
 
 export interface Puff {

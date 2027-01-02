@@ -1,7 +1,7 @@
-import { dice } from "../../base/core/chance.ts";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { init } from "@matthewjacobson/str8";
 import type { Tile } from "../../base/contracts/answers.ts";
+import { dice } from "../../base/core/chance.ts";
 import { heightIn } from "../../base/design/field.ts";
 import { type Plan, plan } from "../../base/design/roofplan.ts";
 

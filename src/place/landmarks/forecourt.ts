@@ -1,5 +1,5 @@
-import { body, level, upright } from "./shell.ts";
 import type { sheet } from "./sheet.ts";
+import { body, level, upright } from "./shell.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 const DOOR = [-673.06, 122.4],

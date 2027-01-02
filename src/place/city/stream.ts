@@ -1,14 +1,14 @@
-import { shown } from "../../base/draw/blocks/moves.ts";
-import { still } from "../../base/detail/settings.ts";
-import { settle } from "../../base/draw/bundled.ts";
 import * as THREE from "three";
-import { appear, type Held } from "../../base/draw/batch";
-import { CELL, me, name, sentAt, upload } from "../../base/core/core";
+import { CELL, me, name, sentAt, upload } from "../../base/core/core.ts";
 import { Marked } from "../../base/core/marked.ts";
-import type { Phase } from "../../face/page/curtain";
-import { eager, edge, MOST, NEAR, order, paced, PHOTO, ring, slow, stalled, stuck } from "./arrival";
-import { type Circle, shadesHim, sightOf } from "./sight";
-import type { State } from "../houses/state";
+import { still } from "../../base/detail/settings.ts";
+import { appear, type Held } from "../../base/draw/batch.ts";
+import { shown } from "../../base/draw/blocks/moves.ts";
+import { settle } from "../../base/draw/bundled.ts";
+import type { Phase } from "../../face/page/curtain.ts";
+import type { State } from "../houses/state.ts";
+import { eager, edge, MOST, NEAR, order, PHOTO, paced, ring, slow, stalled, stuck } from "./arrival.ts";
+import { type Circle, shadesHim, sightOf } from "./sight.ts";
 
 const HIDDEN = 30,
   SLICE = 4,

@@ -1,11 +1,11 @@
-import { chromium, devices, webkit, type Page } from "playwright";
+import { chromium, devices, type Page, webkit } from "playwright";
 import { planOf } from "../src/place/inside/blueprint.ts";
 import { HALLS } from "../src/place/inside/halls.ts";
 import { frontOf } from "../src/place/inside/lanes.ts";
 import type { Door } from "../src/place/inside/plan.ts";
+import plan from "./entrance.json" with { type: "json" };
 import { type Entered, readEntered, wrongVisits } from "./entrance-read.ts";
 import { EARLY, WATCH } from "./entrance-watch.ts";
-import plan from "./entrance.json" with { type: "json" };
 
 export const doorsOf = async (base: string, hall: string): Promise<Door[]> => {
   const own = HALLS.find(({ id }) => id === hall);

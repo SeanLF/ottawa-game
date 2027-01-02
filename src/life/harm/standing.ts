@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Span } from "../../base/core/solid.ts";
-import type { Yard } from "../traffic/wheels";
+import type { Yard } from "../traffic/wheels.ts";
 import type { Car, Shell } from "./harm.ts";
 
 export interface Standing extends Car, Shell {

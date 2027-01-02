@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { World } from "../page/chrome";
 import { ROOMS } from "../../place/inside/rooms.ts";
-import type { Plan } from "./places";
+import type { World } from "../page/chrome.tsx";
+import type { Plan } from "./places.ts";
 
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
 const { travel } = await import("./travel.ts");

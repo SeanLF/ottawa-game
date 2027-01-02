@@ -1,5 +1,5 @@
-import type { Node } from "three/webgpu";
 import { mix, smoothstep, vec3 } from "three/tsl";
+import type { Node } from "three/webgpu";
 
 const LIGHTS = [
     [0.1, 0.36, 1.0],

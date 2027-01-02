@@ -1,6 +1,6 @@
 import { MathUtils } from "three";
-import { GUN_IDS } from "../../../base/contracts/hand.ts";
 import { z } from "zod";
+import { GUN_IDS } from "../../../base/contracts/hand.ts";
 import raw from "./guns.json" with { type: "json" };
 
 const amount = z.number().positive(),

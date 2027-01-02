@@ -1,11 +1,11 @@
-import { Map as Chart, setWorkerUrl, type StyleSpecification } from "maplibre-gl";
+import { Map as Chart, type StyleSpecification, setWorkerUrl } from "maplibre-gl";
 import { bent } from "../../src/base/core/bent.ts";
 import type { Frame } from "../../src/base/core/frame.ts";
 import { lens } from "../../src/face/chrome/corner/lens.ts";
 import { type Mark, paint } from "../../src/face/chrome/corner/paint.ts";
 import { cornerOf, spotOf, squaresIn, THEN, type View } from "../../src/face/chrome/corner/place.ts";
 import type { Square } from "../../src/face/chrome/corner/rows.ts";
-import { packed, type Packed } from "../../src/face/chrome/corner/squares.ts";
+import { type Packed, packed } from "../../src/face/chrome/corner/squares.ts";
 import { agedLook, dress, type Look, quiet } from "../../src/face/chrome/look.ts";
 import { markLayer, marksOf } from "../../src/face/chrome/marklayer.ts";
 import { then } from "../../src/face/chrome/then.ts";

@@ -1,7 +1,7 @@
-import rules from "./bank.json" with { type: "json" };
 import { hash, smooth } from "../../base/core/chance.ts";
+import rules from "./bank.json" with { type: "json" };
 import { drawnAt, seat } from "./ground.ts";
-import type { SHRUBS, Spot } from "./shrubs";
+import type { SHRUBS, Spot } from "./shrubs.ts";
 
 interface Sod {
   ground: Float32Array;

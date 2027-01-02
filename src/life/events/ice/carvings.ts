@@ -1,4 +1,4 @@
-import { ball, both, box, cut, drum, hoop, limb, plate, set, type Shape } from "./solid.ts";
+import { ball, both, box, cut, drum, hoop, limb, plate, type Shape, set } from "./solid.ts";
 
 const slab = (x: number, z: number, high = 0.22) => box([0, high / 2, 0], [x, high / 2, z], { round: 0.03, k: 0.05 });
 const fan = <T>(n: number, make: (u: number, k: number) => T): T[] =>

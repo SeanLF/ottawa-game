@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { spare, tablet } from "../../base/detail/settings";
-import { packed } from "../../base/packed/packed";
+import { spare, tablet } from "../../base/detail/settings.ts";
+import { packed } from "../../base/packed/packed.ts";
 
 export interface Index {
   ground: [half: number, n: number][];

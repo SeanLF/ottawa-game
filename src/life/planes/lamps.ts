@@ -1,12 +1,11 @@
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import * as THREE from "three/webgpu";
 import {
   attribute,
   cameraPosition,
   cameraProjectionMatrix,
   cameraViewMatrix,
-  float,
   Fn,
+  float,
   max,
   mix,
   positionGeometry,
@@ -16,6 +15,7 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
 import rules from "./lamps.json" with { type: "json" };
 

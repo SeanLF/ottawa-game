@@ -1,4 +1,4 @@
-import { Vector3, type BufferGeometry } from "three";
+import { type BufferGeometry, Vector3 } from "three";
 import { z } from "zod";
 import { hash } from "../../base/core/chance.ts";
 import { cardsIn } from "./sparse.ts";

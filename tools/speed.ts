@@ -2,8 +2,8 @@ import { spawn } from "node:child_process";
 import { globSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { at, extraIn, type Frame, type Profile } from "./speed-frames.ts";
 import plan from "./speed.json" with { type: "json" };
+import { at, extraIn, type Frame, type Profile } from "./speed-frames.ts";
 
 interface Told {
   frames: Frame[];

@@ -1,14 +1,14 @@
-import { moves } from "../../base/draw/blocks/moves.ts";
-import { attribute, mix, vec3 } from "three/tsl";
-import { now } from "../../base/draw/blocks/now.ts";
-import { acted, bonesIn } from "../../base/draw/blocks/pose.ts";
-import { Surface } from "../../base/draw/blocks/surface.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, uni } from "../../base/core/core";
+import { attribute, mix, vec3 } from "three/tsl";
+import { me, uni } from "../../base/core/core.ts";
 import { response } from "../../base/core/fetch.ts";
-import { sendRows } from "../../base/draw/rows";
+import { moves } from "../../base/draw/blocks/moves.ts";
+import { now } from "../../base/draw/blocks/now.ts";
+import { acted, bonesIn } from "../../base/draw/blocks/pose.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { sendRows } from "../../base/draw/rows.ts";
 
 export type DogAct = "walk" | "run" | "stand" | "sniff" | "bite" | "jolt" | "fall";
 export interface Move {

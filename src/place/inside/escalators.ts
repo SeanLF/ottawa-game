@@ -1,5 +1,5 @@
 import type { Plan, Ramp, Segment } from "./plan.ts";
-import { railing, RAILS, rampRail } from "./railings.ts";
+import { RAILS, railing, rampRail } from "./railings.ts";
 import type { Shell, Spot, Tint } from "./shell.ts";
 import { riseOn } from "./solids.ts";
 import type { Hall } from "./style.ts";

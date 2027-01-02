@@ -1,6 +1,6 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
-import { fitting } from "./fit.ts";
 import { frame } from "../../life/people/frame.ts";
+import { fitting } from "./fit.ts";
 
 const WIDE = frame.bones.length * 12,
   own = new Float32Array(WIDE),

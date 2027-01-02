@@ -1,5 +1,5 @@
-import type { Node } from "three/webgpu";
 import { step } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { lieOf } from "../../contracts/surfaces.ts";
 
 type F = Node<"float">;

@@ -1,5 +1,5 @@
 import { chance } from "../core/chance.ts";
-import type { Pick, PartName, Row, Style } from "./catalog";
+import type { PartName, Pick, Row, Style } from "./catalog.ts";
 
 export interface Wall {
   ax: number;

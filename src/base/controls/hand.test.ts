@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carried, meant } from "./latch.ts";
 import { type Spot, stirred, taken } from "./hand.ts";
+import { carried, meant } from "./latch.ts";
 
 const moves = (spots: [x: number, at: number][], steering = false) => {
   let trail: Spot[] = [],

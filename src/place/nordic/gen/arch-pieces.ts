@@ -1,12 +1,12 @@
-import { Mesh, KIT, inFrame } from "./mesh.ts";
-import type { Spot } from "./mesh.ts";
-import { ring } from "./joinery.ts";
-import { shaded, WHITE } from "./slots.ts";
+import type { EndName } from "./arch-ends.ts";
 import { ENDS } from "./arch-ends.ts";
 import { ARCH } from "./arch-plan.ts";
-import type { EndName } from "./arch-ends.ts";
 import { SPECIAL } from "./arch-special.ts";
+import { ring } from "./joinery.ts";
+import type { Spot } from "./mesh.ts";
+import { inFrame, KIT, Mesh } from "./mesh.ts";
 import { relievingArch } from "./ornament-pieces.ts";
+import { shaded, WHITE } from "./slots.ts";
 
 const { wide: WIDE, crown: CROWN } = ENDS.brick;
 const HALF = WIDE / 2;

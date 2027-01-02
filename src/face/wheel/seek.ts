@@ -1,7 +1,7 @@
-import { cityOf } from "../../base/cities/city";
-import { me, uni } from "../../base/core/core";
-import { world } from "../../base/core/world";
-import { buses, day } from "../../place/day";
+import { cityOf } from "../../base/cities/city.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
+import { buses, day } from "../../place/day/index.ts";
 import { collectionHour } from "../../place/street/works.ts";
 import { firstOf, type Own } from "../../play/taking/garage.ts";
 import { shelf } from "../../play/taking/shelf.ts";

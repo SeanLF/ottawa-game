@@ -3,12 +3,12 @@ import type { Body, Pose } from "../../../life/people/pose.ts";
 import {
   type Arm,
   ease,
+  type Foot,
   facing,
   flat,
-  type Foot,
+  STILL,
   type Stance,
   stances,
-  STILL,
   wrap,
 } from "../../../life/people/stance.ts";
 

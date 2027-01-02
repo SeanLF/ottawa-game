@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { drops } from "../city/slope.ts";
-import { thicket } from "./bank.ts";
 import rules from "./bank.json" with { type: "json" };
+import { thicket } from "./bank.ts";
 
 const N = 65,
   field = (at: (x: number, y: number) => number) => {

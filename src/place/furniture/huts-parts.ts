@@ -1,5 +1,5 @@
 import type { BufferGeometry } from "three";
-import { block, CLOTH, disc, sheet, type Spot, WOOD } from "./forms.ts";
+import { block, CLOTH, disc, type Spot, sheet, WOOD } from "./forms.ts";
 
 export interface Coat {
   wall: readonly [string, string, string];
@@ -39,6 +39,7 @@ const BASE = -0.3,
   GLASSY = "#b7c3c2",
   BOXES = ["#8a9a82", "#6c7d88", "#a98755", "#d8ccb3", "#7a6045", "#8f4a42"],
   JARS = ["#9b744a", "#7f8667", "#8a4a43", "#c2b293"];
+
 export { BOXES, CHALK, GLASSY, IRON, JARS, METAL, ROOM, SHELVES, WARM };
 export const hutOf = (wide: number, deep: number, coat: Coat): Hut => {
   const half = wide / 2,

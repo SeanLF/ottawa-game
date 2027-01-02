@@ -1,10 +1,10 @@
-import { wrap } from "../../base/core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
-import raw from "./patrol.json" with { type: "json" };
-import { fits, type Helm, paddle, type Water } from "../../place/water/helm.ts";
+import { wrap } from "../../base/core/angle.ts";
 import type { Flooded } from "../../place/water/flood.ts";
+import { fits, type Helm, paddle, type Water } from "../../place/water/helm.ts";
 import { byGrave, GRAVE } from "./grave.ts";
+import raw from "./patrol.json" with { type: "json" };
 import { type Hull, meets, type Size } from "./pilot.ts";
 
 const much = z.number().positive();

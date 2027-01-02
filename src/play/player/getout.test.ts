@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import raw from "./rides.json" with { type: "json" };
 import { chooseOut, coasts } from "./getout.ts";
+import raw from "./rides.json" with { type: "json" };
 
 const W = "wheels",
   F = "feet",

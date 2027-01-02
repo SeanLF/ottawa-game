@@ -1,4 +1,5 @@
 import { writeFileSync } from "node:fs";
+
 type Recipe = [name: string, bay: [number, number], timber: string, cloth: string, eave: number, ...rows: string[][]];
 interface Element {
   type: string;

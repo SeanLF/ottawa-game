@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { gather, type Held } from "../draw/batch";
-import { bar, beam, finish, house, quad, shell, wallDepth, wallMaterial } from "../../place/buildings/buildings";
-import type { Link } from "./roofplan";
+import { bar, beam, finish, house, quad, shell, wallDepth, wallMaterial } from "../../place/buildings/buildings.ts";
+import { gather, type Held } from "../draw/batch.ts";
+import type { Link } from "./roofplan.ts";
 
 const KEYS: ReadonlySet<string> = new Set(["wall", "beam"]);
 export const links = (scene: THREE.Scene, list: Link[], born: number): Held[] => {

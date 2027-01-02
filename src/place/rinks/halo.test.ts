@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Rgb } from "./glow.ts";
+import type { Rgb } from "./glow.ts";
 import { tintAt } from "./halo.ts";
 
 const blue: Rgb = [0, 0, 1],

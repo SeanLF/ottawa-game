@@ -1,22 +1,22 @@
 import { cn } from "cn";
 import { type PointerEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { input } from "../../base/core/controls";
-import { me } from "../../base/core/core";
-import { sky } from "../../play/fly/sky.ts";
+import type { Notice } from "../../base/contracts/view.ts";
+import { input } from "../../base/core/controls.ts";
+import { me } from "../../base/core/core.ts";
+import { reach, see } from "../../base/core/view.ts";
+import { say } from "../../base/core/words.ts";
+import { world } from "../../base/core/world.ts";
 import { jet } from "../../life/planes/jet.ts";
+import { offered } from "../../place/sitting/places.ts";
+import { sky } from "../../play/fly/sky.ts";
 import { calls } from "../../play/player/calls.ts";
 import { crouched } from "../../play/player/crouch.ts";
 import { type Ride, rows } from "../../play/player/move.ts";
-import { world } from "../../base/core/world";
-import { slotsOf, wheel } from "../wheel";
-import { pictureOf } from "../wheel/pictures";
-import { Sf } from "./glyphs";
-import { Button } from "./ui/button";
-import { offered } from "../../place/sitting/places.ts";
-import { say } from "../../base/core/words.ts";
-import type { Notice } from "../../base/contracts/view.ts";
-import { reach, see } from "../../base/core/view.ts";
-import { useFrame, useView } from "./view";
+import { slotsOf, wheel } from "../wheel/index.ts";
+import { pictureOf } from "../wheel/pictures.ts";
+import { Sf } from "./glyphs.tsx";
+import { Button } from "./ui/button.tsx";
+import { useFrame, useView } from "./view.ts";
 
 const REACH = 40,
   EDGE = 1.35;

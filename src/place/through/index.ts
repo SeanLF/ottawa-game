@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { me } from "../../base/core/core";
-import { past } from "../../base/core/past";
-import { barriers, lay, nodesOf } from "../under/lay";
-import { ASHLAR, BOARD, OAK, WHITE } from "../water/kinds";
-import { built } from "../water/stone";
-import { beam, BOTH, DREAM, heap, sweep, TODAY } from "../water/sweep";
-import { finder, opened, type Through, type Walls } from "./open";
-import rules from "./through.json";
+import { me } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { barriers, lay, nodesOf } from "../under/lay.ts";
+import { ASHLAR, BOARD, OAK, WHITE } from "../water/kinds.ts";
+import { built } from "../water/stone.ts";
+import { BOTH, beam, DREAM, heap, sweep, TODAY } from "../water/sweep.ts";
+import { finder, opened, type Through, type Walls } from "./open.ts";
+import rules from "./through.json" with { type: "json" };
 
 type Porch = Omit<Through, "ways" | "kind" | "whole" | "roof">;
 const GLASS = 2,

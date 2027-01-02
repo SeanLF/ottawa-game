@@ -1,8 +1,7 @@
 import * as THREE from "three";
-import { plume } from "../../life/traffic/plume";
-import { trail } from "./trail";
-
-import drift from "./drift.json";
+import { plume } from "../../life/traffic/plume.ts";
+import drift from "./drift.json" with { type: "json" };
+import { trail } from "./trail.ts";
 
 const FROM = drift.drift,
   HIGH = 0.12,

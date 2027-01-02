@@ -1,18 +1,18 @@
-import { dice } from "../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { BufferAttribute, BufferGeometry, DoubleSide, Ray, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { io } from "../../life/people/source.ts";
+import { dice } from "../../base/core/chance.ts";
 import { olden, rowOf, WORN } from "../../life/people/clothes.ts";
+import { io } from "../../life/people/source.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { COSTUMES } from "./costumes.ts";
-import { headOf, type Heads } from "./heads.ts";
+import { type Heads, headOf } from "./heads.ts";
 import { inksOf, type Table } from "./inks.ts";
 import { collared, draped, hollow, masked, merged, type Person, type Shape, tucked, UP, WIDE } from "./join.ts";
-import rows from "./parts.json" with { type: "json" };
 import names from "./names.json" with { type: "json" };
+import rows from "./parts.json" with { type: "json" };
 import {
   armsIn,
   beneath,
@@ -24,9 +24,9 @@ import {
   isWhole,
   keyOf,
   pure,
+  type Recipe,
   ready,
   recipe,
-  type Recipe,
   settled,
   surprise,
   tailor,

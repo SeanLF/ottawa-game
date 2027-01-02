@@ -1,5 +1,5 @@
-import { within } from "../stone/zones.ts";
 import type { Pattern, Plan, Surface } from "../../base/contracts/paving.ts";
+import { within } from "../stone/zones.ts";
 
 export type Ground = (x: number, y: number) => [road: number, walk: number, hard: number];
 export const GUTTER = 0.45,

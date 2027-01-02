@@ -1,8 +1,8 @@
 import type * as THREE from "three";
-import { cityOf, clockFor, openingStyle, SOLAR, type Scene, shows } from "../cities/city";
-import { me, uni } from "../core/core";
-import { world } from "../core/world";
-import { drifted, edgeSide, end, front, mayStart, warmLimit } from "./wave";
+import { cityOf, clockFor, openingStyle, type Scene, SOLAR, shows } from "../cities/city.ts";
+import { me, uni } from "../core/core.ts";
+import { world } from "../core/world.ts";
+import { drifted, edgeSide, end, front, mayStart, warmLimit } from "./wave.ts";
 
 type Settings = Parameters<Parameters<typeof world.on>[0]>[0];
 type Extras = { readonly [K in Scene]?: { readonly now: { readonly group: THREE.Object3D } | null } };

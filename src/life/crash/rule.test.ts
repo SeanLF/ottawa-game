@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { riderMass } from "../../base/contracts/vehicles.ts";
 import vehicles from "../../base/contracts/vehicles.json" with { type: "json" };
+import { riderMass } from "../../base/contracts/vehicles.ts";
 import rides from "../../play/player/rides.json" with { type: "json" };
 import { lying, placed, rests } from "./fall.ts";
 import { again, hard, meets, mended, never, ruleOf, sacred, things } from "./rule.ts";

@@ -1,14 +1,14 @@
 import * as THREE from "three";
-import type { Material } from "three/webgpu";
-import { attribute, color, float, select } from "three/tsl";
-import { now } from "../../base/draw/blocks/now.ts";
 import { createSkyscraperMaterial, SkyscraperGenerator } from "three/addons/generators/city/SkyscraperGenerator.js";
-import { me } from "../../base/core/core";
+import { attribute, color, float, select } from "three/tsl";
+import type { Material } from "three/webgpu";
+import { me } from "../../base/core/core.ts";
 import { quality } from "../../base/detail/settings.ts";
-import { closest, type Range } from "./close.ts";
+import { now } from "../../base/draw/blocks/now.ts";
 import rules from "./close.json" with { type: "json" };
+import { closest, type Range } from "./close.ts";
 import type { Piece } from "./stack.ts";
-import { neonStrength } from "./values";
+import { neonStrength } from "./values.ts";
 
 const GROWN = 0.99,
   MOVED = 6,

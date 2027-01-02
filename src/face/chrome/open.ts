@@ -1,5 +1,5 @@
-import art from "./padart.json" with { type: "json" };
 import icons from "./icons.json" with { type: "json" };
+import art from "./padart.json" with { type: "json" };
 
 export const buttonOf = (name: string): string | null => {
   const body = (art as Record<string, string>)[name.replace(/\.fill$/, "")];

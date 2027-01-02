@@ -1,4 +1,3 @@
-import * as THREE from "three/webgpu";
 import {
   attribute,
   cameraProjectionMatrix,
@@ -14,6 +13,7 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { pieces } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 

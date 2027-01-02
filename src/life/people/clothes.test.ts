@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chillOf, coated, indoors, oldWear, received, rimOf, robed, rowOf, wearOf, WORN } from "./clothes.ts";
+import { chillOf, coated, indoors, oldWear, received, rimOf, robed, rowOf, WORN, wearOf } from "./clothes.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 const everyone = Object.keys(table.people).map(rowOf),

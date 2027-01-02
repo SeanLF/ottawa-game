@@ -1,8 +1,8 @@
 import type * as THREE from "three/webgpu";
-import type { Box } from "../transit/sight.ts";
 import transitKinds from "../transit/kinds.json" with { type: "json" };
+import type { Box } from "../transit/sight.ts";
 import { type FlightPose, flightLamp } from "./flight-lamp.ts";
-import { headlights, lampFault, lampOf, lampOfModel, lampTaken, type Lamped } from "./headlights.ts";
+import { headlights, type Lamped, lampFault, lampOf, lampOfModel, lampTaken } from "./headlights.ts";
 import type { Ride } from "./traffic.ts";
 
 const SHIFTED: Record<string, number | undefined> = {

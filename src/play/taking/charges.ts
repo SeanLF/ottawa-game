@@ -1,5 +1,6 @@
 import { money } from "../purse/rules.ts";
 import type { gives } from "./law.ts";
+
 type Deed = keyof typeof gives;
 export type Sheet = ReadonlyMap<Deed, number>;
 export const BLANK: Sheet = new Map();

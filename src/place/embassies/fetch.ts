@@ -1,8 +1,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { z } from "zod";
 import { bent } from "../../base/core/bent.ts";
-import type { Embassy } from "./rules.ts";
 import { ownerAt, partsOf, type Row } from "../../face/shell/owner.ts";
+import type { Embassy } from "./rules.ts";
 
 const base = new URL(".//", import.meta.url),
   backend = process.env.BACK ?? "http://127.0.0.1:8318";
@@ -48,7 +48,7 @@ const around = (rows: readonly Row[]): [number, number][] | null => {
       [ax, ay],
       [bx, by],
     ];
-  for (;;) {
+  while (true) {
     const [x, y] = ring[ring.length - 1],
       k = left.findIndex(([px, py]) => Math.hypot(px - x, py - y) < 0.05);
     if (k < 0) break;

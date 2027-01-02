@@ -1,11 +1,11 @@
-import { float, Fn, If, mix, smoothstep, step, texture, uniform, uniformArray, vec2, vec3, vec4 } from "three/tsl";
+import { Fn, float, If, mix, smoothstep, step, texture, uniform, uniformArray, vec2, vec3, vec4 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
+import { spare, tablet } from "../../base/detail/settings.ts";
 import { brush } from "../../base/draw/blocks/brush.ts";
-import { spare, tablet } from "../../base/detail/settings";
+import type { Inks } from "./inks.ts";
 import { GAP, OVAL } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
-import type { Inks } from "./inks.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;

@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import type { figure } from "../player/figure";
+import { past } from "../../base/core/past.ts";
 import { moves } from "../../base/draw/blocks/moves.ts";
-import { past } from "../../base/core/past";
-import { boot, HIGH } from "./boot";
+import type { figure } from "../player/figure.ts";
+import { boot, HIGH } from "./boot.ts";
 
 export type Feet = Record<"l" | "r", { bone: number; at: [number, number, number] }>;
 const SPLAY = 0.175;

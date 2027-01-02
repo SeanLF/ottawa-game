@@ -1,4 +1,4 @@
-import { rules, type Rules, wide } from "./pursuit.ts";
+import { type Rules, rules, wide } from "./pursuit.ts";
 
 export interface Looks {
   ride: string;

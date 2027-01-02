@@ -1,11 +1,11 @@
-import { input } from "../../base/core/controls";
-import { northOffset, toLngLat } from "../../base/core/frame";
+import { input } from "../../base/core/controls.ts";
+import { northOffset, toLngLat } from "../../base/core/frame.ts";
 import { see, show } from "../../base/core/view.ts";
-import type { World } from "../page/chrome";
-import { beacons } from "./beacons";
-import { lights } from "./lights";
+import type { World } from "../page/chrome.tsx";
+import { beacons } from "./beacons.ts";
+import { lights } from "./lights.ts";
 import type { Mode, Pane, Pin, Pins, Seen } from "./pane.ts";
-import type { Spot } from "./places";
+import type { Spot } from "./places.ts";
 import { reach } from "./reach.ts";
 
 const OPENS = 16,

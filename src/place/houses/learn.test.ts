@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { elders, frontsOf, learn, parted, sameStreet, stacked, teachersOf } from "./learn.ts";
-import { learns, type Lot, lotsOf, type Room, type Site, standing } from "./lot.ts";
-import type { Side, Spot } from "./outline.ts";
 import { told } from "./known.ts";
+import { elders, frontsOf, learn, parted, sameStreet, stacked, teachersOf } from "./learn.ts";
+import { type Lot, learns, lotsOf, type Room, type Site, standing } from "./lot.ts";
+import type { Side, Spot } from "./outline.ts";
 import { row, rows } from "./shape.ts";
 
 const list = rows.parse(told),

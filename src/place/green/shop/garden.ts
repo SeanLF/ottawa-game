@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { loft, lots, pick, Piece, rod, slab, soft } from "./kit.ts";
+import { loft, lots, Piece, pick, rod, slab, soft } from "./kit.ts";
 import { cushion, jar, leaf, legs, stack } from "./pieces.ts";
 
 const Q = Math.PI / 2,

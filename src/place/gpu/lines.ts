@@ -1,10 +1,7 @@
-import { markingBare, spots } from "../../base/draw/blocks/weather.ts";
-import { dreamAt } from "../../base/draw/blocks/dream.ts";
-import type { Node } from "three/webgpu";
 import {
   attribute,
-  float,
   Fn,
+  float,
   fwidth,
   max,
   mix,
@@ -16,9 +13,12 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import type { World } from "./skins";
-import { floors } from "./floors";
-import { oldHere } from "./years";
+import type { Node } from "three/webgpu";
+import { dreamAt } from "../../base/draw/blocks/dream.ts";
+import { markingBare, spots } from "../../base/draw/blocks/weather.ts";
+import { floors } from "./floors.ts";
+import type { World } from "./skins.ts";
+import { oldHere } from "./years.ts";
 
 type F = Node<"float">;
 const KINDS = 16,

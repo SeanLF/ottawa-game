@@ -4,8 +4,8 @@ import { setImmediate } from "node:timers/promises";
 import { queryObjects } from "node:v8";
 import * as THREE from "three";
 import { hullsOf } from "../../base/core/outline.ts";
-import { type Bed, addSlot, outlineOf, setSlot, shapeIn, waitingFor, want } from "./batches.ts";
-import { type Level, LEVELS } from "./rows.ts";
+import { addSlot, type Bed, outlineOf, setSlot, shapeIn, waitingFor, want } from "./batches.ts";
+import { LEVELS, type Level } from "./rows.ts";
 
 const MODELS = 40,
   ORDERS = 2000,

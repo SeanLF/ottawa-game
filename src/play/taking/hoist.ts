@@ -1,9 +1,8 @@
+import { MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { wrap } from "../../base/core/angle.ts";
-import { MathUtils } from "three";
-import { Matrix4, Quaternion, Vector3 } from "three";
 import { hallowed } from "../../life/planes/alone.ts";
-import { powers, rules } from "../player/powers.ts";
 import type { Parked } from "../../life/traffic/traffic.ts";
+import { powers, rules } from "../player/powers.ts";
 import { beside, type Spot } from "./taking.ts";
 
 type Stood = Spot & { z: number; face: number };

@@ -1,12 +1,12 @@
+import type { CompressedTexture } from "three";
 import type { GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
-import type { CompressedTexture } from "three";
-import { once } from "../../base/core/once.ts";
-import { lasting } from "./release.ts";
 import { z } from "zod";
+import { once } from "../../base/core/once.ts";
 import { able } from "../../base/packed/holding.ts";
 import { withKTX2 } from "../../base/packed/packed.ts";
 import files from "./fittings-packed.json" with { type: "json" };
+import { lasting } from "./release.ts";
 
 const packed = z
   .record(z.string().startsWith("/models/").endsWith(".glb"), z.string().startsWith("/").endsWith(".glb"))

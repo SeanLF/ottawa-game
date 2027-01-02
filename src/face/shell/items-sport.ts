@@ -1,15 +1,15 @@
 import * as THREE from "three";
+import type { Shape } from "../../place/beach/things.ts";
 import courts from "../../place/courts/courts.json" with { type: "json" };
-import pitches from "../../place/pitches/pitches.json" with { type: "json" };
-import rinks from "../../place/rinks/rinks.json" with { type: "json" };
-import pools from "../../place/rinks/pools.json" with { type: "json" };
 import type { Sport as CourtSport } from "../../place/courts/marks.ts";
 import type { Sport as PitchSport, Place } from "../../place/pitches/marks.ts";
-import type { Shape } from "../../place/beach/things.ts";
+import pitches from "../../place/pitches/pitches.json" with { type: "json" };
 import type { Rink } from "../../place/rinks/build.ts";
+import pools from "../../place/rinks/pools.json" with { type: "json" };
+import rinks from "../../place/rinks/rinks.json" with { type: "json" };
 import type { Exhibit } from "./items-layout.ts";
-import { centred, type Source } from "./items-source.ts";
 import { sized } from "./items-sized.ts";
+import { centred, type Source } from "./items-source.ts";
 
 const flat = (): number => 0;
 const PITCHES: Record<PitchSport, [long: number, wide: number]> = {

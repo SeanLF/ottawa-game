@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DataUtils, Matrix4, Quaternion, type Vector3 } from "three";
-import { type Act } from "./bakes.ts";
-import { bodyOf, half, keptOf } from "./body.ts";
+import type { Act } from "./bakes.ts";
 import type { Kind } from "./bodies.ts";
-import { holder, type Hold } from "./holds.ts";
+import { bodyOf, half, keptOf } from "./body.ts";
+import { type Hold, holder } from "./holds.ts";
 import { type Body, cell, type Pose } from "./pose.ts";
 import { facing } from "./stance.ts";
 import type { Bow } from "./unhoused.ts";

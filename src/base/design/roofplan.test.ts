@@ -1,15 +1,15 @@
-import { chance } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { init } from "@matthewjacobson/str8";
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
+import { chance } from "../core/chance.ts";
 import { low } from "./compose.ts";
 import { field, heightIn } from "./field.ts";
 import { lid, PLANNER } from "./lid.ts";
 import { area, gap, outlines, type Point, within } from "./polygon.ts";
+import { type Ask, LOOK, type Plan, plan } from "./roofplan.ts";
 import { tidy } from "./skeleton.ts";
-import { type Ask, LOOK, plan, type Plan } from "./roofplan.ts";
 
 const refused = lid(PLANNER);
 await init();

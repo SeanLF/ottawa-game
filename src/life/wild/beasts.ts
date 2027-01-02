@@ -1,5 +1,5 @@
 import { wrap } from "../../base/core/angle.ts";
-import type { Shown } from "./draw";
+import type { Shown } from "./draw.ts";
 import { between, type Him, type Home, type Look, lookOf, next, type Passer } from "./flock.ts";
 import { shapes } from "./loft.ts";
 import { eased, type Held, poseOf, type Stance } from "./pose.ts";

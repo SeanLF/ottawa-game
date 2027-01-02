@@ -1,6 +1,6 @@
 import { z } from "zod";
 import raw from "./habits.json" with { type: "json" };
-import { type Sort, SORTS } from "./nooks.ts";
+import { SORTS, type Sort } from "./nooks.ts";
 
 export type Role = "adult" | "old" | "sporty" | "student" | "office" | "suit" | "plain" | "night" | "child";
 export interface Air {

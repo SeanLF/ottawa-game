@@ -1,4 +1,4 @@
-import { wallsNear } from "../../base/core/room";
+import { wallsNear } from "../../base/core/room.ts";
 import type { City } from "./city.ts";
 import { struck } from "./struck.ts";
 

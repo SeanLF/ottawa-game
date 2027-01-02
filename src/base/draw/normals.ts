@@ -1,4 +1,4 @@
-import { BufferAttribute, type BufferGeometry, Int16BufferAttribute, Int8BufferAttribute } from "three";
+import { BufferAttribute, type BufferGeometry, Int8BufferAttribute, type Int16BufferAttribute } from "three";
 
 type Given = BufferGeometry["attributes"][string];
 const made = new WeakMap<Given, BufferAttribute>();

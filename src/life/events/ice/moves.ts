@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
-import frame from "../../people/bikes.json" with { type: "json" };
 import { bake } from "../../people/bakes.ts";
+import frame from "../../people/bikes.json" with { type: "json" };
 import { type Body, rig } from "../../people/pose.ts";
 import { facing } from "../../people/stance.ts";
 import { CARVER, swung } from "./carver.ts";

@@ -1,19 +1,19 @@
-import { family } from "../../base/contracts/material-looks.ts";
-import { named } from "../../base/draw/blocks/named.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { family } from "../../base/contracts/material-looks.ts";
+import { phone } from "../../base/detail/settings.ts";
+import { named } from "../../base/draw/blocks/named.ts";
+import { modelOf } from "../../base/packed/binary.ts";
 import { cards } from "../../base/packed/cards.ts";
-import { modelOf } from "../../base/packed/binary";
-import { AGAIN, packed } from "../../base/packed/packed";
+import { AGAIN, packed } from "../../base/packed/packed.ts";
 import { foliage } from "./cards.ts";
-import { Bed, plain, range } from "./common";
-import { KINDS, type Kind } from "./kinds";
-import { firstStem } from "./stems";
-import { phone } from "../../base/detail/settings";
+import { Bed, plain, range } from "./common.ts";
+import { KINDS, type Kind } from "./kinds.ts";
 import rules from "./sparse.json" with { type: "json" };
 import { firstCards, sparser } from "./sparse.ts";
-import { details, type Form, forms, lookOf, table } from "./stand";
+import { details, type Form, forms, lookOf, table } from "./stand.ts";
+import { firstStem } from "./stems.ts";
 
 export const NEAR = [30, 32, 34],
   FAR = [96, 100, 104],

@@ -1,13 +1,13 @@
 import type * as THREE from "three";
-import { company } from "../../life/people/bodies";
-import { me, uni } from "../../base/core/core";
-import { banks } from "../sitting/places.ts";
-import { skies } from "../sky/skies";
-import { world } from "../../base/core/world";
-import { lingers } from "./doors";
-import { day } from "./index";
-import { type Seat, seated, type Table } from "./seated";
+import { me, uni } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
+import { company } from "../../life/people/bodies.ts";
 import { seatKey, sitterGone } from "../sitting/gone.ts";
+import { banks } from "../sitting/places.ts";
+import { skies } from "../sky/skies.ts";
+import { lingers } from "./doors.ts";
+import { day } from "./index.ts";
+import { type Seat, seated, type Table } from "./seated.ts";
 
 const FAR = 70,
   MOST = 24,

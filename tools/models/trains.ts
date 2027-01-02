@@ -1,6 +1,7 @@
 import { CylinderGeometry, IcosahedronGeometry, Vector3 } from "three";
-import { box, cast, heap, KIND, list, PART, put } from "./coachwork.ts";
 import type { Heap, Section, ShellSpec, Side, VehicleSpec } from "./coachwork.ts";
+import { box, cast, heap, KIND, list, PART, put } from "./coachwork.ts";
+
 const BLACK = "#0d0e10",
   MASK = "#101215",
   GREY = "#4a4f54",

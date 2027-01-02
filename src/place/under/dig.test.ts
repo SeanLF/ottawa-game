@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cut, follows, lookup, type Sheet, upright, parted } from "./dig.ts";
+import { cut, follows, lookup, parted, type Sheet, upright } from "./dig.ts";
 
 const ramp: Sheet = { v: [0, 0, 66, 10, 0, 67, 10, 4, 67, 0, 4, 66], t: [0, 1, 2, 0, 2, 3] };
 test("the floor has the height of its mesh everywhere, and none beside it", () => {

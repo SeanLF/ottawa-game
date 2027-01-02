@@ -3,9 +3,9 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
+import { found, pack } from "./found.ts";
 import { coated, type Point } from "./hides.ts";
 import { curl, type Kind, longOf, PART, ROWS, shapes } from "./loft.ts";
-import { found, pack } from "./found.ts";
 import { poseOf } from "./pose.ts";
 
 type V3 = [number, number, number];

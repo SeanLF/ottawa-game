@@ -1,57 +1,57 @@
-import { trained } from "../skills";
-import { lights } from "../../face/chrome/lights";
-import { me, uni } from "../../base/core/core";
-import { happen, onHappen } from "../../base/core/happens.ts";
-import type { Order, Person } from "../../life/people/folk";
 import type { Board } from "../../base/contracts/board.ts";
-import { patience } from "./chase.ts";
-import { type Answer, asks, dims, type End, ended, leaves as dark, says, termOf, titled } from "./end.ts";
 import { input } from "../../base/core/controls.ts";
-import { lineOf, type Moment } from "./lines.ts";
-import { note, see, show } from "../../base/core/view.ts";
-import { answers, type Call, direct, phoned, rung } from "./report.ts";
-import { ahead, CLEAN, did, eased, fades, pass, reason, tally, waits, witnessed } from "./leaves.ts";
-import { wide } from "./pursuit.ts";
-import { changed, follows, type Looks, NONE, notices, pace, type Search } from "./search.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { happen, onHappen } from "../../base/core/happens.ts";
+import { past } from "../../base/core/past.ts";
 import { said } from "../../base/core/said.ts";
-import { again, comes, gives, insurance, rules } from "./law.ts";
+import { note, see, show } from "../../base/core/view.ts";
+import { world } from "../../base/core/world.ts";
+import { lights } from "../../face/chrome/lights.ts";
+import { life as lives } from "../../life/ageing/index.ts";
+import { table as aging, type Ending, sentenced } from "../../life/ageing/rules.ts";
+import type { Order, Person } from "../../life/people/folk.ts";
+import { jet } from "../../life/planes/jet.ts";
+import { courtFor, type Dock, dockOf, ready, sits, stepsOf } from "../../place/inside/justice.ts";
+import { tempo } from "../games/tempo.ts";
+import type { Part } from "../games/zombies/gun.ts";
+import { crouched } from "../player/crouch.ts";
+import { rumble } from "../player/feel.ts";
+import { purse } from "../purse/index.ts";
+import { saves } from "../saves/index.ts";
+import { kit } from "../shops/kit.ts";
+import { trained } from "../skills/index.ts";
+import { young } from "../you/who.ts";
 import {
-  bill,
   BLANK,
+  bill,
   charged,
   due,
-  recalled,
   type Row,
+  recalled,
   type Sheet,
   summed,
   tooMuch,
   wreck,
   wreckOf,
 } from "./charges.ts";
-import { jet } from "../../life/planes/jet";
+import { patience } from "./chase.ts";
 import { custody, keeps } from "./custody.ts";
-import type { officers } from "./officers.ts";
-import { rumble } from "../player/feel";
-import type { Part } from "../games/zombies/gun.ts";
 import type { Over } from "./drones.ts";
-import { ate, harm, health, healed, hearts, nipped, struck, WHOLE } from "./health.ts";
-import type { Site } from ".";
-import { crouched } from "../player/crouch.ts";
-import type { whistle } from "./whistle.ts";
-import { past } from "../../base/core/past";
-import { purse } from "../purse";
-import { courtFor, type Dock, dockOf, ready, sits, stepsOf } from "../../place/inside/justice.ts";
-import { kit } from "../shops/kit.ts";
-import { world } from "../../base/core/world";
-import { life as lives } from "../../life/ageing";
-import { type Ending, sentenced, table as aging } from "../../life/ageing/rules.ts";
+import { type Answer, asks, leaves as dark, dims, type End, ended, says, termOf, titled } from "./end.ts";
 import { ending, lifts, placeOf, slows } from "./ending.ts";
-import { tempo } from "../games/tempo.ts";
-import { saves } from "../saves";
-import { young } from "../you/who";
 import { fetches } from "./fetch.ts";
+import { ate, harm, healed, health, hearts, nipped, struck, WHOLE } from "./health.ts";
+import type { Site } from "./index.ts";
+import { again, comes, gives, insurance, rules } from "./law.ts";
+import { ahead, CLEAN, did, eased, fades, pass, reason, tally, waits, witnessed } from "./leaves.ts";
+import { lineOf, type Moment } from "./lines.ts";
+import type { officers } from "./officers.ts";
+import { wide } from "./pursuit.ts";
 import { raid } from "./raid.ts";
+import { answers, type Call, direct, phoned, rung } from "./report.ts";
+import { changed, follows, type Looks, NONE, notices, pace, type Search } from "./search.ts";
 import type { Siege } from "./siege.ts";
+import type { whistle } from "./whistle.ts";
 
 const SCRAPES = 0.2;
 const HARM = ["killed", "ran", "shot", "child", "mountie"] as const,

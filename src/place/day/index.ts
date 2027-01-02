@@ -1,21 +1,21 @@
-import { ask, lean } from "../../base/core/core";
-import { climate, ottawaNow } from "../../base/core/calendar";
-import type { Sign } from "../buildings/signs";
-import flows from "../../life/traffic/flow.json";
+import { cityOf, type Id, versionOf } from "../../base/cities/city.ts";
+import { climate, ottawaNow } from "../../base/core/calendar.ts";
+import { ask, lean } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
 import { uLit, uShut } from "../../base/core/values.ts";
-import { past } from "../../base/core/past";
+import { world } from "../../base/core/world.ts";
 import { drawsAt, eveningOf, kindAt, type When } from "../../life/people/kinds.ts";
-import { hatches } from "../city/shops.ts";
 import { type Nook, nooksOf, type Sort } from "../../life/people/nooks.ts";
-import { cityOf, type Id, versionOf } from "../../base/cities/city";
-import { world } from "../../base/core/world";
-import { HOMES, type Mix, wheels } from "./busy";
-import { hereNow } from "./here";
-import { onCampus, pull, students } from "./campus";
-import { about, move, type Date3, type Day, ordinary, schoolbus } from "./date";
-import { type Door, doorsOf, lingers } from "./doors";
-import type { Grid } from "./shape";
-import { lit, margins } from "./shut";
+import flows from "../../life/traffic/flow.json" with { type: "json" };
+import type { Sign } from "../buildings/signs.ts";
+import { hatches } from "../city/shops.ts";
+import { HOMES, type Mix, wheels } from "./busy.ts";
+import { onCampus, pull, students } from "./campus.ts";
+import { about, type Date3, type Day, move, ordinary, schoolbus } from "./date.ts";
+import { type Door, doorsOf, lingers } from "./doors.ts";
+import { hereNow } from "./here.ts";
+import type { Grid } from "./shape.ts";
+import { lit, margins } from "./shut.ts";
 
 export type Who = "people" | "cars" | "bikes";
 const NEAR = [0.25, 0.5, 0.25],

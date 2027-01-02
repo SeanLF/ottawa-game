@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { me } from "../../base/core/core";
-import { sounds } from "../../base/sound/sounds.ts";
+import { me } from "../../base/core/core.ts";
 import { recorded } from "../../base/sound/recorded.ts";
-import { horns } from "../../place/street/horns";
-import { type Signals, signals } from "../../place/street/signals";
+import { sounds } from "../../base/sound/sounds.ts";
+import { horns } from "../../place/street/horns.ts";
+import { type Signals, signals } from "../../place/street/signals.ts";
 import { shards } from "./harm.ts";
 import { rings, tells } from "./ringing.ts";
-import { standing } from "./standing";
+import { standing } from "./standing.ts";
 
 const SEEN = 200;
 export const alarms = (scene: THREE.Scene) => {

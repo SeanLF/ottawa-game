@@ -1,19 +1,19 @@
 import * as THREE from "three";
-import { company } from "../../life/people/bodies";
-import { me } from "../../base/core/core";
-import { past } from "../../base/core/past";
-import { day } from "../day";
-import { uBeach, uEdges } from "../far/look";
-import type { Post, Topped } from "../../base/core/room";
-import { skies } from "../sky/skies";
-import { layers, world } from "../../base/core/world";
-import rules from "./beach.json" with { type: "json" };
-import { busy, type Plan, rally, strolling } from "./plan";
-import type { Asked } from "./sand.worker";
-import { resting } from "../../base/draw/resting.ts";
+import { me } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import type { Post, Topped } from "../../base/core/room.ts";
+import { layers, world } from "../../base/core/world.ts";
 import { workerRest } from "../../base/detail/settings.ts";
-import { type Beach, type Sands, WIDE } from "./shore";
-import { canvas, mesh, NET, type Shape, shapes } from "./things";
+import { resting } from "../../base/draw/resting.ts";
+import { company } from "../../life/people/bodies.ts";
+import { day } from "../day/index.ts";
+import { uBeach, uEdges } from "../far/look.ts";
+import { skies } from "../sky/skies.ts";
+import rules from "./beach.json" with { type: "json" };
+import { busy, type Plan, rally, strolling } from "./plan.ts";
+import type { Asked } from "./sand.worker.ts";
+import { type Beach, type Sands, WIDE } from "./shore.ts";
+import { canvas, mesh, NET, type Shape, shapes } from "./things.ts";
 
 const NEAR = 1200,
   SEEN = 130,

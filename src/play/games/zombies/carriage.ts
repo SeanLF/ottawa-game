@@ -1,6 +1,6 @@
+import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { wrap } from "../../../base/core/angle.ts";
 import { eased } from "../../../base/core/curve.ts";
-import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { joint } from "../../../life/people/pose.ts";
 import type { Jumped } from "../../player/jumper.ts";
 import type { Shot } from "./stance.ts";

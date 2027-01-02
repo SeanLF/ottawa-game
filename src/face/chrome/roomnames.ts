@@ -1,9 +1,9 @@
-import { among } from "../../base/cities/city";
-import type { GeoJSONSource, Map as Chart, PointLike, SymbolLayerSpecification } from "maplibre-gl";
-import { toLngLat } from "../../base/core/frame";
-import { type Named, ROOMS } from "../../place/inside/rooms.ts";
+import type { Map as Chart, GeoJSONSource, PointLike, SymbolLayerSpecification } from "maplibre-gl";
+import { among } from "../../base/cities/city.ts";
+import { toLngLat } from "../../base/core/frame.ts";
 import { say, words } from "../../base/core/words.ts";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
+import { type Named, ROOMS } from "../../place/inside/rooms.ts";
 
 const FROM = 14.8,
   SLACK = 6;

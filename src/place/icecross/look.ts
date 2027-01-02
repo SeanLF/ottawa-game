@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   float,
@@ -13,6 +12,7 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
 import { type Course, track } from "./course.ts";

@@ -1,19 +1,19 @@
 import * as THREE from "three";
 import { hash } from "../../base/core/chance.ts";
-import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
-import type { Post, Topped } from "../../base/core/room";
-import { boxOf } from "../rinks/ice";
-import { post } from "../rinks/build";
-import { bench, BENCH, type Place } from "../water/ice";
-import { CANVAS, IRON, LAMP, OAK, WHITE } from "../water/kinds";
-import { built } from "../water/stone";
-import { beam, BOTH, DREAM, face, heap, type Heap, type Spot, TODAY, WARM } from "../water/sweep";
-import { type Fixture } from "../furniture/lamps.ts";
-import { ground } from "./ground";
-import type { Point } from "./marks";
-import { hang, hung, type Netting, netting } from "./netting";
-import rules from "./courts.json";
-import { type Court, spot, type Yard } from "./yards";
+import type { Post, Topped } from "../../base/core/room.ts";
+import type { Fixture } from "../furniture/lamps.ts";
+import { guests, type Spot as Plant, plotOf } from "../green/shrubs.ts";
+import { post } from "../rinks/build.ts";
+import { boxOf } from "../rinks/ice.ts";
+import { BENCH, bench, type Place } from "../water/ice.ts";
+import { CANVAS, IRON, LAMP, OAK, WHITE } from "../water/kinds.ts";
+import { built } from "../water/stone.ts";
+import { BOTH, beam, DREAM, face, type Heap, heap, type Spot, TODAY, WARM } from "../water/sweep.ts";
+import rules from "./courts.json" with { type: "json" };
+import { ground } from "./ground.ts";
+import type { Point } from "./marks.ts";
+import { hang, hung, type Netting, netting } from "./netting.ts";
+import { type Court, spot, type Yard } from "./yards.ts";
 
 type Height = (x: number, y: number) => number | null;
 interface Seat {

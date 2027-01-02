@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as THREE from "three/webgpu";
 import type ClusteredLightsNode from "three/addons/tsl/lighting/ClusteredLightsNode.js";
+import * as THREE from "three/webgpu";
 import { LampLighting } from "../gpu/lamplight.ts";
 import { standIn } from "../gpu/standin.ts";
 import { sizesLamps } from "./lamp-grid.ts";

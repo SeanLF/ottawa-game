@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { json } from "../../base/core/fetch.ts";
-import type { Drawer } from "../../play/player/cycle";
-import { type Act, figure } from "../../play/player/figure";
+import type { Drawer } from "../../play/player/cycle.ts";
+import { type Act, figure } from "../../play/player/figure.ts";
 import { EYE, headless } from "../../play/player/headless.ts";
-import { coat } from "./boats";
+import { coat } from "./boats.ts";
 import { rowed } from "./rowed.ts";
 import { boats, heldAt, holds, inHands, type Tool } from "./stroke.ts";
 import { forTools, toolAt, toolOf } from "./tools.ts";

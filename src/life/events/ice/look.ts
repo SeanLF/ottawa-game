@@ -1,4 +1,3 @@
-import * as THREE from "three/webgpu";
 import {
   attribute,
   exp,
@@ -14,6 +13,7 @@ import {
   varying,
   vec3,
 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { now } from "../../../base/draw/blocks/now.ts";
 import { Surface } from "../../../base/draw/blocks/surface.ts";
 import { lampAt, SLOW } from "./lamps.ts";

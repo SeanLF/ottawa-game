@@ -5,7 +5,6 @@ import { shapesIn } from "../../../../open/wanted.ts";
 import { bent } from "../../../base/core/bent.ts";
 import {
   addressOf,
-  THEN,
   canvasFor,
   inView,
   lngLatOf,
@@ -15,6 +14,7 @@ import {
   spotOf,
   squaresIn,
   stale,
+  THEN,
   type View,
 } from "./place.ts";
 import { split } from "./rows.ts";

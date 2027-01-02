@@ -1,10 +1,10 @@
-import { dice } from "../../base/core/chance.ts";
 import * as THREE from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { ParametricGeometry } from "three/addons/geometries/ParametricGeometry.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { LOW, type Low } from "./kinds";
+import { dice } from "../../base/core/chance.ts";
+import { LOW, type Low } from "./kinds.ts";
 
 type Piece = [part: string, many: number, spread: number, tall: number, lean?: number, wide?: number];
 type Tuft = "turf" | "core";

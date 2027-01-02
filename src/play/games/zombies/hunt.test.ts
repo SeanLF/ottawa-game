@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import games from "../games.json" with { type: "json" };
 import { test } from "node:test";
-import { fanned, NONE, notices, outOf, ran, refuge, RUN, runs, tempts } from "./hunt.ts";
+import games from "../games.json" with { type: "json" };
+import { fanned, NONE, notices, outOf, RUN, ran, refuge, runs, tempts } from "./hunt.ts";
 
 test("whoever came for him passes people by, unless they are in its way", () => {
   assert.ok(tempts(30, true) < 5 && tempts(1, true) === 1);

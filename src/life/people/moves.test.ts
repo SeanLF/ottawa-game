@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
-import { type Move, MOVES, mover, STANCE } from "./moves.ts";
+import { MOVES, type Move, mover, STANCE } from "./moves.ts";
 import { person } from "./person.fixture.ts";
 
 const tall = [1.6, 1.75, 1.88],

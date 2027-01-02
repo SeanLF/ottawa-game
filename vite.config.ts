@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin, type ProxyOptions } from "vite";
 import { fewer, oneThree } from "./vite.chunks.ts";
 import open from "./vite.open.ts";
+
 const back = process.env.BACK ?? "http://127.0.0.1:8318",
   door = process.env.DOOR ?? "http://127.0.0.1:8319",
   port = Number(process.env.PORT ?? 8317),

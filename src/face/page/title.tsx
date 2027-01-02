@@ -1,15 +1,15 @@
 import { words } from "../../base/core/words.ts";
 import "./chrome.css";
-import { reads, up } from "../chrome/credits.ts";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { Here, Behind, Rows, useRows } from "../chrome/game";
-import { rove, wayOf } from "../chrome/rove.ts";
-import { useThumbs } from "../chrome/thumbs";
+import { input } from "../../base/core/controls.ts";
 import { see, show } from "../../base/core/view.ts";
-import { useFrame, useView } from "../chrome/view";
-import { input } from "../../base/core/controls";
-import { saves } from "../../play/saves";
+import { saves } from "../../play/saves/index.ts";
+import { reads, up } from "../chrome/credits.ts";
+import { Behind, Here, Rows, useRows } from "../chrome/game.tsx";
+import { rove, wayOf } from "../chrome/rove.ts";
+import { useThumbs } from "../chrome/thumbs.tsx";
+import { useFrame, useView } from "../chrome/view.ts";
 
 const none = (): void => undefined;
 const Title = () => {

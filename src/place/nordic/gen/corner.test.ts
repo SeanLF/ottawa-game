@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { flankGround, type Flank } from "./corner.ts";
+import { type Flank, flankGround } from "./corner.ts";
 import type { Opening } from "./js/facade.js";
 
 const window = (u: number): Opening => ({ kind: "window", u, y: 1, width: 1, height: 1.6 });

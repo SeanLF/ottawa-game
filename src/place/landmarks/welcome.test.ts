@@ -1,8 +1,9 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import { welcome, DOORS, WALLS, DECKS, FREE, floor } from "./welcome.ts";
+import test from "node:test";
 import { inside } from "./shape.ts";
 import { sheet } from "./sheet.ts";
+import { DECKS, DOORS, FREE, floor, WALLS, welcome } from "./welcome.ts";
+
 test("the visitor reaches the closed glazed doors across a paved forecourt", () => {
   for (const door of DOORS) {
     assert.ok(door.width > 3);

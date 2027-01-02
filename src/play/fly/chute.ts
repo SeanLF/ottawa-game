@@ -1,10 +1,10 @@
-import { wrap } from "../../base/core/angle.ts";
-import { share } from "../../base/core/curve.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
+import { wrap } from "../../base/core/angle.ts";
+import { share } from "../../base/core/curve.ts";
 import { G } from "../player/move.ts";
-import type { Fly } from "./flight.ts";
 import raw from "./chute.json" with { type: "json" };
+import type { Fly } from "./flight.ts";
 
 const much = z.number().positive();
 const table = z

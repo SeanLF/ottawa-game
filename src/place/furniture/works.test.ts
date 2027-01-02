@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { hullsOf } from "../../base/core/outline.ts";
+import type { Kind } from "../../base/design/item-kind.ts";
 import { looksOf } from "../../checks/drawn.ts";
 import { hatches } from "../city/shops.ts";
-import { hullsOf } from "../../base/core/outline.ts";
 import { standing } from "./pieces.ts";
-import type { Kind } from "../../base/design/item-kind.ts";
 import type { Row } from "./stock.ts";
 import { forms, onWork, withWorks, works } from "./works.ts";
 

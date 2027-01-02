@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sliding, type Slide } from "./drift.ts";
+import { type Slide, sliding } from "./drift.ts";
 
 const car = { kind: "car", drift: 0.23, speed: 10 };
 const stopped = { ...car, drift: 0.22 };

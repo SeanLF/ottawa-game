@@ -1,5 +1,5 @@
-import { purse } from "../purse";
-import { armourOf, type Goods, nextOf, type Suit, suitOf, used, type Uses, type Ware } from "./rules.ts";
+import { purse } from "../purse/index.ts";
+import { armourOf, type Goods, nextOf, type Suit, suitOf, type Uses, used, type Ware } from "./rules.ts";
 
 const KEY = "worn",
   ears = new Set<() => void>();

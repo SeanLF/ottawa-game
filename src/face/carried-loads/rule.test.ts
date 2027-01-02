@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as R from "@dimforge/rapier3d-compat";
+import { riderMass } from "../../base/contracts/vehicles.ts";
 import { tileOf } from "../../life/physics/floor.ts";
 import type { Engine } from "../../life/physics/groups.ts";
 import { stage } from "../../life/physics/world.ts";
-import { riderMass } from "../../base/contracts/vehicles.ts";
 import { boxOf, comes, forgotten, isLow, loads, looks, numbers, piecesOf, spares, touches, weighs } from "./rule.ts";
 
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine;

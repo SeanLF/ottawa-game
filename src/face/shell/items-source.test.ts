@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Object3D } from "three";
-import data from "./items.json" with { type: "json" };
 import kinds from "../../../builder/kinds.json" with { type: "json" };
 import tags from "../../base/contracts/tags.json" with { type: "json" };
 import { tagged } from "../../base/contracts/tags.ts";
+import fittings from "../../place/inside/fittings.json" with { type: "json" };
+import data from "./items.json" with { type: "json" };
 import { catalog } from "./items-catalog.ts";
+import { type InsidePlan, insidePlan, insideSource } from "./items-inside.ts";
 import { type Exhibit, UNSORTED } from "./items-layout.ts";
 import { gather } from "./items-source.ts";
-import { insidePlan, insideSource, type InsidePlan } from "./items-inside.ts";
-import { vehiclePlan } from "./items-vehicles.ts";
 import { sources } from "./items-sources.ts";
-import fittings from "../../place/inside/fittings.json" with { type: "json" };
+import { vehiclePlan } from "./items-vehicles.ts";
 
 const one = (id: string): Exhibit => ({
   id,

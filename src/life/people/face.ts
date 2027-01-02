@@ -1,6 +1,3 @@
-import { sineNode } from "../../base/core/chance.ts";
-import { holder } from "../../base/core/holder.ts";
-import type { Node, Object3D, TextureNode } from "three/webgpu";
 import {
   float,
   fwidth,
@@ -16,10 +13,13 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import type { Node, Object3D, TextureNode } from "three/webgpu";
+import { sineNode } from "../../base/core/chance.ts";
+import { holder } from "../../base/core/holder.ts";
 import { flat } from "./cloth.ts";
 import type { Features } from "./expression.ts";
-import type { Head } from "./heads.ts";
 import rows from "./heads.json" with { type: "json" };
+import type { Head } from "./heads.ts";
 
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;

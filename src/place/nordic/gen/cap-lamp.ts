@@ -1,5 +1,5 @@
-import { Mesh, KIT, inFrame } from "./mesh.ts";
 import type { Frame, Point, Spot } from "./mesh.ts";
+import { inFrame, KIT, Mesh } from "./mesh.ts";
 import { tintOf, WHITE } from "./slots.ts";
 
 const HEM = 0.135;

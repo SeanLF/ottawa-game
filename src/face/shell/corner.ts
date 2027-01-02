@@ -1,16 +1,16 @@
 import * as THREE from "three";
-import { ask, me, uni } from "../../base/core/core";
-import { world } from "../../base/core/world";
-import type { Terrain } from "../../place/city/terrain";
-import type { far } from "../../place/far";
-import type { player } from "../../play/player/player";
+import { ask, me, uni } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
+import type { Terrain } from "../../place/city/terrain.ts";
+import type { far } from "../../place/far/index.ts";
+import type { player } from "../../play/player/player.ts";
 import {
+  applyPlace,
   type Built,
   buildTiles,
   cfg,
   countOf,
   type Furniture,
-  applyPlace,
   kit,
   loadCatalogue,
   type Row,

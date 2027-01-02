@@ -1,27 +1,27 @@
-import type { Node } from "three/webgpu";
-
 import {
-  fwidth,
-  max,
   abs,
+  add,
+  cos,
+  Fn,
+  fract,
+  fwidth,
+  If,
+  length,
+  max,
+  mix,
+  mod,
+  mul,
+  select,
+  sin,
   smoothstep,
   sub,
-  Fn,
-  If,
-  vec3,
-  mix,
-  mul,
-  fract,
-  select,
   vec2,
-  sin,
-  add,
-  mod,
-  length,
-  cos,
+  vec3,
 } from "three/tsl";
-import { pocketsAt, seamAt } from "./cloth-stitch.ts";
+import type { Node } from "three/webgpu";
 import { beltAt } from "./cloth-service.ts";
+import { pocketsAt, seamAt } from "./cloth-stitch.ts";
+
 const WHITE = vec3(0.78, 0.77, 0.74);
 const checkAt = Fn(
   ([p, back]: [Node<"vec2">, Node<"float">]) => {

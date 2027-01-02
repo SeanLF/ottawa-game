@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Facts, seenNow, STAYS, toneOf } from "./hud.ts";
+import { type Facts, STAYS, seenNow, toneOf } from "./hud.ts";
 
 const calm: Facts = { since: Infinity, stays: STAYS.health, rests: true, peek: false };
 test("a healthy walk has a clean screen", () => {

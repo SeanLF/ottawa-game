@@ -1,9 +1,9 @@
-import { hashText } from "../../base/core/chance.ts";
 import { among } from "../../base/cities/city.ts";
-import { atOnce } from "./bites.ts";
-import table from "./premises.json" with { type: "json" };
-import type { Point, Segment } from "./plan.ts";
+import { hashText } from "../../base/core/chance.ts";
 import { usual } from "../buildings/signboard.ts";
+import { atOnce } from "./bites.ts";
+import type { Point, Segment } from "./plan.ts";
+import table from "./premises.json" with { type: "json" };
 
 export type Front = readonly [
   ax: number,

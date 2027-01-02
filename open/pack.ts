@@ -1,4 +1,3 @@
-import { privacyPage } from "./privacy.ts";
 import {
   constants,
   copyFileSync,
@@ -13,14 +12,15 @@ import {
 } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
-import own from "../src/play/you/parts.json" with { type: "json" };
-import looks from "../src/place/landmarks/looks.json" with { type: "json" };
+import { HOME as PACKED } from "../src/base/packed/home.ts";
 import songs from "../src/base/sound/music.json" with { type: "json" };
 import rows from "../src/place/houses/rows.json" with { type: "json" };
-import { creditsOf, open, type Photo } from "./credits.ts";
-import { HOME as PACKED } from "../src/base/packed/home.ts";
+import looks from "../src/place/landmarks/looks.json" with { type: "json" };
 import { unpacked } from "../src/place/pistes/lines.ts";
 import { type TrailCells, trailCells } from "../src/place/pistes/where.ts";
+import own from "../src/play/you/parts.json" with { type: "json" };
+import { creditsOf, open, type Photo } from "./credits.ts";
+import { privacyPage } from "./privacy.ts";
 import { leaks, secrets } from "./private.ts";
 import { absent, callsOf, type Listed, namesIn, piecesOf, shapesIn } from "./wanted.ts";
 

@@ -1,11 +1,11 @@
-import { type Engine } from "../player/drive.ts";
+import type { Engine } from "../player/drive.ts";
 import { type Motion, parked, rows } from "../player/move.ts";
 import { smoothed } from "../player/route.ts";
-import { shoved, turned, type Twist } from "../player/shoved.ts";
+import { shoved, type Twist, turned } from "../player/shoved.ts";
 import { sees } from "./chase.ts";
 import { lanesOf, type Spot } from "./lanes.ts";
-import { CLEAN, did, pass, waits } from "./leaves.ts";
 import { gives, rules as law } from "./law.ts";
+import { CLEAN, did, pass, waits } from "./leaves.ts";
 import { ahead, along, bends, fits, goes, paceOf } from "./pilot.ts";
 import { begun, type Chase, type City, type Him, pursued, type Rules, rules } from "./pursuit.ts";
 import { follows, type Looks, NONE, notices, pace, type Search } from "./search.ts";

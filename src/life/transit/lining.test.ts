@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Block, HEAD, INSIDE, LID, lining, SILL } from "./lining.ts";
 import { CLEAR, FLOOR, seatsOf } from "./seats.ts";
-import { stretches, tubeOf } from "./tube.ts";
 import { open, spot, TRAIN, TUNNEL } from "./timetable.ts";
+import { stretches, tubeOf } from "./tube.ts";
 
 const bus = { room: [2.1, -9.2] as [number, number], doors: [1.42, -4.2], axles: [0, -6.55] },
   { room, right, left } = lining(bus, { nose: true, last: true, both: false, wheels: 1 });

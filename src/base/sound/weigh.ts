@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import bank from "./bank.json" with { type: "json" };
+import type { Clip } from "./clips.ts";
 import events from "./events.json" with { type: "json" };
-import { type Clip } from "./clips.ts";
 import { bytes, floats, RATE, RAW, told } from "./ff.ts";
 import table from "./moments.json" with { type: "json" };
 

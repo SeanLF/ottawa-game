@@ -1,5 +1,5 @@
-import type { Plan, Room } from "./plan.ts";
 import table from "./places.json" with { type: "json" };
+import type { Plan, Room } from "./plan.ts";
 
 interface Kit {
   group: string;

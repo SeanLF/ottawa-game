@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flags, holdFlag, type Contestant } from "./flags.ts";
+import { type Contestant, flags, holdFlag } from "./flags.ts";
 
 const flag = { x: 0, y: 0 },
   rules = { radius: 12, capture: 20, places: 3 };

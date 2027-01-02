@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
 import { existsSync } from "node:fs";
-import { KINDS } from "../../life/planes/hull.ts";
-import { packed, unpacked } from "../saves/rules.ts";
-import { isBoat } from "../../place/water/helm.ts";
-import { workModel } from "../../place/street/works.ts";
+import { test } from "node:test";
 import { STYLES } from "../../base/contracts/city.ts";
 import { all, known, pages } from "../../face/wheel/slots.ts";
+import { KINDS } from "../../life/planes/hull.ts";
+import { workModel } from "../../place/street/works.ts";
+import { isBoat } from "../../place/water/helm.ts";
+import { packed, unpacked } from "../saves/rules.ts";
 import { firstOf, gained, keptAt, lost, opened, slotOf } from "./garage.ts";
 import { rides } from "./taking.ts";
 

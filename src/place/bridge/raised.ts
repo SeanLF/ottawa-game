@@ -1,5 +1,5 @@
-import { type Deck, lay } from "./decks";
-import { railsOf } from "../../play/player/rails";
+import { railsOf } from "../../play/player/rails.ts";
+import { type Deck, lay } from "./decks.ts";
 import type { RailKind } from "./rails.ts";
 
 export interface Raised {

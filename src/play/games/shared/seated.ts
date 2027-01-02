@@ -1,9 +1,9 @@
-import type { Body } from "../zombies/gun.ts";
-import { solemn, shielded } from "../places.ts";
-import { hideSitter, seatKey, sitterGone } from "../../../place/sitting/gone.ts";
-import { banks } from "../../../place/sitting/places.ts";
 import { rowOf } from "../../../life/people/clothes.ts";
 import type { Folk, Person } from "../../../life/people/folk.ts";
+import { hideSitter, seatKey, sitterGone } from "../../../place/sitting/gone.ts";
+import { banks } from "../../../place/sitting/places.ts";
+import { shielded, solemn } from "../places.ts";
+import type { Body } from "../zombies/gun.ts";
 
 const SIT_SCALE = 0.72;
 export interface Sitter {

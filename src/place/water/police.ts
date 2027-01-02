@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { LEAF } from "../../play/taking/livery.ts";
-import { box, hull, quad, type Shape, type Tone } from "./boats";
+import { box, hull, quad, type Shape, type Tone } from "./boats.ts";
 
 export const DEEP = 0.2,
   LAMPS: [number, number, number][] = [

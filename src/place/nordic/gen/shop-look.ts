@@ -1,9 +1,9 @@
-import type { RiserKind } from "./shop-pieces.ts";
 import type { Layout } from "./js/facade.js";
 import { fasciasOf } from "./js/facade.js";
-import { chance } from "./js/lots.js";
 import { paintOf } from "./js/looks.js";
-import { DOORS } from "./street-doors.ts";
+import { chance } from "./js/lots.js";
+import type { RiserKind } from "./shop-pieces.ts";
+import type { DOORS } from "./street-doors.ts";
 
 export type Awning = { shade: string; striped: boolean };
 export type ShopLook = { paint: string; riser: RiserKind; style: number; pitch: number; awning: Awning | null };

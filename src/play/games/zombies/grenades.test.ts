@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { felt, type Flight, flown, grenades, hidden, thrown } from "./grenades.ts";
+import { type Flight, felt, flown, grenades, hidden, thrown } from "./grenades.ts";
 
 const flat = () => 0,
   open = () => false;

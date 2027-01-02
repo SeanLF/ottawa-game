@@ -5,8 +5,8 @@ import { limps } from "../player/flat.ts";
 import { parked, rows } from "../player/move.ts";
 import { smoothed } from "../player/route.ts";
 import { across, pops } from "./bar.ts";
-import { town } from "./chased.ts";
 import { sees } from "./chase.ts";
+import { town } from "./chased.ts";
 import { ahead, along, goes, type Hull, meets } from "./pilot.ts";
 import { begun, type City, type Him, pursued, rules } from "./pursuit.ts";
 

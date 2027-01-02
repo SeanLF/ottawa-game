@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { learn, teachersOf, wants } from "./learn.ts";
-import { type Lot, type Room, sells, type Site, wallKind } from "./lot.ts";
 import { told } from "./known.ts";
+import { learn, teachersOf, wants } from "./learn.ts";
+import { type Lot, type Room, type Site, sells, wallKind } from "./lot.ts";
 import { rows } from "./shape.ts";
 import list from "./uses.json" with { type: "json" };
 import { shopAt, used } from "./uses.ts";

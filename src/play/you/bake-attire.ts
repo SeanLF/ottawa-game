@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
-import sharp from "sharp";
 import type { Primitive } from "@gltf-transform/core";
+import sharp from "sharp";
 import { type Extra, writer } from "../../../tools/models/glb.ts";
-import { bleed } from "../../place/green/pixels.ts";
 import attire from "../../life/people/attire.json" with { type: "json" };
 import { lighter } from "../../life/people/coats.ts";
 import { io } from "../../life/people/source.ts";
+import { bleed } from "../../place/green/pixels.ts";
 import { type Joined, joined, type Person, type Shape, type Skull, wrapped } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
 import { asked, coverOf, fileOf, ready, settled, shodAs, tailor } from "./recipe.ts";

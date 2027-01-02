@@ -1,11 +1,11 @@
-import type { Sands } from "../../place/beach/shore";
 import { among } from "../../base/cities/city.ts";
-import { type TrailCells, trailsNear } from "../../place/pistes/where.ts";
+import limits from "../../base/visit/limits.json" with { type: "json" };
 import fighters from "../../life/planes/fighters.json" with { type: "json" };
 import { KINDS } from "../../life/planes/hull.ts";
-import limits from "../../base/visit/limits.json" with { type: "json" };
-import type { Slot } from "../wheel/slots";
 import animals from "../../life/wild/wild.json" with { type: "json" };
+import type { Sands } from "../../place/beach/shore.ts";
+import { type TrailCells, trailsNear } from "../../place/pistes/where.ts";
+import type { Slot } from "../wheel/slots.ts";
 
 export type System = "flights" | "animals" | "trails" | "groomed" | "coast" | "sands" | "gardens";
 type When = "now" | "soon";

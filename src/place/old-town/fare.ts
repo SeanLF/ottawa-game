@@ -1,7 +1,7 @@
-import { uni } from "../../base/core/core";
+import { uni } from "../../base/core/core.ts";
+import type { Ride } from "../../life/traffic/traffic.ts";
 import { type Berth, placed } from "../sitting/aboard.ts";
 import { type Aboard, offered, type Seat, type Spot } from "../sitting/places.ts";
-import type { Ride } from "../../life/traffic/traffic";
 
 export interface Place {
   x: number;

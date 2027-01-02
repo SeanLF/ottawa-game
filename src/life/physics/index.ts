@@ -1,4 +1,5 @@
-import { linePieces, type Line } from "../../base/core/solid.ts";
+import { type Line, linePieces } from "../../base/core/solid.ts";
+import type { Splash } from "../../place/water/splash.ts";
 import type { Start } from "./dolls.ts";
 import { STATES } from "./dolls.ts";
 import { filling, reached, SIDE, type Tile, tileKey } from "./floor.ts";
@@ -7,7 +8,6 @@ import numbers from "./numbers.json" with { type: "json" };
 import { formOf } from "./rides.ts";
 import type { Kick, Skid } from "./skids.ts";
 import { longOf, type Thrown, under } from "./things.ts";
-import type { Splash } from "../../place/water/splash.ts";
 import { FLOATS, HEAD, ROW, type Tells, THING_ROW, THINGS_AT, type Told } from "./wire.ts";
 
 interface Spot {

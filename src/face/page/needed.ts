@@ -1,12 +1,12 @@
-import type { Block } from "../../place/city/block";
-import { sourced } from "../../place/city/sourced";
-import { CELL, lean, me } from "../../base/core/core";
-import { world } from "../../base/core/world";
-import { cityOf } from "../../base/cities/city";
-import { lacksFronts } from "../../base/design/fronts";
+import { cityOf } from "../../base/cities/city.ts";
+import { CELL, lean, me } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
+import { lacksFronts } from "../../base/design/fronts.ts";
 import { heldSystems } from "../../base/detail/hold.ts";
-import type { houses } from "../../place/houses";
-import type { Buildings } from "../../place/inside/buildings";
+import type { Block } from "../../place/city/block.ts";
+import { sourced } from "../../place/city/sourced.ts";
+import type { houses } from "../../place/houses/index.ts";
+import type { Buildings } from "../../place/inside/buildings.ts";
 import { awaited, cellsWithin, NEAR, type Part } from "./curtain.ts";
 
 export const needing = ({

@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import type { Built } from "./build";
+import type { Built } from "./build.ts";
 import type { Plan } from "./plan.ts";
-import type { Public } from "./public";
+import type { Public } from "./public.ts";
 import type { Goods } from "./things.ts";
 
 export interface Dress {

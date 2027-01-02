@@ -1,6 +1,6 @@
-import { ACTS as DRAWN } from "./poses.ts";
 import { z } from "zod";
 import type { Fall } from "./falls.ts";
+import { ACTS as DRAWN } from "./poses.ts";
 import table from "./undead.json" with { type: "json" };
 
 const take = z.strictObject({

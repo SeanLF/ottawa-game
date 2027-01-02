@@ -1,32 +1,44 @@
-import * as THREE from "three";
-import { CELL, me, name, uni } from "../../base/core/core";
-import { drives } from "../road/roads";
-import type { Post, Topped } from "../../base/core/room";
+import type * as THREE from "three";
+import { cityOf } from "../../base/cities/city.ts";
+import { CELL, me, name, uni } from "../../base/core/core.ts";
+import { oldWave, past } from "../../base/core/past.ts";
+import type { Post, Topped } from "../../base/core/room.ts";
 import { NOTHING } from "../../base/core/solid.ts";
-import { world } from "../../base/core/world";
-import { oldWave, past } from "../../base/core/past";
+import { world } from "../../base/core/world.ts";
 import { dreamed } from "../../base/draw/wave.ts";
-import { keeps } from "../old-town/look.json";
-import { covers } from "./covers";
-import { fenced } from "../courts/yards";
-import bare from "./bare.json";
-import { barrier, fencePosts, type Line, panelBarrier, panels, without } from "./fences";
-import { atWater, skateway } from "../water/skateway";
-import { ALWAYS, displayAt, grouped, type Part, POOL, type Stand, standSpans } from "./parts";
-import { clearOf, inMonth, monthsOf, standing, under } from "./pieces";
-import { FRONTS, signalStands } from "./signals";
-import { cityOf } from "../../base/cities/city";
-import { hallDoors } from "../inside/halls.ts";
-import { GLASS, type Met, meetsPart, type Triple } from "./aimed";
-import { absent, bared, drawnIn, inTheWay, nearestOf, type Taken, takenOut, type Thing, thingsOf, WAY } from "./down";
-import { benched } from "./seats";
-import { type Item, solids } from "./solid.ts";
-import { type Group, stage } from "./stage";
+import { fenced } from "../courts/yards.ts";
 import { potted } from "../green/small.ts";
-import { lines, type Row, stock } from "./stock";
-import { single } from "./single.ts";
-import type { Fixture } from "./lamps.ts";
+import { hallDoors } from "../inside/halls.ts";
+import { keeps } from "../old-town/look.json";
+import { drives } from "../road/roads.ts";
+import { atWater, skateway } from "../water/skateway.ts";
+import { GLASS, type Met, meetsPart, type Triple } from "./aimed.ts";
+import bare from "./bare.json" with { type: "json" };
+import { covers } from "./covers.ts";
+import {
+  absent,
+  bared,
+  drawnIn,
+  inTheWay,
+  nearestOf,
+  type Taken,
+  type Thing,
+  takenOut,
+  thingsOf,
+  WAY,
+} from "./down.ts";
+import { type barrier, fencePosts, type Line, panelBarrier, panels, without } from "./fences.ts";
 import { fixtureGroup } from "./fixtures.ts";
+import type { Fixture } from "./lamps.ts";
+import { ALWAYS, displayAt, grouped, type Part, POOL, type Stand, standSpans } from "./parts.ts";
+import { clearOf, inMonth, monthsOf, standing, under } from "./pieces.ts";
+import { benched } from "./seats.ts";
+import { FRONTS, signalStands } from "./signals.ts";
+import { single } from "./single.ts";
+import { type Item, solids } from "./solid.ts";
+import { type Group, stage } from "./stage.ts";
+import { lines, type Row, stock } from "./stock.ts";
+
 interface Block {
   i: number;
   j: number;
@@ -37,16 +49,8 @@ interface Block {
 }
 export type Lent = [kind: string | number, x: number, y: number, face: number, seed: number, ...words: string[]];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
-export interface Laid {
-  posts: Topped<Post>[];
-  clear: () => void;
-}
-const BARE: readonly {
-  x: number;
-  y: number;
-  far: number;
-  only?: string[];
-}[] = bare;
+export type Laid = { posts: Topped<Post>[]; clear: () => void };
+const BARE: readonly { x: number; y: number; far: number; only?: string[] }[] = bare;
 const STRIDE = 6,
   BROAD = 2.6,
   MOVED = 5,

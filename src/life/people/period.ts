@@ -1,5 +1,4 @@
-import { MathUtils } from "three";
-import { Vector3 } from "three";
+import { MathUtils, Vector3 } from "three";
 import { glengarry } from "./highland.ts";
 import { outline, type Shares, type Spot } from "./tailor.ts";
 

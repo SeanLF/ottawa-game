@@ -1,6 +1,6 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { texture, uniform } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { stand } from "./blank.ts";
 import { pairOf } from "./kinds.ts";
 

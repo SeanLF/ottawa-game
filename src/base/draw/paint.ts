@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { CELL } from "../core/core";
+import type { Mark } from "../../place/road/marks.ts";
+import { CELL } from "../core/core.ts";
 import { named } from "./blocks/named.ts";
-import type { Mark } from "../../place/road/marks";
 import { oneCopy } from "./onecopy.ts";
 
 const SOFT = 0.08,

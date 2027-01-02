@@ -1,13 +1,13 @@
-import { dice } from "../../base/core/chance.ts";
 import { readFileSync, writeFileSync } from "node:fs";
+import { dice } from "../../base/core/chance.ts";
+import { pieceOf } from "../../base/design/festival.ts";
 import placedFeet from "../../place/placed/feet-1.json" with { type: "json" };
-import { CELL, cityAt, type Cell } from "./city.ts";
-import type { Laid } from "./laid.ts";
-import type { Place } from "./party.ts";
+import { CELL, type Cell, cityAt } from "./city.ts";
 import events from "./events.json" with { type: "json" };
 import plinths from "./ice/plinths.json" with { type: "json" };
+import type { Laid } from "./laid.ts";
 import type { EventRow } from "./on.ts";
-import { pieceOf } from "../../base/design/festival.ts";
+import type { Place } from "./party.ts";
 
 const rows = events as unknown as EventRow[];
 const PLINTHS: Record<string, number[]> = plinths;

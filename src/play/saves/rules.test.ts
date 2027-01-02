@@ -1,25 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { character, commit, fitted } from "./store.ts";
 import { restored } from "../../base/core/state.ts";
 import { ready, settled } from "../you/recipe.ts";
 import {
-  added,
   AUTO,
+  added,
   begun,
   branched,
   full,
   limited,
   listed,
+  MOST,
   memorial,
   migrated,
-  MOST,
   packed,
   records,
   root,
   type Save,
   unpacked,
 } from "./rules.ts";
+import { character, commit, fitted } from "./store.ts";
 
 const cupboard = (has: Record<string, string>) => {
   const all = new Map(Object.entries(has));

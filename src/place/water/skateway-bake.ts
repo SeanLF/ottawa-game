@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import type { Point } from "../beach/shore.ts";
 import { bent } from "../../base/core/bent.ts";
 import type { Frame } from "../../base/core/frame.ts";
-import { type Course, curve, iceIn, reach, type Row, stopsOf } from "./course.ts";
+import type { Point } from "../beach/shore.ts";
+import { type Course, curve, iceIn, type Row, reach, stopsOf } from "./course.ts";
 import { STEP } from "./lane.ts";
 import plan from "./plan.json" with { type: "json" };
 

@@ -1,6 +1,6 @@
-import type { Folk, Person } from "../../life/people/folk";
+import type { Folk, Person } from "../../life/people/folk.ts";
+import type { Parked, Ride, Traffic } from "../../life/traffic/traffic.ts";
 import type { Body } from "../../play/games/zombies/gun.ts";
-import type { Parked, Ride, Traffic } from "../../life/traffic/traffic";
 
 const SADDLE = 0.12,
   LEANS = 0.2,

@@ -1,10 +1,10 @@
-import { me } from "../../base/core/core";
-import { cover } from "../loading-cover";
-import type { buildings } from "../../place/inside/buildings";
-import * as justice from "../../place/inside/justice";
-import type { Stand } from "../../place/inside/rooms";
-import type { Placement } from "../../play/player/arrival";
-import type { player } from "../../play/player/player";
+import { me } from "../../base/core/core.ts";
+import type { buildings } from "../../place/inside/buildings.ts";
+import * as justice from "../../place/inside/justice.ts";
+import type { Stand } from "../../place/inside/rooms.ts";
+import type { Placement } from "../../play/player/arrival.ts";
+import type { player } from "../../play/player/player.ts";
+import { cover } from "../loading-cover/index.ts";
 import type { curtaining } from "./curtaining.ts";
 
 const LONG = 500;

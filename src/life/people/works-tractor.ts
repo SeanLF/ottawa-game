@@ -1,7 +1,7 @@
 import { type Builder, DARK, p3 } from "./shapes.ts";
+import { rounded } from "./works-tractor-block.ts";
 import { bonnet } from "./works-tractor-bonnet.ts";
 import { cab } from "./works-tractor-cab.ts";
-import { rounded } from "./works-tractor-block.ts";
 import { STEEL_GREY } from "./works-tractor-paint.ts";
 import { wheels, wheelsOf } from "./works-tractor-wheels.ts";
 

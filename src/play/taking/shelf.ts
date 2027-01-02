@@ -1,5 +1,5 @@
 import { left } from "../saves/left.ts";
-import { gained, keptAt, lost, opened, type Own, type Shelf } from "./garage.ts";
+import { gained, keptAt, lost, type Own, opened, type Shelf } from "./garage.ts";
 
 const KEY = "garage";
 let has: Shelf = opened(localStorage.getItem(KEY));

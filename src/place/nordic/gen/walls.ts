@@ -1,10 +1,10 @@
-import type { House } from "./style.ts";
-import type { Skin, Hole } from "./site.ts";
-import { wallSlot, tintOf, fireSkin, hexOf } from "./slots.ts";
-import type { Mesh, Frame, Spot } from "./mesh.ts";
-import { outline, loft } from "./bow.ts";
-import type { Slot, Colour } from "./slots.ts";
+import { loft, outline } from "./bow.ts";
+import type { Frame, Mesh, Spot } from "./mesh.ts";
 import { inFrame } from "./mesh.ts";
+import type { Hole, Skin } from "./site.ts";
+import type { Colour, Slot } from "./slots.ts";
+import { fireSkin, hexOf, tintOf, wallSlot } from "./slots.ts";
+import type { House } from "./style.ts";
 
 export function partySkin({ style }: House, own: Skin): Skin {
   if (style?.party) return { slot: style.party.slot, tint: tintOf(style.party.slot, style.party.colour) };

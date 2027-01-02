@@ -1,4 +1,4 @@
-import type { LayerSpecification, Map as Chart } from "maplibre-gl";
+import type { Map as Chart, LayerSpecification } from "maplibre-gl";
 import { hatched, looks } from "./look.ts";
 
 export const thenLayers = (lake?: LayerSpecification): Record<"ground" | "called", LayerSpecification[]> => {

@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { Mason, type Side } from "./mason";
-import { coloursOf, sillAt } from "./layout";
-import type { Point, Segment } from "./plan";
-import { paged, type Premise } from "./premises";
-import table from "./premises.json";
-import { drawn } from "./relief";
-import { storefront } from "./shopfront";
-import type { Tint } from "./shell";
+import { coloursOf, sillAt } from "./layout.ts";
+import { Mason, type Side } from "./mason.ts";
+import type { Point, Segment } from "./plan.ts";
+import table from "./premises.json" with { type: "json" };
+import { type Premise, paged } from "./premises.ts";
+import { drawn } from "./relief.ts";
+import type { Tint } from "./shell.ts";
+import { storefront } from "./shopfront.ts";
 
 const {
     pier: PIER,

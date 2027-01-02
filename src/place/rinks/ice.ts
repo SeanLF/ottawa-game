@@ -1,9 +1,9 @@
 import { iceForms, rinkFrost } from "../../base/contracts/surfaces.ts";
+import type { Post, Topped } from "../../base/core/room.ts";
+import { type SolidSegment, segmentPost } from "../../base/core/solid.ts";
 import { uSeason } from "../../base/core/values.ts";
 import rules from "./rinks.json" with { type: "json" };
-import type { Post, Topped } from "../../base/core/room";
-import { segmentPost, type SolidSegment } from "../../base/core/solid.ts";
-import type { Point } from "./turn";
+import type { Point } from "./turn.ts";
 
 interface Barriers {
   box: [number, number, number, number];

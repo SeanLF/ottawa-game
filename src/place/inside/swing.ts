@@ -1,14 +1,14 @@
 import * as THREE from "three";
-import sizes from "./doors.json";
-import { type Blueprint, placed } from "./blueprint";
-import type { Leaves } from "./house";
-import { frontOf, type Lanes, openOf, outOf, spotOf } from "./lanes";
-import type { Door, Segment } from "./plan";
-import type { Opening } from "./portal";
-import { hingeOf, jambsOf, turnOf } from "./hinge.ts";
-import { Shell, type Tint } from "./shell";
-import { plates } from "./signs";
 import { uni } from "../../base/core/core.ts";
+import { type Blueprint, placed } from "./blueprint.ts";
+import sizes from "./doors.json" with { type: "json" };
+import { hingeOf, jambsOf, turnOf } from "./hinge.ts";
+import type { Leaves } from "./house.ts";
+import { frontOf, type Lanes, openOf, outOf, spotOf } from "./lanes.ts";
+import type { Door, Segment } from "./plan.ts";
+import type { Opening } from "./portal.ts";
+import { Shell, type Tint } from "./shell.ts";
+import { plates } from "./signs.ts";
 
 const WOOD: Tint = [0.2, 0.09, 0.033],
   PEOPLE = 1.8,

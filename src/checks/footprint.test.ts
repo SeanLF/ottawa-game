@@ -4,8 +4,8 @@ import { withWorks } from "../place/furniture/works.ts";
 import models from "../place/placed/models.json" with { type: "json" };
 import { withSites } from "../place/sites/index.ts";
 import { looksOf, placedIn, shapesIn, stocked } from "./drawn.ts";
-import { type Fit, fitOf } from "./footprint.ts";
 import known from "./footprint.json" with { type: "json" };
+import { type Fit, fitOf } from "./footprint.ts";
 
 const stock = stocked(),
   away = stock ? false : "needs the city data",

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Hearth } from "./hearths";
+import type { Hearth } from "./hearths.ts";
 
 const MOST = 4;
 export const lamps = { value: Array.from({ length: MOST }, () => new THREE.Vector4(0, 0, 0, 0)) };

@@ -5,7 +5,7 @@ export interface Pad {
 }
 type Glyph = readonly [symbol: string, name: string];
 
-const vendors: Record<number, Family> = { 0x054c: "playstation", 0x045e: "xbox", 0x057e: "nintendo" };
+const vendors: Record<number, Family> = { 1356: "playstation", 1118: "xbox", 1406: "nintendo" };
 const names: [RegExp, Family][] = [
   [/^controller extended gamepad$/i, "xbox"],
   [/dualsense|dualshock|playstation/i, "playstation"],

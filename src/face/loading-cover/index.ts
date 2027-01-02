@@ -1,8 +1,8 @@
-import { say, words } from "../../base/core/words.ts";
-import { filled, lineFor } from "./line.ts";
-import doing from "./doing.json";
-import lines from "./lines.json";
 import { way } from "../../base/core/ways.ts";
+import { say, words } from "../../base/core/words.ts";
+import doing from "./doing.json" with { type: "json" };
+import { filled, lineFor } from "./line.ts";
+import lines from "./lines.json" with { type: "json" };
 import { guess, keeps, kindOf, pastOf, read, recorder, seconds, stepOf, told } from "./pace.ts";
 
 const PACE = "load times",
@@ -95,7 +95,7 @@ const server = async (): Promise<void> => {
     clearTimeout(turns);
     line.textContent = say(WAITS);
   }, SLOW);
-  for (;;) {
+  while (true) {
     const r = await fetch(way("/kinds")).catch(() => null);
     void r?.body?.cancel();
     if (r?.ok) break;

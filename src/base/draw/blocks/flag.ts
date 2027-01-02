@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import { attribute, float, normalGeometry, positionGeometry, texture, uniformArray, uv, vec2, vec3 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { emptyLayers, pack, packs } from "../../packed/holding.ts";
-import atlas from "./flag-atlas.json" with { type: "json" };
 import rules from "./flag.json" with { type: "json" };
+import atlas from "./flag-atlas.json" with { type: "json" };
 import { now } from "./now.ts";
 import { Surface } from "./surface.ts";
 

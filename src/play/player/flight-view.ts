@@ -1,7 +1,7 @@
 import { MathUtils } from "three";
+import { KINDS as JETS } from "../../life/planes/hull.ts";
 import type { Drop } from "../fly/chute.ts";
 import { type Fly, flyers } from "../fly/flight.ts";
-import { KINDS as JETS } from "../../life/planes/hull.ts";
 import shots from "./shots.json" with { type: "json" };
 
 interface Seat {

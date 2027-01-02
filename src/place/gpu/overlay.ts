@@ -1,4 +1,3 @@
-import * as THREE from "three/webgpu";
 import {
   mrt,
   perspectiveDepthToViewZ,
@@ -9,6 +8,7 @@ import {
   vec4,
   viewZToReversedPerspectiveDepth,
 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { OVER } from "./covering.ts";
 import type { RoomPass } from "./pipe.ts";
 

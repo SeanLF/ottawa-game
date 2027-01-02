@@ -1,4 +1,3 @@
-import type { Node } from "three/webgpu";
 import {
   bumpMap,
   float,
@@ -11,12 +10,13 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { sineNode } from "../../base/core/chance.ts";
 import type { World } from "../../base/draw/blocks/weather.ts";
-import { Stuff } from "./light.ts";
-import { line } from "./pitch.ts";
 import rows from "./copper.json" with { type: "json" };
 import { copperOf } from "./copper-rows.ts";
+import { Stuff } from "./light.ts";
+import { line } from "./pitch.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

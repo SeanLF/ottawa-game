@@ -1,6 +1,6 @@
+import * as THREE from "three";
 import { family, type Variant } from "../../base/contracts/material-looks.ts";
 import { named } from "../../base/draw/blocks/named.ts";
-import * as THREE from "three";
 import type { Skin } from "./soup.ts";
 
 const loader = new THREE.TextureLoader(),

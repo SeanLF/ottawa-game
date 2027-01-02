@@ -1,9 +1,9 @@
-import { me, uni } from "../../base/core/core";
-import type { Folk, Order, Person } from "../../life/people/folk";
-import { past } from "../../base/core/past";
-import { chillOf, coated, WORN } from "../../life/people/clothes";
-import { skies } from "../../place/sky/skies";
-import { world } from "../../base/core/world";
+import { me, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { world } from "../../base/core/world.ts";
+import { chillOf, coated, WORN } from "../../life/people/clothes.ts";
+import type { Folk, Order, Person } from "../../life/people/folk.ts";
+import { skies } from "../../place/sky/skies.ts";
 import { alongOf, driverOf, lineOf, mateOf, moans, type Phase, table, temperOf, type Who, whoOf } from "./drivers.ts";
 import { upset } from "./taking.ts";
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHALK, type Deed, DEEDS, doer } from "./deeds.ts";
 import { Vector3 } from "three";
+import { CHALK, DEEDS, type Deed, doer } from "./deeds.ts";
 import { person } from "./person.fixture.ts";
 
 const names = Object.keys(DEEDS) as Deed[],

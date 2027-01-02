@@ -1,5 +1,5 @@
-import { slotOf } from "../taking/garage.ts";
 import { pictureOf } from "../../face/wheel/pictures.ts";
+import { slotOf } from "../taking/garage.ts";
 import type { Ware } from "./rules.ts";
 
 const files = import.meta.glob<string>("./pictures/*.webp", { query: "?url", import: "default", eager: true });

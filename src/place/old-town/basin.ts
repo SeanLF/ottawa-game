@@ -10,19 +10,19 @@ import {
   step,
   varying,
   vec3,
-  vec4,
+  type vec4,
 } from "three/tsl";
-import { type Held, rowsOf } from "../../base/draw/batch";
-import type { Block } from "../city/block";
-import { past } from "../../base/core/past";
+import { past } from "../../base/core/past.ts";
+import { type Held, rowsOf } from "../../base/draw/batch.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import { raise } from "../bridge/raised";
+import { raise } from "../bridge/raised.ts";
+import type { Block } from "../city/block.ts";
 import { byBlock, sheet } from "../water/sheet.ts";
 import { built } from "../water/stone.ts";
 import { surface } from "../water/surface.ts";
 import { heap } from "../water/sweep.ts";
 import { basined, holds, LEVEL, QUAY, ring } from "./dock.ts";
-import { rigging } from "./harbour";
+import { rigging } from "./harbour.ts";
 import { unwalled } from "./unwalled.ts";
 import { edges, floors, type Run, timber, yard } from "./wharf.ts";
 

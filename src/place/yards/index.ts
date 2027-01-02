@@ -1,26 +1,26 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { me, name, uni } from "../../base/core/core";
-import { sourced } from "../city/sourced";
-import type { Piece } from "../far/pieces";
-import { KINDS } from "../green/kinds";
-import { guests, type Plot, plotOf, type Spot } from "../green/shrubs";
-import { trunksOf } from "../green/stems";
-import { type Grove, sow } from "../green/trees";
-import type { Board, furniture, Lent } from "../furniture";
-import type { Harm } from "../../life/harm/harm.ts";
-import type { Post, Topped } from "../../base/core/room";
-import rules from "../../life/traffic/traffic.json" with { type: "json" };
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mixed } from "../../base/contracts/vehicle-mix.ts";
+import { me, name, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import type { Post, Topped } from "../../base/core/room.ts";
 import { world } from "../../base/core/world.ts";
-import { garage, packed, type Vehicle, type Yard } from "../../life/traffic/wheels";
-import { standsIn } from "../../life/harm/standing";
-import { beside, type Car, type Garden, gardenOf, lotsOf, outside } from "./garden";
-import { keeps, wild } from "../old-town/country";
-import { past } from "../../base/core/past";
-import { pondAt } from "../water/skateway";
-import { CELL, crownsIn, type Names, type Square, square, squareOf, thingsIn } from "./things";
+import type { Harm } from "../../life/harm/harm.ts";
+import { standsIn } from "../../life/harm/standing.ts";
+import rules from "../../life/traffic/traffic.json" with { type: "json" };
+import { garage, packed, type Vehicle, type Yard } from "../../life/traffic/wheels.ts";
+import { sourced } from "../city/sourced.ts";
+import type { Piece } from "../far/pieces.ts";
+import type { Board, furniture, Lent } from "../furniture/index.ts";
+import { KINDS } from "../green/kinds.ts";
+import { guests, type Plot, plotOf, type Spot } from "../green/shrubs.ts";
+import { trunksOf } from "../green/stems.ts";
+import { type Grove, sow } from "../green/trees.ts";
+import { keeps, wild } from "../old-town/country.ts";
+import { pondAt } from "../water/skateway.ts";
+import { beside, type Car, type Garden, gardenOf, lotsOf, outside } from "./garden.ts";
+import { CELL, crownsIn, type Names, type Square, square, squareOf, thingsIn } from "./things.ts";
 
 const HOME = "/models/far/",
   NEAR = 300,

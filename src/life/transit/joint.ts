@@ -1,7 +1,7 @@
-import { wrap } from "../../base/core/angle.ts";
 import { z } from "zod";
-import kinds from "./kinds.json" with { type: "json" };
+import { wrap } from "../../base/core/angle.ts";
 import raw from "./joint.json" with { type: "json" };
+import kinds from "./kinds.json" with { type: "json" };
 
 const positive = z.number().positive(),
   negative = z.number().negative();

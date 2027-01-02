@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { smoothGrain as noise } from "../../base/core/chance.ts";
-import { E, hex, HORN, mix, type Rgb, shaded, soft, TIP } from "./coats.ts";
+import { E, HORN, hex, mix, type Rgb, shaded, soft, TIP } from "./coats.ts";
 
 export interface Point {
   at: [number, number, number];

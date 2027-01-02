@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Exit, type Floor, type Map as Known, cover, heads, mapped, nearest, reacts, steps } from "./flight.ts";
+import { cover, type Exit, type Floor, heads, type Map as Known, mapped, nearest, reacts, steps } from "./flight.ts";
 import type { Segment } from "./plan.ts";
 
 const WALL: Segment = [0, -10, 0, 6],
@@ -14,7 +14,7 @@ const west: Exit = { at: [-10, 0], out: [-13, 0], rise: 0 },
   east: Exit = { at: [10, 0], out: [13, 0], rise: 0 };
 const all = (exits: Exit[]): Known => {
   const work = mapped(0, 0, floor, exits, 20);
-  for (;;) {
+  while (true) {
     const got = work.next();
     if (got.done) return got.value;
   }

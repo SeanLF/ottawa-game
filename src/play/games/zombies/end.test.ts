@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { better, type Best, ending, falls, minutes, reunites, waveOver } from "./end.ts";
 import { rate } from "../tempo.ts";
+import { type Best, better, ending, falls, minutes, reunites, waveOver } from "./end.ts";
 
 const ages = Array.from({ length: 400 }, (_, k) => k / 100);
 test("his fall starts from where he stands, ends near the ground and never goes through it", () => {

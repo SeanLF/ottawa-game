@@ -1,21 +1,21 @@
 import * as THREE from "three";
-import { json } from "../../base/core/fetch.ts";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { keepOut } from "../../base/core/around";
-import { company } from "../../life/people/bodies";
 import { attribute, float } from "three/tsl";
-import { me, uni } from "../../base/core/core";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { drawnShape } from "../buildings/drawn-shape.ts";
-import { vapour } from "../landmarks/vapour";
-import { past } from "../../base/core/past";
-import { raise } from "../bridge/raised";
 import { openIce } from "../../base/contracts/surfaces.ts";
-import { garage, packed, type Vehicle } from "../../life/traffic/wheels";
-import { world } from "../../base/core/world";
+import { keepOut } from "../../base/core/around.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { json } from "../../base/core/fetch.ts";
+import { past } from "../../base/core/past.ts";
+import { world } from "../../base/core/world.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { company } from "../../life/people/bodies.ts";
+import { garage, packed, type Vehicle } from "../../life/traffic/wheels.ts";
+import { raise } from "../bridge/raised.ts";
+import { drawnShape } from "../buildings/drawn-shape.ts";
+import { vapour } from "../landmarks/vapour.ts";
 import { footed } from "./drawn.ts";
-import { FUNNEL, type Made, shape } from "./fleet";
+import { FUNNEL, type Made, shape } from "./fleet.ts";
 import {
   barrelsAt,
   cartsAt,
@@ -25,11 +25,11 @@ import {
   hands,
   heapsOfCoal,
   moored,
-  solids,
   type Stands,
+  solids,
   stacksOfWood,
-} from "./harbour";
-import { teams } from "./teams";
+} from "./harbour.ts";
+import { teams } from "./teams.ts";
 
 const SEEN = 1500,
   CAST = 330,

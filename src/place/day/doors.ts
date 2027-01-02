@@ -1,5 +1,5 @@
-import type { Sign } from "../buildings/signs";
 import { hashText } from "../../base/core/chance.ts";
+import type { Sign } from "../buildings/signs.ts";
 import { draws } from "./busy.ts";
 import type { Day } from "./date.ts";
 import { table, type Use } from "./shape.ts";

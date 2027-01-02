@@ -1,6 +1,6 @@
 import { chance } from "../../base/core/chance.ts";
 import { kindFor, painted, risen } from "./kinds.ts";
-import { homely, type Lot, type Room, sells, type Site, placeOf, TOWER } from "./lot.ts";
+import { homely, type Lot, placeOf, type Room, type Site, sells, TOWER } from "./lot.ts";
 import type { Ring, Side } from "./outline.ts";
 import type { Face, Kinds, Row, Storey, Unit } from "./shape.ts";
 

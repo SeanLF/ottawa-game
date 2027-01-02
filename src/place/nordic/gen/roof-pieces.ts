@@ -1,8 +1,8 @@
-import { Mesh, KIT, inFrame } from "./mesh.ts";
-import type { Spot, Point, Frame } from "./mesh.ts";
-import { shaded, WHITE } from "./slots.ts";
-import type { Colour, Slot } from "./slots.ts";
 import { cap } from "./cap-lamp.ts";
+import type { Frame, Point, Spot } from "./mesh.ts";
+import { inFrame, KIT, Mesh } from "./mesh.ts";
+import type { Colour, Slot } from "./slots.ts";
+import { shaded, WHITE } from "./slots.ts";
 
 const tin = "painted_metal";
 const DARK: Colour = [0.05, 0.05, 0.055];

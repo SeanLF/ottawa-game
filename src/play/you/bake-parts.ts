@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { bodyOf, skullOf } from "../../life/people/body.ts";
-import rules from "./parts.json" with { type: "json" };
-import { packs, type RawBody, type RawShape } from "./packed.ts";
 import { closes } from "./closed.ts";
+import { packs, type RawBody, type RawShape } from "./packed.ts";
+import rules from "./parts.json" with { type: "json" };
 
 type Parts = Record<string, RawShape>;
 const SEWN: Record<string, [string, (shapes: Parts, body: Parts) => Parts]> = {

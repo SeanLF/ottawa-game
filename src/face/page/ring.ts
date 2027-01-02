@@ -1,5 +1,3 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   abs,
   clamp,
@@ -16,6 +14,8 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { uncovered } from "../../base/draw/blocks/signs.ts";
 
 type F = Node<"float">;

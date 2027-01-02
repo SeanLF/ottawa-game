@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fits, navigable, paddle, paceAt, boatRow, type Water } from "./helm.ts";
+import { boatRow, fits, navigable, paceAt, paddle, type Water } from "./helm.ts";
 
 const at = { x: 0, y: 0, z: 0, face: 0, v: 0 };
 test("a paddle stroke gathers way, steers, and glides when released", () => {

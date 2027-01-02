@@ -1,5 +1,6 @@
 import { ear, silent } from "./ear.ts";
 import { out as door } from "./out.ts";
+
 const LOUD = 0.5,
   CLEAR = 20000;
 export interface Way {
@@ -8,6 +9,7 @@ export interface Way {
   reach?: number;
 }
 export { silent };
+
 let noise: AudioBuffer | null = null;
 export const sounds = () => {
   let last: BiquadFilterNode | null = null;

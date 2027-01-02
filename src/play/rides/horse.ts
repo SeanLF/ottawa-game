@@ -1,12 +1,12 @@
 import * as THREE from "three";
+import { uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
-import { uni } from "../../base/core/core";
-import type { Drawer } from "../player/cycle";
-import { type Act, figure } from "../player/figure";
+import type { Drawer } from "../player/cycle.ts";
+import { type Act, figure } from "../player/figure.ts";
 import type { Wheels } from "../player/move.ts";
+import { years } from "../you/who.ts";
+import { GAITS, type Gait, pace, still } from "./gaits.ts";
 import { nodded } from "./knock.ts";
-import { type Gait, GAITS, pace, still } from "./gaits.ts";
-import { years } from "../you/who";
 
 interface Kind {
   id: string;

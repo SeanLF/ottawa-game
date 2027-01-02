@@ -1,4 +1,4 @@
-import type { Raised } from "../bridge/raised";
+import type { Raised } from "../bridge/raised.ts";
 import { type Blueprint, cornersOf, edgesOf, placed } from "./blueprint.ts";
 import { riseOf } from "./plan.ts";
 

@@ -1,6 +1,6 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Jumped, Moved } from "../player/jumper.ts";
-import { type Move, much, pictureAt, type Playing, rows } from "./rows.ts";
+import { type Move, much, type Playing, pictureAt, rows } from "./rows.ts";
 
 export interface Sheet {
   fps: number;

@@ -1,6 +1,6 @@
+import traffic from "../../life/traffic/traffic.json" with { type: "json" };
 import { footed } from "../../place/old-town/drawn.ts";
 import { workModel } from "../../place/street/works.ts";
-import traffic from "../../life/traffic/traffic.json" with { type: "json" };
 import type { Slot } from "./slots.ts";
 
 export interface Now {

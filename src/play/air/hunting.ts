@@ -1,15 +1,15 @@
-import { among } from "../../base/cities/city";
 import * as THREE from "three";
+import { among } from "../../base/cities/city.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { note } from "../../base/core/view.ts";
-import { me, uni } from "../../base/core/core";
-import type { Body } from "../games/zombies/gun.ts";
+import { world } from "../../base/core/world.ts";
 import { HELI, helis } from "../../life/planes/hull.ts";
-import { type Guest, jet } from "../../life/planes/jet";
+import { type Guest, jet } from "../../life/planes/jet.ts";
+import type { Body } from "../games/zombies/gun.ts";
 import { aside } from "../taking/chase.ts";
 import { glow, type Over } from "../taking/drones.ts";
-import type { Site } from "../taking";
-import { world } from "../../base/core/world";
-import { type Him, hit, type Hunt, hunts, NONE } from "./hunter.ts";
+import type { Site } from "../taking/index.ts";
+import { type Him, type Hunt, hit, hunts, NONE } from "./hunter.ts";
 
 const ID = -7001,
   HALF = 0.5,

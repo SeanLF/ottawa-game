@@ -1,23 +1,23 @@
-import { wrap } from "../../base/core/angle.ts";
 import * as THREE from "three";
-import { turningOf } from "../../base/contracts/vehicles.ts";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { beacons } from "../../place/sky/beacons";
-import type { Terrain } from "../../place/city/terrain";
-import { lots, me, uni } from "../../base/core/core";
+import { turningOf } from "../../base/contracts/vehicles.ts";
+import { wrap } from "../../base/core/angle.ts";
+import { lots, me, uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
+import { past } from "../../base/core/past.ts";
+import type { Terrain } from "../../place/city/terrain.ts";
+import { along, roadway } from "../../place/road/roads.ts";
+import { beacons } from "../../place/sky/beacons.ts";
+import rules from "../../place/winter/winter.json" with { type: "json" };
+import type { Box } from "../transit/sight.ts";
 import { type Gear, geared, type Landing, lever, still, throwTo, tremble } from "./crawler.ts";
-import { past } from "../../base/core/past";
 import { spray } from "./spray.ts";
-import { along, roadway } from "../../place/road/roads";
+import { longest, out, type Round, room, speed, worth } from "./sweeping.ts";
 import { smokes, turns } from "./throw.ts";
-import { longest, out, room, type Round, speed, worth } from "./sweeping";
-import type { Box } from "../transit/sight";
-import { garage, packed, type Vehicle, type Yard } from "./wheels";
-import { stateOf } from "./wheel-parts";
-import rules from "../../place/winter/winter.json";
-import { walkways, type Way } from "./walkways.ts";
+import { type Way, walkways } from "./walkways.ts";
+import { stateOf } from "./wheel-parts.ts";
+import { garage, packed, type Vehicle, type Yard } from "./wheels.ts";
 
 interface Seen {
   kind: number;

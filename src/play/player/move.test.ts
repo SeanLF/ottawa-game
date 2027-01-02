@@ -5,16 +5,16 @@ import {
   helped,
   type Lie,
   type Motion,
+  parked,
   type Ride,
   roll,
   rows,
   STEP,
   steps,
-  parked,
   strain,
   vehicles,
-  walk,
   type Wish,
+  walk,
 } from "./move.ts";
 import shots from "./shots.json" with { type: "json" };
 

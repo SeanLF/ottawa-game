@@ -1,12 +1,12 @@
-import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
+import { expect, test } from "vitest";
+import { carve, fill } from "../base/contracts/cuts.ts";
 import { holder } from "../base/core/holder.ts";
 import { now } from "../base/draw/blocks/now.ts";
 import { dresser } from "../place/gpu/dress.ts";
-import { carve, fill } from "../base/contracts/cuts.ts";
+import { planOf } from "../place/inside/blueprint.ts";
 import { HALLS } from "../place/inside/halls.ts";
 import { lanes } from "../place/inside/lanes.ts";
-import { planOf } from "../place/inside/blueprint.ts";
 import { opening } from "../place/inside/side.ts";
 
 test("landmark wood, stone and glass leave the entrance open even when a plain material was cached first", async () => {

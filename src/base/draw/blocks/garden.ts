@@ -1,8 +1,8 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { mix, smoothstep, step, uniform, vec2, vec3 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { glintNode, hashNode } from "../../core/chance.ts";
 import { uni } from "../../core/core.ts";
-import { hashNode, glintNode } from "../../core/chance.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

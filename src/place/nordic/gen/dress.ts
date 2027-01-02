@@ -1,5 +1,5 @@
 import type { Layout } from "./js/facade.js";
-import type { Style, House } from "./style.ts";
+import type { House, Style } from "./style.ts";
 
 const DEEPEST = 13.5;
 const HIGHEST = 7.6;

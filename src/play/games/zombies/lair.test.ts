@@ -1,6 +1,6 @@
-import { dice } from "../../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { dice } from "../../../base/core/chance.ts";
 import { register } from "../register.ts";
 import { field } from "./field.ts";
 import { hidden, lair, sees } from "./lair.ts";

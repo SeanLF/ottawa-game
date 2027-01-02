@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as R from "@dimforge/rapier3d-compat";
+import { segmentPost, segmentSolid } from "../../base/core/solid.ts";
 import { LIMBS, type Sort } from "./body.ts";
 import type { Start } from "./dolls.ts";
 import { struckAt } from "./dolls.ts";
@@ -10,7 +11,6 @@ import { type Lands, type Pose, physics, type Rolling, type Site } from "./index
 import { corners, formOf, type Hull } from "./rides.ts";
 import { rising } from "./rising.ts";
 import { FLOATS, type Tells, type Told } from "./wire.ts";
-import { segmentPost, segmentSolid } from "../../base/core/solid.ts";
 import { stage } from "./world.ts";
 
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine,

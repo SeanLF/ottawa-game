@@ -1,17 +1,17 @@
-import type { OnRoof } from "./rooftop-plan.ts";
 import type { Sheet } from "./felt.ts";
-import type { ShopLook } from "./shop-look.ts";
-import type { Cell, Standing } from "./timber-plan.ts";
-import type { House } from "./style.ts";
-import { roofOf } from "./roof.ts";
-import { openings } from "./js/facade.js";
-import { loftsOf } from "./ornament.ts";
-import type { Opening } from "./js/facade.js";
-import { onRoofOf } from "./rooftop-plan.ts";
-import { cellsIn, yardOf } from "./timber-plan.ts";
 import { feltOf } from "./felt.ts";
-import { shopLooks } from "./shop-look.ts";
+import type { Opening } from "./js/facade.js";
+import { openings } from "./js/facade.js";
 import { chance } from "./js/lots.js";
+import { loftsOf } from "./ornament.ts";
+import { roofOf } from "./roof.ts";
+import type { OnRoof } from "./rooftop-plan.ts";
+import { onRoofOf } from "./rooftop-plan.ts";
+import type { ShopLook } from "./shop-look.ts";
+import { shopLooks } from "./shop-look.ts";
+import type { House } from "./style.ts";
+import type { Cell, Standing } from "./timber-plan.ts";
+import { cellsIn, yardOf } from "./timber-plan.ts";
 
 type Curtain = "drapes" | "net" | "blind";
 type Room = { curtain: Curtain | null; cloth: string; size: number; lamp: boolean };

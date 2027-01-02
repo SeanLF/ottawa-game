@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { crowd, draws, HOMES, wheels } from "./busy.ts";
 import { about, type Date3, easter, falls, ordinary, schoolbus } from "./date.ts";
-import { seated } from "./seated.ts";
-import { table, type Use, USES } from "./shape.ts";
 import { doorsOf, lingers, useOf } from "./doors.ts";
+import { seated } from "./seated.ts";
+import { table, USES, type Use } from "./shape.ts";
 import { lit, margins, next } from "./shut.ts";
 
 const on = (s: string): Date3 => {

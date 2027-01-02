@@ -1,8 +1,8 @@
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { mason } from "./county.ts";
+import type { sheet } from "./sheet.ts";
 import { pierced, spot } from "./walls.ts";
 import { hip } from "./wings.ts";
-import type { sheet } from "./sheet.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;

@@ -15,8 +15,8 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import { heap } from "./source.ts";
 import { KIND } from "../traffic/lamps.ts";
+import { heap } from "./source.ts";
 
 export interface AddOptions {
   kind?: number;

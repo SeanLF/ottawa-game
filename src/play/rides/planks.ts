@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { soft, tinted } from "./parts";
+import { soft, tinted } from "./parts.ts";
 
 const HICKORY = 0xa8703c,
   TIP = 0x8f2f2a,

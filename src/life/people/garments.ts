@@ -1,5 +1,5 @@
-import type { Node } from "three/webgpu";
 import { float } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { WORN } from "./clothes.ts";
 
 const layers = [

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Swing } from "./rally";
+import type { Swing } from "./rally.ts";
 
 interface Pose {
   at: THREE.Vector3;

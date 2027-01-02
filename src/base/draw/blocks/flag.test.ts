@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { countryCell, flagCloth, flagField, flagRows, rowOf, setFlagRow, smallFlag } from "./flag.ts";
 import atlas from "./flag-atlas.json" with { type: "json" };
-import { countryCell, flagCloth, flagRows, rowOf, setFlagRow, flagField, smallFlag } from "./flag.ts";
 
 test("a country code selects its atlas cell and an unknown one fails", () => {
   assert.equal(atlas.countries[countryCell("ca")], "ca");

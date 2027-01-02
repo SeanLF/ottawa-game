@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Cue, type Drive, drives, type Frame, mix, PARKED, pitched, voiceOf, VOICES } from "./hum.ts";
+import { type Cue, type Drive, drives, type Frame, mix, PARKED, pitched, VOICES, voiceOf } from "./hum.ts";
 
 test("an engine climbs through a gear, drops at the next one, and never leaves its range", () => {
   for (const voice of Object.values(VOICES)) {

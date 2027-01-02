@@ -1,7 +1,7 @@
-import { toLngLat, toLocal } from "../../base/core/frame";
+import { toLngLat, toLocal } from "../../base/core/frame.ts";
 import { see, show } from "../../base/core/view.ts";
-import { aside, covers } from "../../place/inside/drawing";
-import type { Plan } from "../../place/inside/plan";
+import { aside, covers } from "../../place/inside/drawing.ts";
+import type { Plan } from "../../place/inside/plan.ts";
 import type { Pane, Seen } from "./pane.ts";
 
 const CLOSE = 18,

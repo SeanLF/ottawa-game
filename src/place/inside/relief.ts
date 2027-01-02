@@ -1,8 +1,8 @@
+import * as THREE from "three";
 import { MathUtils } from "three";
 import { dice } from "../../base/core/chance.ts";
-import * as THREE from "three";
 import { penFor } from "../../base/detail/sheet.ts";
-import { oneDrawing } from "../../base/draw/onecopy";
+import { oneDrawing } from "../../base/draw/onecopy.ts";
 import { lighter } from "../../base/packed/holding.ts";
 import { atOnce } from "./bites.ts";
 

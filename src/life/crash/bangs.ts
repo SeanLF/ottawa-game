@@ -1,5 +1,5 @@
+import { recorded } from "../../base/sound/recorded.ts";
 import { sounds } from "../../base/sound/sounds.ts";
-import { recorded } from "../../base/sound/recorded";
 
 const { say } = recorded(sounds()),
   LOUD = 7;

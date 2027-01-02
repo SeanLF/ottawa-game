@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { init } from "@matthewjacobson/str8";
 import { flights, HANG } from "./escape.ts";
 import { along, front, holes, storeys } from "./front.ts";
-import { init } from "@matthewjacobson/str8";
 import { house, lucarnes, roles, roofEave, signed } from "./house.ts";
-import { crown, outline } from "./opening.ts";
-import { away, covered, filled, inset, outlines, type Ring, shutBy, sideOf } from "./outline.ts";
-import { bonesOf } from "./ridge.ts";
 import { told } from "./known.ts";
 import { LUCK, offices } from "./lot.ts";
+import { crown, outline } from "./opening.ts";
+import { away, covered, filled, inset, outlines, type Ring, shutBy, sideOf } from "./outline.ts";
 import { glazing, SIZE } from "./pack.ts";
+import { bonesOf } from "./ridge.ts";
 import { face, type Row, rows } from "./shape.ts";
 import { sink, worked } from "./sink.ts";
 

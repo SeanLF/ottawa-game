@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { dressed } from "../../place/inside/surfaces.ts";
-import roles from "../../place/inside/surfaces.json" with { type: "json" };
-import { material as paved } from "../../place/paving/index.ts";
 import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
-import type { Floor, ItemRow } from "./items-layout.ts";
-import { insideLook } from "./items-surfaces-colours.ts";
-import { materialFor } from "./items-surfaces.ts";
+import roles from "../../place/inside/surfaces.json" with { type: "json" };
+import { dressed } from "../../place/inside/surfaces.ts";
+import { material as paved } from "../../place/paving/index.ts";
 import data from "./items.json" with { type: "json" };
+import type { Floor, ItemRow } from "./items-layout.ts";
+import { materialFor } from "./items-surfaces.ts";
+import { insideLook } from "./items-surfaces-colours.ts";
 
 const { field, floors: named, spacing } = data,
   LIFT = 0.02;

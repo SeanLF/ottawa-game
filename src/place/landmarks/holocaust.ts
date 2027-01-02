@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dice } from "../../base/core/chance.ts";
-import { letters } from "./extras.ts";
 import { frameOf, pen } from "./classic.ts";
+import { letters } from "./extras.ts";
 import { cross, type sheet, unit } from "./sheet.ts";
 import { standing } from "./standing.ts";
 import { word } from "./word.ts";

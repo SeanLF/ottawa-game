@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import sharp from "sharp";
-import { pictureOf, pictureWide, pictures } from "./textures.ts";
+import { pictureOf, pictures, pictureWide } from "./textures.ts";
 
 const home = new URL("../../../public/paving/", import.meta.url),
   pixels = async (name: string) => {

@@ -1,7 +1,7 @@
-import { clear } from "../clear.ts";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "cn";
-import { Sf } from "@/face/chrome/glyphs";
+import { Sf } from "@/face/chrome/glyphs.tsx";
+import { clear } from "../clear.ts";
 
 function Select<Value>({ ...props }: SelectPrimitive.Root.Props<Value>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;

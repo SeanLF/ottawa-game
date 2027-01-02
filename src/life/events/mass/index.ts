@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { NodeMaterial } from "three/webgpu";
-import type { Node } from "three/webgpu";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   attribute,
   cameraPosition,
@@ -15,17 +15,17 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me } from "../../../base/core/core";
-import { sheet as sheetOf } from "../../people/closet";
-import { sendRows } from "../../../base/draw/rows";
-import plan from "./areas.json";
-import { type Bar, barriers } from "./bars";
-import { spare, tablet } from "../../../base/detail/settings";
+import type { Node } from "three/webgpu";
+import { NodeMaterial } from "three/webgpu";
+import { me } from "../../../base/core/core.ts";
+import { spare, tablet } from "../../../base/detail/settings.ts";
 import { now } from "../../../base/draw/blocks/now.ts";
+import { sendRows } from "../../../base/draw/rows.ts";
+import { sheet as sheetOf } from "../../people/closet.ts";
+import plan from "./areas.json" with { type: "json" };
+import { type Bar, barriers } from "./bars.ts";
+import { asideAt, type CrowdOwn, crowdOf } from "./crowd.ts";
 import { aside, BODIES, type Guest, LOW, muchAt, STEP, stepOf, unpacked } from "./look.ts";
-import { asideAt, crowdOf, type CrowdOwn } from "./crowd.ts";
 
 const HOME = "/models/feasts",
   FIGURES = "figures-3",

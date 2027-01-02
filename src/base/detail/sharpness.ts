@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { ease } from "../core/ease.ts";
 import { note, see } from "../core/view.ts";
-import { begin, draws, initial, judge } from "../draw/sharp";
+import { begin, draws, initial, judge } from "../draw/sharp.ts";
 import { hides } from "./mapped.ts";
 import { measuring } from "./measure.ts";
-import { detailChoice, detailLevel, fell, phone, quality, watching } from "./settings";
+import { detailChoice, detailLevel, fell, phone, quality, watching } from "./settings.ts";
 
 const STEADY = 6;
 

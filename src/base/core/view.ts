@@ -1,7 +1,7 @@
 import { createStateStore } from "@json-render/core";
 import type { Notice, View } from "../contracts/view.ts";
 import { input } from "./controls.ts";
-import { tell, type Told } from "./device-notice.ts";
+import { type Told, tell } from "./device-notice.ts";
 import { post } from "./toasts.ts";
 
 const start: View = {

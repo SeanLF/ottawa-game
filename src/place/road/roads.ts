@@ -1,7 +1,7 @@
+import { json } from "../../base/core/fetch.ts";
+import { way } from "../../base/core/ways.ts";
 import { tune } from "../furniture/phases.ts";
 import { closes, type Piece } from "./shut.ts";
-import { way } from "../../base/core/ways.ts";
-import { json } from "../../base/core/fetch.ts";
 export interface Net {
   ways: number[][];
   trim: number[];

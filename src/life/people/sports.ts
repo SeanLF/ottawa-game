@@ -18,8 +18,8 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import courts from "../../place/courts/courts.json" with { type: "json" };
 import leaf from "../../base/draw/leaf.json" with { type: "json" };
+import courts from "../../place/courts/courts.json" with { type: "json" };
 import { toolOf } from "../../place/water/tools.ts";
 import glyphs from "./glyphs.json" with { type: "json" };
 import { KIND, p3 } from "./shapes.ts";

@@ -1,8 +1,8 @@
 import { phone, spare, tablet } from "../detail/settings.ts";
-import { budgetFor, evict, type Held, KEEP_MS, single } from "./keeping.ts";
-import { silent } from "./sounds.ts";
 import bank from "./bank.json" with { type: "json" };
+import { budgetFor, evict, type Held, KEEP_MS, single } from "./keeping.ts";
 import shouts from "./shouts.json" with { type: "json" };
+import { silent } from "./sounds.ts";
 import told from "./told.json" with { type: "json" };
 
 export interface Clip {

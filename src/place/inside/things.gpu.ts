@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
 import * as THREE from "three";
+import { expect, test } from "vitest";
 import { atOnce } from "./bites.ts";
 import type { Piece } from "./furnish.ts";
 import type { Plan, Room } from "./plan.ts";

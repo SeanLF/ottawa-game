@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { boards } from "../player/calls";
 import { drawnOnce } from "../../base/packed/holding.ts";
+import { boards } from "../player/calls.ts";
 
 const SIZE = 256,
   RIM = 0.9,

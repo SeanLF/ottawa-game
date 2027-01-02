@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { placed, type Blueprint } from "../inside/blueprint.ts";
+import { type Blueprint, placed } from "../inside/blueprint.ts";
 import hall from "../inside/halls/nature.json" with { type: "json" };
-import place from "./nature.json" with { type: "json" };
 import { frameOf } from "./classic.ts";
+import place from "./nature.json" with { type: "json" };
 import { nature, queens } from "./nature.ts";
 import { sheet } from "./sheet.ts";
 

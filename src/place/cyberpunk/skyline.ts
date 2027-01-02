@@ -1,11 +1,7 @@
-import { chanceNode } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import { sunWay } from "../../base/core/core";
-import { now } from "../../base/draw/blocks/now.ts";
-import { Surface } from "../../base/draw/blocks/surface.ts";
 import {
-  attribute,
   abs,
+  attribute,
   dot,
   float,
   max,
@@ -20,9 +16,13 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import { chanceNode } from "../../base/core/chance.ts";
+import { sunWay } from "../../base/core/core.ts";
+import { now } from "../../base/draw/blocks/now.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { bridgesOf, type Piece, stackOf, type Tower } from "./stack.ts";
+import towers from "./towers.json" with { type: "json" };
 import { neonAir, neonHere, type V3 } from "./tsl.ts";
-import { bridgesOf, type Piece, stackOf, type Tower } from "./stack";
-import towers from "./towers.json";
 
 const block = () => {
   const at: number[] = [],

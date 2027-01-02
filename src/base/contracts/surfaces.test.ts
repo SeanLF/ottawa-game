@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import lies from "./lies.json" with { type: "json" };
-import { lieOf, surface } from "./surfaces.ts";
 import table from "./surfaces.json" with { type: "json" };
+import { lieOf, surface } from "./surfaces.ts";
 
 const base = { rough: 0.5, weather: "none" };
 test("a surface row needs a weather kind, and metal is 0 or 1 unless a why says why", () => {

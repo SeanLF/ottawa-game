@@ -1,4 +1,4 @@
-import { Path, Shape as Outline } from "three";
+import { Shape as Outline, Path } from "three";
 import { cut, outline } from "./forms.ts";
 
 const HIGH = 2.4,

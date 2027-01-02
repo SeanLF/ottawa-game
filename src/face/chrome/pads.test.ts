@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Family } from "../../base/contracts/controls.ts";
+import { type PadKey, padButtons, padSticks } from "../../base/contracts/controls.ts";
 import { glyphs, isPadKey } from "../../base/controls/family.ts";
-import { padButtons, type PadKey, padSticks } from "../../base/contracts/controls.ts";
-import { outlineOf, padOf, partOf, type Point, rim } from "./pads.ts";
+import { outlineOf, type Point, padOf, partOf, rim } from "./pads.ts";
 
 const families: Family[] = ["playstation", "xbox", "nintendo", "plain"],
   keys = [...Object.keys(padButtons), ...Object.keys(padSticks)].filter(isPadKey);

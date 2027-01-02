@@ -1,6 +1,6 @@
 import { init } from "@matthewjacobson/str8";
-import { lid, PLANNER } from "./lid";
-import { type Ask, type Broken, plan } from "./roofplan";
+import { lid, PLANNER } from "./lid.ts";
+import { type Ask, type Broken, plan } from "./roofplan.ts";
 
 lid(PLANNER);
 const ready = init();

@@ -1,5 +1,5 @@
-import { cityOf } from "../../base/cities/city.ts";
 import { z } from "zod";
+import { cityOf } from "../../base/cities/city.ts";
 import type { State } from "../../base/core/world.ts";
 import raw from "./home.json" with { type: "json" };
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as THREE from "three/webgpu";
 import { float, vec3 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { coachwork } from "./coachwork.ts";
 
 test("car paint reads one picture, so every vehicle stays under the sixteen a shader may use", () => {

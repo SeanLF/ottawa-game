@@ -1,11 +1,11 @@
-import { me, uni } from "../../base/core/core";
-import type { Order, Person } from "../../life/people/folk";
 import type { Board } from "../../base/contracts/board.ts";
-import { small } from "../player/small.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { note } from "../../base/core/view.ts";
-import { world } from "../../base/core/world";
-import { callOf, homes, walked, type Walk, type Why } from "./home.ts";
-import type { Site } from ".";
+import { world } from "../../base/core/world.ts";
+import type { Order, Person } from "../../life/people/folk.ts";
+import { small } from "../player/small.ts";
+import { callOf, homes, type Walk, type Why, walked } from "./home.ts";
+import type { Site } from "./index.ts";
 
 const NONE: Pick<Board, "arrows" | "counts" | "sight" | "hits" | "hurts" | "title" | "again"> = {
   arrows: [],

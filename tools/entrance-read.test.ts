@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Entered, readEntered, wrongEntered, wrongVisits } from "./entrance-read.ts";
 import plan from "./entrance.json" with { type: "json" };
+import { type Entered, readEntered, wrongEntered, wrongVisits } from "./entrance-read.ts";
 
 const good: Entered = {
   go: 1000,

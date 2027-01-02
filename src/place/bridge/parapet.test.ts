@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { railsOf } from "../../play/player/rails.ts";
 import { holds, plates } from "./deckfloor.ts";
 import { across, type Edge, parapets, within } from "./parapet.ts";
-import { railsOf } from "../../play/player/rails.ts";
 import { railsAmong } from "./rails.ts";
 
 const ring: Edge[] = [

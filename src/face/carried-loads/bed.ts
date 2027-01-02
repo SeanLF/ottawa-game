@@ -1,5 +1,5 @@
 import { Matrix4 } from "three";
-import { laden } from "../../life/traffic/wheels";
+import { laden } from "../../life/traffic/wheels.ts";
 import { loads } from "./rule.ts";
 
 export const bed = { open: 0, gone: 0, place: new Matrix4() };

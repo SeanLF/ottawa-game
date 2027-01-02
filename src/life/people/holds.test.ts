@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Matrix4, Vector3 } from "three";
-import { holder, HOLDS } from "./holds.ts";
+import { HOLDS, holder } from "./holds.ts";
 import { person } from "./person.fixture.ts";
 
 const palmOf = (tall: number, name: string, s: "l" | "r") => {

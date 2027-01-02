@@ -1,5 +1,5 @@
-import { frameOf, pen, sidesOf, type Sheet } from "./classic.ts";
-import { arch, hood, pierced, spot, type Skin } from "./walls.ts";
+import { frameOf, pen, type Sheet, sidesOf } from "./classic.ts";
+import { arch, hood, pierced, type Skin, spot } from "./walls.ts";
 import { word } from "./word.ts";
 
 export const FRAME = frameOf(30.9, [581.7, 492.2]),

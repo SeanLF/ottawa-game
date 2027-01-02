@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { contrast, type Tint } from "../buildings/signboard.ts";
-import { layout, LETTERS, printed, shelf, withSlot } from "./ink.ts";
+import { LETTERS, layout, printed, shelf, withSlot } from "./ink.ts";
 
 const grey = (v: number): Tint => [v, v, v],
   on = (plate: number) => contrast(grey(plate), [...(plate > LETTERS.from ? LETTERS.dark : LETTERS.pale)]);

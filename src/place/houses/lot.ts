@@ -1,7 +1,7 @@
 import { fitted, PLANS, stretches } from "../../base/design/shops.ts";
-import type { Ring, Spot } from "./outline.ts";
 import type { Stack } from "../old-town/stock.ts";
 import { codeOf, tradeOf } from "../old-town/trades.ts";
+import type { Ring, Spot } from "./outline.ts";
 import type { Row } from "./shape.ts";
 
 const LOW_HOME = 0.15,

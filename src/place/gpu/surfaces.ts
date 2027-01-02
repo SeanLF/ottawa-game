@@ -1,8 +1,6 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
-  diffuseColor,
   Discard,
+  diffuseColor,
   float,
   materialAlphaTest,
   materialOpacity,
@@ -11,12 +9,14 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { rowOf } from "../../base/contracts/surfaces.ts";
 import type { Parts, Placed, Surface } from "../../base/draw/blocks/surface.ts";
 import { coachwork } from "./coachwork.ts";
-import { Glazing, Paint, Stuff } from "./light";
-import { place, placed } from "./shapes";
-import { metal, painted, stoneSkin, type World } from "./skins";
+import { Glazing, Paint, Stuff } from "./light.ts";
+import { place, placed } from "./shapes.ts";
+import { metal, painted, stoneSkin, type World } from "./skins.ts";
 
 type V3 = Node<"vec3">;
 type F = Node<"float">;

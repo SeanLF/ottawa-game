@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lasts, type Line, talking } from "./tongue.ts";
+import { type Line, lasts, talking } from "./tongue.ts";
 
 const he = { own: 7, x: 10, y: 10 },
   line: Line = { ...he, until: 5 };

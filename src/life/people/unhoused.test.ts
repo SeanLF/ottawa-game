@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Order } from "./folk.ts";
 import type { Sign } from "../../place/buildings/signs.ts";
+import type { Order } from "./folk.ts";
 import { fits, QUIET, ROWS } from "./habits.ts";
 import { kindAt } from "./kinds.ts";
 import { nooksOf } from "./nooks.ts";

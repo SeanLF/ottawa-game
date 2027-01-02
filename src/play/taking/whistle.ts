@@ -1,5 +1,5 @@
-import { sounds, type Way } from "../../base/sound/sounds.ts";
 import { recorded } from "../../base/sound/recorded.ts";
+import { sounds, type Way } from "../../base/sound/sounds.ts";
 
 const AWAY = 140;
 export const whistle = () => {

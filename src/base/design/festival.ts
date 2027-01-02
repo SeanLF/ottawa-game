@@ -1,4 +1,4 @@
-import { resolve, table, type Flat } from "./things.ts";
+import { type Flat, resolve, table } from "./things.ts";
 
 const families = ["tulips", "stage", "bunting", "lights", "stall", "ribs", "carved"] as const;
 type Family = (typeof families)[number];

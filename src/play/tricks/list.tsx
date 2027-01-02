@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { cap } from "../../base/controls/caps.ts";
-import { PadGlyph } from "../../face/chrome/glyphs";
-import { Kbd } from "../../face/chrome/ui/kbd";
-import { useView } from "../../face/chrome/view";
-import { layered } from "../../base/core/controls";
 import { keyOn } from "../../base/controls/family.ts";
-import { rows } from "../player/move.ts";
+import { layered } from "../../base/core/controls.ts";
 import { say } from "../../base/core/words.ts";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
+import { PadGlyph } from "../../face/chrome/glyphs.tsx";
+import { Kbd } from "../../face/chrome/ui/kbd.tsx";
+import { useView } from "../../face/chrome/view.ts";
+import { rows } from "../player/move.ts";
 import { doable, type Trick } from "./rules.ts";
 
 const jump = layered().find((c) => c.action === "jump"),

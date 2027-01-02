@@ -1,35 +1,34 @@
-import type { Node } from "three/webgpu";
-
 import {
-  max,
   abs,
-  smoothstep,
-  sub,
-  Fn,
-  If,
-  vec3,
+  add,
+  Break,
   dot,
+  exp2,
+  Fn,
+  floor,
+  fract,
+  If,
+  Loop,
+  length,
+  max,
   mix,
   mul,
-  Loop,
-  Break,
-  fract,
   select,
-  vec2,
   sin,
-  add,
-  length,
-  floor,
-  exp2,
+  smoothstep,
+  sub,
+  vec2,
+  vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 
 import { festiveAt, robeAt } from "./cloth-costume.ts";
-import { quiltAt, seamAt } from "./cloth-stitch.ts";
-import { fieldAt, guardAt, sergeAt } from "./cloth-service.ts";
 import { bandAt, dressAt } from "./cloth-dress.ts";
 import { dutyAt } from "./cloth-duty.ts";
 import { gownAt, suitAt } from "./cloth-period.ts";
+import { fieldAt, guardAt, sergeAt } from "./cloth-service.ts";
 import { brightAt, hockeyAt, tacticalAt, turnoutAt } from "./cloth-special.ts";
+import { quiltAt, seamAt } from "./cloth-stitch.ts";
 export const clothAt = Fn(
   ([vGarb, vDye, vTwo, uCut, at]: [Node<"float">, Node<"vec3">, Node<"vec4">, Node<"float">, Node<"vec2">]) => {
     const result = vec3().toVar();

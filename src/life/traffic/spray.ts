@@ -1,5 +1,5 @@
-import * as THREE from "three/webgpu";
 import { float, hash, instanceIndex, mix, smoothstep, step, vec3 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { billboard, pieces, sources } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { FALL, jetsOf, kinds, lifeOf, shareOf, type Throw } from "./throw.ts";

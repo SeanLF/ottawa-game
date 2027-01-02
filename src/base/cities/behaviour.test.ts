@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { all, armOf, known } from "../../face/wheel/slots.ts";
 import { courtFor } from "../../place/inside/justice.ts";
+import { titled } from "../../play/taking/end.ts";
+import homes from "../../play/taking/home.json" with { type: "json" };
+import { callOf } from "../../play/taking/home.ts";
 import { wanted } from "../sound/songs.ts";
 import { CITIES, LISTED } from "./city.ts";
-import { callOf } from "../../play/taking/home.ts";
-import homes from "../../play/taking/home.json" with { type: "json" };
-import { titled } from "../../play/taking/end.ts";
-import { armOf, all, known } from "../../face/wheel/slots.ts";
 
 const OWN = LISTED.filter((id) => !CITIES[id].like);
 const each = <T>(of: (style: (typeof LISTED)[number]) => T): T[] => OWN.map(of);

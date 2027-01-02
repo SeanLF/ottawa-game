@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { idles, ROWS } from "../../place/sitting/rest.ts";
-import type { Drawer } from "./cycle";
-import { type Act, figure } from "./figure";
+import type { Drawer } from "./cycle.ts";
+import { type Act, figure } from "./figure.ts";
 
 const STILL: Act = [0, 1, 0, 0];
 export const sits = async (scene: THREE.Scene, id: string, bones: number): Promise<Drawer> => {

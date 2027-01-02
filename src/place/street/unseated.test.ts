@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Ride } from "../../life/traffic/traffic.ts";
 import { struck } from "../../play/games/zombies/gun.ts";
-import type { Ride } from "../../life/traffic/traffic";
 import { beside, mayFall, onSaddle, unseat } from "./unseated.ts";
 
 const ride = { x: 10, y: 0, z: 2, dx: 0, dy: 1, rider: { child: undefined } };

@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Line, run } from "../furniture/fences.ts";
-import { footed } from "../../checks/feet.ts";
 import type { Kind } from "../../base/design/item-kind.ts";
+import { footed } from "../../checks/feet.ts";
+import { table as posts } from "../../play/taking/posts.ts";
+import { rides } from "../../play/taking/taking.ts";
+import looks from "../buildings/signs.json" with { type: "json" };
+import { type Line, run } from "../furniture/fences.ts";
 import type { Row } from "../furniture/stock.ts";
 import { roles } from "../houses/house.ts";
 import { outlines } from "../houses/outline.ts";
-import looks from "../buildings/signs.json" with { type: "json" };
-import { table as posts } from "../../play/taking/posts.ts";
-import { rides } from "../../play/taking/taking.ts";
 import { BERTHS, berthsOf, poleOf, rowOf, sentFrom, stationOf, table, titleOf } from "./stations.ts";
 
 const inFront = ({ front: [ax, ay, bx, by] }: (typeof table.list)[number], { x, y }: { x: number; y: number }) => {

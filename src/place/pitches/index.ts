@@ -1,14 +1,14 @@
 import * as THREE from "three";
-import { me } from "../../base/core/core";
-import { past } from "../../base/core/past";
-import { kept } from "../rinks/ice";
 import { iceForms } from "../../base/contracts/surfaces.ts";
+import { me } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
 import { uSeason } from "../../base/core/values.ts";
-import { world } from "../../base/core/world";
-import { build, type Made } from "./build";
-import type { Place } from "./marks";
-import table from "./places.json";
-import rules from "./pitches.json";
+import { world } from "../../base/core/world.ts";
+import { kept } from "../rinks/ice.ts";
+import { build, type Made } from "./build.ts";
+import type { Place } from "./marks.ts";
+import rules from "./pitches.json" with { type: "json" };
+import table from "./places.json" with { type: "json" };
 
 interface Known {
   place: Place;

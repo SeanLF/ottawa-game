@@ -1,9 +1,9 @@
-import type { Spot, Mesh } from "./mesh.ts";
-import type { Slot, Colour } from "./slots.ts";
-import type { House } from "./style.ts";
-import { floorOf } from "./roof.ts";
 import { chance } from "./js/lots.js";
-import { shaded, tintOf, colour } from "./slots.ts";
+import type { Mesh, Spot } from "./mesh.ts";
+import { floorOf } from "./roof.ts";
+import type { Colour, Slot } from "./slots.ts";
+import { colour, shaded, tintOf } from "./slots.ts";
+import type { House } from "./style.ts";
 
 type Area = { x: Spot; z: Spot };
 export type Sheet = Area & { slot: Slot; tint: Colour; lift: number };

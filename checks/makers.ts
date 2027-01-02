@@ -1,4 +1,4 @@
-import { type SourceMapping, SourceMap } from "node:module";
+import { SourceMap, type SourceMapping } from "node:module";
 import { json } from "node:stream/consumers";
 
 interface CallFrame {

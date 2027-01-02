@@ -12,12 +12,14 @@ import {
   Quaternion,
   Vector3,
 } from "three";
-import { writer } from "./glb.ts";
 import { holes, smears } from "../../src/life/people/hull.ts";
-import { shellOf, type Shell } from "../../src/life/people/source.ts";
+import { type Shell, shellOf } from "../../src/life/people/source.ts";
+import { writer } from "./glb.ts";
+
 const [rides] = process.argv.slice(2),
   io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }),
   write = writer(io, true);
+
 export { KIND } from "../../src/life/traffic/lamps.ts";
 export const PART = { still: 0, wheel: 1, steer: 2, leaf: 3, sign: 4, fold: 5 };
 export const heap = () => {

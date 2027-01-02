@@ -1,4 +1,3 @@
-import { sineNode } from "../../base/core/chance.ts";
 import * as THREE from "three";
 import {
   attribute,
@@ -13,12 +12,13 @@ import {
   varying,
   vec3,
 } from "three/tsl";
-import type { Block } from "../city/block";
-import { CELL } from "../../base/core/core";
+import { sineNode } from "../../base/core/chance.ts";
+import { CELL } from "../../base/core/core.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
+import type { Block } from "../city/block.ts";
 import { BOARD, IRON, OAK } from "../water/kinds.ts";
 import { built } from "../water/stone.ts";
-import { beam, heap, type Heap, type Spot } from "../water/sweep.ts";
+import { beam, type Heap, heap, type Spot } from "../water/sweep.ts";
 import type { Net } from "./net.ts";
 import { BED as CINDERS, FOOT, lines, type Tie } from "./railway.ts";
 

@@ -1,5 +1,3 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   float,
   fog,
@@ -12,6 +10,8 @@ import {
   uniform,
   vec2,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
 
 const DEEP = 3,

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { type Line, money, stands } from "../purse/rules.ts";
 import { say } from "../../base/core/words.ts";
+import { type Line, money, stands } from "../purse/rules.ts";
 import places from "./kitchens.json" with { type: "json" };
 import raw from "./menus.json" with { type: "json" };
 

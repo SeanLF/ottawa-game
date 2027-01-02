@@ -3,8 +3,8 @@ import { test } from "node:test";
 import {
   against,
   holding,
-  type On,
   type Offence,
+  type On,
   offences,
   pulled,
   rolled,

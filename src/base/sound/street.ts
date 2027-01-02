@@ -1,6 +1,6 @@
-import { sounds } from "./sounds.ts";
 import { worn } from "./mix.ts";
 import { type Heard, recorded } from "./recorded.ts";
+import { sounds } from "./sounds.ts";
 
 export interface Rolls {
   x: number;

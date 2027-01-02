@@ -1,7 +1,7 @@
-import { abutments } from "../../place/bridge/abutment.ts";
-import type { Deck } from "../../place/bridge/decks";
-import { RAILS, type Railed, runsOf, slopeOf } from "../../place/bridge/rails.ts";
 import { railEdges } from "../../base/core/rail.ts";
+import { abutments } from "../../place/bridge/abutment.ts";
+import type { Deck } from "../../place/bridge/decks.ts";
+import { RAILS, type Railed, runsOf, slopeOf } from "../../place/bridge/rails.ts";
 
 type Part = Railed & Pick<Deck, "rings" | "truss" | "roads" | "open">;
 const UNDER = 1.15,

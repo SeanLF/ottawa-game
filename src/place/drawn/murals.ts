@@ -1,32 +1,32 @@
-import { sineNode } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
-  positionWorld,
   float,
   fract,
   fwidth,
   min,
   mix,
   mx_noise_float,
+  positionWorld,
   smoothstep,
   step,
   texture,
   uv,
   vec2,
-  vec4,
   vec3,
+  vec4,
 } from "three/tsl";
-import type { Block } from "../city/block";
-import { me } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import { sineNode } from "../../base/core/chance.ts";
+import { me } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
-import { Surface } from "../../base/draw/blocks/surface.ts";
+import { low, styleAt } from "../../base/design/compose.ts";
+import { styles } from "../../base/design/styles.ts";
 import { dreamAt } from "../../base/draw/blocks/dream.ts";
-import { packed } from "../../base/packed/packed";
-import { low, styleAt } from "../../base/design/compose";
-import { styles } from "../../base/design/styles";
-import { type Mural, muralOn, paintingOn, type Picture } from "./gables.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { packed } from "../../base/packed/packed.ts";
+import type { Block } from "../city/block.ts";
+import { type Mural, muralOn, type Picture, paintingOn } from "./gables.ts";
 
 const woodOf = (k: Node<"float">): Node<"vec3"> =>
   k

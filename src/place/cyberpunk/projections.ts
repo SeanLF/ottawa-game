@@ -1,7 +1,4 @@
-import { chanceNode } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import { NodeMaterial } from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraPosition,
@@ -24,10 +21,13 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import { NodeMaterial } from "three/webgpu";
+import { chanceNode } from "../../base/core/chance.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import { blend } from "../../base/draw/wave";
-import look from "./look.json";
-import { neonWaveUniforms } from "./values";
+import { blend } from "../../base/draw/wave.ts";
+import look from "./look.json" with { type: "json" };
+import { neonWaveUniforms } from "./values.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

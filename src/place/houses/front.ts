@@ -1,13 +1,13 @@
 import { chance } from "../../base/core/chance.ts";
+import { MARGIN } from "../../base/core/openings.ts";
+import { pillar, shopfront } from "../old-town/shopfront.ts";
 import { bare } from "./bare.ts";
 import { bay } from "./bay.ts";
 import { escape, HANG } from "./escape.ts";
-import { type Hole, hood, outline, pierced, reveal, topAt, window } from "./opening.ts";
 import type { Room } from "./lot.ts";
+import { type Hole, hood, outline, pierced, reveal, topAt, window } from "./opening.ts";
 import type { Face, Storey, Unit } from "./shape.ts";
-import { pillar, shopfront } from "../old-town/shopfront.ts";
-import { box, dim, dyed, type Firm, flat, type Frame, held, named, pane, rect, type Sink, type Tone } from "./sink.ts";
-import { MARGIN } from "../../base/core/openings.ts";
+import { box, dim, dyed, type Firm, type Frame, flat, held, named, pane, rect, type Sink, type Tone } from "./sink.ts";
 
 export interface Stand {
   u0: number;

@@ -1,9 +1,9 @@
 import { diceOpen } from "../../base/core/chance.ts";
+import sizes from "./doors.json" with { type: "json" };
 import type { Piece, Put } from "./furnish.ts";
 import type { Plan, Point, Segment } from "./plan.ts";
-import { boxOf, paged, type Premise } from "./premises.ts";
 import table from "./premises.json" with { type: "json" };
-import sizes from "./doors.json" with { type: "json" };
+import { boxOf, type Premise, paged } from "./premises.ts";
 
 const {
     aisle: AISLE,

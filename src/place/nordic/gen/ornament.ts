@@ -1,16 +1,16 @@
-import type { House } from "./style.ts";
-import type { Roof } from "./roof.ts";
+import type { Unit } from "./chain.ts";
+import { HEAD } from "./chain-models.ts";
 import type { Opening } from "./js/facade.js";
 import { openings } from "./js/facade.js";
-import { ORIEL, TURRET, FRAME, GARDEN } from "./ornament-pieces.ts";
-import type { Site } from "./site.ts";
-import { inFrame } from "./mesh.ts";
+import { fitted, rounded } from "./kit.ts";
 import type { Spot } from "./mesh.ts";
-import { tintOf, hexOf, surroundOf, colour, ROOF_SLOT } from "./slots.ts";
-import type { Unit } from "./chain.ts";
-import { rounded, fitted } from "./kit.ts";
+import { inFrame } from "./mesh.ts";
+import { FRAME, GARDEN, ORIEL, TURRET } from "./ornament-pieces.ts";
+import type { Roof } from "./roof.ts";
 import { floorOf } from "./roof.ts";
-import { HEAD } from "./chain-models.ts";
+import type { Site } from "./site.ts";
+import { colour, hexOf, ROOF_SLOT, surroundOf, tintOf } from "./slots.ts";
+import type { House } from "./style.ts";
 
 const FLOWERS = ["#6b4a32", "#3f5a48", "#7a2f28"];
 const PLANTS = ["geranium", "zinnias", "geranium"];

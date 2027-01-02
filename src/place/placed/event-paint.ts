@@ -1,4 +1,4 @@
-import { variantsOf, variantOf } from "../../base/design/festival.ts";
+import { variantOf, variantsOf } from "../../base/design/festival.ts";
 
 const painted = ["tulips", "stage"] as const;
 const pigments = ["petal", "accent", "cloth"] as const;

@@ -1,7 +1,7 @@
 import { footway, LANDS, WINCH } from "./crossing.ts";
-import rules from "./shore.json" with { type: "json" };
 import { ASHLAR, FALL, IRON, MOSSY, OAK, SLAB, WHITE } from "./kinds.ts";
-import { beam, BOTH, face, type Heap, type Spot } from "./sweep.ts";
+import rules from "./shore.json" with { type: "json" };
+import { BOTH, beam, face, type Heap, type Spot } from "./sweep.ts";
 
 export type Row = [
   ax: number,

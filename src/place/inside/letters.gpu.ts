@@ -1,7 +1,7 @@
-import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
-import { Surface } from "../../base/draw/blocks/surface.ts";
+import { expect, test } from "vitest";
 import { now } from "../../base/draw/blocks/now.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
 import { surfaced } from "../gpu/surfaces.ts";
 import { letters, type Sign } from "./build.ts";
 import { onGpu } from "./ongpu.ts";

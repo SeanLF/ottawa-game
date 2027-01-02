@@ -1,4 +1,5 @@
 import type { Opening } from "./arch.ts";
+
 interface View<Scene, Camera> {
   scene: Scene;
   camera: Camera;

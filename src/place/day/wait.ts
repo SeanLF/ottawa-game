@@ -1,7 +1,7 @@
+import { input } from "../../base/core/controls.ts";
 import { hush, note } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
-import { world } from "../../base/core/world";
-import { dated, day, goesOn } from "./index";
+import { world } from "../../base/core/world.ts";
+import { dated, day, goesOn } from "./index.ts";
 import { clock, type Opens, waitSays } from "./shut.ts";
 
 const HOLD = 6000;

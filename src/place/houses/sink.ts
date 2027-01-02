@@ -1,6 +1,6 @@
-import looks from "../landmarks/looks.json" with { type: "json" };
-import type { Board, Tint } from "../buildings/signboard.ts";
 import type { Block } from "../../base/core/blocks.ts";
+import type { Board, Tint } from "../buildings/signboard.ts";
+import looks from "../landmarks/looks.json" with { type: "json" };
 import type { Hole } from "./opening.ts";
 import type { Face } from "./shape.ts";
 

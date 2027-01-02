@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fitOf } from "../../checks/footprint.ts";
 import { fittingShapes, pieceShapes, rowsOf, type Shape } from "../../checks/shapes.ts";
-import baked from "./outlines-1.json" with { type: "json" };
 import { fittings, goods, pots } from "./outlines.ts";
+import baked from "./outlines-1.json" with { type: "json" };
 
 const MOST = 0.1,
   PIECES = await pieceShapes(),

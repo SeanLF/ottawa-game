@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BERTHS } from "../../place/emergency-stations/stations.ts";
 import decorated from "../../life/traffic/decorated.json" with { type: "json" };
+import { BERTHS } from "../../place/emergency-stations/stations.ts";
 import { placeOf } from "./place.ts";
 import { all, pages } from "./slots.ts";
 

@@ -1,15 +1,15 @@
 import type * as THREE from "three";
-import { company } from "./bodies";
-import { me, uni } from "../../base/core/core";
-import { day } from "../../place/day";
-import { past } from "../../base/core/past";
+import { me, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { layers, world } from "../../base/core/world.ts";
+import { day } from "../../place/day/index.ts";
+import { seatKey, sitterGone } from "../../place/sitting/gone.ts";
 import { banks, type Seat, SITS } from "../../place/sitting/places.ts";
-import { skies } from "../../place/sky/skies";
-import { layers, world } from "../../base/core/world";
+import { skies } from "../../place/sky/skies.ts";
+import { company } from "./bodies.ts";
 import { chillOf } from "./clothes.ts";
 import { kindFor } from "./habits.ts";
 import { benchesOf, type Rester, resting } from "./resting.ts";
-import { seatKey, sitterGone } from "../../place/sitting/gone.ts";
 
 const FAR = 60,
   MOVED = 6,

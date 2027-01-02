@@ -1,5 +1,3 @@
-import { logos } from "../../base/controls/family.ts";
-import words from "./welcome.json" with { type: "json" };
 import { Renderer } from "@json-render/react";
 import { cn } from "cn";
 import {
@@ -12,12 +10,21 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { cheat } from "../../base/core/cheat.ts";
 import type { PadKey } from "../../base/contracts/controls.ts";
+import { TABS, type Tab } from "../../base/contracts/tabs.ts";
+import { logos } from "../../base/controls/family.ts";
+import { cheat } from "../../base/core/cheat.ts";
+import { said, since } from "../../base/core/said.ts";
+import { post } from "../../base/core/toasts.ts";
+import { show } from "../../base/core/view.ts";
+import { world } from "../../base/core/world.ts";
+import { handheld } from "../../base/detail/settings.ts";
 import { owned, type Ware } from "../../play/shops/rules.ts";
-import { Bag, Balance, Mine, usePurse } from "../../play/shops/tile";
-import { skills } from "../../play/skills";
+import { Bag, Balance, Mine, usePurse } from "../../play/shops/tile.tsx";
+import { skills } from "../../play/skills/index.ts";
 import { given } from "../../play/skills/rules.ts";
+import { shelf } from "../../play/taking/shelf.ts";
+import { Tricks } from "../../play/tricks/list.tsx";
 import {
   aboutOf,
   barred,
@@ -33,41 +40,34 @@ import {
   slotsOf,
   unmet,
   wheel,
-} from "../wheel";
-import { reads, up } from "./credits.ts";
-import { pages, type Slot } from "../wheel/slots.ts";
-import { world } from "../../base/core/world";
-import { shelf } from "../../play/taking/shelf.ts";
+} from "../wheel/index.ts";
 import { wayTo } from "../wheel/seek.ts";
+import { pages, type Slot } from "../wheel/slots.ts";
+import { reads, up } from "./credits.ts";
 import { factsOf } from "./facts.ts";
-import { Sf } from "./glyphs";
-import { Game, You } from "./game";
+import { Game, You } from "./game.tsx";
+import { Sf } from "./glyphs.tsx";
+import { Honours } from "./honours.tsx";
 import { type Leads, type Move, promised, useCan } from "./leads.ts";
-import { Honours } from "./honours";
-import { Music } from "./music";
-import type { Deeds } from "./overlay";
-import { type Inside as InsidePage, Page, Panel } from "./page";
-import { registry, sceneOf } from "./parts";
+import { Music } from "./music.tsx";
+import type { Deeds } from "./overlay.tsx";
+import { type Inside as InsidePage, Page, Panel } from "./page.tsx";
+import { Palette } from "./palette.tsx";
+import { registry, sceneOf } from "./parts.tsx";
 import { rove, wayOf } from "./rove.ts";
-import { Sections } from "./sections";
-import { post } from "../../base/core/toasts.ts";
-import { said, since } from "../../base/core/said.ts";
-import { Palette } from "./palette";
-import { handheld } from "../../base/detail/settings";
-import { aboutRow, EaseRows, WorldRows } from "./settings";
-import { makeSpec } from "./spec";
-import { Cap, Hint, useThumbs } from "./thumbs";
-import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
-import { Kbd } from "./ui/kbd";
-import { Progress } from "./ui/progress";
-import { Glide } from "./ui/glide";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { Sections } from "./sections.tsx";
+import { aboutRow, EaseRows, WorldRows } from "./settings.tsx";
+import { makeSpec } from "./spec.ts";
 import { NAMES } from "./tabs.ts";
-import { bind, useView } from "./view";
-import { show } from "../../base/core/view.ts";
-import { type Tab, TABS } from "../../base/contracts/tabs.ts";
-import { Tricks } from "../../play/tricks/list";
+import { Cap, Hint, useThumbs } from "./thumbs.tsx";
+import { Button } from "./ui/button.tsx";
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog.tsx";
+import { Glide } from "./ui/glide.tsx";
+import { Kbd } from "./ui/kbd.tsx";
+import { Progress } from "./ui/progress.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs.tsx";
+import { bind, useView } from "./view.ts";
+import words from "./welcome.json" with { type: "json" };
 
 const LEADS: Record<Tab, Leads> = {
     game: "tiles",

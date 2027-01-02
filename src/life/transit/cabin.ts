@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { uni } from "../../base/core/core";
+import { uni } from "../../base/core/core.ts";
 import { box, join, rod } from "../../base/draw/shape.ts";
 import { offered } from "../../place/sitting/places.ts";
-import { dry } from "../../place/winter/snowfall";
-import type { Section } from "./coach";
+import { dry } from "../../place/winter/snowfall.ts";
+import type { Section } from "./coach.ts";
 import { type Block, type Ends, INSIDE, JOINT, LID, lining, NOSE, type Paint } from "./lining.ts";
 import { CAB, FLOOR, polesOf, TOP } from "./seats.ts";
 

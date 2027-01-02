@@ -1,8 +1,8 @@
 import { cn } from "cn";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { light, PadPicture } from "./pad";
-import { padOf, type Point, rim, RISE } from "./pads.ts";
-import { useFrame, useView } from "./view";
+import { light, PadPicture } from "./pad.tsx";
+import { type Point, padOf, RISE, rim } from "./pads.ts";
+import { useFrame, useView } from "./view.ts";
 import words from "./welcome.json" with { type: "json" };
 
 interface Line {

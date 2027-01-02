@@ -1,11 +1,11 @@
 import { Color } from "three";
-import { me, uni } from "../../base/core/core";
-import type { Order, Person } from "../../life/people/folk";
+import { me, uni } from "../../base/core/core.ts";
 import { costOf, wronged } from "../../life/harm/harm.ts";
-import type { Ride } from "../../life/traffic/traffic";
+import type { Order, Person } from "../../life/people/folk.ts";
+import type { Ride } from "../../life/traffic/traffic.ts";
 import type { Site } from "./index.ts";
-import type { owners } from "./owners.ts";
 import { dear } from "./makes.ts";
+import type { owners } from "./owners.ts";
 import { landing, rides } from "./taking.ts";
 
 interface Out {

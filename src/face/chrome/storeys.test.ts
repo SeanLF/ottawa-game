@@ -14,7 +14,7 @@ const FRAME = {
   } satisfies Parameters<typeof bent>[0],
   STUBS: [RegExp, string][] = [
     [
-      /core\/frame$/,
+      /core\/frame\.ts$/,
       `import { bent } from "${new URL("../../base/core/bent.ts", import.meta.url)}"; export const { toLngLat, toLocal } = bent(${JSON.stringify(FRAME)});`,
     ],
     [
@@ -28,7 +28,7 @@ const FRAME = {
       const stub = STUBS.find(([name]) => name.test(specifier));
       if (stub)
         return { url: `data:text/javascript,${encodeURIComponent(stub[1])}`, format: "module", shortCircuit: true };
-      return next(/^\..*\/[\w-]+$/.test(specifier) ? `${specifier}.ts` : specifier, context);
+      return next(specifier, context);
     },
   }),
   { storeys } = await import("./storeys.ts"),

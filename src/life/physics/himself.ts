@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
-import { type Getup, getup, type Takes } from "../getup/getup.ts";
-import type { Manner } from "../getup/choose.ts";
 import { EYE } from "../../play/player/headless.ts";
+import type { Manner } from "../getup/choose.ts";
+import { type Getup, getup, type Takes } from "../getup/getup.ts";
 import { CHEST_AT, hipsOf, pointOf, type Root } from "./body.ts";
 import type { Thrown } from "./fallen.ts";
 import type { Physics, Pose } from "./index.ts";

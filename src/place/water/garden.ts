@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import { hash } from "../../base/core/chance.ts";
+import { guests, type Spot as Plant, plotOf } from "../green/shrubs.ts";
 import type { Seat } from "../sitting/places.ts";
 import { clumps } from "./clumps.ts";
 import rules from "./garden.json" with { type: "json" };

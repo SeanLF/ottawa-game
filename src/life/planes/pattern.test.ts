@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
 import { type Airport, pattern, SOLARPUNK, TODAY, visit } from "./pattern.ts";
 
 const way = { into: [1700, 0, 1700, 200, 900, 200, 900, 330], away: [900, 330, 900, 200, 60, 200, 60, 0] };

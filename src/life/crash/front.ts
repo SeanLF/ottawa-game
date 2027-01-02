@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   abs,
   atan,
@@ -19,8 +18,9 @@ import {
   varying,
   vec3,
 } from "three/tsl";
-import { Surface } from "../../base/draw/blocks/surface.ts";
+import type { Node } from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
 import type { Broken } from "./panes.ts";
 import { windows } from "./rule.ts";
 

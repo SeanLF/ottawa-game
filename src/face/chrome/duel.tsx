@@ -1,6 +1,6 @@
 import { cn } from "cn";
-import { Keys, Sf } from "./glyphs";
-import { bind, useView } from "./view";
+import { Keys, Sf } from "./glyphs.tsx";
+import { bind, useView } from "./view.ts";
 
 const Row = ({
   says,

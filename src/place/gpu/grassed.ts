@@ -1,11 +1,11 @@
-import { partGrassBare } from "../../base/draw/blocks/weather.ts";
+import { attribute, mix, positionWorld, step, vec4 } from "three/tsl";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { attribute, mix, positionWorld, step, vec4 } from "three/tsl";
+import { partGrassBare } from "../../base/draw/blocks/weather.ts";
 import { sodOf, tufted } from "./ground.ts";
 import { LOOKS, STEPS, STYLES } from "./part.ts";
-import * as shapes from "./shapes";
-import type { World } from "./skins";
+import * as shapes from "./shapes.ts";
+import type { World } from "./skins.ts";
 
 const GRASS = LOOKS.indexOf("grass");
 

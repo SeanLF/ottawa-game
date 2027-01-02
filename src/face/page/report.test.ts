@@ -3,16 +3,16 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { join } from "node:path";
 import { test } from "node:test";
-import { framed, listed } from "../../checks/steps-named.ts";
 import { stepping } from "../../base/core/steps.ts";
 import { STEPS, sums } from "../../base/draw/probe.ts";
+import { framed, listed } from "../../checks/steps-named.ts";
 
 const LONG = 123456.78901234567,
   felt = Array.from({ length: 10 }, () => ({ cause: "landing", at: 0, x: -12345, y: -12345, lift: 123, strong: LONG })),
   STUBS: Record<string, string> = {
-    "../../base/core/core":
+    "../../base/core/core.ts":
       "export const lean = false, me = { x: -12345.6, y: -12345.6, lift: 123.4, dream: 0.123456789 };",
-    "../../play/player/feel": `export const felt = ${JSON.stringify(felt)};`,
+    "../../play/player/feel.ts": `export const felt = ${JSON.stringify(felt)};`,
   };
 
 test("a speed report with every step filled stays well under what the server takes", async (t) => {

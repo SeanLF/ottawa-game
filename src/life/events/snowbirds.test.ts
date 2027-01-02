@@ -4,7 +4,7 @@ import { Vector3 } from "three";
 import { pastHour, secondOf } from "./clock.ts";
 import { heardAt } from "./hearing.ts";
 import rows from "./shows.json" with { type: "json" };
-import { FADES, LASTS, placeOf, PLANES, whereIs } from "./snowbirds.ts";
+import { FADES, LASTS, PLANES, placeOf, whereIs } from "./snowbirds.ts";
 
 const STEP = 0.25,
   times = Array.from({ length: LASTS / STEP }, (_, k) => k * STEP),

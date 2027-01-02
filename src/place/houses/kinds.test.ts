@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { kerbs } from "../road/roads.ts";
-import { kindFor, mixAt, painted, risen } from "./kinds.ts";
-import raw from "./kinds.json" with { type: "json" };
-import { told } from "./known.ts";
 import { house } from "./house.ts";
+import raw from "./kinds.json" with { type: "json" };
+import { kindFor, mixAt, painted, risen } from "./kinds.ts";
+import { told } from "./known.ts";
 import { learn, parted, teachersOf, wants } from "./learn.ts";
 import { learns, lotsOf, whose } from "./lot.ts";
 import { type Kind, kindTable, type Row, rows } from "./shape.ts";

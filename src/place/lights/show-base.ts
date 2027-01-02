@@ -1,6 +1,6 @@
-import { glintNode, grainNode } from "../../base/core/chance.ts";
-import type { Node } from "three/webgpu";
 import { float, min, mix, smoothstep, step, vec2, vec3 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import { glintNode, grainNode } from "../../base/core/chance.ts";
 
 export type F = Node<"float">;
 export type V2 = Node<"vec2">;

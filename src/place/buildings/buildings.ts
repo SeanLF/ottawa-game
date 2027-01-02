@@ -1,7 +1,7 @@
 import * as THREE from "three";
+import { CELL, mesh } from "../../base/core/core.ts";
 import { named } from "../../base/draw/blocks/named.ts";
-import type { Block } from "../city/block";
-import { CELL, mesh } from "../../base/core/core";
+import type { Block } from "../city/block.ts";
 
 export const wallMaterial = named("wall", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }));
 export const wallDepth = new THREE.MeshDepthMaterial({

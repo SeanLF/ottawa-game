@@ -1,11 +1,11 @@
 import type * as THREE from "three";
-import { banks } from "./banks";
-import type { Terrain } from "../city/terrain";
-import { me, uni } from "../../base/core/core";
-import { type Around, rounds, type Visit } from "../../life/traffic/rounds";
-import { streets } from "./slush";
-import { warmth } from "./warmth";
-import rules from "./winter.json";
+import { me, uni } from "../../base/core/core.ts";
+import { type Around, rounds, type Visit } from "../../life/traffic/rounds.ts";
+import type { Terrain } from "../city/terrain.ts";
+import { banks } from "./banks.ts";
+import { streets } from "./slush.ts";
+import { warmth } from "./warmth.ts";
+import rules from "./winter.json" with { type: "json" };
 
 type Streets = Awaited<ReturnType<typeof streets>>;
 export const winter = (scene: THREE.Scene, land: Terrain, around: Pick<Around, "deck" | "people">) => {

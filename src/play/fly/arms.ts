@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { json } from "../../base/core/fetch.ts";
-import type { Drawer } from "../player/cycle";
-import { type Act, figure } from "../player/figure";
-import { MINE } from "../../life/people/mine";
-import { EYE, headless } from "../player/headless.ts";
-import type { Flyer } from "./flight.ts";
-import { cape } from "./cape.ts";
-import { type Held, type Limbs, limbs, spring } from "./limbs.ts";
-import { CROUCH, leans, OFF, shares, type Stance, STANCES } from "./stage.ts";
 import { MOVING } from "../../base/draw/blocks/moves.ts";
+import { MINE } from "../../life/people/mine.ts";
+import type { Drawer } from "../player/cycle.ts";
+import { type Act, figure } from "../player/figure.ts";
+import { EYE, headless } from "../player/headless.ts";
+import { cape } from "./cape.ts";
+import type { Flyer } from "./flight.ts";
+import { type Held, type Limbs, limbs, spring } from "./limbs.ts";
+import { CROUCH, leans, OFF, STANCES, type Stance, shares } from "./stage.ts";
 
 const ONLY: Act = [0, 1, 0, 0],
   MIDDLE = 0.95,

@@ -1,7 +1,3 @@
-import type { Season } from "../../core/calendar.ts";
-import { chanceNode } from "../../core/chance.ts";
-import type * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   bumpMap,
   float,
@@ -17,8 +13,12 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import type * as THREE from "three/webgpu";
+import type { Node } from "three/webgpu";
+import { type Lies, lieOf } from "../../contracts/surfaces.ts";
+import type { Season } from "../../core/calendar.ts";
+import { chanceNode } from "../../core/chance.ts";
 import { now } from "./now.ts";
-import { lieOf, type Lies } from "../../contracts/surfaces.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

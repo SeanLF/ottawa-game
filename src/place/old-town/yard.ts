@@ -54,7 +54,7 @@ const onLine = (line: readonly Spot[], x: number, y: number): { off: number; x: 
 };
 const merged = (all: readonly Spot[][]): Spot[][] => {
   const lines = all.map((l) => [...l]);
-  for (;;) {
+  while (true) {
     let best: { a: number; b: number; ea: number; eb: number; dot: number } | null = null;
     for (let a = 0; a < lines.length; a += 1)
       for (let b = a + 1; b < lines.length; b += 1)
@@ -93,7 +93,7 @@ const paced = (line: readonly Spot[]): Tie[] => {
     gone = 0;
   for (let q = 0; q <= n; q += 1) {
     const want = (long * q) / n;
-    for (;;) {
+    while (true) {
       const l = far(...line[k], ...line[k - 1]);
       if (gone + l >= want - 1e-6 || k === line.length - 1) {
         const t = l ? Math.min(1, (want - gone) / l) : 0,

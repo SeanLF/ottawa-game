@@ -1,5 +1,5 @@
-import type { Inside } from "../../place/inside";
 import { covers } from "../../place/inside/drawing.ts";
+import type { Inside } from "../../place/inside/index.ts";
 import type { Kind, Row } from "./finder.ts";
 
 const KIND: Record<string, Kind> = {

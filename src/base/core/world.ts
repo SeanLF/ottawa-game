@@ -1,11 +1,12 @@
-import { me } from "./core.ts";
 import flows from "../../life/traffic/flow.json" with { type: "json" };
 import { allowed } from "../../play/you/young.ts";
-import { gameOf, restored, shape, type State } from "./state.ts";
 import { cityOf, versionOf } from "../cities/city.ts";
 import { climate, monthOf, type Season } from "./calendar.ts";
+import { me } from "./core.ts";
+import { gameOf, restored, type State, shape } from "./state.ts";
 
-export { shape, type State };
+export { type State, shape };
+
 const KEY = "world",
   ears = new Set<(now: State, old: State) => void>(),
   url = new URLSearchParams(location.search);

@@ -1,5 +1,5 @@
 import type { Room } from "./plan.ts";
-import type { Tint } from "./shell";
+import type { Tint } from "./shell.ts";
 import styles from "./styles.json" with { type: "json" };
 
 interface Front {

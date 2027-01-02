@@ -1,10 +1,10 @@
-import { wrap } from "../../base/core/angle.ts";
 import { pick } from "../../base/cities/city.ts";
-import type { Coat, Shown } from "./draw";
+import { wrap } from "../../base/core/angle.ts";
+import { present } from "./away.ts";
+import type { Coat, Shown } from "./draw.ts";
 import { type Kind, shapes } from "./loft.ts";
 import { eased, type Held, poseOf, type Stance } from "./pose.ts";
-import { type Angry, charge, darts, meets, type Mount, rages, type Told } from "./temper.ts";
-import { present } from "./away.ts";
+import { type Angry, charge, darts, type Mount, meets, rages, type Told } from "./temper.ts";
 import table from "./wild.json" with { type: "json" };
 
 type Pair = readonly number[];

@@ -1,19 +1,19 @@
 import * as THREE from "three";
 import { float, positionWorld } from "three/tsl";
 import looks from "../../base/contracts/material-looks.json" with { type: "json" };
+import type { MaterialName } from "../../base/contracts/material-looks.ts";
 import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
 import { holder } from "../../base/core/holder.ts";
 import { iceLook } from "../../base/draw/blocks/ice.ts";
 import { named } from "../../base/draw/blocks/named.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import type { MaterialName } from "../../base/contracts/material-looks.ts";
-import surfaces from "../../place/inside/surfaces.json" with { type: "json" };
 import type { Role } from "../../place/inside/surface-rows.ts";
+import surfaces from "../../place/inside/surfaces.json" with { type: "json" };
 import type { Exhibit } from "./items-layout.ts";
 import { centred, type Source } from "./items-source.ts";
-import { coverPiece, flagPiece, SEE, shrubPiece, treePiece } from "./items-surfaces-specials.ts";
 import { insideBoard, nordicBoard, PAVING, pavingBoard } from "./items-surfaces-boards.ts";
 import { colourOf, insideLook } from "./items-surfaces-colours.ts";
+import { coverPiece, flagPiece, SEE, shrubPiece, treePiece } from "./items-surfaces-specials.ts";
 
 type LookRow = { kind: string; [key: string]: unknown };
 const TABLE = looks as Record<string, LookRow>,
@@ -58,9 +58,7 @@ const tintGeometry = (geometry: THREE.BufferGeometry, hex: string, kind: string)
   const attr = geometry.getAttribute("color") as THREE.BufferAttribute;
   for (let k = 0; k < attr.count; k += 1) attr.setXYZW(k, r, g, b, kind === "thing" ? 0 : 1);
   attr.needsUpdate = true;
-  if (kind === "thing" || kind === "placed") {
-    if (geometry.getAttribute("dye")) filled(geometry, "dye", 4, [r, g, b, 0]);
-  }
+  if ((kind === "thing" || kind === "placed") && geometry.getAttribute("dye")) filled(geometry, "dye", 4, [r, g, b, 0]);
   return geometry;
 };
 const projected = (geometry: THREE.BufferGeometry, size: number) => {

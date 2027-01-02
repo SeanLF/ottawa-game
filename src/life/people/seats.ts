@@ -3,7 +3,7 @@ import { Euler } from "three";
 import frame from "./bikes.json" with { type: "json" };
 import { bodyOf, half, keptOf, skullOf } from "./body.ts";
 import type { Rows } from "./motion.ts";
-import { cell, type Fit, skeleton, STOP } from "./pose.ts";
+import { cell, type Fit, STOP, skeleton } from "./pose.ts";
 
 const [to] = process.argv.slice(2),
   TURNS = 20,

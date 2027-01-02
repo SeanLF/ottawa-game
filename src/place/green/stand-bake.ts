@@ -1,11 +1,11 @@
-import { Accessor, Document, NodeIO } from "@gltf-transform/core";
 import { existsSync } from "node:fs";
+import { Accessor, Document, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from "@gltf-transform/extensions";
 import { quantize } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import { type BufferGeometry, Vector3 } from "three";
 import { z } from "zod";
-import { crownOf, fitting, flared, frameOf, inside, joined, shapeRow, type Soup, spraysOf } from "./crowns.ts";
+import { crownOf, fitting, flared, frameOf, inside, joined, type Soup, shapeRow, spraysOf } from "./crowns.ts";
 import raw from "./shape.json" with { type: "json" };
 import stand from "./stand.json" with { type: "json" };
 

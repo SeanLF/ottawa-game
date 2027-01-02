@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
+import { wrap } from "../../base/core/angle.ts";
 import raw from "./band.json" with { type: "json" };
 import music from "./tunes.json" with { type: "json" };
 

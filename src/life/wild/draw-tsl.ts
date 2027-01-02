@@ -1,10 +1,9 @@
 import type * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraViewMatrix,
-  float,
   Fn,
+  float,
   If,
   int,
   ivec2,
@@ -20,6 +19,7 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import type { Placed } from "../../base/draw/blocks/surface.ts";
 import { lamps } from "../../place/placed/lamps.ts";
 import { ROWS } from "./loft.ts";

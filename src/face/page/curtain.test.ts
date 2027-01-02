@@ -6,10 +6,10 @@ import {
   closed,
   LAST,
   LATEST,
-  readyAt,
   REHEARSAL,
-  step,
+  readyAt,
   STEADY,
+  step,
   withNeighbours,
 } from "./curtain.ts";
 

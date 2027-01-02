@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { carve, fill } from "../../base/contracts/cuts.ts";
-import type { CityView, Doorway, Picture, RoomView } from "../../base/contracts/picture";
-import { me } from "../../base/core/core";
-import { cursor, type Hit } from "../../face/page/cursor";
-import sizes from "./doors.json";
-import { barred, frontOf, facing, inFront, type Lane, lanes, opensWith, outOf, sights, spotOf } from "./lanes";
-import { type Plan, type Point, rules, type Segment } from "./plan";
-import { beyond, type Opening, type Portal } from "./portal";
-import { pictureOf } from "./picture";
+import type { CityView, Doorway, Picture, RoomView } from "../../base/contracts/picture.ts";
+import { me } from "../../base/core/core.ts";
+import { cursor, type Hit } from "../../face/page/cursor.ts";
+import sizes from "./doors.json" with { type: "json" };
+import { barred, facing, frontOf, inFront, type Lane, lanes, opensWith, outOf, sights, spotOf } from "./lanes.ts";
+import { pictureOf } from "./picture.ts";
+import { type Plan, type Point, rules, type Segment } from "./plan.ts";
+import { beyond, type Opening, type Portal } from "./portal.ts";
 import { type Eye, eyeOutside, opening, past, THROUGH } from "./side.ts";
 
 type CityPicture = CityView<THREE.Scene, THREE.PerspectiveCamera>;

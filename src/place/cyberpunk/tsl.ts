@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraPosition,
@@ -18,12 +17,13 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { uni } from "../../base/core/core";
-import { blend } from "../../base/draw/wave";
+import type { Node } from "three/webgpu";
+import { uni } from "../../base/core/core.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import look from "./look.json";
-import { neonWaveUniforms, uNeon, uNeonFull } from "./values";
+import { blend } from "../../base/draw/wave.ts";
+import look from "./look.json" with { type: "json" };
+import { neonWaveUniforms, uNeon, uNeonFull } from "./values.ts";
 
 export type F = Node<"float">;
 export type V2 = Node<"vec2">;

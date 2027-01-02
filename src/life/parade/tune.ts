@@ -1,9 +1,9 @@
-import { sounds } from "../../base/sound/sounds.ts";
-import { clipOf, waveOf, want } from "../../base/sound/clips.ts";
+import { clipOf, want, waveOf } from "../../base/sound/clips.ts";
 import { carried } from "../../base/sound/mix.ts";
 import { type From, level } from "../../base/sound/recorded.ts";
+import { sounds } from "../../base/sound/sounds.ts";
 import { enter, leave, type Voice } from "../../base/sound/voices.ts";
-import { pieces, type Piece } from "./ranks.ts";
+import { type Piece, pieces } from "./ranks.ts";
 
 const LOUD = { loud: 0.55, reach: 30 },
   AIR = 90,

@@ -1,4 +1,4 @@
-import { uni } from "../../base/core/core";
+import { uni } from "../../base/core/core.ts";
 import rules from "./admired.json" with { type: "json" };
 import { admires } from "./admires.ts";
 

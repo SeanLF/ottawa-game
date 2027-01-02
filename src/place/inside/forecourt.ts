@@ -1,19 +1,19 @@
 import * as THREE from "three";
+import { me, uni } from "../../base/core/core.ts";
 import { note } from "../../base/core/view.ts";
-import { me, uni } from "../../base/core/core";
+import { world } from "../../base/core/world.ts";
+import type { Parked, traffic } from "../../life/traffic/traffic.ts";
 import { rows } from "../../play/player/move.ts";
 import { taken } from "../../play/player/taken.ts";
 import { shelf } from "../../play/taking/shelf.ts";
-import type { Parked, traffic } from "../../life/traffic/traffic";
-import { world } from "../../base/core/world";
-import { pavedAt, slopeAt } from "./approach";
-import { asking } from "./asks";
-import { placed, type Stage } from "./blueprint";
-import type { Point, Segment } from "./plan";
-import { drawn } from "./relief";
-import { Shell, type Spot, type Tint } from "./shell";
-import { plates } from "./signs";
-import { asked, type Before, type Car, IDLE, offerOf, onward, type Valet } from "./valet";
+import { pavedAt, slopeAt } from "./approach.ts";
+import { asking } from "./asks.ts";
+import { placed, type Stage } from "./blueprint.ts";
+import type { Point, Segment } from "./plan.ts";
+import { drawn } from "./relief.ts";
+import { Shell, type Spot, type Tint } from "./shell.ts";
+import { plates } from "./signs.ts";
+import { asked, type Before, type Car, IDLE, offerOf, onward, type Valet } from "./valet.ts";
 
 export interface Street {
   height: (x: number, y: number) => number | null;

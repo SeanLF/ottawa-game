@@ -259,7 +259,7 @@ export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number
 }
 export const overlaps = (roads: Road[], trim: number[]): [x: number, y: number][] => {
   const work = seek(roads, trim);
-  for (;;) {
+  while (true) {
     const step = work.next();
     if (step.done) return step.value;
   }

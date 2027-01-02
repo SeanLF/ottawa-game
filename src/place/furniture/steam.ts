@@ -1,11 +1,11 @@
-import { neonStrength, neonWave } from "../cyberpunk/values";
-import * as THREE from "three";
+import type * as THREE from "three";
 import { cameraPosition, distance, smoothstep, vec3 } from "three/tsl";
+import { me, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
 import { billboard, flock } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import { me, uni } from "../../base/core/core";
-import { past } from "../../base/core/past.ts";
-import type { Cover } from "./covers";
+import { neonStrength, neonWave } from "../cyberpunk/values.ts";
+import type { Cover } from "./covers.ts";
 
 const FEW = 7,
   NEAR = 30,

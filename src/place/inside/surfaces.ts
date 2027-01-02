@@ -1,5 +1,5 @@
-import * as THREE from "three/webgpu";
 import { attribute, bumpMap, float, texture, uniform, uv } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
 import type { World } from "../../base/draw/blocks/weather.ts";
 import { coat, metal, painted, stoneSkin } from "../gpu/skins.ts";

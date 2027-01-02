@@ -1,16 +1,13 @@
-import { glintNode } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import { NodeMaterial } from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   cameraProjectionMatrix,
   cameraViewMatrix,
   Discard,
-  float,
   Fn,
-  ivec2,
+  float,
   instanceIndex,
   int,
+  ivec2,
   mix,
   positionGeometry,
   smoothstep,
@@ -23,13 +20,16 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { now } from "../../base/draw/blocks/now.ts";
-import { uni } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import { NodeMaterial } from "three/webgpu";
+import { glintNode } from "../../base/core/chance.ts";
+import { uni } from "../../base/core/core.ts";
 import { clouds } from "../../base/draw/blocks/masks.ts";
-import { roar } from "./roar";
-import { FADES, LASTS, placeOf, PLANES } from "./snowbirds";
-import { livery, TAIL, tutor } from "./tutor";
-import type { Spot } from "./shows";
+import { now } from "../../base/draw/blocks/now.ts";
+import { roar } from "./roar.ts";
+import type { Spot } from "./shows.ts";
+import { FADES, LASTS, PLANES, placeOf } from "./snowbirds.ts";
+import { livery, TAIL, tutor } from "./tutor.ts";
 
 const PUFF = 0.025,
   STEP = 0.2,

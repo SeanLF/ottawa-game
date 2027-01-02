@@ -1,11 +1,11 @@
+import type { Outline } from "../../base/core/around.ts";
 import { chanceAbs } from "../../base/core/chance.ts";
-import type { Outline } from "../../base/core/around";
-import type { Raised } from "../bridge/raised";
+import type { Raised } from "../bridge/raised.ts";
 import { BOARD, OAK } from "../water/kinds.ts";
 import { beam, type Heap } from "../water/sweep.ts";
 import { LEVEL, QUAY, sides, wharfAt } from "./dock.ts";
 import table from "./harbour.json" with { type: "json" };
-import type { Plot } from "./stock";
+import type { Plot } from "./stock.ts";
 
 type Spot = [x: number, y: number];
 export interface Stands {

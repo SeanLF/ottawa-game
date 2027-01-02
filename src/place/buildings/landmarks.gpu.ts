@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, expect, test } from "vitest";
-import * as THREE from "three/webgpu";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import * as THREE from "three/webgpu";
+import { afterAll, beforeAll, expect, test } from "vitest";
 import { me } from "../../base/core/core.ts";
 import { deviceOf } from "../gpu/device.ts";
 import { landmarks } from "./landmarks.ts";

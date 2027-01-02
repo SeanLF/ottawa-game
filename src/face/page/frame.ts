@@ -1,13 +1,13 @@
-import * as dusk from "../chrome/dusk";
-import { input } from "../../base/core/controls";
-import { still, uni } from "../../base/core/core";
+import { input } from "../../base/core/controls.ts";
+import { still, uni } from "../../base/core/core.ts";
 import type { Frame, Phase } from "../../base/core/steps.ts";
 import { see } from "../../base/core/view.ts";
-import { world } from "../../base/core/world";
-import { behind } from "../../base/draw/behind";
-import type { Step as Lack } from "../../base/draw/probe";
-import { tempo } from "../../play/games/tempo";
-import { behindDoor } from "../../base/sound/out";
+import { world } from "../../base/core/world.ts";
+import { behind } from "../../base/draw/behind.ts";
+import type { Step as Lack } from "../../base/draw/probe.ts";
+import { behindDoor } from "../../base/sound/out.ts";
+import { tempo } from "../../play/games/tempo.ts";
+import * as dusk from "../chrome/dusk.ts";
 
 const PAGES = ["none", "world", "player"];
 

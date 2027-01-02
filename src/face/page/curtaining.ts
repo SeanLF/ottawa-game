@@ -1,4 +1,4 @@
-import { closed, type Curtain, type Part, step } from "./curtain.ts";
+import { type Curtain, closed, type Part, step } from "./curtain.ts";
 
 export interface Turn {
   readonly rehearses: boolean;

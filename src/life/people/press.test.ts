@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
 import { beside, heads, keeps, keepsPace, narrower } from "./beside.ts";
 
 import { ROWS } from "./habits.ts";

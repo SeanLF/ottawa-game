@@ -1,6 +1,6 @@
-import { dice } from "../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { dice } from "../../base/core/chance.ts";
 import { bolt, glowAt, LASTS } from "./bolt.ts";
 
 test("a bolt runs unbroken from the cloud to the ground, and its forks stay above the ground", () => {

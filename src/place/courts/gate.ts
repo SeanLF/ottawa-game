@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
 import type { Post, Topped } from "../../base/core/room.ts";
-import { segmentPost, type SolidSegment } from "../../base/core/solid.ts";
-import type { Gate } from "./build";
+import { type SolidSegment, segmentPost } from "../../base/core/solid.ts";
+import type { Gate } from "./build.ts";
 import { gateLeaf, gatePose } from "./gate-pose.ts";
-import { swing } from "./yards";
+import { swing } from "./yards.ts";
 
 export const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
 const ROOM = 24;

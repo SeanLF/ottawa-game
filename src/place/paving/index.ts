@@ -1,19 +1,19 @@
-import { family } from "../../base/contracts/material-looks.ts";
-import { named } from "../../base/draw/blocks/named.ts";
 import * as THREE from "three";
-import { cityOf, shows } from "../../base/cities/city";
-import type { Block } from "../city/block";
-import { CELL, me, opaque, stands, uni } from "../../base/core/core";
+import { cityOf, shows } from "../../base/cities/city.ts";
+import { family } from "../../base/contracts/material-looks.ts";
+import type { Pattern, Plan } from "../../base/contracts/paving.ts";
+import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
+import { CELL, me, opaque, stands, uni } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
+import { named } from "../../base/draw/blocks/named.ts";
 import { meshesIn } from "../../base/draw/bundled.ts";
-import { facet } from "../bridge/drape";
-import { within } from "../stone/zones";
-import { world } from "../../base/core/world";
-import { laid, rounded } from "./lay";
-import { kerbing } from "./kerbs";
-import { setFloor } from "../gpu/floors";
-import patterns from "../../base/contracts/paving-patterns.json";
-import type { Pattern, Plan } from "../../base/contracts/paving";
 import { oneCopy } from "../../base/draw/onecopy.ts";
+import { facet } from "../bridge/drape.ts";
+import type { Block } from "../city/block.ts";
+import { setFloor } from "../gpu/floors.ts";
+import { within } from "../stone/zones.ts";
+import { kerbing } from "./kerbs.ts";
+import { laid, rounded } from "./lay.ts";
 
 const OVER = 0.03,
   SNOW = 0.3,

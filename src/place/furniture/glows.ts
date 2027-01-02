@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { type Fixture, fixtureLight, type GlowLight } from "./lamps.ts";
 import { FLOOD, GLOW } from "./forms.ts";
 import rules from "./glows.json" with { type: "json" };
+import { type Fixture, fixtureLight, type GlowLight } from "./lamps.ts";
 import { codeOf } from "./print.ts";
 
 const BRIGHT = 0.85,

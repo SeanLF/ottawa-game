@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Outline } from "../../base/core/around.ts";
-import { modelled } from "./modelled.ts";
 import { clearOf, wallsNear } from "../../base/core/room.ts";
 import { solids } from "../../base/core/solids.ts";
+import { modelled } from "./modelled.ts";
 
 type Corner = [number, number, number];
 const GROUND = 60,

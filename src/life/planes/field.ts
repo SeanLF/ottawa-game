@@ -1,7 +1,7 @@
 import * as THREE from "three/webgpu";
-import { uni } from "../../base/core/core";
+import { uni } from "../../base/core/core.ts";
 import { lamplight } from "./lamps.ts";
-import type { Airport } from "./pattern";
+import type { Airport } from "./pattern.ts";
 
 type Ground = (x: number, y: number) => number | null;
 const WHITE = [0.78, 0.79, 0.78],

@@ -14,10 +14,10 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { uni } from "../../base/core/core";
+import { uni } from "../../base/core/core.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import { type Jet, plume } from "../../life/traffic/plume";
+import { type Jet, plume } from "../../life/traffic/plume.ts";
 import raw from "./marks.json" with { type: "json" };
 import { type Ring, ringAt, ringsOf, riseOf, type Splash, wakeOf } from "./splash.ts";
 

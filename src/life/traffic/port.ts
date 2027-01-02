@@ -1,5 +1,5 @@
 import { port } from "../../base/core/system.ts";
-import type { Traffic } from "./traffic";
+import type { Traffic } from "./traffic.ts";
 
 type World = Parameters<typeof import("./traffic").traffic>[1];
 

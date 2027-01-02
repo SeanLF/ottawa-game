@@ -1,5 +1,5 @@
-import { outline } from "../../base/design/gables.ts";
 import { z } from "zod";
+import { outline } from "../../base/design/gables.ts";
 
 const tone = z.string().regex(/^#[0-9a-f]{6}$/);
 const share = z.number().min(0).max(1);

@@ -1,6 +1,6 @@
 import { cityOf } from "../../base/cities/city.ts";
-import { type Ending, table, type Term } from "../../life/ageing/rules.ts";
 import type { State } from "../../base/core/world.ts";
+import { type Ending, type Term, table } from "../../life/ageing/rules.ts";
 
 export type Answer = "sorry" | "jail" | "up";
 export type End =

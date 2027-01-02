@@ -1,15 +1,15 @@
-import { chance } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import type { Company } from "../../life/people/bodies";
-import { me, uni } from "../../base/core/core";
-import { drawnHigh, edgeOn } from "../../base/draw/drawn";
+import { chance } from "../../base/core/chance.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
+import { drawnHigh, edgeOn } from "../../base/draw/drawn.ts";
+import type { Company } from "../../life/people/bodies.ts";
 
-import table from "../../life/people/riders.json";
-import { shellOf, skulls } from "../../play/player/helmet";
-import { chosen } from "../../life/traffic/riders";
-import { boot, HIGH } from "../../play/rides/boot";
-import type { Clip, Spot } from "./goers";
+import table from "../../life/people/riders.json" with { type: "json" };
+import { chosen } from "../../life/traffic/riders.ts";
+import { shellOf, skulls } from "../../play/player/helmet.ts";
+import { boot, HIGH } from "../../play/rides/boot.ts";
+import type { Clip, Spot } from "./goers.ts";
 
 export type Joint = readonly [x: number, y: number, z: number, qx: number, qy: number, qz: number, qw: number];
 type Rows = Record<string, Record<string, [left: Joint, right: Joint, head: Joint][]>>;

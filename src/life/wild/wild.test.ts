@@ -1,14 +1,21 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
+import { known } from "../../face/chrome/known.ts";
+import { KINDS as TREES } from "../../place/green/kinds.ts";
+import rides from "../../play/player/rides.json" with { type: "json" };
+import { away as absent } from "./away.ts";
+import type { Beast as Animal } from "./beasts.ts";
+import { awake, type Beast, beasts, escape, type Pack, prowls, type Range, settles, shyOf } from "./beasts.ts";
 import {
   along,
   birds,
-  fearOf,
   type Flock,
+  fearOf,
   flown,
-  geese,
   type Ground,
+  geese,
   type Him,
   type Home,
   homes,
@@ -21,21 +28,14 @@ import {
   slot,
   steps,
 } from "./flock.ts";
-import { readFileSync } from "node:fs";
-import { found, FOUND, pack as packed, PELTS, unpack } from "./found.ts";
-import { type Beast as Animal } from "./beasts.ts";
-import { clearTo, comesAt, inView, lookouts, meets, type View, type Visit, visiting } from "./visit.ts";
-import { curl, FAR, KINDS, loft, LOFTED, NEAR, PART, shapes, through, tipOf } from "./loft.ts";
-import { biteOf, charge, mountOf } from "./temper.ts";
-import table from "./wild.json" with { type: "json" };
-import rides from "../../play/player/rides.json" with { type: "json" };
-import { awake, type Beast, beasts, escape, type Pack, prowls, type Range, settles, shyOf } from "./beasts.ts";
-import { stemAt, stemOf } from "./trunk.ts";
-import { away as absent } from "./away.ts";
-import { known } from "../../face/chrome/known.ts";
-import { KINDS as TREES } from "../../place/green/kinds.ts";
-import { drey, habits, refuge, scurry, type Woods } from "./squirrel.ts";
+import { FOUND, found, PELTS, pack as packed, unpack } from "./found.ts";
+import { curl, FAR, KINDS, LOFTED, loft, NEAR, PART, shapes, through, tipOf } from "./loft.ts";
 import { poseOf } from "./pose.ts";
+import { drey, habits, refuge, scurry, type Woods } from "./squirrel.ts";
+import { biteOf, charge, mountOf } from "./temper.ts";
+import { stemAt, stemOf } from "./trunk.ts";
+import { clearTo, comesAt, inView, lookouts, meets, type View, type Visit, visiting } from "./visit.ts";
+import table from "./wild.json" with { type: "json" };
 
 const DT = 1 / 30,
   luckOf = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;

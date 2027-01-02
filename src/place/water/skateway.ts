@@ -1,20 +1,20 @@
-import { openIce } from "../../base/contracts/surfaces.ts";
-import type { Post } from "../../base/core/room";
 import type * as THREE from "three";
-import { release, type Held } from "../../base/draw/batch.ts";
-import { me } from "../../base/core/core";
-import { uSheet } from "../far/look";
-import { banks, beside, type Course, iceIn, stopsOf, sweptBy } from "./course";
-import { kept } from "../rinks/ice";
+import { openIce } from "../../base/contracts/surfaces.ts";
+import { me } from "../../base/core/core.ts";
+import type { Post } from "../../base/core/room.ts";
 import { uSeason } from "../../base/core/values.ts";
-import { cabins, onIce, postsAt, wallsAt } from "./ice";
-import { stand } from "./huts";
-import { keep, type Stop } from "./lane";
-import { byBlock, sheet, SIZE } from "./sheet";
+import { type Held, release } from "../../base/draw/batch.ts";
+import { uSheet } from "../far/look.ts";
+import { kept } from "../rinks/ice.ts";
+import { banks, beside, type Course, iceIn, stopsOf, sweptBy } from "./course.ts";
+import { stand } from "./huts.ts";
+import { cabins, onIce, postsAt, wallsAt } from "./ice.ts";
+import { keep, type Stop } from "./lane.ts";
+import { byBlock, SIZE, sheet } from "./sheet.ts";
 import { placed } from "./stone.ts";
+import { CANAL, RIVER, surface } from "./surface.ts";
 import type { Heap } from "./sweep.ts";
-import { CANAL, RIVER, surface } from "./surface";
-import { heap } from "./sweep";
+import { heap } from "./sweep.ts";
 
 const BESIDE = 8,
   FAR = 1500,

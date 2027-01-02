@@ -1,6 +1,6 @@
-import { MathUtils } from "three";
 import { writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
+import { MathUtils } from "three";
 import type { Point } from "./classic.ts";
 
 interface Statue {

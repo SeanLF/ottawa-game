@@ -1,6 +1,6 @@
 import type { Post } from "../../../base/core/room.ts";
-import { type Body, type Struck, struck, type Triple } from "../zombies/gun.ts";
 import { type Car, type Met, onCar, onPost } from "../paintball/field.ts";
+import { type Body, type Struck, struck, type Triple } from "../zombies/gun.ts";
 
 export type Found<TBody, TCar, TThing, TWall> =
   | { of: "body"; far: number; body: Struck<TBody> }

@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { type Box, boxOf, KERB, type Reach, WATER } from "./grove";
-import type { Island } from "./islands";
-import type { Ceiling } from "./lamps";
-import { on, type Plate, type Point, type Segment, type Story } from "./plan";
-import type { Leaf, Sort } from "./plants";
-import type { Shell, Spot, Tint } from "./shell";
-import type { Hall } from "./style";
+import { type Box, boxOf, KERB, type Reach, WATER } from "./grove.ts";
+import type { Island } from "./islands.ts";
+import type { Ceiling } from "./lamps.ts";
+import { on, type Plate, type Point, type Segment, type Story } from "./plan.ts";
+import type { Leaf, Sort } from "./plants.ts";
+import type { Shell, Spot, Tint } from "./shell.ts";
+import type { Hall } from "./style.ts";
 
 type Shells = Record<"wood" | "wall" | "sky" | "lamp" | "water", Shell>;
 const BASE = 0.7,

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clears, type Shy, tarries } from "./beside.ts";
 import { alongOf, type Round } from "./berth.ts";
-import { type Gait, gait, gives, skirts, sideOf, walks } from "./gait.ts";
+import { clears, type Shy, tarries } from "./beside.ts";
+import { type Gait, gait, gives, sideOf, skirts, walks } from "./gait.ts";
 import { orca } from "./orca.ts";
 
 const DT = 1 / 30,

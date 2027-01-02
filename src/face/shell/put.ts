@@ -1,11 +1,11 @@
-import { SOLAR } from "../../base/cities/city.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { SourceMap } from "node:module";
 import { parseArgs } from "node:util";
 import { z } from "zod";
+import { SOLAR } from "../../base/cities/city.ts";
 import { addressOf } from "./link.ts";
-import type { About } from "./shelf.ts";
 import { type Change, type City, evolve, type Kind, kinds, type Wish } from "./records.ts";
+import type { About } from "./shelf.ts";
 import { addresses, idle, usual } from "./tables.ts";
 
 interface Field {
@@ -162,7 +162,7 @@ const watch = async (list: (typeof LISTS)[string]): Promise<void> => {
     tell(await get<City>("/city"));
     return;
   }
-  for (;;) {
+  while (true) {
     try {
       const { body } = await fetch(`${door}/city/news`);
       let city: City | null = null,

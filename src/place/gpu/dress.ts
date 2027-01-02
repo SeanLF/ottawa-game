@@ -1,9 +1,3 @@
-import { spots, waterFreeze } from "../../base/draw/blocks/weather.ts";
-import { groundSkin, sodOf } from "./ground.ts";
-import { carved } from "./carved.ts";
-import { grassed } from "./grassed.ts";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraViewMatrix,
@@ -20,36 +14,42 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { materialLook, optionsOf } from "../../base/contracts/material-looks.ts";
-import { CELL } from "../../base/core/core";
-import { ACROSS, DOWN, GRATE, STUDS } from "../../base/draw/covers-art";
-import { effects } from "./effects";
-import { fountainSkin } from "./fountain.ts";
-import { cityWall, partWall } from "./openings.ts";
-import type { Told } from "./effects/told";
-import { kindOf, type Kind } from "./kinds";
-import { Stuff } from "./light";
-import { ofObject, ownOf } from "./own";
-import { evenly } from "./sets.ts";
-import { alive } from "./rest";
-import * as shapes from "./shapes";
-import { sortOf } from "./known.ts";
-import { grownLeaf, thinLeaf } from "./leaf.ts";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { type LeafName, leafLooks } from "../../base/contracts/leaf-looks.ts";
-import { shrubSkin, unseen } from "./shrub.ts";
-import { flatRoof } from "./felt.ts";
-import { thingSkin } from "./thing";
-import { houseSkins, painted, paneSkin, wallSkin, pavingSkin, stoneSkin } from "./skins";
-import type { World } from "./skins";
-import { walked } from "./deck";
-import { signed } from "./signs";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { declaredLook } from "../../base/draw/blocks/named.ts";
-import { surfaced } from "./surfaces";
-import { roadLines } from "./lines";
+import { materialLook, optionsOf } from "../../base/contracts/material-looks.ts";
+import { CELL } from "../../base/core/core.ts";
 import { dreamAt } from "../../base/draw/blocks/dream.ts";
+import { declaredLook } from "../../base/draw/blocks/named.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { spots, waterFreeze } from "../../base/draw/blocks/weather.ts";
+import { ACROSS, DOWN, GRATE, STUDS } from "../../base/draw/covers-art.ts";
+import { carved } from "./carved.ts";
+import { walked } from "./deck.ts";
+import { effects } from "./effects/index.ts";
+import type { Told } from "./effects/told.ts";
+import { flatRoof } from "./felt.ts";
+import { fountainSkin } from "./fountain.ts";
+import { grassed } from "./grassed.ts";
+import { groundSkin, sodOf } from "./ground.ts";
+import { type Kind, kindOf } from "./kinds.ts";
+import { sortOf } from "./known.ts";
 import { laneSkin } from "./lanes.ts";
-import { oldHere } from "./years";
+import { grownLeaf, thinLeaf } from "./leaf.ts";
+import { Stuff } from "./light.ts";
+import { roadLines } from "./lines.ts";
+import { cityWall, partWall } from "./openings.ts";
+import { ofObject, ownOf } from "./own.ts";
+import { alive } from "./rest.ts";
+import { evenly } from "./sets.ts";
+import * as shapes from "./shapes.ts";
+import { shrubSkin, unseen } from "./shrub.ts";
+import { signed } from "./signs.ts";
+import type { World } from "./skins.ts";
+import { houseSkins, painted, paneSkin, pavingSkin, stoneSkin, wallSkin } from "./skins.ts";
+import { surfaced } from "./surfaces.ts";
+import { thingSkin } from "./thing.ts";
+import { oldHere } from "./years.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

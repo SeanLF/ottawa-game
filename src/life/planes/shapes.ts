@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
-import { box as shapeBox, join, rod } from "../../base/draw/shape.ts";
+import { join, rod, box as shapeBox } from "../../base/draw/shape.ts";
 import { helis } from "./hull.ts";
 
 type Spot = readonly [x: number, y: number, z: number];

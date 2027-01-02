@@ -1,7 +1,7 @@
-import type { Mesh, Spot, Point } from "./mesh.ts";
+import type { Mesh, Point, Spot } from "./mesh.ts";
+import { KIT } from "./mesh.ts";
 import type { Slot } from "./slots.ts";
 import { WHITE } from "./slots.ts";
-import { KIT } from "./mesh.ts";
 
 export type Rect = { u: Spot; y: Spot };
 type Rails = { side: number; top: number; bottom: number };

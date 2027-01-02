@@ -1,5 +1,5 @@
-import { type Hull, hulling, type Mesh, type Placing } from "./outline.ts";
 import settings from "./outline.json" with { type: "json" };
+import { type Hull, hulling, type Mesh, type Placing } from "./outline.ts";
 
 type Parts = readonly (readonly [Mesh, Placing])[];
 const { slice: SLICE, steps: STEPS } = settings;

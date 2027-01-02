@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import traffic from "../../life/traffic/traffic.json" with { type: "json" };
-import guards from "./guards.json" with { type: "json" };
 import { gained, opened, slotOf } from "./garage.ts";
+import guards from "./guards.json" with { type: "json" };
 import makes from "./makes.json" with { type: "json" };
 import { makeOf } from "./makes.ts";
 import repaints from "./repaints.json" with { type: "json" };

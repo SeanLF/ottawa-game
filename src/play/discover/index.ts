@@ -1,15 +1,15 @@
-import { cityOf } from "../../base/cities/city";
 import { z } from "zod";
-import { see } from "../../base/core/view.ts";
-import { post } from "../../base/core/toasts.ts";
-import { on } from "../../life/events/on.ts";
-import { world } from "../../base/core/world";
+import { cityOf } from "../../base/cities/city.ts";
 import { cap } from "../../base/controls/caps.ts";
 import { glyphs, keyOn } from "../../base/controls/family.ts";
 import { onHappen } from "../../base/core/happens.ts";
-import { driving, driftHint } from "../rides/drift.ts";
+import { post } from "../../base/core/toasts.ts";
+import { see } from "../../base/core/view.ts";
 import { say } from "../../base/core/words.ts";
-import hints from "./hints.json";
+import { world } from "../../base/core/world.ts";
+import { on } from "../../life/events/on.ts";
+import { driftHint, driving } from "../rides/drift.ts";
+import hints from "./hints.json" with { type: "json" };
 import { line } from "./rules.ts";
 
 const KEY = "discovered",

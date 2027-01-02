@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, uni } from "../../../base/core/core";
+import { me, uni } from "../../../base/core/core.ts";
 import { toned } from "../../melee/shapes.ts";
 import type { View } from "..";
 import { glare } from "./glare.ts";

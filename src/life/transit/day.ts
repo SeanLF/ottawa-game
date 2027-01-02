@@ -1,5 +1,5 @@
-import { dayFor } from "../../server/days.ts";
 import { PUBLIC } from "../../base/core/ways.ts";
+import { dayFor } from "../../server/days.ts";
 
 const DAYS = "/data/buses";
 export const timetable = async (): Promise<string> => {

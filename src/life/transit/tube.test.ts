@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chunksOf, stretches, visibleAt } from "./tube.ts";
 import { sunk } from "./cover.ts";
-import { open, rail, TRAIN, TUNNEL, spot } from "./timetable.ts";
+import { open, rail, spot, TRAIN, TUNNEL } from "./timetable.ts";
+import { chunksOf, stretches, visibleAt } from "./tube.ts";
 
 test("a tunnel is cut into short chunks so only the ones beside the camera are drawn", () => {
   const book = open(

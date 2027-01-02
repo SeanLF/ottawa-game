@@ -1,6 +1,4 @@
-import { dreamAt, settled } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   clamp,
@@ -13,17 +11,19 @@ import {
   uniform,
   vec3,
 } from "three/tsl";
-import { type Held, hold } from "../draw/batch";
+import type { Node } from "three/webgpu";
+import { CELL, me, name, uni } from "../core/core.ts";
+import { spare, tablet } from "../detail/settings.ts";
+import { type Held, hold } from "../draw/batch.ts";
+import { dreamAt, settled } from "../draw/blocks/dream.ts";
 import { now } from "../draw/blocks/now.ts";
-import { dreamless } from "../draw/wave";
 import { Surface } from "../draw/blocks/surface.ts";
-import { CELL, me, name, uni } from "../core/core";
-import { spare, tablet } from "../detail/settings";
-import { type Field, heightIn } from "./field";
-import { inLine } from "./line";
-import { links } from "./links";
-import type { Ask, Broken, Plan, Roof } from "./roofplan";
-import { styles } from "./styles";
+import { dreamless } from "../draw/wave.ts";
+import { type Field, heightIn } from "./field.ts";
+import { inLine } from "./line.ts";
+import { links } from "./links.ts";
+import type { Ask, Broken, Plan, Roof } from "./roofplan.ts";
+import { styles } from "./styles.ts";
 
 interface Roofed {
   i: number;

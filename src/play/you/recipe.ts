@@ -1,13 +1,14 @@
-import { isYoung } from "./young.ts";
 import { z } from "zod";
 import { WORN } from "../../life/people/clothes.ts";
 import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
-import { AGES, ages, type Age, facesAt } from "./ages.ts";
-import { type Body, COSTUMES, type Costume, costumeOf, earns, type Outfit, OUTFITS, outfits } from "./costumes.ts";
+import { AGES, type Age, ages, facesAt } from "./ages.ts";
+import { type Body, COSTUMES, type Costume, costumeOf, earns, OUTFITS, type Outfit, outfits } from "./costumes.ts";
 import rows from "./parts.json" with { type: "json" };
 import { FIRST, ids } from "./people.ts";
+import { isYoung } from "./young.ts";
 
 export type { Body };
+
 const picked = <T extends string>(of: Record<T, unknown>) =>
   z.enum(["own", ...(Object.keys(of) as T[])]).catch("own" as never);
 export const asked = z.object({

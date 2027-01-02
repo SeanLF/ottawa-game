@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
 import { WebGPURenderer } from "three/webgpu";
+import { expect, test } from "vitest";
 import { drain, lifts } from "../base/core/core.ts";
 import type { Exhibit } from "../face/shell/items-layout.ts";
 import { type Source, visibleBox } from "../face/shell/items-source.ts";

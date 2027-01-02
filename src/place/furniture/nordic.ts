@@ -1,5 +1,5 @@
 import { BoxGeometry, BufferAttribute, type BufferGeometry, PlaneGeometry } from "three";
-import { rod, join as joined } from "../../base/draw/shape.ts";
+import { join as joined, rod } from "../../base/draw/shape.ts";
 import { block, painted, plate } from "./forms.ts";
 
 const DARK = "#23272b",

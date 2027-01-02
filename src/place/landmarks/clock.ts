@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { float, mix, texture, uv, vec3 } from "three/tsl";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import { bars, hands, RINGS } from "./dial";
+import { bars, hands, RINGS } from "./dial.ts";
 
 export interface Dial {
   up: number;

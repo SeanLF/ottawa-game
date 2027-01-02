@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { person } from "../../../life/people/person.fixture.ts";
-import { type Act, ACTS, STANCE, undead } from "./poses.ts";
+import { ACTS, type Act, STANCE, undead } from "./poses.ts";
 
 const names = Object.keys(ACTS) as Act[],
   sizes = [1.6, 1.75, 1.88],

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
 import { HALLS } from "./halls.ts";
 import { inRobe } from "./who.ts";
-import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
 
 const every = Object.keys(wardrobe.people).map((id) => ({ id }));
 test("everybody a hall names is a body the game loads", () => {

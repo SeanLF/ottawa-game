@@ -1,7 +1,7 @@
-import { raise } from "../bridge/raised";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
+import { raise } from "../bridge/raised.ts";
 import { bars, slim, stones, walk } from "./crossing.ts";
-import type { Row } from "./locks";
+import type { Row } from "./locks.ts";
 
 const met = new Map<string, Row>(),
   afoot = (): boolean => world.get().ride === "walk";

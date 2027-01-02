@@ -1,4 +1,5 @@
 import { speck } from "../core/chance.ts";
+
 const GAP = 0.45,
   WIDE = 2 ** 17,
   BESIDE = [-1, 0, 1]

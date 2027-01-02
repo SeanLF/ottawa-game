@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { me } from "../../base/core/core";
-import { lay } from "../bridge/decks";
-import { past } from "../../base/core/past";
-import { box, coat, type Shape, solid, type Tone } from "./boats";
+import { me } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { lay } from "../bridge/decks.ts";
+import { box, coat, type Shape, solid, type Tone } from "./boats.ts";
 import { type Berth, type Dock, docks, RETURNS } from "./dock.ts";
 
 const PLANK = 0.24,

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import rows from "./copper.json" with { type: "json" };
-import known from "./known.json" with { type: "json" };
 import { copperOf } from "./copper-rows.ts";
+import known from "./known.json" with { type: "json" };
 
 const row = (names: string) => (known as { names: string; age?: number }[]).find((one) => one.names === names)!;
 

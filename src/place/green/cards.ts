@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { packs, readsPacked, sheetOf } from "../../base/packed/holding.ts";
-import { DIRECT } from "../../base/packed/home.ts";
 import { once } from "../../base/core/once.ts";
 import { cards } from "../../base/packed/cards.ts";
+import { packs, readsPacked, sheetOf } from "../../base/packed/holding.ts";
+import { DIRECT } from "../../base/packed/home.ts";
 
 const loader = new THREE.TextureLoader(),
   look = { anisotropy: 4, colorSpace: THREE.SRGBColorSpace };

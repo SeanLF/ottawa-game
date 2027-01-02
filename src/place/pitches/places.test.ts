@@ -3,10 +3,10 @@ import { test } from "node:test";
 import { within } from "../../base/design/polygon.ts";
 import yards from "../courts/places.json" with { type: "json" };
 import { taken } from "../rinks/clear.ts";
-import { fit, type Place, type Point } from "./marks.ts";
 import rinks from "../rinks/places.json" with { type: "json" };
-import table from "./places.json" with { type: "json" };
+import { fit, type Place, type Point } from "./marks.ts";
 import rules from "./pitches.json" with { type: "json" };
+import table from "./places.json" with { type: "json" };
 
 const places = table.places as unknown as Place[],
   kinds: Record<Place["sport"], string> = {

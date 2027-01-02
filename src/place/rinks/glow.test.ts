@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import places from "./places.json" with { type: "json" };
 import { mixTint, readTint } from "./glow.ts";
+import places from "./places.json" with { type: "json" };
 
 test("two edge colours mix by their place along the loop, clamped to it", () => {
   const from: [number, number, number] = [0, 0.5, 1],

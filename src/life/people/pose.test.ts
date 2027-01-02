@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Quaternion, Vector3 } from "three";
-import { person } from "./person.fixture.ts";
-import { type Body, type Fit, pedalAt, seatAt, skeleton, STOP } from "./pose.ts";
 import frame from "./bikes.json" with { type: "json" };
+import { person } from "./person.fixture.ts";
+import { type Body, type Fit, pedalAt, STOP, seatAt, skeleton } from "./pose.ts";
 
 const fits = Object.keys(frame.fits) as Fit[],
   round = Array.from({ length: 24 }, (_, k) => (k / 24) * Math.PI * 2);

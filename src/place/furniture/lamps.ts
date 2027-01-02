@@ -1,4 +1,4 @@
-import { Color, Group, PointLight, SpotLight, type Object3D } from "three";
+import { Color, Group, type Object3D, PointLight, SpotLight } from "three";
 import { setKelvin } from "three/addons/utils/ColorUtils.js";
 import type { Kind, Light } from "../../base/design/item-kind.ts";
 import rules from "./lamps.json" with { type: "json" };

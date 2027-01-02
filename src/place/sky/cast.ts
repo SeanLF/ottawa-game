@@ -1,6 +1,6 @@
 import type { Step } from "../../base/core/steps.ts";
 import { stepIn } from "../../base/core/steps.ts";
-import type { shade } from "./shade";
+import type { shade } from "./shade.ts";
 
 type Shadows = ReturnType<typeof shade>;
 

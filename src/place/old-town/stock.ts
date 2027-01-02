@@ -1,6 +1,6 @@
 import { chance } from "../../base/core/chance.ts";
-import type { Spot } from "../houses/outline.ts";
 import { shifted } from "../houses/learn.ts";
+import type { Spot } from "../houses/outline.ts";
 import { type Row, rows, type Unit } from "../houses/shape.ts";
 import stock from "./stock.json" with { type: "json" };
 import { boards } from "./trades.ts";

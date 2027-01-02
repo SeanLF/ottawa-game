@@ -1,6 +1,6 @@
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
 import type { Gait } from "../../play/rides/gaits.ts";
-import type { Team } from "./teams";
+import type { Team } from "./teams.ts";
 
 const HEARS = 28,
   LONG: Record<Gait, number> = { stand: 0, walk: 1.62, trot: 2.55, gallop: 3.96 };

@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { MeshStandardNodeMaterial } from "three/webgpu";
-import { dFdx, dFdy, log2, texture, uniform, uv, vec3, vec4 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { picture } from "../green/sheets";
-import { AGAIN, packed } from "../../base/packed/packed";
+import { dFdx, dFdy, log2, texture, uniform, uv, vec3, vec4 } from "three/tsl";
+import { MeshStandardNodeMaterial } from "three/webgpu";
+import { AGAIN, packed } from "../../base/packed/packed.ts";
+import { picture } from "../green/sheets.ts";
 import { lasting } from "./release.ts";
 
 interface Grown {

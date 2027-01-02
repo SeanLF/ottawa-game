@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aimed, flies, thrown } from "./flight.ts";
-import { clear, cover, fresh, next, type Mind, type Ways } from "./squad.ts";
+import { clear, cover, fresh, type Mind, next, type Ways } from "./squad.ts";
 
 const ways: Ways = { out: 5, safe: 2, hides: [0.8, 2], aims: [1, 2.2], peeks: 3, runs: 9 },
   calm = { sees: true, there: false, stuck: false, hit: false, roll: 0.5 };

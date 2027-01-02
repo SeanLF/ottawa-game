@@ -4,9 +4,9 @@ import { test } from "node:test";
 import looks from "../../base/contracts/material-looks.json" with { type: "json" };
 import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
 import surfaces from "../../place/inside/surfaces.json" with { type: "json" };
+import data from "./items.json" with { type: "json" };
 import { surfaceSource } from "./items-surfaces.ts";
 import { SEE } from "./items-surfaces-specials.ts";
-import data from "./items.json" with { type: "json" };
 
 const ids = async () => new Set((await surfaceSource.list()).map(({ id }) => id));
 const TABLE = looks as Record<string, { kind: string; coat?: string; picture?: string }>,

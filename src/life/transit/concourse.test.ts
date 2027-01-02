@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flight, standing } from "../../place/stairs/flight.ts";
-import { lookup, parted } from "../../place/under/dig.ts";
 import { barriers } from "../../place/under/barriers.ts";
+import { lookup, parted } from "../../place/under/dig.ts";
 import { doorAt, halls, roomOf, spotOf, stairsOf, wellsOf } from "./concourse.ts";
 
 const crossed = (walls: number[], a: number[], b: number[], z: number): boolean => {

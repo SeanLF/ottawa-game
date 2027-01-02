@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import { type Held, rowsOf } from "../../base/draw/batch.ts";
-import type { Block } from "../city/block";
+import type { Block } from "../city/block.ts";
 import { drops } from "../city/slope.ts";
 import { banked, levelled } from "./bank.ts";
 import { basined, docked } from "./dock.ts";

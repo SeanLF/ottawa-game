@@ -1,5 +1,5 @@
-import { letters } from "./extras.ts";
 import { frameOf, pen } from "./classic.ts";
+import { letters } from "./extras.ts";
 import type { sheet } from "./sheet.ts";
 import { standing } from "./standing.ts";
 import { type StatueParts, statue } from "./statues.ts";

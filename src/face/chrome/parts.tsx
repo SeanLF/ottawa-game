@@ -1,6 +1,3 @@
-import { brief } from "../page/stats";
-import { say } from "../../base/core/words.ts";
-import { Act } from "./act";
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
 import {
@@ -13,37 +10,40 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { type Climate, months } from "../../base/core/calendar";
-import { input } from "../../base/core/controls";
-import { catalog, type How } from "./catalog";
-import { Receipt } from "./receipt";
 import type { Board, End } from "../../base/contracts/board.ts";
 import { isPadKey } from "../../base/controls/family.ts";
-import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
-import { Keyboard } from "./keyboard";
-import { Fingers } from "./fingers";
-import { Label, Side, Stage } from "./stage";
-import { partsOf } from "./guide.ts";
+import { type Climate, months } from "../../base/core/calendar.ts";
+import { input } from "../../base/core/controls.ts";
 import { ease } from "../../base/core/ease.ts";
-import { Button } from "./ui/button";
-import { Card } from "./ui/card";
-import { clock, offered } from "./fields.ts";
-import { marks } from "./sight.ts";
-import { weatherLine } from "./weather.ts";
-import { world as record } from "../../base/core/world";
-import { Kbd } from "./ui/kbd";
-import { Skeleton } from "./ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "./ui/select";
-import { Slider } from "./ui/slider";
-import { Switch } from "./ui/switch";
-import { Glide } from "./ui/glide";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Toggle } from "./ui/toggle";
-import { Segments } from "./ui/segments";
-import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
-import { bind, useView } from "./view";
 import { note, show } from "../../base/core/view.ts";
+import { say } from "../../base/core/words.ts";
+import { world as record } from "../../base/core/world.ts";
 import { weatherNow } from "../page/feeds.ts";
+import { brief } from "../page/stats.ts";
+import { Act } from "./act.tsx";
+import { catalog, type How } from "./catalog.ts";
+import { clock, offered } from "./fields.ts";
+import { Fingers } from "./fingers.tsx";
+import { Keys, PadGlyph, Sf, Slot } from "./glyphs.tsx";
+import { partsOf } from "./guide.ts";
+import { Keyboard } from "./keyboard.tsx";
+import { Receipt } from "./receipt.tsx";
+import { marks } from "./sight.ts";
+import { Label, Side, Stage } from "./stage.tsx";
+import { Button } from "./ui/button.tsx";
+import { Card } from "./ui/card.tsx";
+import { Glide } from "./ui/glide.tsx";
+import { Kbd } from "./ui/kbd.tsx";
+import { Segments } from "./ui/segments.tsx";
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "./ui/select.tsx";
+import { Skeleton } from "./ui/skeleton.tsx";
+import { Slider } from "./ui/slider.tsx";
+import { Switch } from "./ui/switch.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs.tsx";
+import { Toggle } from "./ui/toggle.tsx";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.tsx";
+import { bind, useView } from "./view.ts";
+import { weatherLine } from "./weather.ts";
 
 const One = ({ kind, name }: How) => {
   if (kind === "key") return <Kbd>{name}</Kbd>;
@@ -105,7 +105,7 @@ const Ending = ({ title, facts, note, extra, done }: End) => (
     )}
   </Card>
 );
-const Portrait = lazy(() => import("../../play/you/himself").then((m) => ({ default: m.Portrait })));
+const Portrait = lazy(() => import("../../play/you/himself.tsx").then((m) => ({ default: m.Portrait })));
 const Verdict = ({
   title,
   words,

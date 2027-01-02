@@ -1,16 +1,16 @@
 import { init } from "@matthewjacobson/str8";
-import { house, needsBones } from "./house.ts";
-import { elderly, learn, teachersOf, parted } from "./learn.ts";
-import { offices, roomsOf, type Shop, type Site } from "./lot.ts";
+import type { Field } from "../../base/design/field.ts";
 import type { Board } from "../buildings/signboard.ts";
 import { stacks } from "../old-town/stack.ts";
 import { codeOf } from "../old-town/trades.ts";
-import { buffers, type Built, type Pack, packs } from "./pack.ts";
+import { house, needsBones } from "./house.ts";
+import { elderly, learn, parted, teachersOf } from "./learn.ts";
+import { offices, roomsOf, type Shop, type Site } from "./lot.ts";
+import { type Built, buffers, type Pack, packs } from "./pack.ts";
 import type { Kinds, Row } from "./shape.ts";
-import type { Field } from "../../base/design/field.ts";
+import { type Firm, type Sink, worked } from "./sink.ts";
 import type { Form } from "./state.ts";
 import { topsOf } from "./tops.ts";
-import { type Firm, type Sink, worked } from "./sink.ts";
 
 export type Told =
   | { rows: readonly Row[]; kinds: Kinds | null }

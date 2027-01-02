@@ -1,6 +1,6 @@
 import { cn } from "cn";
-import { Glide } from "./glide";
-import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
+import { Glide } from "./glide.tsx";
+import { ToggleGroup, ToggleGroupItem } from "./toggle-group.tsx";
 
 export const Segments = <T extends string>({
   says,

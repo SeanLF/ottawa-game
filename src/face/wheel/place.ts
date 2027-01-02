@@ -1,8 +1,8 @@
 import type { State } from "../../base/core/state.ts";
 import gates from "../../life/planes/gates.json" with { type: "json" };
+import decorated from "../../life/traffic/decorated.json" with { type: "json" };
 import { BERTHS } from "../../place/emergency-stations/stations.ts";
 import { POSTS, table } from "../../play/taking/posts.ts";
-import decorated from "../../life/traffic/decorated.json" with { type: "json" };
 import type { Slot } from "./slots.ts";
 
 type At = readonly [number, number];

@@ -1,5 +1,5 @@
-import type { Folk } from "../../life/people/folk";
-import type { Inside } from "../../place/inside";
+import type { Folk } from "../../life/people/folk.ts";
+import type { Inside } from "../../place/inside/index.ts";
 import type { Point } from "../../place/inside/plan.ts";
 import table from "./siege.json" with { type: "json" };
 

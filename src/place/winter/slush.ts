@@ -1,10 +1,10 @@
-import { into } from "../../base/draw/blocks/offscreen.ts";
-import { strip } from "./cleared.ts";
-import { LATE, uRoads, uRoadsAt } from "../../base/core/swept.ts";
 import * as THREE from "three";
-import { beside, drives, longer, marked, trimmed, walks } from "../road/roads";
-import { heated } from "../../life/traffic/sweeping";
-import rules from "./winter.json";
+import { LATE, uRoads, uRoadsAt } from "../../base/core/swept.ts";
+import { into } from "../../base/draw/blocks/offscreen.ts";
+import { heated } from "../../life/traffic/sweeping.ts";
+import { beside, drives, longer, marked, trimmed, walks } from "../road/roads.ts";
+import { strip } from "./cleared.ts";
+import rules from "./winter.json" with { type: "json" };
 
 const { span, points, move, gutter, shoulder, stop, lap, wear, greys, paths, heated: shares } = rules.streets,
   STRIPS = 2048,

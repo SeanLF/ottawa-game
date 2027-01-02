@@ -1,6 +1,6 @@
-import { grain } from "../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { grain } from "../../base/core/chance.ts";
 import { clumps } from "./clumps.ts";
 import rules from "./garden.json" with { type: "json" };
 import { bankAt, bankOf } from "./shore.ts";

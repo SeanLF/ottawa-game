@@ -5,8 +5,8 @@ import { test } from "node:test";
 import sharp from "sharp";
 import type { BufferAttribute, InterleavedBufferAttribute, Mesh } from "three";
 import { createServer } from "vite";
-import type { Block } from "../place/city/block.ts";
 import { STYLES } from "../base/contracts/city.ts";
+import type { Block } from "../place/city/block.ts";
 import locked from "./blocks.json" with { type: "json" };
 
 type Parts = Record<string, string>;

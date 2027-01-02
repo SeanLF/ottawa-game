@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { MOST, zonesIn } from "./zones";
+import { MOST, zonesIn } from "./zones.ts";
 
 export const pavingOf = (x0: number, y0: number, n: number, step: number) => {
   const { over, side } = zonesIn(x0, y0, n, step);

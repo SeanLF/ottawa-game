@@ -1,10 +1,9 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   cameraViewMatrix,
+  Fn,
   faceDirection,
   float,
-  Fn,
   If,
   mix,
   normalGeometry,
@@ -12,20 +11,21 @@ import {
   positionGeometry,
   positionView,
   smoothstep,
-  texture,
+  type texture,
   uniformArray,
   uv,
   vec2,
   vec3,
   vec4,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
 import { type Parts, type Placed, Surface } from "../../base/draw/blocks/surface.ts";
 import { lamps } from "../../place/placed/lamps.ts";
 import { fitted, flat, type Marks } from "./cloth.ts";
+import { agedAt, athleticAt, cheekAt, deadAt, mottle } from "./cloth-effects.ts";
 import { clothAt, paler } from "./cloth-pattern.ts";
 import { hideOf, quiltAt } from "./cloth-stitch.ts";
-import { agedAt, athleticAt, cheekAt, deadAt, mottle } from "./cloth-effects.ts";
 import type { Features } from "./expression.ts";
 import { face, type HeadOf } from "./face.ts";
 

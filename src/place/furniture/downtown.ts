@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, LatheGeometry, Vector2 } from "three";
-import { type Bead, block, disc, limb, PAINT, painted, sheet } from "./forms.ts";
 import { join as joined } from "../../base/draw/shape.ts";
+import { type Bead, block, disc, limb, PAINT, painted, sheet } from "./forms.ts";
 
 const SILVER = "#b4b9bd",
   PUCK = "#24272b",

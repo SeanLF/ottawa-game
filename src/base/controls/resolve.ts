@@ -1,5 +1,5 @@
-import { control, type Control } from "../contracts/controls.ts";
 import { z } from "zod";
+import { type Control, control } from "../contracts/controls.ts";
 
 const controlSet = z.strictObject({
   extends: z.string().optional(),

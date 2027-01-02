@@ -1,8 +1,8 @@
 import { wrap } from "../../base/core/angle.ts";
-import type { World } from "../page/chrome";
-import { away, type Room } from "./beside.ts";
 import { type Stand, together } from "../../place/inside/rooms.ts";
-import type { Plan, Spot } from "./places";
+import type { World } from "../page/chrome.tsx";
+import { away, type Room } from "./beside.ts";
+import type { Plan, Spot } from "./places.ts";
 
 const PATIENCE = 6,
   AGAIN = 0.5,

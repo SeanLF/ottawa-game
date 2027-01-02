@@ -8,8 +8,8 @@ import {
   offPosts,
   type Post,
   rideAt,
-  type Stance,
   STRIDE,
+  type Stance,
   wallsNear,
 } from "../../base/core/room.ts";
 import rows from "./indoors.json" with { type: "json" };

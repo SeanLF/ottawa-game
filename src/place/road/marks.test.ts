@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { unpack } from "./marks.ts";
+
 const pack = (...v: number[]) => btoa(String.fromCharCode(...new Uint8Array(new Int16Array(v).buffer)));
 
 test("every mark in the packed list comes back, in metres", () => {

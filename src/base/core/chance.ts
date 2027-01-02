@@ -1,5 +1,5 @@
-import type { Node } from "three/webgpu";
 import { vec2, vec3 } from "three/tsl";
+import type { Node } from "three/webgpu";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

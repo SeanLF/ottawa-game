@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { absent, nearestOf, spanOf, takenOut, type Thing } from "./down.ts";
+import { absent, nearestOf, spanOf, type Thing, takenOut } from "./down.ts";
 import { ALWAYS, grouped, PANEL, type Part } from "./parts.ts";
 
 const part = (shape: string, x: number, y: number, more: Partial<Part> = {}): Part => ({

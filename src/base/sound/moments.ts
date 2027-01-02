@@ -1,7 +1,7 @@
-import { sounds } from "./sounds.ts";
 import { clipOf, even, want, waveOf } from "./clips.ts";
 import table from "./moments.json" with { type: "json" };
 import { above, hush } from "./out.ts";
+import { sounds } from "./sounds.ts";
 
 export type Moment = keyof typeof table.moments;
 interface Row {

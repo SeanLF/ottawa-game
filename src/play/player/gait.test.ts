@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Acts, type Gait, gait, pace, rungOf, shown, STEPS } from "./gait.ts";
+import { type Acts, type Gait, gait, pace, rungOf, STEPS, shown } from "./gait.ts";
 
 const acts: Acts = {
   walk: [0, 26, 24, 1.402],

@@ -1,28 +1,27 @@
-import type { Node } from "three/webgpu";
-
 import {
-  fwidth,
-  max,
   abs,
+  add,
+  Break,
+  dot,
+  Fn,
+  floor,
+  fract,
+  fwidth,
+  If,
+  Loop,
+  length,
+  max,
+  min,
+  mix,
+  mod,
+  mul,
+  sin,
   smoothstep,
   sub,
-  Fn,
-  If,
-  vec3,
-  dot,
-  mix,
-  mul,
-  Loop,
-  Break,
-  fract,
   vec2,
-  sin,
-  add,
-  mod,
-  length,
-  min,
-  floor,
+  vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { leafAt, pocketsAt, seamAt } from "./cloth-stitch.ts";
 export const sergeAt = Fn(
   ([vGarb, vDye, at]: [Node<"float">, Node<"vec3">, Node<"vec2">]) => {

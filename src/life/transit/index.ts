@@ -1,33 +1,37 @@
-import { mood } from "../../place/street/mood-live.ts";
-import { braking } from "./evacuate.ts";
-import { balks } from "../../play/taking/oath";
-import { shutToday } from "../events/mass/areas";
 import * as THREE from "three";
-import { headbeams } from "../../base/draw/blocks/headbeam.ts";
-import { addBeam } from "./beam.ts";
-import { alarm } from "../traffic/alarm.ts";
-import { me, still, uni } from "../../base/core/core";
+import { me, still, uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
-import { apart } from "../../place/road/junction";
-import { past } from "../../base/core/past";
+import { past } from "../../base/core/past.ts";
+import { flow, layers, world } from "../../base/core/world.ts";
+import { headbeams } from "../../base/draw/blocks/headbeam.ts";
 import { now as skyNow } from "../../base/draw/blocks/now.ts";
-import { flow, layers, world } from "../../base/core/world";
-import { blinds, lines } from "./blinds";
-import { type Coach, coach, type Look, type Section } from "./coach";
-import { coachBox } from "./coach-box.ts";
-import kinds from "./kinds.json" with { type: "json" };
-import { clockOf, lateness, type Report, reports } from "./live";
-import { keep, type Pace, resumes, swaps } from "./pace";
-import { type Person, queue } from "./queue";
-import rules from "./rules.json" with { type: "json" };
+import { apart } from "../../place/road/junction.ts";
 import type { Car } from "../../place/sitting/aboard.ts";
 import { eases, hailed, hails, NODS } from "../../place/sitting/hail.ts";
 import { banks, offered } from "../../place/sitting/places.ts";
+import { mood } from "../../place/street/mood-live.ts";
+import { balks } from "../../play/taking/oath.ts";
+import { young } from "../../play/you/who.ts";
+import { shutToday } from "../events/mass/areas.ts";
+import { alarm } from "../traffic/alarm.ts";
 import { besides, type Carrier, HEARD, his, OFFERS, said, seatOn, settled } from "./along.ts";
-import { cabins } from "./cabin";
-import type { Ends } from "./lining.ts";
-import { type Box, clash, type Lights, sight, type Solid } from "./sight";
+import { addBeam } from "./beam.ts";
+import { blinds, lines } from "./blinds.ts";
+import { cabins } from "./cabin.ts";
+import { type Coach, coach, type Look, type Section } from "./coach.ts";
+import { coachBox } from "./coach-box.ts";
+import { timetable } from "./day.ts";
+import { braking } from "./evacuate.ts";
 import { high } from "./high.ts";
+import { jointLimit } from "./joint.ts";
+import kinds from "./kinds.json" with { type: "json" };
+import type { Ends } from "./lining.ts";
+import { clockOf, lateness, type Report, reports } from "./live.ts";
+import { keep, type Pace, resumes, swaps } from "./pace.ts";
+import { type Person, queue } from "./queue.ts";
+import rules from "./rules.json" with { type: "json" };
+import { type Box, clash, type Lights, type Solid, sight } from "./sight.ts";
+import { type BusOffer, busCentre, busTake, cabSide } from "./take.ts";
 import {
   at,
   type Moment,
@@ -41,12 +45,8 @@ import {
   type Trip,
   TUNNEL,
   when,
-} from "./timetable";
-import { type Rails, trains } from "./trains";
-import { jointLimit } from "./joint";
-import { busCentre, busTake, cabSide, type BusOffer } from "./take";
-import { young } from "../../play/you/who";
-import { timetable } from "./day.ts";
+} from "./timetable.ts";
+import { type Rails, trains } from "./trains.ts";
 
 interface Kind {
   sections: string[];
@@ -676,7 +676,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     laying = false;
   const lay = (): void => {
     laying = true;
-    import("../../place/old-town/trams")
+    import("../../place/old-town/trams.ts")
       .then(({ trams }) => trams(scene, land, clockIn))
       .then((t) => {
         bygone = t;

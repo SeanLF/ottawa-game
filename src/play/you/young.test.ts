@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { armOf } from "../../face/wheel/slots.ts";
+import flyers from "../fly/flyers.json" with { type: "json" };
 import guns from "../games/zombies/guns.json" with { type: "json" };
 import { blades } from "../melee/blades.ts";
 import rides from "../player/rides.json" with { type: "json" };
-import flyers from "../fly/flyers.json" with { type: "json" };
 import wares from "../shops/wares.json" with { type: "json" };
-import { armOf } from "../../face/wheel/slots.ts";
 import { AGES, ages, facesAt } from "./ages.ts";
 import { COSTUMES } from "./costumes.ts";
 import { grown, pure, ready, settled, tailor } from "./recipe.ts";

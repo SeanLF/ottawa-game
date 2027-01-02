@@ -1,17 +1,20 @@
-import { modelOf } from "../../base/packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { plain } from "../../life/people/columns.ts";
-import { image } from "../../base/core/core";
+import { image } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
-import { sheet } from "../../life/people/closet";
-import { type Row, rowOf, WORN } from "../../life/people/clothes";
+import { once } from "../../base/core/once.ts";
+import { modelOf } from "../../base/packed/binary.ts";
+import { sheet } from "../../life/people/closet.ts";
+import { type Row, rowOf, WORN } from "../../life/people/clothes.ts";
+import { plain } from "../../life/people/columns.ts";
 import { blended, type Fine, fineOf } from "../../life/people/fine.ts";
-import { once } from "../../base/core/once";
-import { bonnetRim, helmetRim } from "../../life/people/period.ts";
-import table from "../../life/people/wardrobe.json";
 import { isHers } from "../../life/people/frame.ts";
+import { bonnetRim, helmetRim } from "../../life/people/period.ts";
+import table from "../../life/people/wardrobe.json" with { type: "json" };
+import { ages } from "./ages.ts";
+import type { Costume } from "./costumes.ts";
+import type { Bones, Limbs } from "./fitted.ts";
 import { glasses } from "./glasses.ts";
 import { headOf } from "./heads.ts";
 import { beardOf, inksOf, irisOf, type Table } from "./inks.ts";
@@ -27,13 +30,10 @@ import {
   type Skull,
   wrapped,
 } from "./join.ts";
-import { FILES, painter, type Pictures } from "./paint.ts";
+import { FILES, type Pictures, painter } from "./paint.ts";
 import rows from "./parts.json" with { type: "json" };
-import { ages } from "./ages.ts";
-import type { Costume } from "./costumes.ts";
-import type { Bones, Limbs } from "./fitted.ts";
-import { childOf } from "./young.ts";
 import { armsIn, beneath, coverOf, fileOf, keyOf, pure, type Recipe, shodAs, tailor, worn } from "./recipe.ts";
+import { childOf } from "./young.ts";
 
 export interface Look {
   person: string;

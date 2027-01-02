@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from "three";
-import { type Limb, LIMBS, type Placed, type Root } from "../physics/body.ts";
+import { LIMBS, type Limb, type Placed, type Root } from "../physics/body.ts";
 
 export type Manner = "old" | "quick";
 export interface Start {

@@ -1,23 +1,23 @@
 import { z } from "zod";
-import { ease } from "../core/ease.ts";
-import { note, see, show } from "../core/view.ts";
+import { push, rest as still } from "../../face/chrome/split.ts";
+import { pressed } from "../../face/wheel/slots.ts";
+import { type List, type Mode, STATIONS, type Station } from "../contracts/radio.ts";
 import type { Radio } from "../contracts/view.ts";
 import { input } from "../core/controls.ts";
+import { ease } from "../core/ease.ts";
+import { note, see, show } from "../core/view.ts";
+import { PUBLIC } from "../core/ways.ts";
 import type { State } from "../core/world.ts";
 import { aired } from "./aerial.ts";
 import type { End } from "./decoded.ts";
 import { aerial, ear, type Player, player, silent } from "./ear.ts";
 import onair from "./live.json" with { type: "json" };
-import raw from "./music.json" with { type: "json" };
 import { first, rest, under } from "./mix.ts";
+import raw from "./music.json" with { type: "json" };
 import { strength } from "./out.ts";
 import { listed } from "./pour.ts";
+import { around, away, back, bans, loves, MODES, type Skips, shelf, skipped, upcoming, wanted } from "./songs.ts";
 import { live as beside } from "./stage.ts";
-import { pressed } from "../../face/wheel/slots.ts";
-import { PUBLIC } from "../core/ways.ts";
-import { push, rest as still } from "../../face/chrome/split.ts";
-import { around, away, back, bans, loves, MODES, shelf, type Skips, skipped, upcoming, wanted } from "./songs.ts";
-import { type List, type Mode, type Station, STATIONS } from "../contracts/radio.ts";
 
 const song = z.strictObject({
     id: z.string().regex(/^[a-z0-9-]+$/),

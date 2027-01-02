@@ -1,5 +1,5 @@
-import sizes from "./doors.json" with { type: "json" };
 import { openOf, spotOf, walledAt } from "./doorline.ts";
+import sizes from "./doors.json" with { type: "json" };
 import { type Door, type Plan, type Point, riseOf, type Segment } from "./plan.ts";
 
 export interface Lane {

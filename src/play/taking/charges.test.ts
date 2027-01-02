@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bill, BLANK, charged, due, owed, recalled, type Sheet, summed, wreck, wreckOf } from "./charges.ts";
+import { BLANK, bill, charged, due, owed, recalled, type Sheet, summed, wreck, wreckOf } from "./charges.ts";
 import { again, gives, insurance } from "./law.ts";
 
 const did = (...all: (keyof typeof gives)[]): Sheet => all.reduce(charged, BLANK);

@@ -1,8 +1,8 @@
-import type { Layout, Fabric } from "./js/facade.js";
-import type { Timber } from "./timber-plan.ts";
-import type { Change } from "./history.ts";
 import type { ArchWish } from "./arch-plan.ts";
 import type { Fittings } from "./fittings.ts";
+import type { Change } from "./history.ts";
+import type { Fabric, Layout } from "./js/facade.js";
+import type { Timber } from "./timber-plan.ts";
 
 export type Gable = "eaves" | "deep" | "flat" | "facing" | "crow" | "curved" | "parapet";
 type Showpiece = "oriel" | "turret" | "clock" | "balcony" | "portal";

@@ -1,7 +1,7 @@
 import { within } from "../../base/design/polygon.ts";
 import limits from "../../place/old-town/limits.json" with { type: "json" };
 import { marked } from "../../place/road/roads.ts";
-import { streetAt, type Named } from "../../place/road/streets.ts";
+import { type Named, streetAt } from "../../place/road/streets.ts";
 import { byGrave } from "../taking/grave.ts";
 import type { Spot } from "./index.ts";
 import { placeRules } from "./register.ts";

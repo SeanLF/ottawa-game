@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { goes } from "../bridge/decks";
-import { past } from "../../base/core/past";
+import { past } from "../../base/core/past.ts";
 import { floorSurface, type Solid, solidAt } from "../../base/core/solid.ts";
-import { raise } from "../bridge/raised";
-import { railings, type Spiral, stepOn, tightAt, wound } from "./spiral";
+import { goes } from "../bridge/decks.ts";
+import { raise } from "../bridge/raised.ts";
+import { railings, type Spiral, stepOn, tightAt, wound } from "./spiral.ts";
 
 const all: { stair: Spiral; surface: Solid }[] = [],
   steel = new THREE.MeshStandardMaterial({

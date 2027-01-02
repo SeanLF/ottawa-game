@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import * as THREE from "three/webgpu";
+import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { able } from "../../base/packed/holding.ts";
-import { type Laid } from "./fittings.ts";
+import type { Laid } from "./fittings.ts";
 import { onGpu } from "./ongpu.ts";
 import { hung } from "./pictures.ts";
 import { plates, type Sign } from "./signs.ts";

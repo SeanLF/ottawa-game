@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { input } from "../../base/core/controls.ts";
 import { toasts } from "../chrome/toasts.ts";
-import { useView } from "../chrome/view";
-import { input } from "../../base/core/controls";
+import { useView } from "../chrome/view.ts";
 import { newer } from "./newer.ts";
 
 const STAYS = 20_000,

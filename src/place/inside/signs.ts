@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { penFor } from "../../base/detail/sheet.ts";
-import { oneDrawing } from "../../base/draw/onecopy";
+import { oneDrawing } from "../../base/draw/onecopy.ts";
 import { lighter } from "../../base/packed/holding.ts";
 import { type Blueprint, heightOf } from "./blueprint.ts";
 import type { Point } from "./plan.ts";
 import { faceOf, PROUD } from "./shaft.ts";
-import { nameOf } from "./stalls.ts";
 import { PLATE, type Plate, platesOf } from "./sights.ts";
+import { nameOf } from "./stalls.ts";
 
 const PIXELS = 1024,
   CELLS = 4,

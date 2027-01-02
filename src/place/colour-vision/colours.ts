@@ -1,5 +1,5 @@
-import * as THREE from "three/webgpu";
 import { renderOutput, uniform, vec3, vec4 } from "three/tsl";
+import * as THREE from "three/webgpu";
 import { ease } from "../../base/core/ease.ts";
 import { shift } from "./colour-vision.ts";
 

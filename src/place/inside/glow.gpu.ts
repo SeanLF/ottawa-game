@@ -1,5 +1,5 @@
-import { afterEach, expect, test, vi } from "vitest";
 import * as THREE from "three/webgpu";
+import { afterEach, expect, test, vi } from "vitest";
 import { now } from "../../base/draw/blocks/now.ts";
 import type { Surface } from "../../base/draw/blocks/surface.ts";
 import { deviceOf } from "../gpu/device.ts";

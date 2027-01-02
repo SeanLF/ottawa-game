@@ -1,5 +1,5 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
-import type { Act } from "./figure";
+import type { Act } from "./figure.ts";
 import { type Air, type Drawn, joined, type Leap, next, pictures, share, sinks, type Take } from "./leaps.ts";
 
 export interface Jumps {

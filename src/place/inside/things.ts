@@ -1,18 +1,18 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { furnishing } from "./model.ts";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { world } from "../../base/core/world.ts";
 import { alike, type Pictures } from "./alike.ts";
 import { contact } from "./contact.ts";
 import type { Piece, Put } from "./furnish.ts";
-import { type Eye, inOrder } from "./order.ts";
-import { MADE, made } from "./made.ts";
-import type { Shelves } from "./shelves.ts";
 import { due } from "./islands.ts";
+import { MADE, made } from "./made.ts";
+import { furnishing } from "./model.ts";
+import { type Eye, inOrder } from "./order.ts";
 import { planted } from "./plants.ts";
-import { ground } from "./rounds.ts";
-import { world } from "../../base/core/world.ts";
 import type { Put as Lay, Work } from "./ready.ts";
+import { ground } from "./rounds.ts";
+import type { Shelves } from "./shelves.ts";
 
 const NEAR = 55,
   OTHER = 26,

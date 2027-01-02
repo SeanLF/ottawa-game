@@ -1,24 +1,24 @@
-import { breaks, dents, wronged } from "../../life/harm/harm.ts";
-import { jolted, type Standing, standing } from "../../life/harm/standing";
-import { trained } from "../skills";
 import * as THREE from "three";
-import type { View } from "../games";
+import { input } from "../../base/core/controls.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { breaks, dents, wronged } from "../../life/harm/harm.ts";
+import { jolted, type Standing, standing } from "../../life/harm/standing.ts";
+import type { Ride } from "../../life/traffic/traffic.ts";
+import type { View } from "../games/index.ts";
+import { tempo } from "../games/tempo.ts";
 import { type Blow, type Body, boxed, boxOf, type Part, struck, type Triple } from "../games/zombies/gun.ts";
 import type { noise } from "../games/zombies/noise.ts";
-import type { Coach, Town } from "../games/zombies/shooter";
-import { sparks } from "../games/zombies/sparks";
-import { strikes } from "../games/zombies/strikes";
-import { tempo } from "../games/tempo";
-import { input } from "../../base/core/controls";
-import { me, uni } from "../../base/core/core";
+import type { Coach, Town } from "../games/zombies/shooter.ts";
+import { sparks } from "../games/zombies/sparks.ts";
+import { strikes } from "../games/zombies/strikes.ts";
 import { pushes } from "../player/arms.ts";
 import { crouched } from "../player/crouch.ts";
-import { rumble } from "../player/feel";
-import { hold } from "../player/hold";
-import type { Ride } from "../../life/traffic/traffic";
+import { rumble } from "../player/feel.ts";
+import { hold } from "../player/hold.ts";
+import { trained } from "../skills/index.ts";
 import { type Blade, type BladeId, couched, dealt, frameAt, heavy, lands, STILL, swept, swung } from "./blades.ts";
-import { body } from "./body";
-import { shapes, stuff } from "./shapes";
+import { body } from "./body.ts";
+import { shapes, stuff } from "./shapes.ts";
 
 const RESTS = 1.2,
   LOWERS = 0.35,

@@ -59,4 +59,4 @@ function ToastDescription({ className, ...props }: ToastPrimitive.Description.Pr
   );
 }
 
-export { ToastProvider, ToastViewport, Toast, ToastContent, ToastTitle, ToastDescription };
+export { Toast, ToastContent, ToastDescription, ToastProvider, ToastTitle, ToastViewport };

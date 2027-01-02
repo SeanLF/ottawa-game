@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { all, armOf, known } from "../../face/wheel/slots.ts";
+import { courtFor } from "../../place/inside/justice.ts";
 import { table as drinks } from "../../play/drink/rules.ts";
 import { word } from "../../play/emotes/answer.ts";
-import { courtFor } from "../../place/inside/justice.ts";
-import { wanted } from "../sound/songs.ts";
-import songs from "../sound/music.json" with { type: "json" };
-import { type Call, callsOf } from "../sound/shouts.ts";
 import { titled } from "../../play/taking/end.ts";
 import { callOf } from "../../play/taking/home.ts";
-import { lineOf, type Moment } from "../../play/taking/lines.ts";
 import lines from "../../play/taking/lines.json" with { type: "json" };
-import { all, armOf, known } from "../../face/wheel/slots.ts";
+import { lineOf, type Moment } from "../../play/taking/lines.ts";
+import { STYLES } from "../contracts/city.ts";
+import songs from "../sound/music.json" with { type: "json" };
+import { type Call, callsOf } from "../sound/shouts.ts";
+import { wanted } from "../sound/songs.ts";
 import {
   among,
   atPoint,
@@ -20,14 +21,13 @@ import {
   type Id,
   LISTED,
   modern,
-  pick,
-  versionOf,
-  yearOf,
   openingStyle,
+  pick,
   SOLAR,
   TODAY,
+  versionOf,
+  yearOf,
 } from "./city.ts";
-import { STYLES } from "../contracts/city.ts";
 
 const NOW = new Date(2026, 0, 1);
 

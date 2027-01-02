@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sinks, settling, shore } from "./shore.ts";
+import { settling, shore, sinks } from "./shore.ts";
 
 const river = (x: number) => Math.abs(x) < 100;
 test("you come out on the bank you are closest to, a step in from the edge", () => {

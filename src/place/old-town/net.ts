@@ -1,11 +1,11 @@
 import { type Kerb, kerbs } from "../road/roads.ts";
 import { bygone } from "./bygone.ts";
-import { inTown } from "./limits.ts";
 import { quayside } from "./dock.ts";
-import { bridges } from "./quay.ts";
+import { inTown } from "./limits.ts";
 import ohm from "./ohm.json" with { type: "json" };
-import more from "./streets.json" with { type: "json" };
+import { bridges } from "./quay.ts";
 import { BED, lines as tracks } from "./railway.ts";
+import more from "./streets.json" with { type: "json" };
 import { alongside, SLANT } from "./yard.ts";
 
 interface Street {

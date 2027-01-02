@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import type { Figure } from "./figure";
+import type { Figure } from "./figure.ts";
 import type { Vehicle } from "./move.ts";
 
 export type Rides = (whole: THREE.Object3D, cells: Float32Array, feel: Figure["feel"]) => boolean;

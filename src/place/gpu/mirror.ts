@@ -1,5 +1,3 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   cameraWorldMatrix,
   clearcoatNormalView,
@@ -11,6 +9,8 @@ import {
   roughness,
   uniform,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 
 type Light = Node<"vec3"> & { addAssign: (v: Node<"vec3">) => void };
 export const mirror = { map: null as THREE.Texture | null, much: uniform(1).setGroup(renderGroup) };

@@ -1,19 +1,19 @@
-import { metBefore } from "../you/meets.ts";
-import { climate } from "../../base/core/calendar";
-import { me } from "../../base/core/core";
+import { climate } from "../../base/core/calendar.ts";
+import { me } from "../../base/core/core.ts";
 import { type Event, happen, onHappen } from "../../base/core/happens.ts";
-import { glass } from "../drink/state.ts";
-import { restoredAs } from "../../base/core/state";
-import { world } from "../../base/core/world";
-import table from "./feats.json";
-import places from "./places.json";
-import { both, far, type Feat, type Going, raise, row, shape } from "./rules.ts";
-import { type Heckle, heckled, QUIET } from "./heckle.ts";
-import remarks from "./heckles.json";
+import { restoredAs } from "../../base/core/state.ts";
 import { post } from "../../base/core/toasts.ts";
+import { world } from "../../base/core/world.ts";
 import { lasts } from "../../base/sound/told.ts";
-import { begun, type Memory, watch } from "./watch.ts";
+import { glass } from "../drink/state.ts";
 import { left } from "../saves/left.ts";
+import { metBefore } from "../you/meets.ts";
+import table from "./feats.json" with { type: "json" };
+import { type Heckle, heckled, QUIET } from "./heckle.ts";
+import remarks from "./heckles.json" with { type: "json" };
+import places from "./places.json" with { type: "json" };
+import { both, type Feat, far, type Going, raise, row, shape } from "./rules.ts";
+import { begun, type Memory, watch } from "./watch.ts";
 
 const KEY = "feats",
   EVERY = 0.1,

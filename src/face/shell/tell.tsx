@@ -1,24 +1,24 @@
 import { cn } from "cn";
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Cue, Hint, Keys, Sf } from "../chrome/glyphs";
-import { Board } from "../chrome/board";
-import { english } from "../chrome/places";
-import { learned, suggest, taken } from "../chrome/suggest.ts";
-import { Badge } from "../chrome/ui/badge";
-import { Button } from "../chrome/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "../chrome/ui/popover";
-import { Switch } from "../chrome/ui/switch";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../chrome/ui/tooltip";
-import { show } from "../../base/core/view.ts";
-import { useFrame, useView } from "../chrome/view";
-import { input } from "../../base/core/controls";
-import { live } from "./live";
-import { enough } from "./records";
-import { details, PIN, SENT, tell, unsent } from "./tell.ts";
-import { PUBLIC } from "../../base/core/ways.ts";
-import { sent as gone } from "./mine.ts";
+import { input } from "../../base/core/controls.ts";
 import { since } from "../../base/core/said.ts";
+import { show } from "../../base/core/view.ts";
+import { PUBLIC } from "../../base/core/ways.ts";
+import { Board } from "../chrome/board.tsx";
+import { Cue, Hint, Keys, Sf } from "../chrome/glyphs.tsx";
+import { english } from "../chrome/places.ts";
+import { learned, suggest, taken } from "../chrome/suggest.ts";
+import { Badge } from "../chrome/ui/badge.tsx";
+import { Button } from "../chrome/ui/button.tsx";
+import { Popover, PopoverContent, PopoverTrigger } from "../chrome/ui/popover.tsx";
+import { Switch } from "../chrome/ui/switch.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../chrome/ui/tooltip.tsx";
+import { useFrame, useView } from "../chrome/view.ts";
+import { live } from "./live.ts";
+import { sent as gone } from "./mine.ts";
+import { enough } from "./records.ts";
+import { details, PIN, SENT, tell, unsent } from "./tell.ts";
 
 const MOVE = { mouse: "Click in the city to move the pin.", touch: "Tap in the city to move the pin.", pad: "" },
   READ = 700,

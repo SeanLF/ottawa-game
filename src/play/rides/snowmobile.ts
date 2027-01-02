@@ -1,18 +1,18 @@
 import * as THREE from "three";
-import { json } from "../../base/core/fetch.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me as self, uni } from "../../base/core/core";
-import { tremble } from "../../life/traffic/crawler.ts";
-import type { Drawer } from "../player/cycle";
-import { type Act as Clip, figure } from "../player/figure";
+import { me as self, uni } from "../../base/core/core.ts";
+import { json } from "../../base/core/fetch.ts";
 import { moves } from "../../base/draw/blocks/moves.ts";
-import { helmet } from "../player/helmet";
+import { tremble } from "../../life/traffic/crawler.ts";
+import type { Drawer } from "../player/cycle.ts";
+import { type Act as Clip, figure } from "../player/figure.ts";
+import { helmet } from "../player/helmet.ts";
 import type { Wheels } from "../player/move.ts";
 import { loop } from "./belt.ts";
-import { dust } from "./dust";
+import { dust } from "./dust.ts";
 import { nodded } from "./knock.ts";
-import { hull, rod, soft, tinted } from "./parts";
-import { trail } from "./trail";
+import { hull, rod, soft, tinted } from "./parts.ts";
+import { trail } from "./trail.ts";
 
 type Act = "stand" | "curve" | "up";
 interface About {

@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type ProxyOptions } from "vite";
-import { fewer, oneThree } from "./vite.chunks.ts";
 import { licences } from "./open/licences.ts";
+import { fewer, oneThree } from "./vite.chunks.ts";
 
 const jsxImportSource = (
     JSON.parse(readFileSync(new URL("tsconfig.json", import.meta.url), "utf8")) as {

@@ -1,6 +1,6 @@
 import { diceOpen } from "../../base/core/chance.ts";
-import { offSegment } from "../../base/core/solid.ts";
 import type { Outlined } from "../../base/core/outlined.ts";
+import { offSegment } from "../../base/core/solid.ts";
 import { atOnce } from "./bites.ts";
 import { away, counters, serves, stall } from "./court.ts";
 import { blocks, nearest, stock } from "./department.ts";

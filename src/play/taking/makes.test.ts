@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rows } from "../player/move.ts";
 import traffic from "../../life/traffic/traffic.json" with { type: "json" };
+import { rows } from "../player/move.ts";
 import { dear, hundred, lineOf, made, makeOf, table } from "./makes.ts";
 
 const car = rows.car,

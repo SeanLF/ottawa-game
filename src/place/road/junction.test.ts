@@ -7,9 +7,9 @@ import {
   type Boxes,
   boxes,
   exit,
-  mark,
   type May,
   type Mover,
+  mark,
   nextGate,
   overlaps,
   type Road,
@@ -526,7 +526,7 @@ const around = (
   return out;
 };
 const drain = <T>(work: Generator<void, T>): T => {
-  for (;;) {
+  while (true) {
     const step = work.next();
     if (step.done) return step.value;
   }

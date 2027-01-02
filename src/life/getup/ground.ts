@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { frame, LIMBS, PIECES, placed, piecesOf, type Sort } from "../physics/body.ts";
+import { frame, LIMBS, PIECES, piecesOf, placed, type Sort } from "../physics/body.ts";
 
 const all = placed(),
   HERE = { x: 0, y: 0, z: 0, turn: 0, size: 1 },

@@ -49,7 +49,9 @@ const {
   })
   .parse(raw);
 const calls: typeof horns = { ...horns, articulated: horns.bus };
+
 export { boards, calls, numbers, sirens };
+
 interface Spot {
   x: number;
   y: number;

@@ -1,14 +1,14 @@
-import type { House } from "./style.ts";
-import type { Layout } from "./js/facade.js";
-import { isShaped, gableLine, addGable } from "./gable.ts";
-import type { Point, Spot, Mesh } from "./mesh.ts";
 import type { Dormer } from "./dormers.ts";
-import type { Skin } from "./site.ts";
-import { trimSlot, shaded, ROOF_SLOT, tintOf, WHITE, STONE } from "./slots.ts";
-import type { Colour, Slot } from "./slots.ts";
+import { addGable, gableLine, isShaped } from "./gable.ts";
+import type { Layout } from "./js/facade.js";
+import type { Mesh, Point, Spot } from "./mesh.ts";
 import { inFrame } from "./mesh.ts";
-import { partySkin } from "./walls.ts";
 import { sideFrame } from "./side.ts";
+import type { Skin } from "./site.ts";
+import type { Colour, Slot } from "./slots.ts";
+import { ROOF_SLOT, STONE, shaded, tintOf, trimSlot, WHITE } from "./slots.ts";
+import type { House } from "./style.ts";
+import { partySkin } from "./walls.ts";
 
 export type Flat = readonly [x: number, z: number];
 type Knot = readonly [reach: number, height: number];

@@ -1,8 +1,8 @@
 import { type Line, without } from "../furniture/fences.ts";
 import { type Frame, loopOf, world } from "../rinks/turn.ts";
-import table from "./places.json" with { type: "json" };
 import rules from "./courts.json" with { type: "json" };
 import type { Point, Sport } from "./marks.ts";
+import table from "./places.json" with { type: "json" };
 
 export interface Court {
   sport: Sport;

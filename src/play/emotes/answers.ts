@@ -1,10 +1,10 @@
-import { note } from "../../base/core/view.ts";
-import { me, uni } from "../../base/core/core";
-import type { Folk, Order, Person } from "../../life/people/folk";
+import { me, uni } from "../../base/core/core.ts";
 import { happen } from "../../base/core/happens.ts";
+import { note } from "../../base/core/view.ts";
+import { world } from "../../base/core/world.ts";
+import type { Folk, Order, Person } from "../../life/people/folk.ts";
 import { utters } from "../../life/people/tongue.ts";
-import type { Ride } from "../../life/traffic/traffic";
-import { world } from "../../base/core/world";
+import type { Ride } from "../../life/traffic/traffic.ts";
 import { answer, type Does, honker, long, word } from "./answer.ts";
 
 const LESSON = "manners-1",

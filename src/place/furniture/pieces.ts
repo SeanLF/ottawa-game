@@ -1,14 +1,14 @@
 import { Color } from "three";
+import type { Kind } from "../../base/design/item-kind.ts";
+import { kindTop } from "../../base/design/item-rules.ts";
 import { inFront, outOf, sideOf, spotOf } from "../inside/lanes.ts";
 import type { Door } from "../inside/plan.ts";
 import { iced } from "../rinks/clear.ts";
+import { kindLight, lampTone, lightParts } from "./lamps.ts";
 import { ALWAYS, type Part, POOL } from "./parts.ts";
-import type { Kind } from "../../base/design/item-kind.ts";
-import { kindTop } from "../../base/design/item-rules.ts";
+import { signShape } from "./signs/index.ts";
 import type { Item } from "./solid.ts";
 import type { Level, Row } from "./stock.ts";
-import { kindLight, lampTone, lightParts } from "./lamps.ts";
-import { signShape } from "./signs/index.ts";
 
 const LOTS = 9973,
   HALF = Math.PI / 2;

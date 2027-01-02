@@ -6,20 +6,20 @@ import { test } from "node:test";
 import { NodeIO } from "@gltf-transform/core";
 import sharp from "sharp";
 import {
-  read,
-  KHR_DF_PRIMARIES_BT709 as BT709,
-  KHR_DF_PRIMARIES_UNSPECIFIED as UNSPECIFIED,
-  KHR_DF_TRANSFER_LINEAR as LINEAR,
-  KHR_DF_TRANSFER_SRGB as SRGB,
   VK_FORMAT_ASTC_4x4_SRGB_BLOCK as ASTC,
+  KHR_DF_PRIMARIES_BT709 as BT709,
+  KHR_DF_TRANSFER_LINEAR as LINEAR,
+  read,
+  KHR_DF_TRANSFER_SRGB as SRGB,
   VK_FORMAT_UNDEFINED as UNDEFINED,
+  KHR_DF_PRIMARIES_UNSPECIFIED as UNSPECIFIED,
 } from "three/examples/jsm/libs/ktx-parse.module.js";
-import { able, sheetOf } from "./holding.ts";
-import sheets from "./sheets.json" with { type: "json" };
 import models from "../../place/inside/fittings-packed.json" with { type: "json" };
 import seating from "../../place/inside/seating.json" with { type: "json" };
+import { able, sheetOf } from "./holding.ts";
 import { LIST } from "./list.ts";
 import rules from "./plain.json" with { type: "json" };
+import sheets from "./sheets.json" with { type: "json" };
 
 test("large mesh pictures ship packed, including those inside models", async () => {
   const io = new NodeIO(),

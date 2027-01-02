@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { station, stationKinds, table, variantOf, type StationInput } from "../../base/design/stations.ts";
-import { leaves, packRows, resolve, rows as contractRows } from "../../base/design/things.ts";
+import { type StationInput, station, stationKinds, table, variantOf } from "../../base/design/stations.ts";
+import { rows as contractRows, leaves, packRows, resolve } from "../../base/design/things.ts";
 import { stationShapes } from "../../place/landmarks/station-kit.ts";
-import { stationSize, stationSource } from "./items-stations.ts";
 import { visibleBox } from "./items-source.ts";
+import { stationSize, stationSource } from "./items-stations.ts";
 
 const shapes = stationShapes(),
   leafShape = new Map(leaves.map((one) => [one.id, one.shape])),

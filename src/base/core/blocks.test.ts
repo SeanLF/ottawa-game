@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf, wallsNear } from "./room.ts";
-import { solidOf } from "./blocks.ts";
 import { bridgesOf, type Piece, stackOf, type Tower } from "../../place/cyberpunk/stack.ts";
 import towers from "../../place/cyberpunk/towers.json" with { type: "json" };
+import { solidOf } from "./blocks.ts";
+import { clearOf, wallsNear } from "./room.ts";
 
 const all = towers as Tower[],
   stacks = all.map(stackOf),

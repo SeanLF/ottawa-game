@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "./body.ts";
-import { cell } from "./pose.ts";
-import { type Act, ACTS, player } from "./swings.ts";
 import { MOVES } from "./moves.ts";
+import { cell } from "./pose.ts";
+import { ACTS, type Act, player } from "./swings.ts";
 
 const [to, NAME] = process.argv.slice(2),
   out = `${to}/folk/${NAME}`;

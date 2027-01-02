@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { alongside, patient, ready, tries, showing } from "./ready.ts";
+import { alongside, patient, ready, showing, tries } from "./ready.ts";
 
 test("room pieces are dressed and their textures initialized before attachment", () => {
   const scene = new THREE.Scene(),

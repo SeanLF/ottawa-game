@@ -1,5 +1,5 @@
-import { planOf } from "./plan";
-import { type Beach, edges } from "./shore";
+import { planOf } from "./plan.ts";
+import { type Beach, edges } from "./shore.ts";
 
 export interface Asked {
   beach: Beach;

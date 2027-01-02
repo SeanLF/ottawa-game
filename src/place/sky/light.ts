@@ -1,7 +1,7 @@
-import { MathUtils } from "three";
 import { getMoonPosition, getPosition } from "suncalc";
-import { starTurn } from "./turn.ts";
+import { MathUtils } from "three";
 import moods from "./light.json" with { type: "json" };
+import { starTurn } from "./turn.ts";
 
 export type Rgb = [number, number, number];
 export interface Light {

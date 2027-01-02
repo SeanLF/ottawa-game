@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { street } from "../../base/design/compose.ts";
 import type { Style } from "../../base/design/catalog.ts";
-import { muralOn, paintingOn, type Picture } from "./gables.ts";
+import { street } from "../../base/design/compose.ts";
 import rows from "./gables.json" with { type: "json" };
+import { muralOn, type Picture, paintingOn } from "./gables.ts";
 
 const row = { rhythm: "repeat", picks: [{ part: "Bay", weight: 1, plants: 0 }] },
   styles = [{ bay: [3, 4], eave: 0.6, rows: { ground: row, middle: row, top: row } }] as unknown as Style[];

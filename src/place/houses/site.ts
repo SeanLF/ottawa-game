@@ -1,6 +1,6 @@
 import type { Kerb } from "../road/roads.ts";
 import type { Lot, Site } from "./lot.ts";
-import { outlines, shutBy, type Side } from "./outline.ts";
+import { outlines, type Side, shutBy } from "./outline.ts";
 
 type Solid = (x: number, y: number) => boolean;
 export type Near = (x: number, y: number) => Kerb | null;

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Figure } from "../player/figure";
+import type { Figure } from "../player/figure.ts";
 import { cape } from "./cape.ts";
 
 const AT = [0.17, 1.485, -0.085] as const;

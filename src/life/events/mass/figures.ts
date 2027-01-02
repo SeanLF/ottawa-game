@@ -1,16 +1,16 @@
-import { MathUtils } from "three";
 import { mkdirSync, readFileSync } from "node:fs";
 import { Document, NodeIO, type TypedArray } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
-import { hiddenPart } from "../../people/garments.ts";
-import { WORN } from "../../people/clothes.ts";
-import { PIECE } from "../../people/tailor.ts";
+import { MathUtils } from "three";
 import { bodyOf, keptOf } from "../../people/body.ts";
+import { WORN } from "../../people/clothes.ts";
+import { hiddenPart } from "../../people/garments.ts";
 import heads from "../../people/heads.json" with { type: "json" };
+import { PIECE } from "../../people/tailor.ts";
 import { BODIES, MILLI } from "./look.ts";
-import { BACK, cap, cape, foam, HEAD, headOf, sizeOf, tent, type Shape } from "./shapes.ts";
+import { BACK, cap, cape, foam, HEAD, headOf, type Shape, sizeOf, tent } from "./shapes.ts";
 
 type Row = { id: string; bones: number; acts: Record<string, number[]>; tall: number };
 interface Strides {

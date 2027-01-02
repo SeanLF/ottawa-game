@@ -1,5 +1,5 @@
+import { uni } from "../../base/core/core.ts";
 import { post } from "../../base/core/toasts.ts";
-import { uni } from "../../base/core/core";
 import { eats, table } from "./rules.ts";
 import { glass } from "./state.ts";
 

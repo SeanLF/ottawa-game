@@ -1,11 +1,11 @@
-import shapes from "../../../public/trees/shapes.json" with { type: "json" };
 import * as THREE from "three";
+import shapes from "../../../public/trees/shapes.json" with { type: "json" };
+import type { GunId } from "../../play/games/zombies/guns.ts";
 import rides from "../../play/player/rides.json" with { type: "json" };
 import loads from "../carried-loads/loads.json" with { type: "json" };
-import type { GunId } from "../../play/games/zombies/guns.ts";
 import type { Exhibit } from "./items-layout.ts";
-import { centred, type Source } from "./items-source.ts";
 import { sized } from "./items-sized.ts";
+import { centred, type Source } from "./items-source.ts";
 
 const GUNS: GunId[] = ["pistol", "rifle", "shotgun", "seeder"];
 const ride = async (id: keyof typeof rides): Promise<THREE.Object3D> => {

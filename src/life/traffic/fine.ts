@@ -1,12 +1,13 @@
-import * as THREE from "three/webgpu";
-import { attribute, positionGeometry, step } from "three/tsl";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { attribute, positionGeometry, step, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import {
   BODY_SPECS,
-  CAR_PARTS,
   buildCarGeometry,
   buildLightbarGeometry,
   buildSteerableWheelGeo,
+  CAR_PARTS,
   createCarWheelMaterial,
   createLoftedCarMaterial,
   withCarSeed,
@@ -17,13 +18,11 @@ import { now } from "../../base/draw/blocks/now.ts";
 import { reflecting } from "../../place/gpu/mirror.ts";
 import { seatedBody } from "../people/riding.ts";
 import { cabin } from "./cabin.ts";
-import { fineBrake, fineLamps, finePaint, fineSlot } from "./fine-rules.ts";
 import kinds from "./fine.json" with { type: "json" };
-import type { Yard } from "./wheels.ts";
 
 import finish from "./fine-paint.json" with { type: "json" };
-import { vec3 } from "three/tsl";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { fineBrake, fineLamps, finePaint, fineSlot } from "./fine-rules.ts";
+import type { Yard } from "./wheels.ts";
 
 type Beacons = readonly [number, number, number][];
 const specs = new Map(Object.entries(BODY_SPECS));

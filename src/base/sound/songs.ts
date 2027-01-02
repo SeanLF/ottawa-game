@@ -1,5 +1,5 @@
-import { type List, type Mode, type Station, STATIONS } from "../contracts/radio.ts";
 import { cityOf } from "../cities/city.ts";
+import { type List, type Mode, STATIONS, type Station } from "../contracts/radio.ts";
 import type { State } from "../core/world.ts";
 
 export const wanted = (style: State["style"], chased: boolean, station: Station = "fits"): List =>

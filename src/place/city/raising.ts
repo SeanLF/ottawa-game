@@ -1,7 +1,7 @@
 import type * as THREE from "three";
-import type { houses } from "../houses";
-import { type Block, raise } from "./block";
-import type { gate } from "./stream";
+import type { houses } from "../houses/index.ts";
+import { type Block, raise } from "./block.ts";
+import type { gate } from "./stream.ts";
 
 type Ways = Parameters<typeof raise>[2];
 type Marks = Ways["marks"];

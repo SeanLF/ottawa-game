@@ -1,9 +1,9 @@
-import { chance } from "../../base/core/chance.ts";
 import { writeFileSync } from "node:fs";
-import look from "./look.json" with { type: "json" };
-import plan from "./skyline.json" with { type: "json" };
+import { chance } from "../../base/core/chance.ts";
 import looks from "../landmarks/looks.json" with { type: "json" };
+import look from "./look.json" with { type: "json" };
 import { mayGlow, type Zone, zonesOf } from "./rules.ts";
+import plan from "./skyline.json" with { type: "json" };
 
 interface Mark extends Zone {
   name: string;

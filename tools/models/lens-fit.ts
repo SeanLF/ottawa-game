@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { lensOf } from "../../src/base/contracts/vehicles.ts";
 import bikes from "../../src/life/people/bikes.json" with { type: "json" };
 import { type Depths, discOf, ENDS } from "../../src/life/traffic/lenses.ts";

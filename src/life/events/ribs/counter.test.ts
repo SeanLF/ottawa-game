@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { kindOf } from "../../../place/inside/premises.ts";
+import models from "../../../place/placed/models.json" with { type: "json" };
 import { doorAt } from "../../../play/shops/doors.ts";
 import { dishOf, menuOf } from "../../../play/shops/menus.ts";
+import stalls from "../stalls.json" with { type: "json" };
 import { counterOf, crewOf } from "./counter.ts";
 import table from "./crews.json" with { type: "json" };
-import stalls from "../stalls.json" with { type: "json" };
-import models from "../../../place/placed/models.json" with { type: "json" };
 
 test("whoever stands at the counter of a rib stand gets its menu, and nobody behind it does", () => {
   for (const [k, { id, name }] of table.crews.entries()) {

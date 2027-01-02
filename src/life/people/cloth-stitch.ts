@@ -1,26 +1,25 @@
-import type { Node } from "three/webgpu";
-
 import {
-  fwidth,
-  max,
   abs,
-  smoothstep,
-  sub,
-  Fn,
-  If,
-  vec3,
-  dot,
+  array,
+  Break,
+  bool,
   clamp,
+  dot,
+  Fn,
+  fract,
+  fwidth,
+  If,
+  Loop,
+  max,
   mix,
   mul,
-  Loop,
-  Break,
-  fract,
   select,
+  smoothstep,
+  sub,
   vec2,
-  array,
-  bool,
+  vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 
 export const seamAt = Fn(
   ([d, w]: [Node<"float">, Node<"float">]) => {

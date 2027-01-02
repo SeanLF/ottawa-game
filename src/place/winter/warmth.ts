@@ -1,5 +1,3 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraViewMatrix,
@@ -12,15 +10,17 @@ import {
   texture,
   uniform,
   vec2,
-  vec4,
   vec3,
+  vec4,
 } from "three/tsl";
-import { uni } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { uni } from "../../base/core/core.ts";
 import { uRoads, uRoadsAt } from "../../base/core/swept.ts";
 import { billboard, each, pieces } from "../../base/draw/blocks/billboard.ts";
 import { dreamAt } from "../../base/draw/blocks/dream.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import rules from "./winter.json";
+import rules from "./winter.json" with { type: "json" };
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

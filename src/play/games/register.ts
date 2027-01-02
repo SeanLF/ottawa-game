@@ -1,6 +1,6 @@
-import type { Hand } from "../../base/contracts/hand.ts";
-import { handsSchema, moodName, type Hands } from "../../base/core/state.ts";
 import { z } from "zod";
+import type { Hand } from "../../base/contracts/hand.ts";
+import { type Hands, handsSchema, moodName } from "../../base/core/state.ts";
 import table from "./games.json" with { type: "json" };
 
 const metres = z.number().positive();

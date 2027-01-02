@@ -1,18 +1,17 @@
-import { chance as chanceOf } from "../../base/core/chance.ts";
-import { pick } from "../../base/cities/city";
 import * as THREE from "three";
-import { company, type Seat } from "../people/bodies";
-import { me } from "../../base/core/core";
-import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "../people/motion";
-import table from "../people/riders.json";
-import { chosen } from "../people/chosen";
-import { drive, packed, type Vehicle, type Yard } from "./wheels";
-import { stateOf } from "./wheel-parts";
-
-import { past } from "../../base/core/past";
+import { pick } from "../../base/cities/city.ts";
+import { chance as chanceOf } from "../../base/core/chance.ts";
+import { me } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { world as town } from "../../base/core/world.ts";
 import { HELD } from "../../place/street/parking.ts";
-import { world as town } from "../../base/core/world";
+import { company, type Seat } from "../people/bodies.ts";
+import { chosen } from "../people/chosen.ts";
+import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "../people/motion.ts";
+import table from "../people/riders.json" with { type: "json" };
 import { standIn } from "../people/standin.ts";
+import { stateOf } from "./wheel-parts.ts";
+import { drive, packed, type Vehicle, type Yard } from "./wheels.ts";
 
 interface Child {
   who: number;
@@ -43,6 +42,7 @@ export interface Cyclist {
   yard: Yard | null;
 }
 export { chosen };
+
 type Style = keyof typeof table.bare;
 const RAISED = 0.6,
   NEAR = 32;

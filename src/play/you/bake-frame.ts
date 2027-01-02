@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { Quaternion } from "three";
 import { bodyOf, keptOf, PEOPLE } from "../../life/people/body.ts";
-import type { Body } from "../../life/people/pose.ts";
 import { MINE } from "../../life/people/mine.ts";
+import type { Body } from "../../life/people/pose.ts";
 
 type Framed = Body & { turn: Quaternion[] };
 const HERS = "Female_Adult_08",

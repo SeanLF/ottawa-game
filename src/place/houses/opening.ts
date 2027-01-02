@@ -1,5 +1,5 @@
-import { box, dim, flat, type Frame, pane, rect, type Sink, type Tone } from "./sink.ts";
 import type { Storey } from "./shape.ts";
+import { box, dim, type Frame, flat, pane, rect, type Sink, type Tone } from "./sink.ts";
 
 type Point = readonly [u: number, v: number];
 export interface Hole {

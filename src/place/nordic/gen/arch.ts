@@ -1,15 +1,15 @@
-import type { Site, Hole, Skin } from "./site.ts";
-import type { Arch } from "./arch-plan.ts";
-import type { Opening } from "./js/facade.js";
-import { archHoles, ARCH } from "./arch-plan.ts";
-import { endOf } from "./arch-ends.ts";
-import { hexOf, surroundOf, WHITE, tintOf, colour } from "./slots.ts";
-import type { Way } from "./arch-pieces.ts";
 import type { EndName } from "./arch-ends.ts";
-import type { Mesh, Frame, Spot, Point } from "./mesh.ts";
-import { outline, loft } from "./bow.ts";
-import { behind, inFrame } from "./mesh.ts";
+import { endOf } from "./arch-ends.ts";
+import type { Way } from "./arch-pieces.ts";
 import { WINDOW } from "./arch-pieces.ts";
+import type { Arch } from "./arch-plan.ts";
+import { ARCH, archHoles } from "./arch-plan.ts";
+import { loft, outline } from "./bow.ts";
+import type { Opening } from "./js/facade.js";
+import type { Frame, Mesh, Point, Spot } from "./mesh.ts";
+import { behind, inFrame } from "./mesh.ts";
+import type { Hole, Site, Skin } from "./site.ts";
+import { colour, hexOf, surroundOf, tintOf, WHITE } from "./slots.ts";
 
 const BAND = 0.6;
 const OVER = 0.02;

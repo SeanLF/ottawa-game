@@ -1,8 +1,8 @@
 import type { Raised } from "../bridge/raised.ts";
 import { BOARD, OAK } from "../water/kinds.ts";
-import { beam, type Edge, type Heap, type Node, sweep, BOTH } from "../water/sweep.ts";
+import { BOTH, beam, type Edge, type Heap, type Node, sweep } from "../water/sweep.ts";
 import table from "./basin.json" with { type: "json" };
-import { LEVEL, QUAY, ring, sides, toRing, wharfAt, yardAt, holds } from "./dock.ts";
+import { holds, LEVEL, QUAY, ring, sides, toRing, wharfAt, yardAt } from "./dock.ts";
 
 export interface Run {
   wide: number;

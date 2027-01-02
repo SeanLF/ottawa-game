@@ -1,12 +1,12 @@
 import type * as THREE from "three";
-import type { Drawer } from "../player/cycle";
-import { arms } from "./arms";
-import { balloon } from "./balloon";
-import { broom } from "./broom";
-import { drone } from "./drone";
+import type { Drawer } from "../player/cycle.ts";
+import { arms } from "./arms.ts";
+import { balloon } from "./balloon.ts";
+import { broom } from "./broom.ts";
+import { drone } from "./drone.ts";
 import type { Fly, Flyer } from "./flight.ts";
-import { jet } from "./jet";
-import { plane } from "./plane";
+import { jet } from "./jet.ts";
+import { plane } from "./plane.ts";
 
 export const drawers: Record<Fly, (scene: THREE.Scene, row: Flyer) => Promise<Drawer>> = {
   arms,

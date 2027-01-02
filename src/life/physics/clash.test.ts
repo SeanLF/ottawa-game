@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clash, type Clashing } from "./clash.ts";
+import { type Clashing, clash } from "./clash.ts";
 
 const car = (more: Partial<Clashing> = {}): Clashing => ({
   x: 0,

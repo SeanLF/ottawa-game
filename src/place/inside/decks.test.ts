@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blockIn, type Blueprint, edgesIn, tallOn } from "./blueprint.ts";
+import { type Blueprint, blockIn, edgesIn, tallOn } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
 
 type Deck = Blueprint["decks"][number];

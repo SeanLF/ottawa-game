@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Mesh as Three } from "three";
-import { type Hull, hullsOf, type Mesh, type Placing } from "../base/core/outline.ts";
 import settings from "../base/core/outline.json" with { type: "json" };
+import { type Hull, hullsOf, type Mesh, type Placing } from "../base/core/outline.ts";
+import { shellOf } from "../life/people/source.ts";
 import { monthsOf, type Stage, staged } from "../place/inside/blueprint.ts";
 import { fit, footOf, isPlinth, kitOf, type Laid, laidOf, onWall, turnsItself } from "../place/inside/fittings.ts";
 import { HALLS } from "../place/inside/halls.ts";
@@ -10,7 +11,6 @@ import { MADE, made } from "../place/inside/made.ts";
 import { shapeOf } from "../place/inside/outlines.ts";
 import places from "../place/inside/places.json" with { type: "json" };
 import { MODELS } from "../place/inside/stalls.ts";
-import { shellOf } from "../life/people/source.ts";
 
 type Drawn = [Mesh, Placing][];
 interface Listed {

@@ -1,10 +1,13 @@
-import { chance } from "../../base/core/chance.ts";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, Vector2, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { type Extra, writer } from "../../../tools/models/glb.ts";
+import { chance } from "../../base/core/chance.ts";
 import { bodyOf, keptOf, skullOf } from "./body.ts";
+import { gearOf } from "./gear.ts";
+import { hose, kilt, kiltRadius, sash, sporran } from "./highland.ts";
+import { bonnetRim, cloak, figured, gown, headwear, helmetRim, puffs } from "./period.ts";
 import { io } from "./source.ts";
 import {
   band,
@@ -14,16 +17,13 @@ import {
   evened,
   mixed,
   outline,
-  patches,
   PIECE,
+  patches,
   type Shares,
+  type Spot,
   skirt,
   slimmed,
-  type Spot,
 } from "./tailor.ts";
-import { gearOf } from "./gear.ts";
-import { hose, kilt, kiltRadius, sash, sporran } from "./highland.ts";
-import { bonnetRim, cloak, figured, gown, headwear, helmetRim, puffs } from "./period.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 interface Cut {

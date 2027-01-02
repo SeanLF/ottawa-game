@@ -1,4 +1,4 @@
-import { hashNode } from "../../base/core/chance.ts";
+import { type BufferGeometry, DoubleSide, InstancedMesh, type Texture, Vector2 } from "three";
 import {
   attribute,
   float,
@@ -17,17 +17,17 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { type BufferGeometry, DoubleSide, InstancedMesh, type Texture, Vector2 } from "three";
 import type { Node } from "three/webgpu";
+import { hashNode } from "../../base/core/chance.ts";
 import { holder } from "../../base/core/holder.ts";
 import { eachObject } from "../../base/draw/blocks/each-object.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
+import { aboutX, aboutY } from "../traffic/gear.ts";
+import { AMBER_MARK, BRAKE, LAMP_MARK } from "../traffic/lamps.ts";
 import { DOTS } from "./blinds.ts";
 import { cabinWindow } from "./cabin-window.ts";
-import { aboutX, aboutY } from "../traffic/gear.ts";
 import { livery } from "./livery.ts";
-import { AMBER_MARK, BRAKE, LAMP_MARK } from "../traffic/lamps.ts";
 
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;

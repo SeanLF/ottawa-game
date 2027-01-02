@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import type { Company } from "../../people/bodies";
-import { lots, me } from "../../../base/core/core";
-import { lay } from "../../../place/bridge/decks";
+import { lots, me } from "../../../base/core/core.ts";
+import { lay } from "../../../place/bridge/decks.ts";
+import { raise } from "../../../place/bridge/raised.ts";
 import { icy } from "../../../play/player/glide.ts";
-import { raise } from "../../../place/bridge/raised";
-import type { Person } from "../party";
+import type { Company } from "../../people/bodies.ts";
+import type { Person } from "../party.ts";
 import { type Ground, type Hill, hillAt, type Site, wallsOf } from "./hill.ts";
-import { SHEETS, sheet, snow, snowy, timber, wooden } from "./look";
+import { SHEETS, sheet, snow, snowy, timber, wooden } from "./look.ts";
 import { goes, laneAt, riders } from "./riders.ts";
 import { SLEDGE } from "./sledge.ts";
 

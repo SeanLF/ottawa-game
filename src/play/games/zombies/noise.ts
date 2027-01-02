@@ -1,6 +1,6 @@
-import type { BladeId } from "../../melee/blades.ts";
 import { recorded } from "../../../base/sound/recorded.ts";
 import { sounds, type Way } from "../../../base/sound/sounds.ts";
+import type { BladeId } from "../../melee/blades.ts";
 import { bank, type echoes } from "./bank.ts";
 import type { Spoken } from "./clips.ts";
 import type { Part } from "./gun.ts";

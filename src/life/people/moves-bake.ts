@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DataUtils, Euler, Matrix4 } from "three";
-import { bodyOf, half, keptOf, skullOf, type Skull } from "./body.ts";
-import { holder, HOLDS } from "./holds.ts";
-import { MOVES, mover, type Move } from "./moves.ts";
-import { DEEDS, doer, type Deed } from "./deeds.ts";
+import { bodyOf, half, keptOf, type Skull, skullOf } from "./body.ts";
+import { DEEDS, type Deed, doer } from "./deeds.ts";
+import { HOLDS, holder } from "./holds.ts";
+import { MOVES, type Move, mover } from "./moves.ts";
 import { cell } from "./pose.ts";
 import { sitter } from "./sitting.ts";
 

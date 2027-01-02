@@ -1,20 +1,20 @@
+import { input } from "../../base/core/controls.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
 import { see } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
-import { me, uni } from "../../base/core/core";
-import { answers } from "../emotes/answers";
-import type { Folk, Order, Person } from "../../life/people/folk";
-import { past } from "../../base/core/past";
-import { crouched } from "../player/crouch.ts";
-import { WORN } from "../../life/people/clothes";
-import type { Parked } from "../../life/traffic/traffic";
-import { world } from "../../base/core/world";
-import type { Site } from ".";
-import { witnessed } from "./leaves.ts";
-import { dressed } from "./livery.ts";
-import { remarks } from "../you/notices.ts";
+import { world } from "../../base/core/world.ts";
+import { WORN } from "../../life/people/clothes.ts";
+import type { Folk, Order, Person } from "../../life/people/folk.ts";
+import type { Parked } from "../../life/traffic/traffic.ts";
 import { BERTHS, type Berth } from "../../place/emergency-stations/stations.ts";
+import { answers } from "../emotes/answers.ts";
+import { crouched } from "../player/crouch.ts";
+import { remarks } from "../you/notices.ts";
+import type { Site } from "./index.ts";
+import { witnessed } from "./leaves.ts";
 import { inView } from "./left.ts";
-import { beat, manned, type Post, POSTS, table } from "./posts.ts";
+import { dressed } from "./livery.ts";
+import { beat, manned, POSTS, type Post, table } from "./posts.ts";
 import { rides } from "./taking.ts";
 
 const carOf = (post: Post | Berth) => ("car" in post ? post.car : table.cars[post.dress]),

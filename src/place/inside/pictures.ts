@@ -1,9 +1,9 @@
-import { wrap } from "../../base/core/angle.ts";
 import * as THREE from "three";
 import { z } from "zod";
-import raw from "./art.json" with { type: "json" };
+import { wrap } from "../../base/core/angle.ts";
 import { smaller } from "../../base/detail/sheet.ts";
 import { lighter } from "../../base/packed/holding.ts";
+import raw from "./art.json" with { type: "json" };
 import type { Laid } from "./fittings.ts";
 
 const amount = z.number().positive();

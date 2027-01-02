@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
-import { bodyOf } from "../../life/people/body.ts";
 import frame from "../../life/people/bikes.json" with { type: "json" };
+import { bodyOf } from "../../life/people/body.ts";
 import { MOVES, type Move, mover } from "../../life/people/moves.ts";
 
 type Pose = ReturnType<ReturnType<typeof mover>["pose"]>;

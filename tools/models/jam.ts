@@ -120,7 +120,7 @@ export const run = async (
   for (let k = 0; k < (minutes * 60) / DT; k += 1) world.step(DT);
   return world;
 };
-export { PLACES, server, me, DT };
+export { DT, me, PLACES, server };
 
 const LIMIT = { stand: 25, longest: 90, through: 0 };
 const covers = (o: JamRide, [x, y]: number[]) => {

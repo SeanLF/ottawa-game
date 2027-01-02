@@ -1,5 +1,5 @@
-import { lathe } from "./old.ts";
 import { frameOf, pen } from "./classic.ts";
+import { lathe } from "./old.ts";
 import type { sheet } from "./sheet.ts";
 
 type Sheet = ReturnType<typeof sheet>;

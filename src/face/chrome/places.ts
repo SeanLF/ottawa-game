@@ -1,16 +1,16 @@
-import { contains, holds } from "../../place/bridge/deckfloor";
-import type { Deck, NamedDeck } from "../../place/bridge/decks";
-import type { World } from "../page/chrome";
-import { CELL, name, sunWay } from "../../base/core/core";
-import { away, beside, type Room, roomAt } from "./beside";
-import { front, roomy, shut } from "../../place/bridge/landing";
+import { CELL, name, sunWay } from "../../base/core/core.ts";
+import { world as city } from "../../base/core/world.ts";
+import { named as feasts } from "../../life/events/on.ts";
+import { contains, holds } from "../../place/bridge/deckfloor.ts";
+import type { Deck, NamedDeck } from "../../place/bridge/decks.ts";
+import { front, roomy, shut } from "../../place/bridge/landing.ts";
+import type { Sign } from "../../place/buildings/signs.ts";
 import { HALLS } from "../../place/inside/halls.ts";
 import { stepsOf } from "../../place/inside/justice.ts";
 import { refusal } from "../../place/inside/knock.ts";
-import { type Named, pointed, ROOMS, type Stand, STALLS } from "../../place/inside/rooms.ts";
-import { named as feasts } from "../../life/events/on.ts";
-import { world as city } from "../../base/core/world";
-import type { Sign } from "../../place/buildings/signs";
+import { type Named, pointed, ROOMS, STALLS, type Stand } from "../../place/inside/rooms.ts";
+import type { World } from "../page/chrome.tsx";
+import { away, beside, type Room, roomAt } from "./beside.ts";
 import { type Found, plain } from "./finder.ts";
 import { known } from "./known.ts";
 
@@ -60,6 +60,7 @@ export const deckName = (decks: readonly (Deck | NamedDeck)[], { x, y }: Spot) =
   return d ? english(d.name) : "";
 };
 export { away };
+
 const loaded = (world: World, p: Spot) => world.there(p.x, p.y);
 const clear = (world: World, p: Spot): Spot => {
   const inn = world.mall(),

@@ -1,7 +1,7 @@
-import { smoothGrain as noise } from "../../core/chance.ts";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { floor, hash, instanceIndex, mx_noise_float, smoothstep, texture, uv, varying, vec2 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { smoothGrain as noise } from "../../core/chance.ts";
 import type { Look } from "./looks.ts";
 import { now } from "./now.ts";
 

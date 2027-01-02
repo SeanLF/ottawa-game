@@ -1,20 +1,20 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { AGAIN, company } from "../../life/people/bodies";
-import { past } from "../../base/core/past";
-import { actOf, start, steer, travel } from "../../life/people/motion";
-import { type Figure, figure, MINE } from "./figure";
-import { mixture, who, years } from "../you/who";
-import { hold } from "./hold";
-import { type Cyclist, riders } from "../../life/traffic/riders";
-import { nodded } from "../rides/knock.ts";
+import { past } from "../../base/core/past.ts";
+import { AGAIN, company } from "../../life/people/bodies.ts";
+import { actOf, start, steer, travel } from "../../life/people/motion.ts";
+import { type Cyclist, riders } from "../../life/traffic/riders.ts";
+import { garage, packed, type Vehicle } from "../../life/traffic/wheels.ts";
 import type { Drop } from "../fly/chute.ts";
 import type { Stage } from "../fly/stage.ts";
+import { nodded } from "../rides/knock.ts";
 import type { Footing } from "../rides/needs.ts";
-import { tipped, type Turned } from "../tricks/rules.ts";
+import { type Turned, tipped } from "../tricks/rules.ts";
+import { mixture, who, years } from "../you/who.ts";
+import { type Figure, figure, MINE } from "./figure.ts";
+import { hold } from "./hold.ts";
 import type { Wheels } from "./move.ts";
-import { garage, packed, type Vehicle } from "../../life/traffic/wheels";
 
 export interface Riding {
   x: number;

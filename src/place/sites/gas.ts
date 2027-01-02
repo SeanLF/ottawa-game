@@ -1,10 +1,10 @@
 import { type BufferGeometry, CylinderGeometry, TorusGeometry } from "three";
 import { z } from "zod";
-import { colour } from "../../base/design/item-kind.ts";
-import { block, GLOW, painted, PAINT, plate } from "../furniture/forms.ts";
-import { within } from "../../base/design/polygon.ts";
 import { hash } from "../../base/core/chance.ts";
+import { colour } from "../../base/design/item-kind.ts";
+import { within } from "../../base/design/polygon.ts";
 import { join as joined } from "../../base/draw/shape.ts";
+import { block, GLOW, PAINT, painted, plate } from "../furniture/forms.ts";
 import {
   canopyOf,
   clear,
@@ -13,8 +13,8 @@ import {
   free,
   type Ground,
   kerbside,
-  placed,
   type Point,
+  placed,
   type Rect,
   toward,
 } from "./rules.ts";

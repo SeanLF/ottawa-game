@@ -1,29 +1,29 @@
-import { holder } from "../../base/core/holder.ts";
-import type { GunId } from "../../play/games/zombies/guns.ts";
 import { PMREMGenerator, WebGLRenderer } from "three";
-import * as THREE from "three/webgpu";
-import { attribute, float, uniform } from "three/tsl";
-import { now } from "../../base/draw/blocks/now.ts";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { surfaced } from "../../place/gpu/surfaces.ts";
-import { frameOf, standIn } from "../../place/gpu/standin.ts";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { drain, lifts, me, uni } from "../../base/core/core";
-import { company } from "./bodies";
-import { folk as walkers } from "./folk";
-import { type Act, figure } from "../../play/player/figure";
-import { coach, type Section } from "../transit/coach";
-import kinds from "../transit/kinds.json";
-import rules from "../transit/rules.json";
-import { type Cyclist, riders } from "../traffic/riders";
-import { garage, packed, type Vehicle } from "../traffic/wheels";
-import { world } from "../../base/core/world";
-import { type DogAct, dogs } from "./dogs";
-import { COLOURS } from "./habits";
-import { start } from "./motion";
+import { attribute, float, uniform } from "three/tsl";
+import * as THREE from "three/webgpu";
+import { drain, lifts, me, uni } from "../../base/core/core.ts";
+import { holder } from "../../base/core/holder.ts";
+import { world } from "../../base/core/world.ts";
+import { now } from "../../base/draw/blocks/now.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { frameOf, standIn } from "../../place/gpu/standin.ts";
+import { surfaced } from "../../place/gpu/surfaces.ts";
+import type { GunId } from "../../play/games/zombies/guns.ts";
+import { type Act, figure } from "../../play/player/figure.ts";
+import { type Cyclist, riders } from "../traffic/riders.ts";
+import { garage, packed, type Vehicle } from "../traffic/wheels.ts";
+import { coach, type Section } from "../transit/coach.ts";
+import kinds from "../transit/kinds.json" with { type: "json" };
+import rules from "../transit/rules.json" with { type: "json" };
+import { company } from "./bodies.ts";
+import { type DogAct, dogs } from "./dogs.ts";
+import { folk as walkers } from "./folk.ts";
+import { COLOURS } from "./habits.ts";
+import { start } from "./motion.ts";
 
 const legacy = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }),
   nodes = new THREE.WebGPURenderer({ antialias: true }),
@@ -600,8 +600,8 @@ const plague = async (seconds: number, every: number, busy = 90, player = true, 
       chill: 0,
       rain: 0,
     })),
-    { start } = await import("../../play/games/zombies"),
-    { register } = await import("../../play/games/register"),
+    { start } = await import("../../play/games/zombies/index.ts"),
+    { register } = await import("../../play/games/register.ts"),
     row = register.zombies;
   const round = await start(
       {
@@ -715,7 +715,7 @@ const held = async (
 ) => {
   await lightNodes();
   const scene = stage(true),
-    { weapon } = await import("../../play/games/zombies/weapon"),
+    { weapon } = await import("../../play/games/zombies/weapon.ts"),
     own = await weapon(scene, id),
     floor = new THREE.Mesh(
       new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2),

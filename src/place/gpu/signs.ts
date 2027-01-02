@@ -1,12 +1,12 @@
+import { attribute, float, mix, step, uv, varying, vec2, vec3 } from "three/tsl";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { attribute, float, mix, step, uv, varying, vec2, vec3 } from "three/tsl";
-import { GRID, LETTERS } from "../furniture/ink";
-import { lampOf, LENSES } from "../furniture/look";
-import { walkSign } from "../furniture/walks";
-import { ofObject } from "./own";
-import type { World } from "./skins";
-import { evenly } from "./sets";
+import { GRID, LETTERS } from "../furniture/ink.ts";
+import { LENSES, lampOf } from "../furniture/look.ts";
+import { walkSign } from "../furniture/walks.ts";
+import { ofObject } from "./own.ts";
+import { evenly } from "./sets.ts";
+import type { World } from "./skins.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

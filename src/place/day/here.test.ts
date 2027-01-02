@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import rows from "./here.json" with { type: "json" };
 import { test } from "node:test";
 import levels from "../../base/detail/levels.json" with { type: "json" };
 import { about, move } from "./date.ts";
+import rows from "./here.json" with { type: "json" };
 import { howManyHereNow, PLACES } from "./here.ts";
 
 const wednesday = about({ year: 2026, month: 7, day: 15 }),

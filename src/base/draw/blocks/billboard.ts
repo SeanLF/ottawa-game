@@ -1,11 +1,9 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { softParticles } from "three/addons/tsl/utils/SoftParticles.js";
 import {
   attribute,
   cameraProjectionMatrix,
-  float,
   Fn,
+  float,
   instanceIndex,
   modelViewMatrix,
   positionPrevious,
@@ -16,6 +14,8 @@ import {
   vec2,
   vec4,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { lookOf, type Name } from "./looks.ts";
 import { type Ink, paint } from "./paint.ts";
 

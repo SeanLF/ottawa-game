@@ -1,14 +1,14 @@
-import type { Site, Hole } from "./site.ts";
-import type { Opening, Layout } from "./js/facade.js";
-import type { Colour } from "./slots.ts";
-import { colour, mixed, shaded, hexOf, tintOf, STONE, WHITE } from "./slots.ts";
-import { fitted } from "./kit.ts";
-import type { Spot, Frame, Point } from "./mesh.ts";
-import { inFrame, behind, edgeOn } from "./mesh.ts";
+import type { Layout, Opening } from "./js/facade.js";
 import { openings } from "./js/facade.js";
-import { FASCIA } from "./shop-pieces.ts";
+import { fitted } from "./kit.ts";
+import type { Frame, Point, Spot } from "./mesh.ts";
+import { behind, edgeOn, inFrame } from "./mesh.ts";
 import type { Awning } from "./shop-look.ts";
+import { FASCIA } from "./shop-pieces.ts";
 import type { Hung } from "./signs.ts";
+import type { Hole, Site } from "./site.ts";
+import type { Colour } from "./slots.ts";
+import { colour, hexOf, mixed, STONE, shaded, tintOf, WHITE } from "./slots.ts";
 
 type Line = { from: Spot; to: Spot; floor?: number };
 const PIER = 0.28;

@@ -1,25 +1,20 @@
-import { hideSnowProp } from "../../base/draw/blocks/weather.ts";
-import { chanceNode } from "../../base/core/chance.ts";
-import { uSky } from "../../base/core/values.ts";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
-  Fn,
   attribute,
   batch,
   batchColor,
   drawIndex,
+  Fn,
   float,
-  instanceIndex,
   instancedMesh,
+  instanceIndex,
   int,
   ivec2,
   mix,
+  normalGeometry,
   normalLocal,
   positionGeometry,
   positionLocal,
   positionPrevious,
-  normalGeometry,
   renderGroup,
   smoothstep,
   step,
@@ -28,15 +23,20 @@ import {
   uniform,
   vec3,
 } from "three/tsl";
-import { uni } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { chanceNode } from "../../base/core/chance.ts";
+import { uni } from "../../base/core/core.ts";
+import { uSky } from "../../base/core/values.ts";
 import { dreamAt, settled } from "../../base/draw/blocks/dream.ts";
-import { drawnHigh, shareOf } from "../../base/draw/drawn.ts";
-import rules from "../../base/draw/drawn.json" with { type: "json" };
-import { bare as bareness, shrubs } from "../green/unseen.ts";
 import { shown } from "../../base/draw/blocks/shown.ts";
 import type { Placed } from "../../base/draw/blocks/surface.ts";
-import { ofObject } from "./own";
-import { oldAt } from "./years";
+import { hideSnowProp } from "../../base/draw/blocks/weather.ts";
+import rules from "../../base/draw/drawn.json" with { type: "json" };
+import { drawnHigh, shareOf } from "../../base/draw/drawn.ts";
+import { bare as bareness, shrubs } from "../green/unseen.ts";
+import { ofObject } from "./own.ts";
+import { oldAt } from "./years.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

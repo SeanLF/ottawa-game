@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { GRAVE } from "../taking/grave.ts";
-import { clear, type Him, hit, type Hunt, hunter, hunts, NONE } from "./hunter.ts";
+import { clear, type Him, type Hunt, hit, hunter, hunts, NONE } from "./hunter.ts";
 
 const DT = 1 / 30,
   FIELD = { top: () => 70, open: () => true },

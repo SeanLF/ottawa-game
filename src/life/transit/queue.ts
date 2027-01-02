@@ -1,15 +1,15 @@
 import { wrap } from "../../base/core/angle.ts";
-import type { Kind } from "../people/bodies";
-import { lots, me, uni } from "../../base/core/core";
-import { past } from "../../base/core/past";
-import { stands } from "../people/level";
+import { lots, me, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { flow, layers } from "../../base/core/world.ts";
+import type { Shut } from "../../place/road/shut.ts";
+import type { Kind } from "../people/bodies.ts";
+import { stands } from "../people/level.ts";
 import { waiters } from "../people/waiters.ts";
-import type { Shut } from "../../place/road/shut";
-import { flow, layers } from "../../base/core/world";
-import type { Box } from "./sight";
+import { type Call, calls, expected } from "./calls.ts";
 import rules from "./rules.json" with { type: "json" };
-import { calls, type Call, expected } from "./calls";
-import { type Moment, type Path, spot, type Timetable, type Trip } from "./timetable";
+import type { Box } from "./sight.ts";
+import { type Moment, type Path, spot, type Timetable, type Trip } from "./timetable.ts";
 
 export interface Person {
   kind: number;

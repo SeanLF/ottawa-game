@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { flies, type Shot, type Team, thrown } from "./flight.ts";
 import type { Triple } from "../zombies/gun.ts";
-import { pellet } from "./kit";
+import { flies, type Shot, type Team, thrown } from "./flight.ts";
+import { pellet } from "./kit.ts";
 
 const ROOM = 64,
   LASTS = 3;

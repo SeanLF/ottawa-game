@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TERMINAL_PLAN } from "../../place/landmarks/terminal.ts";
-import { apron, bridged, covered, onPlane, overlaps } from "./apron.ts";
 import real from "./apron.stands.json" with { type: "json" };
+import { apron, bridged, covered, onPlane, overlaps } from "./apron.ts";
 import bridges from "./bridges.json" with { type: "json" };
 import { KINDS, offPlane } from "./hull.ts";
 

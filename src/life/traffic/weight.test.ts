@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { heft, share, weightOf } from "./weight.ts";
 import rides from "../../play/player/rides.json" with { type: "json" };
+import { heft, share, weightOf } from "./weight.ts";
 
 const cyclist = heft({ fleet: "bikes", model: "bike-city" }),
   car = heft({ fleet: "cars", model: "sedan" });

@@ -1,6 +1,6 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { shadow } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { MOVING, movingBranches, without } from "../../base/draw/blocks/moves.ts";
 
 const REACH = 56,

@@ -1,14 +1,11 @@
-import { sineNode } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import type { Node, NodeBuilder } from "three/webgpu";
-import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
 import {
   attribute,
   cameraPosition,
   cameraProjectionMatrix,
   cameraViewMatrix,
-  float,
   Fn,
+  float,
   fwidth,
   If,
   int,
@@ -30,9 +27,12 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import type { Node, NodeBuilder } from "three/webgpu";
+import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
+import { sineNode } from "../../base/core/chance.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import { place, placed } from "../../place/gpu/shapes.ts";
 import type { Placed } from "../../base/draw/blocks/surface.ts";
+import { place, placed } from "../../place/gpu/shapes.ts";
 import type { Kind } from "./shapes.ts";
 
 type F = Node<"float">;

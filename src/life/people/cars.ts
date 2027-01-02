@@ -1,13 +1,13 @@
-import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import type { Root } from "@gltf-transform/core";
 import { Vector3 } from "three";
 import { type Extra, writer } from "../../../tools/models/glb.ts";
+import { KIND } from "../traffic/lamps.ts";
 import { holes, seen, smears, worst } from "./hull.ts";
 import { islands, wheelAt, wheelsOf } from "./islands.ts";
 import { looksOf, plainer } from "./plainer.ts";
-import { heap, io, linear, shellOf, type Shell } from "./source.ts";
-import { KIND } from "../traffic/lamps.ts";
+import { heap, io, linear, type Shell, shellOf } from "./source.ts";
 
 interface Loaded {
   at: number[];

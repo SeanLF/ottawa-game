@@ -1,11 +1,11 @@
-import type { gate } from "../../place/city/stream";
-import type { far } from "../../place/far";
-import type { houses } from "../../place/houses";
+import { input } from "../../base/core/controls.ts";
+import { drain, still } from "../../base/core/core.ts";
+import type { Block } from "../../place/city/block.ts";
 import { AT_ONCE } from "../../place/city/scenery.ts";
-import { input } from "../../base/core/controls";
-import { drain, still } from "../../base/core/core";
-import type { Block } from "../../place/city/block";
-import type { Buildings } from "../../place/inside/buildings";
+import type { gate } from "../../place/city/stream.ts";
+import type { far } from "../../place/far/index.ts";
+import type { houses } from "../../place/houses/index.ts";
+import type { Buildings } from "../../place/inside/buildings.ts";
 
 const UPLOAD = 18;
 

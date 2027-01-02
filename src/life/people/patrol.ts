@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { writer } from "../../../tools/models/glb.ts";
+import type { Vehicle } from "../traffic/wheels.ts";
 import { builder, p3 } from "./shapes.ts";
 import { io, shellOf } from "./source.ts";
-import type { Vehicle } from "../traffic/wheels.ts";
 
 const [to] = process.argv.slice(2),
   write = writer(io, true),

@@ -1,5 +1,5 @@
-import { among, cityOf, type Id } from "../../base/cities/city.ts";
 import MiniSearch from "minisearch";
+import { among, cityOf, type Id } from "../../base/cities/city.ts";
 
 export const KINDS = [
   "area",

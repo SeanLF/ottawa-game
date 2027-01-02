@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isDrawn } from "../../face/chrome/open.ts";
-import { balance, type Book, fined, goodsOf, may, opened, table as purse } from "../purse/rules.ts";
+import { type Book, balance, fined, goodsOf, may, opened, table as purse } from "../purse/rules.ts";
 import { makeOf } from "../taking/makes.ts";
 import rides from "../taking/rides.json" with { type: "json" };
 import { choices, haircuts, ready } from "../you/recipe.ts";
@@ -26,9 +26,9 @@ import {
   tagged,
   tradeOf,
   used,
+  type Ware,
   wareOf,
   wares,
-  type Ware,
 } from "./rules.ts";
 
 const jobs = purse.pays.map((p) => p.sum * p.job),

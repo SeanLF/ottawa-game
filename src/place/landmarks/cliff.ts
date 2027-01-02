@@ -1,5 +1,5 @@
-import { against, body, clear, draped, facing, level, range, showcase, smooth, upright } from "./shell.ts";
 import type { sheet } from "./sheet.ts";
+import { against, body, clear, draped, facing, level, range, showcase, smooth, upright } from "./shell.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;

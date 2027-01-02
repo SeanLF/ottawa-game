@@ -1,5 +1,5 @@
-import { among } from "../../base/cities/city.ts";
 import { z } from "zod";
+import { among } from "../../base/cities/city.ts";
 import raw from "./kinds.json" with { type: "json" };
 
 const share = z.number().min(0).max(1),

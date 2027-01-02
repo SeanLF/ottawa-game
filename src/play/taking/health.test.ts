@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ate, harm, health, healed, hearts, nipped, odds, struck, WHOLE, where } from "./health.ts";
+import { ate, harm, healed, health, hearts, nipped, odds, struck, WHOLE, where } from "./health.ts";
 
 const { him, mountie, full, rests, heals } = health,
   hits = (blow: number) => {

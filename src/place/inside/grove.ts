@@ -1,5 +1,5 @@
-import { atOnce } from "./bites.ts";
 import { offSegment } from "../../base/core/solid.ts";
+import { atOnce } from "./bites.ts";
 import { away } from "./court.ts";
 import { on, type Plan, type Plate, type Point, type Segment, type Story } from "./plan.ts";
 

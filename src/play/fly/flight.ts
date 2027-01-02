@@ -1,6 +1,6 @@
+import { z } from "zod";
 import { wrap } from "../../base/core/angle.ts";
 import { share } from "../../base/core/curve.ts";
-import { z } from "zod";
 import { G, type Motion, type Wish } from "../player/move.ts";
 import table from "./flyers.json" with { type: "json" };
 

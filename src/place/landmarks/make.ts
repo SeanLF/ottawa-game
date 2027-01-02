@@ -5,9 +5,26 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import { told as seen } from "../houses/known.ts";
+import { aberdeen } from "./aberdeen.ts";
+import { ADISOKE_CLEARS, ADISOKE_EDGES, ADISOKE_WALLS, adisoke } from "./adisoke.ts";
+import { arts } from "./arts.ts";
+import {
+  CORNERS,
+  dufferin,
+  LOWER,
+  LOWER_EDGES,
+  sappers,
+  TERRACE,
+  TERRACE_EDGES,
+  UPPER,
+  UPPER_EDGES,
+} from "./bridges.ts";
 import buildings from "./buildings.json" with { type: "json" };
-import table from "./looks.json" with { type: "json" };
-import { marquee } from "./marquee.ts";
+import { cauldron } from "./cauldron.ts";
+import { DIAL, FOOT as HILL, TOWER, TOWER_WALLS, victoria } from "./centre.ts";
+import { CHIMNEYS, CLIFF_CLEARS, CLIFF_DECKS, CLIFF_EDGES, cliff } from "./cliff.ts";
+import { COLLEGE, COLLEGE_EDGES, COLLEGE_WALLS, college } from "./college.ts";
+import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.ts";
 import {
   battlements,
   bays,
@@ -25,66 +42,49 @@ import {
   traced,
   vault,
 } from "./extras.ts";
-import { archway, front, merged } from "./stonefront.ts";
-import { buttresses, coping, dressed, finish, greatWindow, stands } from "./old.ts";
-import { terminal, TERMINAL_WALLS } from "./terminal.ts";
-import { mill, sulphite, SULPHITE_SMOKE, SULPHITE_WALLS, VAPOUR } from "./mill.ts";
-import { THROUGH, wing } from "./wing.ts";
-import { word } from "./word.ts";
-import { DIAL, FOOT as HILL, TOWER, TOWER_WALLS, victoria } from "./centre.ts";
-import { wings, WINGS_WALLS } from "./wings.ts";
-import {
-  CORNERS,
-  dufferin,
-  LOWER,
-  LOWER_EDGES,
-  sappers,
-  TERRACE,
-  TERRACE_EDGES,
-  UPPER,
-  UPPER_EDGES,
-} from "./bridges.ts";
-import { CLOCK, office, PLACE, POST_WALLS } from "./postoffice.ts";
-import { COLLEGE, COLLEGE_EDGES, COLLEGE_WALLS, college } from "./college.ts";
-import { LOCK_OFFICE, LOCK_OFFICE_WALLS, lockoffice } from "./lockoffice.ts";
-import { SAWMILLS } from "./sawmill.ts";
-import { arts } from "./arts.ts";
-import { adisoke, ADISOKE_CLEARS, ADISOKE_EDGES, ADISOKE_WALLS } from "./adisoke.ts";
-import { cauldron } from "./cauldron.ts";
-import { CHIMNEYS, cliff, CLIFF_CLEARS, CLIFF_DECKS, CLIFF_EDGES } from "./cliff.ts";
-import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.ts";
+import { PLACE as FOLLY_PLACE, WALLS as FOLLY_WALLS, folly } from "./folly.ts";
+import { forecourt } from "./forecourt.ts";
+import { BASE, garage } from "./garage.ts";
 import { holocaust, WALLS as STAR } from "./holocaust.ts";
 import { CLEARS, DECKS, EDGES, kiweki, PLACES } from "./kiweki.ts";
+import { LOCK_OFFICE, LOCK_OFFICE_WALLS, lockoffice } from "./lockoffice.ts";
+import table from "./looks.json" with { type: "json" };
+import { glbCount, lost } from "./lost.ts";
 import { champlain, innini } from "./maccarthy.ts";
-import { line, majestic, nest, planet, reclaim } from "./outside.ts";
-import { CLEARS as BESIDE, DECKS as SPAN, pidaban, WALLS as LEGS } from "./pidaban.ts";
-import { SHELTERS } from "./shelters.ts";
-import { STATIONS } from "./stations.ts";
-import { beast } from "./tenasco.ts";
-import { navy, WALLS as SAIL } from "./navy.ts";
-import { peace, WALLS as PEACE } from "./peace.ts";
-import { FORMS, plaza } from "./plaza.ts";
-import { railway, RAILWAY_WALLS } from "./railway.ts";
-import { aberdeen } from "./aberdeen.ts";
-import { nature, queens } from "./nature.ts";
-import { refuge, WALLS as REFUGE } from "./refuge.ts";
-import { BASE, garage } from "./garage.ts";
-import { forecourt } from "./forecourt.ts";
-import { folly, PLACE as FOLLY_PLACE, WALLS as FOLLY_WALLS } from "./folly.ts";
-import { welcome, WALLS as WELCOME_WALLS, DECKS as WELCOME_DECKS } from "./welcome.ts";
 import { maman } from "./maman.ts";
-import { FOOT, FRAME, registry, RING as OFFICE } from "./registry.ts";
+import { marquee } from "./marquee.ts";
+import { mill, SULPHITE_SMOKE, SULPHITE_WALLS, sulphite, VAPOUR } from "./mill.ts";
+import { nature, queens } from "./nature.ts";
+import { navy, WALLS as SAIL } from "./navy.ts";
+import { buttresses, coping, dressed, finish, greatWindow, stands } from "./old.ts";
+import { line, majestic, nest, planet, reclaim } from "./outside.ts";
+import { WALLS as PEACE, peace } from "./peace.ts";
+import { CLEARS as BESIDE, WALLS as LEGS, pidaban, DECKS as SPAN } from "./pidaban.ts";
+import { FORMS, plaza } from "./plaza.ts";
+import { CLOCK, office, PLACE, POST_WALLS } from "./postoffice.ts";
+import { RAILWAY_WALLS, railway } from "./railway.ts";
+import { WALLS as REFUGE, refuge } from "./refuge.ts";
+import { FOOT, FRAME, RING as OFFICE, registry } from "./registry.ts";
 import { rideau, RINGS as WINGS } from "./rideau.ts";
 import { roofsOf } from "./roofs.ts";
+import { SAWMILLS } from "./sawmill.ts";
 import { atEaves, levelled } from "./scan.ts";
-import { stewart } from "./stewart.ts";
-import { tabaret } from "./tabaret.ts";
-import { thunderhead } from "./thunderhead.ts";
-import { watchmen } from "./watchmen.ts";
-import { veterans } from "./veterans.ts";
 import { covers, edges, wallsOf } from "./shape.ts";
-import { glbCount, lost } from "./lost.ts";
 import { sheet, unit } from "./sheet.ts";
+import { SHELTERS } from "./shelters.ts";
+import { STATIONS } from "./stations.ts";
+import { stewart } from "./stewart.ts";
+import { archway, front, merged } from "./stonefront.ts";
+import { tabaret } from "./tabaret.ts";
+import { beast } from "./tenasco.ts";
+import { TERMINAL_WALLS, terminal } from "./terminal.ts";
+import { thunderhead } from "./thunderhead.ts";
+import { veterans } from "./veterans.ts";
+import { watchmen } from "./watchmen.ts";
+import { DECKS as WELCOME_DECKS, WALLS as WELCOME_WALLS, welcome } from "./welcome.ts";
+import { THROUGH, wing } from "./wing.ts";
+import { WINGS_WALLS, wings } from "./wings.ts";
+import { word } from "./word.ts";
 
 const live = `${process.argv[2]}/../web/src/place/landmarks/looks.json`;
 if (existsSync(live) && JSON.parse(readFileSync(live)).version === table.version)

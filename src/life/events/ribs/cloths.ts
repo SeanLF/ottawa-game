@@ -11,11 +11,11 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { unpack } from "../../../base/packed/packed";
 import { now } from "../../../base/draw/blocks/now.ts";
 import { Surface } from "../../../base/draw/blocks/surface.ts";
-import table from "./crews.json";
-import { CLOTH, cornerOf, FACE, sheetOf } from "./face";
+import { unpack } from "../../../base/packed/packed.ts";
+import table from "./crews.json" with { type: "json" };
+import { CLOTH, cornerOf, FACE, sheetOf } from "./face.ts";
 
 const MOST = 12,
   SHEET = "/models/feasts/ribs-1.ktx2",

@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import * as THREE from "three";
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { drain, lifts, me, uni } from "../../base/core/core.ts";
 import { preparesRoomsWith } from "../../base/draw/room-shaders.ts";
 import { begin } from "../gpu/index.ts";

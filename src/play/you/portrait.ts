@@ -1,14 +1,13 @@
-import { wrap } from "../../base/core/angle.ts";
 import * as THREE from "three/webgpu";
-import { onChip, uni } from "../../base/core/core";
+import { wrap } from "../../base/core/angle.ts";
+import { onChip, uni } from "../../base/core/core.ts";
 import { now } from "../../base/draw/blocks/now.ts";
+import { MINE } from "../../life/people/mine.ts";
+import type { Met } from "../../life/people/mood.ts";
 import { mirror } from "../../place/gpu/mirror.ts";
 import { nodesOf } from "../../place/gpu/standin.ts";
 import { caped } from "../fly/caped.ts";
-
-import { MINE } from "../../life/people/mine.ts";
-import type { Met } from "../../life/people/mood.ts";
-import { type Act, figure, HEAD } from "../player/figure";
+import { type Act, figure, HEAD } from "../player/figure.ts";
 import { MOVES } from "../player/gait.ts";
 
 const views = {

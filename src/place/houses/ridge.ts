@@ -4,7 +4,7 @@ import { type Point, snapped } from "../../base/design/polygon.ts";
 import { buildFromPolygon } from "../../base/design/skeleton.ts";
 import { window } from "./opening.ts";
 import { inset, type Side } from "./outline.ts";
-import { dim, flat, type Frame, rect, type Sink, type Tone } from "./sink.ts";
+import { dim, type Frame, flat, rect, type Sink, type Tone } from "./sink.ts";
 
 export interface Bones {
   faces: number[][];

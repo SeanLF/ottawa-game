@@ -1,26 +1,26 @@
-import { jet } from "../../life/planes/jet.ts";
-import type { World } from "../page/chrome";
-import { input } from "../../base/core/controls";
-import { sky } from "../../play/fly/sky.ts";
+import { input } from "../../base/core/controls.ts";
 import { onHappen } from "../../base/core/happens.ts";
+import { see, show } from "../../base/core/view.ts";
+import { world as record } from "../../base/core/world.ts";
+import { jet } from "../../life/planes/jet.ts";
+import { sky } from "../../play/fly/sky.ts";
 import { doable } from "../../play/tricks/rules.ts";
-import { world as record } from "../../base/core/world";
+import type { World } from "../page/chrome.tsx";
 import {
-  calm,
   type Counts,
+  calm,
   type Facts,
   fresh,
   hintOf,
   next,
   type Offer,
   restored,
-  saved,
   type Situation,
+  saved,
   skipped,
 } from "./guide.ts";
 import { learning } from "./learning.ts";
-import { away } from "./places";
-import { see, show } from "../../base/core/view.ts";
+import { away } from "./places.ts";
 
 const KEY = "guide",
   TRIP = 5,

@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { savedPaint } from "./paint.ts";
-import { rows, type Vehicle } from "../player/move.ts";
-import traffic from "../../life/traffic/traffic.json" with { type: "json" };
 import { all } from "../../face/wheel/slots.ts";
+import traffic from "../../life/traffic/traffic.json" with { type: "json" };
+import { rows, type Vehicle } from "../player/move.ts";
 import { makeOf } from "./makes.ts";
+import { savedPaint } from "./paint.ts";
 import { rides } from "./taking.ts";
 
 const own = z.object({

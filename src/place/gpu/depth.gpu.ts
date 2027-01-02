@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
+import { expect, test } from "vitest";
 import { DEPTH } from "./depth.ts";
 
 const SIZE = 64,

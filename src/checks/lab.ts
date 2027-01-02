@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { me, sunWay, uni } from "../base/core/core";
+import { me, sunWay, uni } from "../base/core/core.ts";
 import { happen, onHappen } from "../base/core/happens.ts";
-import { world } from "../base/core/world";
-import * as justice from "../place/inside/justice";
+import { world } from "../base/core/world.ts";
 import { alarm } from "../life/traffic/alarm.ts";
-import type { buildings } from "../place/inside/buildings";
+import type { buildings } from "../place/inside/buildings.ts";
+import * as justice from "../place/inside/justice.ts";
 
 interface Late {
   readonly now: unknown;

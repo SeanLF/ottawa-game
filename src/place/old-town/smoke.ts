@@ -1,11 +1,11 @@
-import { chanceAbs } from "../../base/core/chance.ts";
 import * as THREE from "three";
 import { cameraPosition, distance, float, hash, instanceIndex, mix, smoothstep, vec3 } from "three/tsl";
+import { chanceAbs } from "../../base/core/chance.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { billboard, pieces, sources } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import { me, uni } from "../../base/core/core";
 import { smoke as look } from "./look.json";
-import type { Home } from "./town";
+import type { Home } from "./town.ts";
 
 const { most: MOST, reach: REACH, share, long, wide, wind } = look,
   PUFFS = 8,

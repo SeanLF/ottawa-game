@@ -1,9 +1,9 @@
-import { ground } from "../../place/city/port.ts";
 import { outdoorStep } from "../../base/core/steps.ts";
 import type { System } from "../../base/core/system.ts";
+import { ground } from "../../place/city/port.ts";
 import { walkers } from "../people/port.ts";
 import { street } from "../traffic/port.ts";
-import type { Transit } from "./index";
+import type { Transit } from "./index.ts";
 import { type Line, line } from "./port.ts";
 
 const needs = { ground, walkers, street };

@@ -1,4 +1,4 @@
-import { webkit, devices } from "playwright";
+import { devices, webkit } from "playwright";
 import sharp, { type OverlayOptions } from "sharp";
 import limits from "./check.json" with { type: "json" };
 

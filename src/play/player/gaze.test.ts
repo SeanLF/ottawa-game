@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
 import { aloft, type Helm } from "../../life/planes/run.ts";
 import { aerobatic, over } from "../../life/planes/stunts.ts";
 import { gaze } from "./gaze.ts";

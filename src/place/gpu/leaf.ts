@@ -1,5 +1,3 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraPosition,
@@ -18,6 +16,8 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import type { LeafLook } from "../../base/contracts/leaf-looks.ts";
 import { chanceNode } from "../../base/core/chance.ts";
 import { plantSnow, treeCover } from "../../base/draw/blocks/weather.ts";

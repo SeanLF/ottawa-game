@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import type { Block } from "../../place/city/block";
-import type { Terrain } from "../../place/city/terrain";
-import { CELL, name } from "../../base/core/core";
-import type { Hit } from "../../face/page/cursor";
-import { deckAt } from "../../place/bridge/decks";
-import { beside } from "../../base/core/room";
-import { type Ground, upright } from "./disc";
+import { CELL, name } from "../../base/core/core.ts";
+import { beside } from "../../base/core/room.ts";
+import type { Hit } from "../../face/page/cursor.ts";
+import { deckAt } from "../../place/bridge/decks.ts";
+import type { Block } from "../../place/city/block.ts";
+import type { Terrain } from "../../place/city/terrain.ts";
+import { type Ground, upright } from "./disc.ts";
 
 const FAR = 900;
 export const flooring =

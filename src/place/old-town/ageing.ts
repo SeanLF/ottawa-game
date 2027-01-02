@@ -1,14 +1,14 @@
 import type * as THREE from "three";
-import { bridging } from "../bridge/decks";
-import type { Block } from "../city/block";
-import { me } from "../../base/core/core";
-import { oldWave, past } from "../../base/core/past";
+import { me } from "../../base/core/core.ts";
 import type { Marked } from "../../base/core/marked.ts";
-import { signs } from "../buildings/signs";
-import type { houses } from "../houses";
-import { drives } from "../road/roads";
+import { oldWave, past } from "../../base/core/past.ts";
+import { bridging } from "../bridge/decks.ts";
+import { signs } from "../buildings/signs.ts";
+import type { Block } from "../city/block.ts";
+import type { houses } from "../houses/index.ts";
+import { drives } from "../road/roads.ts";
 import { standingIn } from "./standing.ts";
-import type { Town } from "./town";
+import type { Town } from "./town.ts";
 
 const nowhere = () => false;
 
@@ -34,7 +34,7 @@ export const ageing = ({
   const old = (): boolean => past() || oldWave();
   const ask = (): void => {
     aged.asked = true;
-    Promise.all([import("./town"), drives()])
+    Promise.all([import("./town.ts"), drives()])
       .then(([m, { ways }]) => {
         aged.now = m.town(scene, blocks, height(), ways);
       })

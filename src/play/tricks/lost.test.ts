@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Quaternion, Vector3 } from "three";
+import { Quaternion, type Vector3 } from "three";
 import { cellsOf, frame, LIMBS, piecesOf, placed, type Root } from "../../life/physics/body.ts";
 import { lost, slides } from "./lost.ts";
 import { tuck } from "./tuck.ts";

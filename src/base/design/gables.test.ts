@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { gablesOn } from "../../place/houses/gables.ts";
 import { gableLine } from "../../place/nordic/gen/gable.ts";
 import type { House } from "../../place/nordic/gen/style.ts";
-import { gablesOn } from "../../place/houses/gables.ts";
-import { outline, row } from "./gables.ts";
 import sample from "./gables.sample.json" with { type: "json" };
+import { outline, row } from "./gables.ts";
 
 const same = (got: unknown, want: unknown, where: string): void => {
   if (typeof want === "number") {

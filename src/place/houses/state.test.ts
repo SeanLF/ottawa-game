@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { emptied, fits, type Form, stateOf } from "./state.ts";
+import { emptied, type Form, fits, stateOf } from "./state.ts";
 
 test("a block without houses is never waited for", () => {
   assert.equal(stateOf(0, null, false), "none");

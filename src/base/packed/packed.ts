@@ -2,12 +2,12 @@ import * as THREE from "three";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import code from "three/examples/jsm/libs/basis/basis_transcoder.js?url";
 import wasm from "three/examples/jsm/libs/basis/basis_transcoder.wasm?url";
-import { chipped, onChip, upload } from "../core/core";
-import { spare, tablet } from "../detail/settings";
-import { free } from "../draw/onecopy";
-import { once } from "../core/once";
-import { HOME } from "./home";
-import { leanOf } from "./lean";
+import { chipped, onChip, upload } from "../core/core.ts";
+import { once } from "../core/once.ts";
+import { spare, tablet } from "../detail/settings.ts";
+import { free } from "../draw/onecopy.ts";
+import { HOME } from "./home.ts";
+import { leanOf } from "./lean.ts";
 
 const REST = spare ? tablet.workerRestMs : 4000;
 let loader: KTX2Loader | null = null,

@@ -1,5 +1,5 @@
-import table from "./departments.json" with { type: "json" };
 import { offSegment } from "../../base/core/solid.ts";
+import table from "./departments.json" with { type: "json" };
 import type { Piece, Put } from "./furnish.ts";
 import { on, type Plate, type Point, type Room, type Segment } from "./plan.ts";
 import type { Tint } from "./shell.ts";

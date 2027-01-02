@@ -1,5 +1,5 @@
-import { BLADE_IDS } from "../../base/contracts/hand.ts";
 import { z } from "zod";
+import { BLADE_IDS } from "../../base/contracts/hand.ts";
 import { type GunId, isGun } from "../games/zombies/guns.ts";
 import raw from "./blades.json" with { type: "json" };
 

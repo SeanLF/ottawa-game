@@ -1,13 +1,12 @@
 import type { Spec } from "@json-render/core";
-import type { Control } from "../../base/contracts/controls.ts";
-import { input, layered, mouse } from "../../base/core/controls";
-import { conflicts } from "../../base/controls/resolve.ts";
+import type { Control, Family } from "../../base/contracts/controls.ts";
 import { PARTS } from "../../base/contracts/controls.ts";
-import { readings } from "../page/stats";
-import { catalog, type How } from "./catalog";
-import type { Family } from "../../base/contracts/controls.ts";
 import { cap } from "../../base/controls/caps.ts";
-import { padOf, outlineOf } from "./pads.ts";
+import { conflicts } from "../../base/controls/resolve.ts";
+import { input, layered, mouse } from "../../base/core/controls.ts";
+import { readings } from "../page/stats.ts";
+import { catalog, type How } from "./catalog.ts";
+import { outlineOf, padOf } from "./pads.ts";
 
 const low = (s: string) => s[0].toLowerCase() + s.slice(1);
 export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => {

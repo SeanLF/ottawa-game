@@ -79,9 +79,13 @@ export function countsIn(path: string, source: string) {
       if (callee.type !== "MemberExpression" || callee.property.type !== "Identifier") return;
       const name = callee.property.name,
         [handler] = node.arguments;
-      if (name === "catch" && (handler?.type === "ArrowFunctionExpression" || handler?.type === "FunctionExpression")) {
-        if (handler.body && !says(handler.body)) found.swallowed++;
-      }
+      if (
+        name === "catch" &&
+        (handler?.type === "ArrowFunctionExpression" || handler?.type === "FunctionExpression") &&
+        handler.body &&
+        !says(handler.body)
+      )
+        found.swallowed++;
       if (checks(callee.object, name)) checked.push(...node.arguments);
     },
     Identifier(node) {

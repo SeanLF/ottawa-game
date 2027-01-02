@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { SHARED } from "../city/block";
-import { me } from "../../base/core/core";
-import { spare, tablet } from "../../base/detail/settings";
-import { gather } from "../../base/draw/batch";
-import { spirals } from "../stairs/spirals";
-import { bridging, type Deck, deck, goes, younger, layCity, type NamedDeck } from "./decks";
+import { me } from "../../base/core/core.ts";
+import { spare, tablet } from "../../base/detail/settings.ts";
+import { gather } from "../../base/draw/batch.ts";
+import { SHARED } from "../city/block.ts";
+import { spirals } from "../stairs/spirals.ts";
+import { bridging, type Deck, deck, goes, layCity, type NamedDeck, younger } from "./decks.ts";
 import { pending, unpack } from "./pending.ts";
 import { parted } from "./reach.ts";
 

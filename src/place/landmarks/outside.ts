@@ -1,4 +1,4 @@
-import { band, boulder, groove, skin, type SkinOptions } from "./bands.ts";
+import { band, boulder, groove, type SkinOptions, skin } from "./bands.ts";
 import type { Point, Sheet } from "./classic.ts";
 import { PLACES } from "./kiweki.ts";
 import { curve, tube } from "./maman.ts";

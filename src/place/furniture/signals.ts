@@ -1,7 +1,7 @@
-import type { Signals } from "./stock";
-import { shift } from "./phases.ts";
 import { HEIGHTS } from "./nordic.ts";
 import { ALWAYS, FLARE, type Part, type Stand } from "./parts.ts";
+import { shift } from "./phases.ts";
+import type { Signals } from "./stock.ts";
 
 const POLES = [
     ["signal_pole", 0.2],

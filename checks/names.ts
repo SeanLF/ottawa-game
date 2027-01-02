@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import { extname } from "node:path";
+
 const [dir, door, back = "8318"] = process.argv.slice(2),
   KIND: Record<string, string> = {
     ".js": "text/javascript",

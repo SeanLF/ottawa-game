@@ -9,10 +9,10 @@ import {
 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import type { Outline } from "../../base/core/around.ts";
-import { area, within } from "../../base/design/polygon.ts";
 import type { Edges } from "../../base/core/room.ts";
 import { type Solid, solidAt } from "../../base/core/solid.ts";
 import { type Box, GAP, HEAD, type SolidSource, WAIST } from "../../base/core/solids.ts";
+import { area, within } from "../../base/design/polygon.ts";
 
 export type Shape = Float32Array;
 interface Drawn {

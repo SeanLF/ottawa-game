@@ -1,14 +1,6 @@
-import { plantCover, plantSnow, plantVisible } from "../../base/draw/blocks/weather.ts";
-import { family, identified, optionsOf, type MaterialLook } from "../../base/contracts/material-looks.ts";
-import { dreamAt } from "../../base/draw/blocks/dream.ts";
-import { eachObject } from "../../base/draw/blocks/each-object.ts";
-import { named } from "../../base/draw/blocks/named.ts";
-import { modelOf } from "../../base/packed/binary";
 import * as THREE from "three";
-import { quality } from "../../base/detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   clamp,
@@ -29,14 +21,22 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import { family, identified, type MaterialLook, optionsOf } from "../../base/contracts/material-looks.ts";
 import { hash, hashNode, smooth } from "../../base/core/chance.ts";
-import { CELL, HALF, uni } from "../../base/core/core";
+import { CELL, HALF, uni } from "../../base/core/core.ts";
+import { quality } from "../../base/detail/settings.ts";
+import { dreamAt } from "../../base/draw/blocks/dream.ts";
+import { eachObject } from "../../base/draw/blocks/each-object.ts";
+import { named } from "../../base/draw/blocks/named.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import { packed } from "../../base/packed/packed";
-import { LOW, type Low } from "./kinds";
-import { drawnAt, seat, steep } from "./ground";
-import { Bed, plain, ROW, year } from "./common";
+import { plantCover, plantSnow, plantVisible } from "../../base/draw/blocks/weather.ts";
+import { modelOf } from "../../base/packed/binary.ts";
+import { packed } from "../../base/packed/packed.ts";
+import { Bed, plain, ROW, year } from "./common.ts";
+import { drawnAt, seat, steep } from "./ground.ts";
+import { LOW, type Low } from "./kinds.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

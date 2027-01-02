@@ -1,9 +1,9 @@
-import type { House } from "./style.ts";
-import type { Roof } from "./roof.ts";
-import type { Spot } from "./mesh.ts";
-import { DORMER } from "./trim-pieces.ts";
-import { reachAt } from "./roof.ts";
 import { rounded } from "./kit.ts";
+import type { Spot } from "./mesh.ts";
+import type { Roof } from "./roof.ts";
+import { reachAt } from "./roof.ts";
+import type { House } from "./style.ts";
+import { DORMER } from "./trim-pieces.ts";
 
 export type Dormer = { side: number; at: number; sill: number; height: number; out: number; u: Spot; reach: Spot };
 const PITCH = 2.7;

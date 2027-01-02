@@ -1,13 +1,13 @@
-import { input } from "../../base/core/controls";
+import { input } from "../../base/core/controls.ts";
+import { uni } from "../../base/core/core.ts";
 import { offer, see, show as tell } from "../../base/core/view.ts";
-import { uni } from "../../base/core/core";
-import { emotes } from "../emotes";
+import { type State, world } from "../../base/core/world.ts";
+import { emotes } from "../emotes/index.ts";
 import { sky } from "../fly/sky.ts";
 import { fits } from "../rides/needs.ts";
-import { type State, world } from "../../base/core/world";
 import { owned, rows } from "./move.ts";
-import type { Player } from "./player";
 import { leaving } from "./out.ts";
+import type { Player } from "./player.ts";
 
 const FADE = "opacity 0.25s",
   LOOK = 300,

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { people as drivers } from "../../play/taking/drivers.ts";
 import { attired, passes, table } from "./attire.ts";
 import { rowOf } from "./clothes.ts";
 import type { Member } from "./habits.ts";
 import wardrobe from "./wardrobe.json" with { type: "json" };
-import { people as drivers } from "../../play/taking/drivers.ts";
 
 const all = [0, 1].flatMap(attired),
   idOf = ({ body, model }: { body: string; model: string }): string => `${body}-${model}`;

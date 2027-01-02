@@ -1,5 +1,5 @@
-import type { Store } from "../../face/shell/hand.ts";
 import { newId } from "../../base/core/id.ts";
+import type { Store } from "../../face/shell/hand.ts";
 import names from "./names.json" with { type: "json" };
 import type { Character, Shelf } from "./rules.ts";
 
@@ -41,7 +41,7 @@ export const commit = (store: Store, next: ReadonlyMap<string, string | null>): 
 };
 export const fitted = (next: Shelf, write: (s: Shelf) => void): Shelf => {
   let all = next.all;
-  for (;;) {
+  while (true) {
     try {
       write({ ...next, all });
       return { ...next, all };

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bankAt, type Near, steady } from "./kerb.ts";
 import rules from "../winter/winter.json" with { type: "json" };
+import { bankAt, type Near, steady } from "./kerb.ts";
 
 const clear: Near = { path: 99, beside: 99, stop: 99, hydrant: 99, wall: 99, end: 99 },
   { banks } = rules;

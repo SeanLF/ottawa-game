@@ -1,10 +1,10 @@
-import { me } from "../../base/core/core";
-import { day } from "../day/index";
-import { waits } from "../day/wait";
-import { versionOf } from "../../base/cities/city";
-import { world } from "../../base/core/world";
-import { type Blueprint, placed } from "./blueprint";
-import { opensFor, turnedAway, type When } from "./visits";
+import { versionOf } from "../../base/cities/city.ts";
+import { me } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
+import { day } from "../day/index.ts";
+import { waits } from "../day/wait.ts";
+import { type Blueprint, placed } from "./blueprint.ts";
+import { opensFor, turnedAway, type When } from "./visits.ts";
 
 const ASIDE = 1.5,
   BEFORE = 3,

@@ -1,5 +1,5 @@
-import houses from "../../place/houses/rows.json" with { type: "json" };
 import kinds from "../../../builder/kinds-table.json" with { type: "json" };
+import houses from "../../place/houses/rows.json" with { type: "json" };
 import aberdeen from "../../place/inside/halls/aberdeen.json" with { type: "json" };
 import airport from "../../place/inside/halls/airport.json" with { type: "json" };
 import byward from "../../place/inside/halls/byward.json" with { type: "json" };

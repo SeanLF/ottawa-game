@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import shoreRules from "./shore.json" with { type: "json" };
 import { benches, parse, raise, treads, wallOf } from "./shore.ts";
-import { heap, type Heap, type Node, sweep } from "./sweep.ts";
+import { type Heap, heap, type Node, sweep } from "./sweep.ts";
 
 const line = (count: number, drop: number): Node[] =>
   Array.from({ length: count }, (_, k) => ({

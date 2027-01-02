@@ -1,6 +1,6 @@
 import type { BufferGeometry } from "three";
-import data from "./seats.json" with { type: "json" };
 import { Mason } from "./mason.ts";
+import data from "./seats.json" with { type: "json" };
 import type { Tint } from "./shell.ts";
 
 export type SeatKind = "chair" | "stool" | "booth" | "pew" | "sofa" | "bench-back" | "bench-flat";

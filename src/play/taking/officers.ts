@@ -1,44 +1,44 @@
-import { lights } from "../../face/chrome/lights";
+import { me, uni } from "../../base/core/core.ts";
+import { happen } from "../../base/core/happens.ts";
+import { past } from "../../base/core/past.ts";
+import { lights } from "../../face/chrome/lights.ts";
+import type { Folk, Order, Person } from "../../life/people/folk.ts";
+import { REINED } from "../../life/people/gait.ts";
+import { headingTo } from "../../life/people/steer.ts";
+import table from "../../life/people/wardrobe.json" with { type: "json" };
+import type { Part } from "../games/zombies/gun.ts";
 import { covered } from "../player/cover.ts";
 import { crouched } from "../player/crouch.ts";
-import { me, uni } from "../../base/core/core";
-import { happen } from "../../base/core/happens.ts";
-import { byGrave } from "./grave.ts";
-import { atPeace } from "./peace.ts";
-import type { Folk, Order, Person } from "../../life/people/folk";
-import { past } from "../../base/core/past";
-import { REINED } from "../../life/people/gait.ts";
-import { headingTo } from "../../life/people/steer";
-import table from "../../life/people/wardrobe.json" with { type: "json" };
 import {
   apart,
   aside,
   type Chase,
+  type Duty,
   departs,
   duty,
-  pointed,
-  type Duty,
   type Force,
   gait,
   gripped,
   missing,
+  pointed,
   post,
   RING,
   ROOMY,
-  sees,
   type Spot,
+  sees,
   waitsRound,
 } from "./chase.ts";
-import type { Part } from "../games/zombies/gun.ts";
+import { byGrave } from "./grave.ts";
 import { health, odds, where } from "./health.ts";
-import { AIMS, sidearms } from "./sidearms.ts";
+import type { Site } from "./index.ts";
 import { tackle } from "./law.ts";
-import { armoured, shielded, tactical } from "./squad.ts";
-import { shields } from "./shields.ts";
-import { mayShoot, place, type Post, siege } from "./siege.ts";
+import { atPeace } from "./peace.ts";
 import { centre, type Middle, type Place, places, roundTo, settled } from "./round.ts";
-import { type Dive, grabs, jumps, lying, meets, rein, type Riding, rider, SADDLE, tasks } from "./tackle.ts";
-import type { Site } from ".";
+import { shields } from "./shields.ts";
+import { AIMS, sidearms } from "./sidearms.ts";
+import { mayShoot, type Post, place, siege } from "./siege.ts";
+import { armoured, shielded, tactical } from "./squad.ts";
+import { type Dive, grabs, jumps, lying, meets, type Riding, rein, rider, SADDLE, tasks } from "./tackle.ts";
 import type { whistle } from "./whistle.ts";
 
 interface Beat {

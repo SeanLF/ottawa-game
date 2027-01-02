@@ -1,6 +1,6 @@
 import table from "./data/slots.json" with { type: "json" };
 import type { Layout } from "./js/facade.js";
-import { STONES, RUBBLE } from "./style.ts";
+import { RUBBLE, STONES } from "./style.ts";
 
 export type Slot = keyof typeof table;
 export type Colour = readonly [number, number, number];

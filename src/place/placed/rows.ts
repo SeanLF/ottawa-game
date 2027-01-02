@@ -3,6 +3,7 @@ import { hashText } from "../../base/core/chance.ts";
 import type { Post } from "../../base/core/room.ts";
 import type { Kind } from "../../base/design/item-kind.ts";
 import type { Model } from "./models.ts";
+
 export type { Model } from "./models.ts";
 export type World = "today" | "solarpunk" | "both";
 export type Size = number | [number, number, number];

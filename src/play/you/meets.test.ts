@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { longEnough, looking, metBefore, since, visible } from "./meets.ts";
-import { meetings } from "./costumes.ts";
 import fr from "../../face/shell/fr.json" with { type: "json" };
+import { meetings } from "./costumes.ts";
+import { longEnough, looking, metBefore, since, visible } from "./meets.ts";
 
 test("only a nearby person in the picture, with no wall between, counts", () => {
   assert.ok(visible(25, 0, 0, 0, 0, 0));

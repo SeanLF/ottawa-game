@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GUTTER, type Ground, laid, rounded } from "./lay.ts";
 import { plan } from "../../base/contracts/paving.ts";
+import { type Ground, GUTTER, laid, rounded } from "./lay.ts";
 
 const ring = [
   [-10, -10],

@@ -1,19 +1,19 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
 import {
   bumps,
   canters,
-  picks,
-  slips,
   type Gait,
   gait,
   gives,
   halts,
+  picks,
   sideOf,
   skirts,
-  turns,
+  slips,
   TURNS,
+  turns,
   walks,
 } from "./gait.ts";
 

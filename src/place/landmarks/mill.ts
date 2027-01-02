@@ -1,8 +1,8 @@
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { letters } from "./extras.ts";
 import { lathe } from "./old.ts";
-import { word } from "./word.ts";
 import type { sheet } from "./sheet.ts";
+import { word } from "./word.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;

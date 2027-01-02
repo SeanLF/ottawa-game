@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
 import { person } from "./person.fixture.ts";
-import { chosen, type Place, PLACES, POLE, SEAT, sitter } from "./sitting.ts";
+import { chosen, PLACES, type Place, POLE, SEAT, sitter } from "./sitting.ts";
 
 const each = (
   check: (own: ReturnType<typeof sitter>, place: Place, k: number, body: ReturnType<typeof person>) => void,

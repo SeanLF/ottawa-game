@@ -1,6 +1,6 @@
 import type { BufferGeometry } from "three";
-import { type Bead, block, disc, limb, PAINT } from "./forms.ts";
 import { join as joined } from "../../base/draw/shape.ts";
+import { type Bead, block, disc, limb, PAINT } from "./forms.ts";
 
 const BRONZE = "#4b453e",
   COAT = "#5f5850",

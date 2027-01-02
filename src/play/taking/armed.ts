@@ -1,45 +1,46 @@
-import { sneezes } from "../player/powers";
-import type { Inside } from "../../place/inside";
-import { chosen, tiny, young } from "../you/who";
-import { alarm } from "../../life/traffic/alarm.ts";
-import { note, see, show } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
 import { carried } from "../../base/controls/latch.ts";
-import { me, uni } from "../../base/core/core";
-import type { Folk, Order, Person } from "../../life/people/folk";
-import type { Loose } from "../../life/people/bolt.ts";
+import { input } from "../../base/core/controls.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { happen } from "../../base/core/happens.ts";
+import { note, see, show } from "../../base/core/view.ts";
+import { world } from "../../base/core/world.ts";
+import { peaceful } from "../../face/wheel/index.ts";
+import { armOf } from "../../face/wheel/slots.ts";
+import { aftermath } from "../../life/people/aftermath.ts";
+import type { Loose } from "../../life/people/bolt.ts";
+import type { Folk, Order, Person } from "../../life/people/folk.ts";
+import { LESSONS, pretends } from "../../life/people/pretend.ts";
+import { again, rests as sitting } from "../../life/people/showered.ts";
+import { tumbling } from "../../life/physics/city.ts";
+import { alarm } from "../../life/traffic/alarm.ts";
+import type { Ride } from "../../life/traffic/traffic.ts";
+import type { Inside } from "../../place/inside/index.ts";
+import { long as lasts } from "../emotes/answer.ts";
 import { register } from "../games/register.ts";
+import { poseTargets, type Target } from "../games/shared/pose-targets.ts";
+import { liftSitter } from "../games/shared/seated.ts";
 import { grazed, mayHit, through } from "../games/zombies/bystander.ts";
 import type { Blow, Body, Part } from "../games/zombies/gun.ts";
 import { headOf } from "../games/zombies/head.ts";
-import { type ArmId, isArm, isBlade } from "../melee/blades.ts";
-import { marks } from "../games/zombies/marks";
+import { marks } from "../games/zombies/marks.ts";
 import { noise } from "../games/zombies/noise.ts";
+import type { Rack } from "../games/zombies/rack.ts";
+import type { Town } from "../games/zombies/shooter.ts";
 import { long } from "../games/zombies/soul.ts";
-import type { Rack } from "../games/zombies/rack";
-import type { Town } from "../games/zombies/shooter";
-import type { Site } from ".";
-import { liftSitter } from "../games/shared/seated.ts";
-import { poseTargets, type Target } from "../games/shared/pose-targets.ts";
-import type { Ride } from "../../life/traffic/traffic";
-import { waits } from "./custody.ts";
-import { CHILD, scold } from "./scold.ts";
-import { byGrave } from "./grave.ts";
-import { fair } from "./oath";
-import { atPeace, noJoke, peaceAt, refusal } from "./peace.ts";
-import { type Guard, indoors } from "./indoors.ts";
-import type { Siege } from "./siege.ts";
-import { type Fright, PEACE, plight } from "./shots.ts";
-import { aftermath } from "../../life/people/aftermath.ts";
-import { tumbling } from "../../life/physics/city.ts";
-import { again, rests as sitting } from "../../life/people/showered.ts";
-import { LESSONS, pretends } from "../../life/people/pretend.ts";
-import { long as lasts } from "../emotes/answer.ts";
+import { type ArmId, isArm, isBlade } from "../melee/blades.ts";
 import { barOn } from "../player/arms.ts";
-import { peaceful } from "../../face/wheel";
-import { armOf } from "../../face/wheel/slots.ts";
-import { world } from "../../base/core/world";
+import { sneezes } from "../player/powers.ts";
+import { chosen, tiny, young } from "../you/who.ts";
+import { waits } from "./custody.ts";
+import { byGrave } from "./grave.ts";
+import type { Site } from "./index.ts";
+import { type Guard, indoors } from "./indoors.ts";
+import { fair } from "./oath.ts";
+import { atPeace, noJoke, peaceAt, refusal } from "./peace.ts";
+import { CHILD, scold } from "./scold.ts";
+import { type Fright, PEACE, plight } from "./shots.ts";
+import type { Siege } from "./siege.ts";
+
 const REFUSES = 4000,
   SMALL = 0.82,
   REACHES = 2.2,
@@ -328,7 +329,7 @@ export const armed = (
     if (asked || !view) return;
     asked = true;
     const [{ rack }] = await Promise.all([
-        import("../games/zombies/rack"),
+        import("../games/zombies/rack.ts"),
         crowd.learn("undead-4"),
         crowd.learn("showered-1"),
       ]),

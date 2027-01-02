@@ -1,10 +1,10 @@
 import type * as THREE from "three";
-import { still, uni } from "../../base/core/core";
-import { day } from "../../place/day";
+import { still, uni } from "../../base/core/core.ts";
 import { past } from "../../base/core/past.ts";
-import { world } from "../../base/core/world";
-import { pastHour, secondOf, type Show } from "./clock";
-import rows from "./shows.json";
+import { world } from "../../base/core/world.ts";
+import { day } from "../../place/day/index.ts";
+import { pastHour, type Show, secondOf } from "./clock.ts";
+import rows from "./shows.json" with { type: "json" };
 
 export interface Spot {
   x: number;
@@ -25,8 +25,8 @@ const EARLY = 0.2,
   };
 export const shows = (scene: THREE.Object3D): (() => (Spot & { t: number }) | null) => {
   const all: Up[] = [
-    { show: rows.snowbirds, bring: () => import("./flock").then((m) => m.flock) },
-    { show: rows.fireworks, bring: () => import("./sparks").then((m) => m.fireworks) },
+    { show: rows.snowbirds, bring: () => import("./flock.ts").then((m) => m.flock) },
+    { show: rows.fireworks, bring: () => import("./sparks.ts").then((m) => m.fireworks) },
   ].map((s) => ({ ...s, runs: null, asked: false, since: null }));
   return () => {
     const { month, hour, now } = world.get(),

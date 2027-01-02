@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { look, lookOf, type Name } from "./looks.ts";
 import table from "./looks.json" with { type: "json" };
+import { look, lookOf, type Name } from "./looks.ts";
 
 const good = table.snow;
 test("a row with a missing, extra or wrong field is refused", () => {

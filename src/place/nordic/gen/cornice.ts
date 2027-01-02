@@ -1,9 +1,9 @@
-import type { Site } from "./site.ts";
-import type { Roof } from "./roof.ts";
-import { trimSlot, tintOf, shaded, hexOf } from "./slots.ts";
 import type { Spot } from "./mesh.ts";
+import type { Roof } from "./roof.ts";
 import { COPING, eavesDrop } from "./roof.ts";
-import { DENTILS, BRACKET } from "./trim-pieces.ts";
+import type { Site } from "./site.ts";
+import { hexOf, shaded, tintOf, trimSlot } from "./slots.ts";
+import { BRACKET, DENTILS } from "./trim-pieces.ts";
 
 const RICH = 0.2;
 const MANSARD = 0.32;

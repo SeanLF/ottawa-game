@@ -1,23 +1,23 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
 import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
 import { PointLight, Scene, SpotLight } from "three";
 import raw from "../../../builder/kinds.json" with { type: "json" };
 import type { Kind } from "../../base/design/item-kind.ts";
+import rules from "./lamps.json" with { type: "json" };
 import {
   fade,
   joined,
   kindLight,
   type Lamp,
+  type Lit,
   lampOf,
   lamps,
   lampTone,
   lightParts,
-  type Lit,
   litAt,
   nearest,
 } from "./lamps.ts";
-import rules from "./lamps.json" with { type: "json" };
 import { POOL } from "./parts.ts";
 import { standing } from "./pieces.ts";
 

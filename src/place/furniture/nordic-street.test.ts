@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import raw from "../../../builder/kinds.json" with { type: "json" };
 import { itemKind } from "../../base/design/item-kind.ts";
-import { FRONTS } from "./signals.ts";
 import { street } from "./nordic-street.ts";
+import { FRONTS } from "./signals.ts";
 
 const kinds = itemKind.loose().array().parse(raw);
 const named = new Set(kinds.flatMap((kind) => kind.looks.flatMap((look) => look.parts.map(([shape]) => shape))));

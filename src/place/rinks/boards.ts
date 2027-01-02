@@ -1,4 +1,4 @@
-import { segmentSolid, type SolidSegment } from "../../base/core/solid.ts";
+import { type SolidSegment, segmentSolid } from "../../base/core/solid.ts";
 import rules from "./rinks.json" with { type: "json" };
 import { type Loop, outward, type Point, pointOn } from "./turn.ts";
 

@@ -1,8 +1,8 @@
 import type * as THREE from "three";
-import { company } from "../../life/people/bodies";
-import { goers, type Habit } from "./goers";
+import { company } from "../../life/people/bodies.ts";
+import { goers, type Habit } from "./goers.ts";
 import type { Piste } from "./lines.ts";
-import { shod } from "./shod";
+import { shod } from "./shod.ts";
 
 const HABIT: Habit = {
   every: 160,

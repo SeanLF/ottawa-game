@@ -1,12 +1,12 @@
-import { world } from "../../base/core/world.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
 import { note } from "../../base/core/view.ts";
-import { me, uni } from "../../base/core/core";
-import { solemn } from "../../play/emotes/answers";
-import type { Folk, Order, Person } from "./folk";
+import { world } from "../../base/core/world.ts";
+import { solemn } from "../../play/emotes/answers.ts";
 import { long } from "../../play/games/zombies/soul.ts";
 import { isBlade } from "../../play/melee/blades.ts";
-import { past } from "../../base/core/past";
-import { bygone, cast, type Danger, dangerOf, type Deed, type Does, lastOf, table } from "./bystanders.ts";
+import { bygone, cast, type Danger, type Deed, type Does, dangerOf, lastOf, table } from "./bystanders.ts";
+import type { Folk, Order, Person } from "./folk.ts";
 import { type Harm, harmOf, mild, rises, suffers } from "./harm.ts";
 import { utters } from "./tongue.ts";
 import { isHeld, isLow } from "./unhoused.ts";

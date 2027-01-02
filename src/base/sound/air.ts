@@ -1,7 +1,7 @@
-import { cityOf, type Id, shows, SOLAR } from "../cities/city.ts";
-import { sounds } from "./sounds.ts";
+import { cityOf, type Id, SOLAR, shows } from "../cities/city.ts";
 import rules from "./air.json" with { type: "json" };
 import { type From, type Heard, recorded } from "./recorded.ts";
+import { sounds } from "./sounds.ts";
 
 type Spot = readonly number[];
 export interface Here {

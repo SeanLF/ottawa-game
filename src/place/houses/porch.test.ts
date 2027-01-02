@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf, bodyAt } from "../../base/core/room.ts";
+import { bodyAt, clearOf } from "../../base/core/room.ts";
 import { solids } from "../../base/core/solids.ts";
 import { heldOff, passes } from "../../play/player/room.ts";
 import { carries, SOLE, STEP, underfoot } from "../../play/player/treads.ts";
 import { house } from "./house.ts";
+import type { Spot } from "./outline.ts";
 import { porchSolid } from "./porch.ts";
 import { face, type Row } from "./shape.ts";
-import type { Spot } from "./outline.ts";
 
 const BASE = 70,
   DEEP = 2,

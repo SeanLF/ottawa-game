@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { initSync, JsStreetNetwork } from "osm2streets-js/osm2streets_js.js";
+
 const [, , xml, out] = process.argv;
 initSync(readFileSync(new URL("node_modules/osm2streets-js/osm2streets_js_bg.wasm", import.meta.url)));
 console.log = () => {};

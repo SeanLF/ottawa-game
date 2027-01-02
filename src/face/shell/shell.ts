@@ -1,11 +1,11 @@
 import type * as THREE from "three";
-import { live } from "./live";
-import { settle } from "./tables";
-import type { Block } from "../../place/city/block";
-import { buildings } from "./buildings";
-import { reporter } from "./faults";
-import { things } from "./things";
 import { PUBLIC } from "../../base/core/ways.ts";
+import type { Block } from "../../place/city/block.ts";
+import { buildings } from "./buildings.ts";
+import { reporter } from "./faults.ts";
+import { live } from "./live.ts";
+import { settle } from "./tables.ts";
+import { things } from "./things.ts";
 
 export const shell = (scene: THREE.Scene, blocks: Map<string, Block>) => {
   const put = things(scene),

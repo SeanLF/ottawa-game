@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { laidAt, layGrid } from "../city/laid.ts";
-import { along, ARCHES, cliff, CLIFF_DECKS, CLIFF_EDGES, PARK, YARD } from "./cliff.ts";
+import { ARCHES, along, CLIFF_DECKS, CLIFF_EDGES, cliff, PARK, YARD } from "./cliff.ts";
 import { sheet } from "./sheet.ts";
 
 const drawn = (fine: boolean): { at: number[]; index: number[] } => {

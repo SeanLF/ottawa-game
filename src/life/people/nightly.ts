@@ -1,7 +1,7 @@
 import { MathUtils } from "three";
 import type { Hold } from "./holds.ts";
 import type { Body, Pose } from "./pose.ts";
-import { type Arm, ease, flat, type Stance, STILL, stances, wrap } from "./stance.ts";
+import { type Arm, ease, flat, STILL, type Stance, stances, wrap } from "./stance.ts";
 import type { Bow } from "./unhoused.ts";
 
 export const WALKS: Record<string, Hold & { bow?: Bow }> = {

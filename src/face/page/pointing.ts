@@ -1,12 +1,12 @@
 import type * as THREE from "three";
-import { input } from "../../base/core/controls";
-import { world } from "../../base/core/world";
-import type { terrain } from "../../place/city/terrain";
-import { flooring } from "../../play/player/aim";
-import type { aimer } from "../../play/player/aim";
-import type { player } from "../../play/player/player";
+import { input } from "../../base/core/controls.ts";
+import { world } from "../../base/core/world.ts";
+import type { terrain } from "../../place/city/terrain.ts";
+import type { aimer } from "../../play/player/aim.ts";
+import { flooring } from "../../play/player/aim.ts";
+import type { player } from "../../play/player/player.ts";
 import { tell } from "../shell/tell.ts";
-import { cursor, type Hit } from "./cursor";
+import { cursor, type Hit } from "./cursor.ts";
 import { ignoresTap, marked } from "./pointed.ts";
 
 type Walker = Pick<ReturnType<typeof player>, "indoors" | "trip" | "visit">;

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { track } from "./course.ts";
-import { type Asks, type Racer, racer, skates } from "./skate.ts";
 import rules from "./skate.json" with { type: "json" };
+import { type Asks, type Racer, racer, skates } from "./skate.ts";
 
 const GO: Asks = { go: 1, brake: 0, side: 0, low: false, hop: false },
   { plan } = track,

@@ -1,9 +1,9 @@
-import { afterAll, afterEach, expect, test, vi } from "vitest";
 import * as THREE from "three/webgpu";
+import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { drain, lifts, me, uni } from "../../base/core/core.ts";
 import { world } from "../../base/core/world.ts";
-import { begin } from "../gpu/index.ts";
 import { faces } from "../../life/people/fine.ts";
+import { begin } from "../gpu/index.ts";
 import { inside } from "./index.ts";
 
 const FRAME = 1 / 60,

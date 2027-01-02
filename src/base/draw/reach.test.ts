@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { cellsWithin } from "../../face/page/curtain.ts";
 import levels from "../detail/levels.json" with { type: "json" };
 import limits from "../visit/limits.json" with { type: "json" };
-import { cellsWithin } from "../../face/page/curtain.ts";
-import { farFrom, MOST, drops, takes, worth, passing, borrows } from "./reach.ts";
+import { borrows, drops, farFrom, MOST, passing, takes, worth } from "./reach.ts";
 
 const REACH = 760,
   FORGET = 1150,

@@ -12,9 +12,9 @@ import {
   later,
   leans,
   OFF,
-  shares,
-  type Stage,
   STANCES,
+  type Stage,
+  shares,
 } from "./stage.ts";
 
 const still: Going = { ahead: 0, rise: 0, slows: 0, over: 40, falls: false, stage: null, clock: 0 },

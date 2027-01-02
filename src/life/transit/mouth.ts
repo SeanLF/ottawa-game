@@ -8,6 +8,7 @@ export const mouthHigh = (high: number, at: { deck: number | null; ground: numbe
   at.deck !== null ? Math.min(high, at.deck - DECK) : at.ground !== null ? Math.min(high, at.ground - SOIL) : high;
 export const mouthTop = (high: number, above: Above, x: number, y: number): number =>
   mouthHigh(high, { deck: above.deck(x, y), ground: above.ground(x, y) });
+
 import { type Path, rail, spot, TUNNEL } from "./timetable.ts";
 export interface RailLimit {
   floor: number;

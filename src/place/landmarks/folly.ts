@@ -1,6 +1,7 @@
 import { diceWide } from "../../base/core/chance.ts";
-import { frameOf, pen, type Point, type Sheet } from "./classic.ts";
+import { frameOf, type Point, pen, type Sheet } from "./classic.ts";
 import { standing } from "./standing.ts";
+
 interface Shape {
   a: Point;
   b: Point;

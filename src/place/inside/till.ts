@@ -1,5 +1,5 @@
-import type { Guest } from "./guests.ts";
 import type { Put } from "./furnish.ts";
+import type { Guest } from "./guests.ts";
 
 const TILLS = new Set(["till", "counter_till"]),
   COUNTER = new Set([...TILLS, "bar", "counter_hot", "glass_counter"]),

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { face, rows } from "../houses/shape.ts";
-import { told } from "../houses/known.ts";
 import { crowned, front } from "../houses/front.ts";
+import { told } from "../houses/known.ts";
+import { face, rows } from "../houses/shape.ts";
 import { sink } from "../houses/sink.ts";
-import { type Board, contrast, hung, inkOn, lettered, MARGIN, type Tint, usual } from "./signboard.ts";
 import premises from "../inside/premises.json" with { type: "json" };
+import { type Board, contrast, hung, inkOn, lettered, MARGIN, type Tint, usual } from "./signboard.ts";
 import styles from "./signs.json" with { type: "json" };
 
 const board = (more: Partial<Board> = {}): Board => ({

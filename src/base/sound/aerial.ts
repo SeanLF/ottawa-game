@@ -1,6 +1,6 @@
 import { ease } from "../core/ease.ts";
-import { beside, strength } from "./out.ts";
 import { decoded, type End, keepsVolume } from "./decoded.ts";
+import { beside, strength } from "./out.ts";
 import { listed, pour } from "./pour.ts";
 
 const KEEPS = 30,
@@ -74,7 +74,7 @@ const element = async (
     const buffer = source.addSourceBuffer(type.replace("audio/aacp", "audio/aac")),
       pieces = body.getReader();
     const pours = async (): Promise<void> => {
-      for (;;) {
+      while (true) {
         const { value, done } = await pieces.read();
         if (done) return;
         const poured = once(buffer, "updateend");

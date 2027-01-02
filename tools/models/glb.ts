@@ -1,7 +1,7 @@
 import {
   Document,
-  Logger,
   type GLTF,
+  Logger,
   type NodeIO,
   type TypedArray,
   type TypedArrayConstructor,

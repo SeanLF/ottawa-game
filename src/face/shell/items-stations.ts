@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { station, stationKinds, table, variantOf, type StationInput } from "../../base/design/stations.ts";
-import { leaves, packRows, resolve, rows as contractRows, type Row, type Thing } from "../../base/design/things.ts";
+import { type StationInput, station, stationKinds, table, variantOf } from "../../base/design/stations.ts";
+import { rows as contractRows, leaves, packRows, type Row, resolve, type Thing } from "../../base/design/things.ts";
 import { oneDrawing } from "../../base/draw/onecopy.ts";
 import { stationShapes } from "../../place/landmarks/station-kit.ts";
 import { dyedMesh } from "./items-buildings.ts";

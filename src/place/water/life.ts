@@ -1,44 +1,44 @@
-import { iceForms, openIce } from "../../base/contracts/surfaces.ts";
 import * as THREE from "three";
-import { company } from "../../life/people/bodies";
-import { lots, me, uni } from "../../base/core/core";
-import { past } from "../../base/core/past";
-import { layers, world as settings } from "../../base/core/world";
-import { shod } from "../pistes/shod";
-import { boat, coat } from "./boats";
-import { comfort } from "./comfort";
+import { iceForms, openIce } from "../../base/contracts/surfaces.ts";
+import { lots, me, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { layers, world as settings } from "../../base/core/world.ts";
+import { recorded } from "../../base/sound/recorded.ts";
+import { sounds } from "../../base/sound/sounds.ts";
+import { company } from "../../life/people/bodies.ts";
+import { shore } from "../../play/player/shore.ts";
+import { shod } from "../pistes/shod.ts";
+import { placed } from "../sitting/aboard.ts";
+import { type Aboard, banks, offered, type Seat, SITS } from "../sitting/places.ts";
+import { boat, coat } from "./boats.ts";
+import { comfort } from "./comfort.ts";
 import { dockAt } from "./dock.ts";
-import { docked } from "./docked";
-import { letters } from "./police.ts";
-import { type Guest, guestsAt, seatsAt } from "./guests";
-import { banks, offered, SITS, type Aboard, type Seat } from "../sitting/places.ts";
-import { placed } from "../sitting/aboard";
-import { shore } from "../../play/player/shore";
-import { narrows } from "./gates";
+import { docked } from "./docked.ts";
+import type { Place } from "./garden.ts";
+import { narrows } from "./gates.ts";
+import { type Guest, guestsAt, seatsAt } from "./guests.ts";
 import {
+  type BoatKind,
   boatRow,
   boatRules,
   fits,
+  type Helm,
   isBoat as isBoatKind,
   navigable,
   paceAt,
   paddle,
-  type BoatKind,
-  type Helm,
-} from "./helm";
-import { recorded } from "../../base/sound/recorded";
-import { sounds } from "../../base/sound/sounds.ts";
+} from "./helm.ts";
+import { type Edges, lane, onward, type Ride, roundThings, STEP, type Stop, whereOn } from "./lane.ts";
 import rules from "./life.json" with { type: "json" };
-import type { Place } from "./garden";
+import { letters } from "./police.ts";
 import { rowed } from "./rowed.ts";
-import { settled } from "./settle";
-import { laid } from "./skateway";
-import { type Act, aside, strideOf, swayAt } from "./stride";
+import { settled } from "./settle.ts";
+import { laid } from "./skateway.ts";
 import type { Splash } from "./splash.ts";
+import { type Act, aside, strideOf, swayAt } from "./stride.ts";
 import {
-  boats as paddled,
-  crew as crews,
   crewBeat,
+  crew as crews,
   heldAt,
   holds,
   idle,
@@ -46,6 +46,7 @@ import {
   isPaddled,
   lessonOf,
   type Paddled,
+  boats as paddled,
   type Side,
   sizes,
   strokeAt,
@@ -53,7 +54,6 @@ import {
   tipOf,
 } from "./stroke.ts";
 import { forTools, toolAt, toolOf } from "./tools.ts";
-import { type Edges, lane, onward, type Ride, roundThings, STEP, type Stop, whereOn } from "./lane";
 
 interface Skater {
   ride: Ride;

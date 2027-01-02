@@ -1,27 +1,27 @@
-import * as THREE from "three";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import * as THREE from "three";
 import { Color, Scene } from "three";
 import { setKelvin } from "three/addons/utils/ColorUtils.js";
+import vehicles from "../../base/contracts/vehicles.json" with { type: "json" };
+import lamps from "../../place/furniture/lamps.json" with { type: "json" };
+import clustered from "../../place/gpu/lights.json" with { type: "json" };
+import rules from "./headlights.json" with { type: "json" };
 import {
   endsOf,
-  lampTaken,
+  headlights,
+  type Lamped,
   lampColour,
   lampDown,
-  lampKelvin,
   lampFault,
-  lampPower,
-  headlights,
+  lampKelvin,
   lampOf,
   lampOfModel,
-  type Lamped,
+  lampPower,
+  lampTaken,
   nearest,
   shineOf,
 } from "./headlights.ts";
-import vehicles from "../../base/contracts/vehicles.json" with { type: "json" };
-import clustered from "../../place/gpu/lights.json" with { type: "json" };
-import lamps from "../../place/furniture/lamps.json" with { type: "json" };
-import rules from "./headlights.json" with { type: "json" };
 
 const car = (x: number): Lamped => ({ x, y: 0, z: 1, dx: 1, dy: 0, front: 2 });
 test("the nearest cars get the real lights, and far ones none", () => {

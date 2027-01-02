@@ -1,6 +1,4 @@
-import { chalkFade, frostCover } from "../../base/draw/blocks/weather.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   float,
@@ -18,23 +16,25 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { type Block, maskOf } from "../city/block";
-import { CELL, me, uni } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import { CELL, me, uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
+import type { Post, Topped } from "../../base/core/room.ts";
+import { uSeason } from "../../base/core/values.ts";
+import { world } from "../../base/core/world.ts";
+import { dreamAt } from "../../base/draw/blocks/dream.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import { dreamAt } from "../../base/draw/blocks/dream.ts";
-import { packed } from "../../base/packed/packed";
-import { uSeason } from "../../base/core/values.ts";
+import { chalkFade, frostCover } from "../../base/draw/blocks/weather.ts";
+import { packed } from "../../base/packed/packed.ts";
+import { type Block, maskOf } from "../city/block.ts";
 import { banks } from "../sitting/places.ts";
-import { skies } from "../sky/skies";
-import { world } from "../../base/core/world";
-import { children } from "./children";
+import { skies } from "../sky/skies.ts";
+import { benches } from "./bench.ts";
+import { children } from "./children.ts";
 import { crewOf, type Hand } from "./crew.ts";
-import type { Post, Topped } from "../../base/core/room.ts";
-import { benches } from "./bench";
-import { type Bench, BENCH, type Fixtures, fixturesIn } from "./fixtures.ts";
-import { ice } from "./ice";
+import { BENCH, type Bench, type Fixtures, fixturesIn } from "./fixtures.ts";
+import { ice } from "./ice.ts";
 import { type Lantern, lanternsOf } from "./lanterns.ts";
 import {
   apart,
@@ -46,10 +46,10 @@ import {
   inSnow,
   type Mark,
   NEAR,
-  spaced,
   type Spot,
+  spaced,
 } from "./places.ts";
-import spots from "./spots.json";
+import spots from "./spots.json" with { type: "json" };
 import { begin, weathered } from "./weather.ts";
 
 interface Land {

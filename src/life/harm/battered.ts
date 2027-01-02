@@ -1,7 +1,7 @@
+import * as THREE from "three";
 import { batchIndirectIndex, float, If, int, ivec2, Loop, textureLoad, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import * as THREE from "three";
-import { uni } from "../../base/core/core";
+import { uni } from "../../base/core/core.ts";
 import { type Harm, rows } from "./harm.ts";
 
 const HEAD = 2,

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Put } from "./furnish.ts";
-import { goodsOf, rows } from "./goods.ts";
 import table from "./goods.json" with { type: "json" };
+import { goodsOf, rows } from "./goods.ts";
 
 const sizes: Record<string, number[]> = table.sizes,
   furniture: Record<string, number[]> = table.furniture,

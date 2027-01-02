@@ -1,6 +1,3 @@
-import { TODAY } from "../../base/cities/city";
-import { family, identified } from "../../base/contracts/material-looks.ts";
-import type { Node } from "three/webgpu";
 import * as THREE from "three";
 import {
   attribute,
@@ -16,10 +13,13 @@ import {
   uniformArray,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import { TODAY } from "../../base/cities/city.ts";
+import { family, identified } from "../../base/contracts/material-looks.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import type { World } from "./rows";
 import { paints } from "./event-paint.ts";
+import type { World } from "./rows.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

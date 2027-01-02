@@ -1,17 +1,17 @@
+import { me, uni } from "../../base/core/core.ts";
 import { note, see } from "../../base/core/view.ts";
-import { isArm } from "../melee/blades.ts";
-import { me, uni } from "../../base/core/core";
-import type { Folk, Person } from "../../life/people/folk";
-import { type Field, field } from "../games/zombies/field.ts";
-import type { Part } from "../games/zombies/gun.ts";
+import type { Folk, Person } from "../../life/people/folk.ts";
+import { utters } from "../../life/people/tongue.ts";
 import { CELL, heads } from "../../place/inside/flight.ts";
 import { panic } from "../../place/inside/panic.ts";
 import type { Door } from "../../place/inside/plan.ts";
-import { utters } from "../../life/people/tongue.ts";
+import { type Field, field } from "../games/zombies/field.ts";
+import type { Part } from "../games/zombies/gun.ts";
+import { isArm } from "../melee/blades.ts";
 import type { Chase, Force } from "./chase.ts";
+import type { Site } from "./index.ts";
 import type { Him, officers } from "./officers.ts";
 import { due, type Post, type Siege, siege, watched } from "./siege.ts";
-import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
 
 type Officers = Awaited<ReturnType<typeof officers>>;

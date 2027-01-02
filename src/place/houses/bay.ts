@@ -1,7 +1,7 @@
 import { chance } from "../../base/core/chance.ts";
-import { type Hole, reveal, pierced, window, outline } from "./opening.ts";
+import { type Hole, outline, pierced, reveal, window } from "./opening.ts";
 import type { Face } from "./shape.ts";
-import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, type Tone } from "./sink.ts";
+import { box, dim, dyed, type Frame, flat, pane, rect, type Sink, type Tone } from "./sink.ts";
 
 export type Bay = NonNullable<Face["bays"]>[number];
 interface Level {

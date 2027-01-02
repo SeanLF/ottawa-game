@@ -1,10 +1,8 @@
-import { snowCover } from "../../base/draw/blocks/weather.ts";
-import { sineNode } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
-  attribute,
   atan,
+  attribute,
   float,
   mix,
   mx_noise_float,
@@ -19,11 +17,13 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { box as shapeBox } from "../../base/draw/shape.ts";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { dreamAt } from "../../base/draw/blocks/dream.ts";
+import type { Node } from "three/webgpu";
+import { sineNode } from "../../base/core/chance.ts";
 import { uSeason } from "../../base/core/values.ts";
+import { dreamAt } from "../../base/draw/blocks/dream.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { snowCover } from "../../base/draw/blocks/weather.ts";
+import { box as shapeBox } from "../../base/draw/shape.ts";
 import type { Bench } from "./fixtures.ts";
 
 const MOST = 16,

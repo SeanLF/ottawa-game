@@ -1,22 +1,27 @@
-import { cityOf } from "../../base/cities/city";
-import { local } from "../../base/core/words.ts";
-import { world as city } from "../../base/core/world";
 import { cn } from "cn";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { World } from "../page/chrome";
-import { input } from "../../base/core/controls";
-import { toLngLat, toLocal } from "../../base/core/frame";
+import { cityOf } from "../../base/cities/city.ts";
+import { type Link, TABS, type Tab } from "../../base/contracts/tabs.ts";
+import { input } from "../../base/core/controls.ts";
+import { toLngLat, toLocal } from "../../base/core/frame.ts";
 import { happen } from "../../base/core/happens.ts";
-import { Board } from "./board";
-import { pages as menu, seek } from "./entries.ts";
-import { Cue, Sf } from "./glyphs";
-import { settings } from "./settings";
-import { type Found as Place, type Kind, plain } from "./finder.ts";
+import { see, show } from "../../base/core/view.ts";
+import { local, say } from "../../base/core/words.ts";
+import { world as city } from "../../base/core/world.ts";
 import { named as feasts, soon, when } from "../../life/events/on.ts";
 import { visits } from "../../place/day/wait.ts";
+import type { World } from "../page/chrome.tsx";
+import { Board } from "./board.tsx";
+import { pages as menu, seek } from "./entries.ts";
+import { type Kind, type Found as Place, plain } from "./finder.ts";
 import { finding } from "./finding.ts";
-import { away, english, landmarks, type Plan, planOf, rough, spotOn } from "./places";
+import { Cue, Sf } from "./glyphs.tsx";
+import { away, english, landmarks, type Plan, planOf, rough, spotOn } from "./places.ts";
 import { pointOf } from "./point.ts";
+import { useSeen } from "./seen.ts";
+import { settings } from "./settings.tsx";
+import { NAMES } from "./tabs.ts";
+import { Button } from "./ui/button.tsx";
 import {
   Command,
   CommandEmpty,
@@ -25,15 +30,9 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-} from "./ui/command";
-import { Skeleton } from "./ui/skeleton";
-import { say } from "../../base/core/words.ts";
-import { type Link, type Tab, TABS } from "../../base/contracts/tabs.ts";
-import { NAMES } from "./tabs.ts";
-import { useSeen } from "./seen.ts";
-import { Button } from "./ui/button";
-import { see, show } from "../../base/core/view.ts";
-import { useView } from "./view";
+} from "./ui/command.tsx";
+import { Skeleton } from "./ui/skeleton.tsx";
+import { useView } from "./view.ts";
 
 const metres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "meter" })),
   kilometres = local(

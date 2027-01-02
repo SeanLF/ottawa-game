@@ -1,5 +1,5 @@
 import type { Body, Pose } from "./pose.ts";
-import { type Arm, ease, facing, flat, type Stance, stances, STILL } from "./stance.ts";
+import { type Arm, ease, facing, flat, STILL, type Stance, stances } from "./stance.ts";
 
 export const ACTS = {
   sits: { frames: 18, fps: 16, speed: 0, once: true },

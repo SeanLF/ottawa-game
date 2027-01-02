@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import * as THREE from "three";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { drain, lifts, me, uni } from "../../../base/core/core.ts";
 import { begin } from "../../../place/gpu/index.ts";
 import { inside } from "../../../place/inside/index.ts";

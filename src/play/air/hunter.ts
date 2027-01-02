@@ -1,8 +1,8 @@
-import { wrap } from "../../base/core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
-import raw from "./hunter.json" with { type: "json" };
+import { wrap } from "../../base/core/angle.ts";
 import { GRAVE } from "../taking/grave.ts";
+import raw from "./hunter.json" with { type: "json" };
 
 const much = z.number().positive();
 export const hunter = z

@@ -2,8 +2,8 @@ import { chance } from "../../base/core/chance.ts";
 import { KINDS } from "../green/kinds.ts";
 import type { Spot } from "../houses/outline.ts";
 import { bygone } from "./bygone.ts";
-import { beside, type Field, fieldAt, isFarm, placeIn, roadAt } from "./fields.ts";
 import fields from "./fields.json" with { type: "json" };
+import { beside, type Field, fieldAt, isFarm, placeIn, roadAt } from "./fields.ts";
 import { builtAt, inTown, isBare, isOpen } from "./limits.ts";
 import { on, type Plot } from "./stock.ts";
 

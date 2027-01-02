@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { leads } from "./route.ts";
-import { called, exposure, type Guard, hears, type Him, posted, sees, watches } from "./watch.ts";
+import { called, exposure, type Guard, type Him, hears, posted, sees, watches } from "./watch.ts";
 
 const ROUND = {
     level: 0,

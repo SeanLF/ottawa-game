@@ -1,7 +1,7 @@
-import type { sounds, Way } from "./sounds.ts";
 import { bring, clipOf, even, want, waveOf } from "./clips.ts";
 import events from "./events.json" with { type: "json" };
 import { carried } from "./mix.ts";
+import type { sounds, Way } from "./sounds.ts";
 import { enter, leave, type Voice } from "./voices.ts";
 
 export type Heard = keyof typeof events;

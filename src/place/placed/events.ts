@@ -1,6 +1,7 @@
 import { grain } from "../../base/core/chance.ts";
 import { Form, GLOW, LARCH, LEAF, MATTE, METAL, pick, tint, WOOD } from "./made.ts";
 import type { Level } from "./rows.ts";
+
 type Shop = { w: number; d: number; paint: number[] };
 
 const DARK = [0.24, 0.14, 0.08],

@@ -1,8 +1,7 @@
-import * as THREE from "three/webgpu";
 import {
-  Fn,
   dFdx,
   dFdy,
+  Fn,
   float,
   ivec2,
   max,
@@ -17,6 +16,7 @@ import {
   uniform,
   vec2,
 } from "three/tsl";
+import * as THREE from "three/webgpu";
 
 type F = THREE.Node<"float">;
 const SLACK = 6,

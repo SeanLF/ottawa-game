@@ -1,6 +1,8 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
+import { CSMShadowNode } from "three/addons/csm/CSMShadowNode.js";
+import { LightProbeGrid } from "three/addons/lighting/LightProbeGrid.js";
 import {
+  asin,
+  atan,
   cameraPosition,
   diffuseColor,
   float,
@@ -10,14 +12,12 @@ import {
   vec2,
   vec3,
   vec4,
-  atan,
-  asin,
 } from "three/tsl";
-import { CSMShadowNode } from "three/addons/csm/CSMShadowNode.js";
-import { LightProbeGrid } from "three/addons/lighting/LightProbeGrid.js";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { reflecting } from "./mirror.ts";
 import told from "./scans/told.json" with { type: "json" };
 import { picture } from "./sets.ts";
-import { reflecting } from "./mirror.ts";
 
 export type Hour = "noon" | "evening" | "night";
 export const hourOf = (hour: number): Hour => (hour < 6 || hour >= 21 ? "night" : hour >= 18 ? "evening" : "noon");

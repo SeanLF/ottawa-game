@@ -1,7 +1,7 @@
 import type { WebGLRenderer } from "three";
-import { lean, me } from "../../base/core/core";
-import { felt } from "../../play/player/feel";
+import { lean, me } from "../../base/core/core.ts";
 import { PUBLIC } from "../../base/core/ways.ts";
+import { felt } from "../../play/player/feel.ts";
 
 const EVERY = 5000;
 const fetched = (): { files: number; mb: number; last: number; opened: number } | undefined => {

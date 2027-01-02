@@ -1,7 +1,7 @@
-import type { Mark } from "../road/marks";
+import type { Mark } from "../road/marks.ts";
 import { type Plate, standing } from "./lift.ts";
 
-declare module "../city/block" {
+declare module "../city/block.ts" {
   interface Block {
     marks?: Mark[];
   }

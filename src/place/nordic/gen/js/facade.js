@@ -1,5 +1,5 @@
-import { chance, choose } from "./lots.js";
 import { flankGround } from "../corner.ts";
+import { chance, choose } from "./lots.js";
 /** @typedef {import('./lots.js').Lots} Lots */
 /** @typedef {'brick' | 'stone' | 'clapboard' | 'board' | 'timber' | 'tile' | 'render' | 'concrete' | 'metal' | 'glass'} Wall */
 /** @typedef {'sash' | 'casement' | 'strip' | 'slit' | 'factory' | 'curtain' | 'lattice'} WindowKind */

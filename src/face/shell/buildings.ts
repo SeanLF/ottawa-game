@@ -1,7 +1,7 @@
-import type { Block } from "../../place/city/block";
-import { live } from "./live";
-import { inside, offWall, partsOf, type Row } from "./owner";
-import { type Building, styles } from "./records";
+import type { Block } from "../../place/city/block.ts";
+import { live } from "./live.ts";
+import { inside, offWall, partsOf, type Row } from "./owner.ts";
+import { type Building, styles } from "./records.ts";
 
 interface Site {
   record: Building;

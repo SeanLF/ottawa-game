@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BoxGeometry, BufferGeometry, CylinderGeometry } from "three";
+import { BoxGeometry, type BufferGeometry, CylinderGeometry } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { box, join, rod } from "./shape.ts";
 

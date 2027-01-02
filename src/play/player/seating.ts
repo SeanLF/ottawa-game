@@ -1,5 +1,5 @@
-import { wrap } from "../../base/core/angle.ts";
 import { MathUtils } from "three";
+import { wrap } from "../../base/core/angle.ts";
 import { type Aboard, offered, type Seat } from "../../place/sitting/places.ts";
 import { alights, landing, leaves, onWay, WALKS, type Way } from "../../place/sitting/rest.ts";
 import { type Motion, parked } from "./move.ts";

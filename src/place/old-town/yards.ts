@@ -1,6 +1,6 @@
 import { chance } from "../../base/core/chance.ts";
-import { fencesIn, haycocks, stumpsIn, type Tree, treeOf } from "./country.ts";
 import type { Spot } from "../houses/outline.ts";
+import { fencesIn, haycocks, stumpsIn, type Tree, treeOf } from "./country.ts";
 import type { Lot } from "./lots.ts";
 import { on, type Plot } from "./stock.ts";
 import set from "./yards.json" with { type: "json" };

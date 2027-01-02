@@ -1,6 +1,6 @@
-import { chanceAbs } from "../../base/core/chance.ts";
 import type * as THREE from "three";
-import { box, floor, type Hull, hull, quad, type Shape, solid, type Tone } from "../water/boats";
+import { chanceAbs } from "../../base/core/chance.ts";
+import { box, floor, type Hull, hull, quad, type Shape, solid, type Tone } from "../water/boats.ts";
 
 const TAR: Tone = [0.055, 0.045, 0.038],
   HOLD: Tone = [0.1, 0.08, 0.06],

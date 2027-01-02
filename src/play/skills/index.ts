@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { post } from "../../base/core/toasts.ts";
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
 import { type Event, onHappen } from "../../base/core/happens.ts";
+import { restoredAs } from "../../base/core/state.ts";
+import { post } from "../../base/core/toasts.ts";
 import type { Feet, Ride, Wheels } from "../player/move.ts";
 import { left } from "../saves/left.ts";
-import { restoredAs } from "../../base/core/state";
 import { type Gain, given, grown, learned, level, most, type Points, skillOf, table, type Worn } from "./rules.ts";
 
 const KEY = "skills",

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { me } from "../../base/core/core";
-import { saves } from "../../play/saves";
+import { me } from "../../base/core/core.ts";
+import { honours } from "../../play/feats/index.ts";
+import { saves } from "../../play/saves/index.ts";
+import { skills } from "../../play/skills/index.ts";
 import {
   collect,
   copyGame,
@@ -13,9 +15,7 @@ import {
   sizeText,
   storedGroups,
 } from "../shell/transfer.ts";
-import { Button } from "./ui/button";
-import { honours } from "../../play/feats";
-import { skills } from "../../play/skills";
+import { Button } from "./ui/button.tsx";
 
 const BUTTON = "h-auto min-h-11 rounded-full px-5 py-2 whitespace-normal outline-none in-data-[by=keys]:focus:ringing",
   BOX = "block w-full rounded-2xl bg-muted p-4 text-base outline-none focus:ringing";

@@ -1,6 +1,7 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 import { layGrid } from "./laid.ts";
+
 test("the visitor stands at door level inside the forecourt while other ground stays unchanged", () => {
   const source = new Float32Array(65 * 65).fill(86),
     g = layGrid(source, 65, -384, 256, "today");

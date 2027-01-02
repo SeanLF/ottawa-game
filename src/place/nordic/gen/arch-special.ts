@@ -1,10 +1,10 @@
-import { Mesh, KIT } from "./mesh.ts";
-import { ENDS } from "./arch-ends.ts";
-import type { Spot } from "./mesh.ts";
-import type { Slot, Colour } from "./slots.ts";
-import { wedge } from "./bow.ts";
-import { shaded, tintOf } from "./slots.ts";
 import type { EndName } from "./arch-ends.ts";
+import { ENDS } from "./arch-ends.ts";
+import { wedge } from "./bow.ts";
+import type { Spot } from "./mesh.ts";
+import { KIT, Mesh } from "./mesh.ts";
+import type { Colour, Slot } from "./slots.ts";
+import { shaded, tintOf } from "./slots.ts";
 
 const FOOT = -0.6;
 const chalk = tintOf("cut_stone", "#d9c9a8");

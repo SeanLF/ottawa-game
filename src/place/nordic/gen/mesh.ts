@@ -1,8 +1,8 @@
+import { ShapeUtils, Vector2 } from "three";
 import { chance } from "../../../base/core/chance.ts";
-import type { Slot, Colour } from "./slots.ts";
-import { PLANKS, GRAINED } from "./slots.ts";
-import { Vector2, ShapeUtils } from "three";
 import { beveled } from "./bevel.ts";
+import type { Colour, Slot } from "./slots.ts";
+import { GRAINED, PLANKS } from "./slots.ts";
 
 export type Point = readonly [x: number, y: number, z: number];
 export type Spot = readonly [u: number, y: number];

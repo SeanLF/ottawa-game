@@ -14,7 +14,7 @@ import {
 import { now } from "../../base/draw/blocks/now.ts";
 import { shown } from "../../base/draw/blocks/shown.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import type { Spot } from "../water/sweep";
+import type { Spot } from "../water/sweep.ts";
 
 export interface Netting {
   at: number[];

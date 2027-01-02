@@ -1,9 +1,9 @@
 import { wrap } from "../../base/core/angle.ts";
-import type { Shown } from "./draw";
-import { between, type Him, lookOf, type Look } from "./flock.ts";
+import type { Shown } from "./draw.ts";
+import { between, type Him, type Look, lookOf } from "./flock.ts";
 import { shapes } from "./loft.ts";
-import { type Stem, stemAt } from "./trunk.ts";
 import { eased, type Held, poseOf, type Stance } from "./pose.ts";
+import { type Stem, stemAt } from "./trunk.ts";
 import table from "./wild.json" with { type: "json" };
 
 type Pair = readonly number[];

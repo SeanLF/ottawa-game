@@ -1,6 +1,5 @@
+import { MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { wrap } from "../../base/core/angle.ts";
-import { MathUtils } from "three";
-import { Matrix4, Quaternion, Vector3 } from "three";
 import { joint } from "../../life/people/pose.ts";
 
 export interface Frame {

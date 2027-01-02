@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import type { Block } from "../city/block";
+import { CELL, opaque } from "../../base/core/core.ts";
+import type { Block } from "../city/block.ts";
 import { halved } from "../city/channels.ts";
-import { CELL, opaque } from "../../base/core/core";
-import type { Net, Strip } from "./net";
-import { FAR, inked, relaid } from "./roadbed";
+import type { Net, Strip } from "./net.ts";
+import { FAR, inked, relaid } from "./roadbed.ts";
 
 export interface Roads {
   drive: { value: THREE.Texture };

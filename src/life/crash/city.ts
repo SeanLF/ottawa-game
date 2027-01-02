@@ -1,11 +1,11 @@
-import { me, uni } from "../../base/core/core";
-import { jolted } from "../harm/standing";
-import { type Car, dents, wronged } from "../harm/harm";
-import type { Person } from "../people/folk";
+import { me, uni } from "../../base/core/core.ts";
+import { type Car, dents, wronged } from "../harm/harm.ts";
+import { jolted } from "../harm/standing.ts";
+import type { Person } from "../people/folk.ts";
 import { tumbling } from "../physics/city.ts";
-import { heft, share } from "../traffic/weight";
-import { bangs } from "./bangs";
-import { bodyOf, crashing, type Other } from "./cars";
+import { heft, share } from "../traffic/weight.ts";
+import { bangs } from "./bangs.ts";
+import { bodyOf, crashing, type Other } from "./cars.ts";
 
 type Site = Parameters<typeof crashing>[0];
 type At = { x: number; y: number };

@@ -3,8 +3,8 @@ import { test } from "node:test";
 import {
   arrive,
   type Body,
-  escort,
   type Escort,
+  escort,
   escorts,
   type Flown,
   flown,

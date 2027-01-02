@@ -1,9 +1,9 @@
-import { sounds } from "./sounds.ts";
-import { world } from "../core/world";
+import { world } from "../core/world.ts";
 import { clipOf, even, want, waveOf } from "./clips.ts";
 import { struck } from "./moments.ts";
 import { dips, voices } from "./out.ts";
 import { after, type Call, called, callsOf, loud } from "./shouts.ts";
+import { sounds } from "./sounds.ts";
 
 const { play } = sounds(),
   CALLS: Partial<Record<string, Call>> = { large: "large", rare: "rare", fifth: "level" };

@@ -1,7 +1,7 @@
+import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import assert from "node:assert/strict";
 import test from "node:test";
 import { atEaves, levelled, openEdges } from "./scan.ts";
 

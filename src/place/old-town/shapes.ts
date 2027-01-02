@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { box as shapeBox, join, rod as shapeRod } from "../../base/draw/shape.ts";
-import look from "./look.json";
+import { join, box as shapeBox, rod as shapeRod } from "../../base/draw/shape.ts";
+import look from "./look.json" with { type: "json" };
 
 type Tone = readonly [r: number, g: number, b: number];
 const IRON: Tone = [0.028, 0.036, 0.032],

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import feats from "../feats/feats.json" with { type: "json" };
 import {
-  balance,
   type Book,
+  balance,
   closed,
   fined,
   folded,

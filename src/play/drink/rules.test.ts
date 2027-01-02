@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import feats from "../feats/feats.json" with { type: "json" };
-import heckles from "../feats/heckles.json" with { type: "json" };
 import { useOf } from "../../place/day/doors.ts";
 import { taps } from "../../place/sitting/places.ts";
+import feats from "../feats/feats.json" with { type: "json" };
+import heckles from "../feats/heckles.json" with { type: "json" };
 import { GRAVE } from "../taking/grave.ts";
 import { gives } from "../taking/law.ts";
 import {

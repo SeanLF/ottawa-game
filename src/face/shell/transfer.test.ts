@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { gzipSync } from "node:zlib";
 import { test } from "node:test";
-import { type Save, full, listed, records } from "../../play/saves/rules.ts";
-import { type Store } from "./hand.ts";
+import { gzipSync } from "node:zlib";
+import { full, listed, records, type Save } from "../../play/saves/rules.ts";
+import type { Store } from "./hand.ts";
+import table from "./stored.json" with { type: "json" };
 import {
   applyGame,
   CARRIED,
@@ -24,7 +25,6 @@ import {
   TAG,
   UNREAD,
 } from "./transfer.ts";
-import table from "./stored.json" with { type: "json" };
 
 const shelf = (values: Record<string, string> = {}) => {
   const all = new Map(Object.entries(values));

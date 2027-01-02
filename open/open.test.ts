@@ -1,15 +1,15 @@
-import { HOLDS } from "../src/play/games/zombies/grip.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import icons from "../src/face/chrome/icons.json" with { type: "json" };
+import { HOLDS } from "../src/play/games/zombies/grip.ts";
 import { creditsOf, open } from "./credits.ts";
 import { closure } from "./graph.ts";
 import { headersFor, rulesOf } from "./headers.ts";
 import { folderOf, pageOf, wrongIn } from "./licences.ts";
 import { leaks } from "./private.ts";
 import { absent, callsOf, type Listed, namesIn, piecesOf, shapesIn } from "./wanted.ts";
-import icons from "../src/face/chrome/icons.json" with { type: "json" };
 
 const asks = (code: string, file: string): boolean => {
   const known = new Set(namesIn(code));

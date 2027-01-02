@@ -1,6 +1,6 @@
-import * as THREE from "three/webgpu";
 import { uniform } from "three/tsl";
 import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 
 export type Told = Record<string, { value: unknown }>;
 export type Effect = (told: Told) => THREE.NodeMaterial;

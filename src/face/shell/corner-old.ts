@@ -1,11 +1,11 @@
 import * as THREE from "three";
+import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
+import { huts as oldHuts } from "../../place/furniture/huts.ts";
 import { house as madeHouse } from "../../place/houses/house.ts";
 import { packs } from "../../place/houses/pack.ts";
+import rawRows from "../../place/houses/rows.json" with { type: "json" };
 import { rows as houseRows } from "../../place/houses/shape.ts";
 import { skins } from "../../place/houses/skin.ts";
-import rawRows from "../../place/houses/rows.json" with { type: "json" };
-import { huts as oldHuts } from "../../place/furniture/huts.ts";
-import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
 
 const dyeColours = (geometry: THREE.BufferGeometry): THREE.BufferGeometry => {
   const dye = geometry.getAttribute("dye"),

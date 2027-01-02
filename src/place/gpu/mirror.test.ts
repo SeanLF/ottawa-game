@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { float } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { BODY_SPECS, createLoftedCarMaterial } from "../../../vendor/slop-newyork/cars.js";
 import { Mirror, mirror } from "./mirror.ts";
 

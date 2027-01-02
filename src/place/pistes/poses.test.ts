@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { person } from "../../life/people/person.fixture.ts";
-import { FPS, FRAMES, PUSH, skier, SPEED } from "./poses.ts";
+import { FPS, FRAMES, PUSH, SPEED, skier } from "./poses.ts";
 
 const sizes = [1.6, 1.75, 1.88],
   ks = Array.from({ length: FRAMES }, (_, k) => k),

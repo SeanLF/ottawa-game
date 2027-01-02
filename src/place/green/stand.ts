@@ -1,6 +1,6 @@
+import type { LeafName } from "../../base/contracts/leaf-looks.ts";
 import { hash } from "../../base/core/chance.ts";
 import type { Kind } from "./kinds.ts";
-import type { LeafName } from "../../base/contracts/leaf-looks.ts";
 import rows from "./stand.json" with { type: "json" };
 
 export type Form = keyof typeof rows.forms;

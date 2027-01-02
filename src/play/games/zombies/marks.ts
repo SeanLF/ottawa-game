@@ -1,7 +1,7 @@
-import { sineNode } from "../../../base/core/chance.ts";
+import { atan, attribute, float, floor, fract, length, mix, mod, smoothstep, uv, varying } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { attribute, atan, float, floor, fract, length, mix, mod, smoothstep, uv, varying } from "three/tsl";
-import type { Triple } from "./gun";
+import { sineNode } from "../../../base/core/chance.ts";
+import type { Triple } from "./gun.ts";
 
 const MOST = 64,
   OFF = 0.006;

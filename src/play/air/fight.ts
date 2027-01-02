@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
+import { wrap } from "../../base/core/angle.ts";
 import type { Aero } from "../../life/planes/stunts.ts";
 import { escort, mayFire } from "./escort.ts";
 import raw from "./fight.json" with { type: "json" };

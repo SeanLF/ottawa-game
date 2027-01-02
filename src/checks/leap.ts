@@ -1,7 +1,7 @@
 import { bodyAt, clearOf, farFromWalls, wallsNear } from "../base/core/room.ts";
 import { lanes } from "../place/inside/lanes.ts";
 import { type Plan, type Point, rules, type Segment } from "../place/inside/plan.ts";
-import { type Rail, RAILS, railingsOf } from "../place/inside/railings.ts";
+import { RAILS, type Rail, railingsOf } from "../place/inside/railings.ts";
 import { PULL } from "../play/player/leaps.ts";
 import { jambsOf } from "./places.ts";
 

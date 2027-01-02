@@ -1,15 +1,15 @@
-import { skatingFlag } from "../../base/draw/blocks/weather.ts";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { cos, float, mix, positionGeometry, referenceAttribute, sin, uv, varying, vec3, vec4 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
-import { steam } from "../furniture/steam";
-import type { Cover } from "../furniture/covers";
-import { oneDrawing } from "../../base/draw/onecopy";
-import { fire } from "../placed/fire";
-import { facing } from "./ice";
-import { placed, type Stop, wide } from "./lane";
+import { skatingFlag } from "../../base/draw/blocks/weather.ts";
+import { oneDrawing } from "../../base/draw/onecopy.ts";
+import type { Cover } from "../furniture/covers.ts";
+import { steam } from "../furniture/steam.ts";
+import { fire } from "../placed/fire.ts";
+import { facing } from "./ice.ts";
+import { placed, type Stop, wide } from "./lane.ts";
 import rules from "./life.json" with { type: "json" };
 
 const { winter } = rules,

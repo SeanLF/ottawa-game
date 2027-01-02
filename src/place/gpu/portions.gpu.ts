@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
+import { expect, test } from "vitest";
 import { DEPTH } from "./depth.ts";
 import { deviceOf } from "./device.ts";
 import { inPortions } from "./portions.ts";

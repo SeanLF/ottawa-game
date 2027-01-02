@@ -1,8 +1,3 @@
-import { mist } from "./mist.ts";
-import { stars } from "./stars";
-import { nearShadowSize, shadowSize, twoShadows } from "./shadows";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   asin,
   atan,
@@ -18,14 +13,19 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { sunWay } from "../../base/core/core";
-import { now } from "../../base/draw/blocks/now.ts";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { sunWay } from "../../base/core/core.ts";
 import { uSky } from "../../base/core/values.ts";
-import { phone, phoneMax, quality } from "../../base/detail/settings";
-import { type Light, strip } from "../sky/light";
+import { phone, phoneMax, quality } from "../../base/detail/settings.ts";
+import { now } from "../../base/draw/blocks/now.ts";
+import { type Light, strip } from "../sky/light.ts";
 import { mirror } from "./mirror.ts";
+import { mist } from "./mist.ts";
 import told from "./scans/told.json" with { type: "json" };
-import { evenly, loaded, picture } from "./sets";
+import { evenly, loaded, picture } from "./sets.ts";
+import { nearShadowSize, shadowSize, twoShadows } from "./shadows.ts";
+import { stars } from "./stars.ts";
 
 const colour = () =>
   uniform(new THREE.Color()).setGroup(renderGroup) as unknown as THREE.UniformNode<"vec3", THREE.Color>;

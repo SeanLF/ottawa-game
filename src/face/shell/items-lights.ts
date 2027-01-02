@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { me, uni } from "../../base/core/core.ts";
-import { type GlowLight, lamps, type Lit, litAt } from "../../place/furniture/lamps.ts";
-import { type Lamped, headlights } from "../../life/traffic/headlights.ts";
 import { flashOf } from "../../base/contracts/vehicles.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { headlights, type Lamped } from "../../life/traffic/headlights.ts";
+import { type GlowLight, type Lit, lamps, litAt } from "../../place/furniture/lamps.ts";
 import { beacons } from "../../place/sky/beacons.ts";
 import { signals } from "../../place/street/signals.ts";
 import raw from "./items.json" with { type: "json" };

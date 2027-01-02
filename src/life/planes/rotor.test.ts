@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import gives from "../../play/taking/law.json" with { type: "json" };
 import { all } from "../../face/wheel/slots.ts";
+import gives from "../../play/taking/law.json" with { type: "json" };
 import { HELI, helis, KINDS, NAMES } from "./hull.ts";
 import { rotor } from "./rotor.ts";
 import { aloft, breaks, type Helm, next, parked, type Run, stands } from "./run.ts";

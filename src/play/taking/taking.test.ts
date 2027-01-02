@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import motions from "../player/rides.json" with { type: "json" };
 import street from "../../life/traffic/traffic.json" with { type: "json" };
+import motions from "../player/rides.json" with { type: "json" };
 import { table } from "./drivers.ts";
 import { beside, headway, landing, meant, rides, upset } from "./taking.ts";
 

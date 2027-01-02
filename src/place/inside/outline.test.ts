@@ -1,10 +1,9 @@
-import tower from "./arch.test.json" with { type: "json" };
-import { HALLS } from "./halls.ts";
-import { Line3, Vector3 } from "three";
-
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Line3, Vector3 } from "three";
 import { outlineOf } from "../../base/contracts/arch.ts";
+import tower from "./arch.test.json" with { type: "json" };
+import { HALLS } from "./halls.ts";
 
 const HEADS = ["flat", "round", "pointed"] as const;
 const SHAPES = [

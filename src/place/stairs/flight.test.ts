@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flatAt, flight, footed, standing, stepsOf, type Stair, treadAt } from "./flight.ts";
+import { flatAt, flight, footed, type Stair, standing, stepsOf, treadAt } from "./flight.ts";
 
 const plain: Stair = { id: 1, wide: 2, sort: 0, n: 10, at: [0, 0, 10, 9.8, 5, 0, 11.6, 9.8] },
   landing: Stair = {

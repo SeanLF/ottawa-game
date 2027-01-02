@@ -1,5 +1,5 @@
-import type { Piece } from "./furnish";
-import places from "./places.json";
+import type { Piece } from "./furnish.ts";
+import places from "./places.json" with { type: "json" };
 
 const LISTS = ["shop/index", "shop/winter", "shop/court", "goods/goods"];
 export const stock = async (): Promise<Piece[]> =>

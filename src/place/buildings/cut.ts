@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { joined, runs, type Run } from "../../base/design/pieces.ts";
+import { joined, type Run, runs } from "../../base/design/pieces.ts";
 
 export interface Cut {
   shape: THREE.BufferGeometry;

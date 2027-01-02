@@ -1,5 +1,5 @@
-import { liftRule } from "./lift.ts";
 import type { Shape } from "./kerbs.worker.ts";
+import { liftRule } from "./lift.ts";
 import { boundary, type Mesh } from "./mesh.ts";
 
 type Height = (x: number, y: number) => number;

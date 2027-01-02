@@ -1,7 +1,7 @@
-import type { Node } from "three/webgpu";
 import { mix, positionWorld, smoothstep, vec3 } from "three/tsl";
-import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
+import type { Node } from "three/webgpu";
 import type { Pattern } from "../../base/contracts/paving.ts";
+import patterns from "../../base/contracts/paving-patterns.json" with { type: "json" };
 import { spots, type World } from "../../base/draw/blocks/weather.ts";
 import type { Name } from "./sets.ts";
 

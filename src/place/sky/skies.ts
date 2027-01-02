@@ -1,6 +1,6 @@
-import { climate, type Climate, type Live, ottawaNow, skiesOn } from "../../base/core/calendar";
-import { versionOf } from "../../base/cities/city";
-import { world } from "../../base/core/world";
+import { versionOf } from "../../base/cities/city.ts";
+import { type Climate, climate, type Live, ottawaNow, skiesOn } from "../../base/core/calendar.ts";
+import { world } from "../../base/core/world.ts";
 import { weatherNow } from "../../face/page/feeds.ts";
 
 const CLOCK = 20_000,

@@ -1,4 +1,3 @@
-import { chanceMod } from "../../base/core/chance.ts";
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import {
   type ColorRepresentation,
@@ -9,8 +8,9 @@ import {
   Vector2,
 } from "three";
 import { writer } from "../../../tools/models/glb.ts";
+import { chanceMod } from "../../base/core/chance.ts";
 import { REINS } from "./driving.ts";
-import { type AddOptions, builder, type Builder, IRON, KIND, LEATHER, p3, prism, runners, shell } from "./shapes.ts";
+import { type AddOptions, type Builder, builder, IRON, KIND, LEATHER, p3, prism, runners, shell } from "./shapes.ts";
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.ts";
 

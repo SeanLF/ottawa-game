@@ -1,8 +1,8 @@
 import type { EndName } from "./arch-ends.ts";
-import type { Spot } from "./mesh.ts";
-import type { Layout } from "./js/facade.js";
-import type { Hole } from "./site.ts";
 import { endOf } from "./arch-ends.ts";
+import type { Layout } from "./js/facade.js";
+import type { Spot } from "./mesh.ts";
+import type { Hole } from "./site.ts";
 
 export type ArchWish = { u: number; end: EndName; inside: "door" | "window" };
 export type Arch = ArchWish & { floors: Spot; edges: [street: Spot, court: Spot] };

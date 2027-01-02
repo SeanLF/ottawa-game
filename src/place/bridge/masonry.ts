@@ -1,5 +1,5 @@
-import { named } from "../../base/draw/blocks/named.ts";
 import * as THREE from "three";
+import { named } from "../../base/draw/blocks/named.ts";
 import { oneCopy } from "../../base/draw/onecopy.ts";
 
 type Spot = [x: number, y: number, z: number];

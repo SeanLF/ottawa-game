@@ -1,5 +1,5 @@
-import { away } from "./court.ts";
 import { offSegment } from "../../base/core/solid.ts";
+import { away } from "./court.ts";
 import type { Put } from "./furnish.ts";
 import { KERB, type Reach, type Tree, WATER } from "./grove.ts";
 import type { Guest } from "./guests.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BoxGeometry } from "three";
-import { holes, type Inked, seen, type Shell, smears, worst } from "./hull.ts";
+import { holes, type Inked, type Shell, seen, smears, worst } from "./hull.ts";
 import { islands, wheelAt, wheelsOf } from "./islands.ts";
 
 const box = (wide: number, tall: number, long: number, x = 0, y = 0, z = 0): Shell => {

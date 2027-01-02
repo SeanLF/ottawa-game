@@ -1,6 +1,6 @@
+import settings from "./around.json" with { type: "json" };
 import type { Outline } from "./around.ts";
 import type { Span } from "./solid.ts";
-import settings from "./around.json" with { type: "json" };
 
 type Spot = readonly [along: number, aside: number, up: number];
 type Interval = readonly [low: number, high: number];

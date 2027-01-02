@@ -1,5 +1,5 @@
-import type { Point, Rings } from "./rules.ts";
 import type { Kind } from "../../base/design/item-kind.ts";
+import type { Point, Rings } from "./rules.ts";
 
 export interface Site {
   kind: string;

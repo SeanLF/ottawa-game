@@ -1,5 +1,5 @@
+import { abs, Fn, float, If, mix, sin, vec2, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { abs, float, Fn, If, mix, sin, vec2, vec3 } from "three/tsl";
 import { leafAt, seamAt } from "./cloth-stitch.ts";
 
 export const festiveAt = Fn(

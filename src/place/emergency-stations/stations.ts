@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { type Row, row } from "../houses/shape.ts";
 import type { Post } from "../../play/taking/posts.ts";
+import { type Row, row } from "../houses/shape.ts";
 import raw from "./stations.json" with { type: "json" };
 
 const colour = z.string().regex(/^#[0-9a-f]{6}$/),

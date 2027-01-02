@@ -1,20 +1,20 @@
 import * as THREE from "three";
-import { cityOf, shows } from "../../base/cities/city";
-import type { Block } from "../city/block";
-import type { Tile } from "../../base/contracts/answers";
-import { floats, stands, uni } from "../../base/core/core";
-import { whose } from "../houses/lot";
-import { outlines, shutBy, type Side } from "../houses/outline";
-import { drives, type Kerb, kerbs } from "../road/roads";
-import { resting } from "../../base/draw/resting.ts";
+import { cityOf, shows } from "../../base/cities/city.ts";
+import type { Tile } from "../../base/contracts/answers.ts";
+import { floats, stands, uni } from "../../base/core/core.ts";
+import { way } from "../../base/core/ways.ts";
+import { world } from "../../base/core/world.ts";
 import { workerRest } from "../../base/detail/settings.ts";
-import { way } from "../../base/core/ways";
-import { world } from "../../base/core/world";
-import { heightAt, type Box, type Grid } from "./heights.ts";
-import type { Asked, Built, Site } from "./nordic.worker";
-import place from "./place.json";
+import { resting } from "../../base/draw/resting.ts";
+import type { Block } from "../city/block.ts";
+import { whose } from "../houses/lot.ts";
+import { outlines, type Side, shutBy } from "../houses/outline.ts";
+import { drives, type Kerb, kerbs } from "../road/roads.ts";
+import { type Box, type Grid, heightAt } from "./heights.ts";
+import type { Asked, Built, Site } from "./nordic.worker.ts";
+import place from "./place.json" with { type: "json" };
 import { freeCorners, seedAt } from "./plots.ts";
-import { skins } from "./skins";
+import { skins } from "./skins.ts";
 
 const LEAST = 28,
   LONG = 12,

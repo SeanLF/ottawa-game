@@ -1,8 +1,8 @@
 import { writeFileSync } from "node:fs";
 import raw from "../builder/kinds.json" with { type: "json" };
+import type { Kind } from "../src/base/design/item-kind.ts";
 import { looksOf, placedIn, shapesIn, stocked } from "../src/checks/drawn.ts";
 import { type Foot, feetOf } from "../src/checks/feet.ts";
-import type { Kind } from "../src/base/design/item-kind.ts";
 import { madeOf, works } from "../src/place/furniture/works.ts";
 import models from "../src/place/placed/models.json" with { type: "json" };
 

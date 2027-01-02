@@ -1,5 +1,5 @@
-import { offSegment } from "../core/solid.ts";
 import type { Point, Rings } from "@matthewjacobson/str8";
+import { offSegment } from "../core/solid.ts";
 
 export type { Point, Rings };
 export const area = (ring: Point[]) =>

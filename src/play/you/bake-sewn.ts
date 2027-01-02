@@ -1,6 +1,6 @@
-import { stipple } from "../../base/core/chance.ts";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
+import { stipple } from "../../base/core/chance.ts";
 import { kameez, kurta, sari, turban } from "./drapes.ts";
 import type { Table } from "./inks.ts";
 import { packs, type RawBody, type RawShape } from "./packed.ts";

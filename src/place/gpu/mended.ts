@@ -1,5 +1,5 @@
-import type { Node } from "three/webgpu";
 import { fwidth, length, smoothstep, step, vec2 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { chanceNode } from "../../base/core/chance.ts";
 import { spots, type World } from "../../base/draw/blocks/weather.ts";
 import rules from "./mended.json" with { type: "json" };

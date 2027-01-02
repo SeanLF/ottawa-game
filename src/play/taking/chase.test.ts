@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import motions from "../player/rides.json" with { type: "json" };
-import { comes, rules } from "./law.ts";
 import {
   apart,
   aside,
@@ -17,6 +16,7 @@ import {
   sees,
   waitsRound,
 } from "./chase.ts";
+import { comes, rules } from "./law.ts";
 
 const me = { x: 0, y: 0 },
   open = () => false;

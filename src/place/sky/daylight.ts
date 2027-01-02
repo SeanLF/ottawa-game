@@ -1,14 +1,13 @@
 import { MathUtils } from "three";
-import { type Light, light, veil } from "./light";
-import { graded } from "./grade";
-import { uGarden, uIce, uNight, uSeason, uSky, uWet } from "../../base/core/values.ts";
-import { dressed, tinted } from "../cyberpunk/rules";
-import { uNeon, uNeonFull } from "../cyberpunk/values";
-import { uOld } from "../../base/core/values.ts";
-import { edition } from "../../face/shell/tables";
-import { skies } from "./skies";
-import { LOOKS, shows, type Version, versionOf } from "../../base/cities/city";
-import { world } from "../../base/core/world";
+import { LOOKS, shows, type Version, versionOf } from "../../base/cities/city.ts";
+import { uGarden, uIce, uNight, uOld, uSeason, uSky, uWet } from "../../base/core/values.ts";
+import { world } from "../../base/core/world.ts";
+import { edition } from "../../face/shell/tables.ts";
+import { dressed, tinted } from "../cyberpunk/rules.ts";
+import { uNeon, uNeonFull } from "../cyberpunk/values.ts";
+import { graded } from "./grade.ts";
+import { type Light, light, veil } from "./light.ts";
+import { skies } from "./skies.ts";
 
 const cyber = LOOKS.neon,
   QUICK = 2.6,

@@ -1,7 +1,7 @@
-import { onto } from "../games/zombies/onto.ts";
-import { library } from "../games/zombies/recorded.ts";
 import { bake } from "../../life/people/bakes.ts";
 import type { Body } from "../../life/people/pose.ts";
+import { onto } from "../games/zombies/onto.ts";
+import { library } from "../games/zombies/recorded.ts";
 
 const [folk, from, out] = process.argv.slice(2),
   LONG = 20,

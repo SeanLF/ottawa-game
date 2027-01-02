@@ -1,6 +1,3 @@
-import { chanceNode } from "../../base/core/chance.ts";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   float,
   max,
@@ -16,18 +13,21 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { named } from "../../base/draw/blocks/named.ts";
+import type * as THREE from "three/webgpu";
+import type { Node } from "three/webgpu";
+import { lieOf } from "../../base/contracts/surfaces.ts";
+import { chanceNode } from "../../base/core/chance.ts";
 import { CELL } from "../../base/core/core.ts";
+import { dreamAt } from "../../base/draw/blocks/dream.ts";
+import { named } from "../../base/draw/blocks/named.ts";
+import { lying, spots, type World } from "../../base/draw/blocks/weather.ts";
 import { ROUNDED } from "../paving/lay.ts";
 import { cliff } from "./cliff.ts";
 import { floors } from "./floors.ts";
-import { mended } from "./mended.ts";
-import { lieOf } from "../../base/contracts/surfaces.ts";
 import { Stuff } from "./light.ts";
+import { mended } from "./mended.ts";
 import { evenly, picture } from "./sets.ts";
 import { trodden } from "./skins.ts";
-import { lying, spots, type World } from "../../base/draw/blocks/weather.ts";
-import { dreamAt } from "../../base/draw/blocks/dream.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

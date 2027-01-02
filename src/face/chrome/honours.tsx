@@ -1,14 +1,14 @@
-import { words } from "../../base/core/words.ts";
 import { cn } from "cn";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { feats, honours } from "../../play/feats";
-import type { Feat } from "../../play/feats/rules.ts";
-import { again, recorded } from "../../base/sound/told.ts";
-import { Sf } from "./glyphs";
-import { type Inside, Page, Panel } from "./page";
 import { since } from "../../base/core/said.ts";
-import { Progress } from "./ui/progress";
-import { useView } from "./view";
+import { words } from "../../base/core/words.ts";
+import { again, recorded } from "../../base/sound/told.ts";
+import { feats, honours } from "../../play/feats/index.ts";
+import type { Feat } from "../../play/feats/rules.ts";
+import { Sf } from "./glyphs.tsx";
+import { type Inside, Page, Panel } from "./page.tsx";
+import { Progress } from "./ui/progress.tsx";
+import { useView } from "./view.ts";
 
 const HUE: Record<Feat["rare"], string> = { common: "bg-[#8e8e93]", rare: "bg-[#0a84ff]", "very rare": "bg-[#ff9f0a]" };
 const groups = [...Map.groupBy(feats, (f) => f.group)],

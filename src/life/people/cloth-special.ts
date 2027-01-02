@@ -1,32 +1,32 @@
-import type { Node } from "three/webgpu";
-
 import {
-  fwidth,
-  max,
   abs,
-  smoothstep,
-  sub,
-  Fn,
-  If,
-  vec3,
-  mix,
-  mul,
-  Loop,
-  Break,
-  fract,
-  select,
-  vec2,
-  sin,
   add,
-  mod,
-  length,
-  min,
+  Break,
+  Fn,
+  fract,
+  fwidth,
+  If,
   int,
+  Loop,
+  length,
+  max,
+  min,
+  mix,
+  mod,
+  mul,
+  select,
+  sin,
+  smoothstep,
   step,
+  sub,
+  vec2,
+  vec3,
 } from "three/tsl";
-import { leafAt, seamAt } from "./cloth-stitch.ts";
-import { grainAt } from "./cloth-service.ts";
+import type { Node } from "three/webgpu";
 import { letterAt, wordAt } from "./cloth-duty.ts";
+import { grainAt } from "./cloth-service.ts";
+import { leafAt, seamAt } from "./cloth-stitch.ts";
+
 const bandedAt = Fn(
   ([c_immutable, off, soft]: [Node<"vec3">, Node<"float">, Node<"float">]) => {
     const c = c_immutable.toVar();

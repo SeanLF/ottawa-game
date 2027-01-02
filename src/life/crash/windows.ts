@@ -1,23 +1,23 @@
 import type * as THREE from "three";
-import { alarm } from "../traffic/alarm";
-import { wallMaterial } from "../../place/buildings/buildings";
-import type { Block } from "../../place/city/block";
-import { CELL, me, name, uni } from "../../base/core/core";
+import { CELL, me, name, uni } from "../../base/core/core.ts";
+import { happen } from "../../base/core/happens.ts";
+import { past } from "../../base/core/past.ts";
 import { meshesIn } from "../../base/draw/bundled.ts";
-import type { Triple } from "../../place/furniture/aimed.ts";
+import { recorded } from "../../base/sound/recorded.ts";
 import { sounds } from "../../base/sound/sounds.ts";
-import { happen } from "../../base/core/happens";
-import { rings, tells } from "../harm/ringing.ts";
-import type { houses } from "../../place/houses";
+import { wallMaterial } from "../../place/buildings/buildings.ts";
+import type { Block } from "../../place/city/block.ts";
+import { hushed } from "../../place/cyberpunk/quiet.ts";
+import type { Triple } from "../../place/furniture/aimed.ts";
+import type { houses } from "../../place/houses/index.ts";
 import { away } from "../../place/houses/outline.ts";
 import { SIZE } from "../../place/houses/pack.ts";
-import { hushed } from "../../place/cyberpunk/quiet";
-import { past } from "../../base/core/past";
-import { recorded } from "../../base/sound/recorded";
+import { rings, tells } from "../harm/ringing.ts";
+import { alarm } from "../traffic/alarm.ts";
 import type { Spill } from "./bits.ts";
-import { fronts } from "./front";
-import { type Broken, broken, isSame, packed, type Pane, plainPane, through } from "./panes.ts";
-import { mended, sacred, windows as rule } from "./rule.ts";
+import { fronts } from "./front.ts";
+import { type Broken, broken, isSame, type Pane, packed, plainPane, through } from "./panes.ts";
+import { mended, windows as rule, sacred } from "./rule.ts";
 
 interface Site {
   blocks: () => ReadonlyMap<string, Block>;

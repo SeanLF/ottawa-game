@@ -1,20 +1,20 @@
-import { wrap } from "../../base/core/angle.ts";
-import { json } from "../../base/core/fetch.ts";
-import { share } from "../../base/core/curve.ts";
 import * as THREE from "three";
-import { me as body, uni } from "../../base/core/core";
-import { MINE } from "../../life/people/mine";
-import type { Drawer } from "../player/cycle";
-import { type Act, figure } from "../player/figure";
+import { wrap } from "../../base/core/angle.ts";
+import { me as body, uni } from "../../base/core/core.ts";
+import { share } from "../../base/core/curve.ts";
+import { json } from "../../base/core/fetch.ts";
 import { MOVING } from "../../base/draw/blocks/moves.ts";
+import { MINE } from "../../life/people/mine.ts";
+import type { Drawer } from "../player/cycle.ts";
+import { type Act, figure } from "../player/figure.ts";
 import { headless } from "../player/headless.ts";
-import { burner } from "./burner";
+import { burner } from "./burner.ts";
 import { basket, cloth, FIRE, flame, MOUTH, net, rig } from "./envelope.ts";
 import type { Flyer } from "./flight.ts";
 import { type Held, type Limbs, limbs } from "./limbs.ts";
-import { aloft, solid } from "./parts";
+import { aloft, solid } from "./parts.ts";
 import { sky } from "./sky.ts";
-import { type Stance, STANCES } from "./stage.ts";
+import { STANCES, type Stance } from "./stage.ts";
 
 const ONLY: Act = [0, 1, 0, 0],
   BOARDS = 0.07,

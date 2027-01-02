@@ -1,3 +1,4 @@
+import type { Node as GltfNode } from "@gltf-transform/core";
 import {
   AnimationClip,
   AnimationMixer,
@@ -7,7 +8,6 @@ import {
   Vector3,
   VectorKeyframeTrack,
 } from "three";
-import type { Node as GltfNode } from "@gltf-transform/core";
 import { io } from "../../../life/people/source.ts";
 import type { RecordedPose } from "./onto.ts";
 

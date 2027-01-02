@@ -1,8 +1,8 @@
-import type { Raised } from "../bridge/raised";
+import type { Raised } from "../bridge/raised.ts";
 import { BOARD, OAK, SLAB, WHITE } from "./kinds.ts";
-import type { Row } from "./locks";
+import type { Row } from "./locks.ts";
 import rules from "./shore.json" with { type: "json" };
-import { beam, BOTH, face, type Heap, type Spot } from "./sweep.ts";
+import { BOTH, beam, face, type Heap, type Spot } from "./sweep.ts";
 
 type Flat = readonly [x: number, y: number];
 const {

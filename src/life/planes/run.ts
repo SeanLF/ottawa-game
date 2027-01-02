@@ -1,8 +1,8 @@
-import { wrap } from "../../base/core/angle.ts";
-import { share } from "../../base/core/curve.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
-import { hovers, lands as drops, rotor, turning } from "./rotor.ts";
+import { wrap } from "../../base/core/angle.ts";
+import { share } from "../../base/core/curve.ts";
+import { lands as drops, hovers, rotor, turning } from "./rotor.ts";
 import raw from "./run.json" with { type: "json" };
 import type { Aero } from "./stunts.ts";
 

@@ -1,5 +1,5 @@
-import { wrap } from "../../base/core/angle.ts";
 import { z } from "zod";
+import { wrap } from "../../base/core/angle.ts";
 import { CUTS } from "../../life/people/clothes.ts";
 import raw from "./guards.json" with { type: "json" };
 

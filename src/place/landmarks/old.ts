@@ -1,5 +1,5 @@
-import type { Coat, GableSpec } from "./gable.ts";
 import { columns, rowOfLook } from "../gpu/part.ts";
+import type { Coat, GableSpec } from "./gable.ts";
 import { ends, gable } from "./gable.ts";
 import type { Wall } from "./shape.ts";
 import type { sheet } from "./sheet.ts";

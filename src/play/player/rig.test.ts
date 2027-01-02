@@ -1,9 +1,9 @@
-import { flanks } from "./reach.ts";
-import rides from "./rides.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { type Shot, rig } from "./rig.ts";
+import { flanks } from "./reach.ts";
+import rides from "./rides.json" with { type: "json" };
+import { rig, type Shot } from "./rig.ts";
 
 const DT = 1 / 60,
   EYES = 1.68,

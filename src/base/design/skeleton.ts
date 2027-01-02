@@ -1,5 +1,7 @@
 import { offsetPolygon } from "@matthewjacobson/str8";
+
 export { buildFromPolygon } from "@matthewjacobson/str8";
+
 import { area, type Point, type Rings, snapped, straight } from "./polygon.ts";
 
 const moved = (ring: Point[], by: number): Point[] | null => {

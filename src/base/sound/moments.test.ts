@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { best, heardNow, type Moment, nearest, rowOf } from "./moments.ts";
 import table from "./moments.json" with { type: "json" };
+import { best, heardNow, type Moment, nearest, rowOf } from "./moments.ts";
 import { gives } from "./voices.ts";
 
 test("of what happens in one breath the arrest is heard, not the smaller news", () => {

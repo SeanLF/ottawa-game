@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { sight, sightOf, shadesHim } from "./sight.ts";
+import { shadesHim, sight, sightOf } from "./sight.ts";
 
 const bed = () => {
   const on: boolean[] = [];

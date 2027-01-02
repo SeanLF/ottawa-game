@@ -1,20 +1,20 @@
-import { wrap } from "../../base/core/angle.ts";
-import { uni } from "../../base/core/core";
-import { json } from "../../base/core/fetch.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { company } from "../../life/people/bodies";
-import { footed, rules } from "../../place/old-town/drawn.ts";
-import { type Team, teams } from "../../place/old-town/teams";
+import { wrap } from "../../base/core/angle.ts";
+import { uni } from "../../base/core/core.ts";
+import { json } from "../../base/core/fetch.ts";
+import { company } from "../../life/people/bodies.ts";
 import { MINE } from "../../life/people/mine.ts";
-import { mixture, who } from "../you/who";
-import type { Drawer } from "../player/cycle";
-import { type Figure, figure } from "../player/figure";
-import { hold } from "../player/hold";
-import { type Wheels } from "../player/move.ts";
+import { garage, packed, type Vehicle } from "../../life/traffic/wheels.ts";
+import { footed, rules } from "../../place/old-town/drawn.ts";
+import { type Team, teams } from "../../place/old-town/teams.ts";
+import type { Drawer } from "../player/cycle.ts";
+import { type Figure, figure } from "../player/figure.ts";
+import { hold } from "../player/hold.ts";
+import type { Wheels } from "../player/move.ts";
 import { taken } from "../player/taken.ts";
-import { garage, packed, type Vehicle } from "../../life/traffic/wheels";
+import { mixture, who } from "../you/who.ts";
 import { nodded } from "./knock.ts";
 
 const SMOOTH = 8,

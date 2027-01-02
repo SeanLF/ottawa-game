@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import law from "./law.json" with { type: "json" };
 import { canters, gait, REINED } from "../../life/people/gait.ts";
-import { before, type Dive, grabs, jumps, lying, meets, rein, rider, type Riding, tasks } from "./tackle.ts";
+import law from "./law.json" with { type: "json" };
+import { before, type Dive, grabs, jumps, lying, meets, type Riding, rein, rider, tasks } from "./tackle.ts";
 
 const rules = law.tackle,
   RUNS = law.numbers.runs,

@@ -1,16 +1,16 @@
-import { me, uni } from "../../base/core/core";
+import { me, uni } from "../../base/core/core.ts";
 import { outdoorStep, type Step } from "../../base/core/steps.ts";
-import type { Folk, Person } from "../people/folk";
+import { type Swims, swims } from "../../place/water/swims.ts";
+import { learns, takesOf, his as takesOfHis } from "../getup/takes.ts";
+import type { Folk, Person } from "../people/folk.ts";
 import { heft } from "../traffic/weight.ts";
-import { his as takesOfHis, learns, takesOf } from "../getup/takes.ts";
-import { fallen, type Fallen, scene, type Thrown } from "./fallen.ts";
+import { type Fallen, fallen, scene, type Thrown } from "./fallen.ts";
 import { himself } from "./himself.ts";
+import { type Lands, type Physics, physics, type Rolling, type Site } from "./index.ts";
+import numbers from "./numbers.json" with { type: "json" };
 import { BED } from "./rides.ts";
 import type { Kick, Skid } from "./skids.ts";
 import type { Thrown as Thing } from "./things.ts";
-import { type Swims, swims } from "../../place/water/swims.ts";
-import { type Lands, type Physics, physics, type Rolling, type Site } from "./index.ts";
-import numbers from "./numbers.json" with { type: "json" };
 
 interface Wheeled {
   x: number;

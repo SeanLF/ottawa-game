@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { weathered, type Tint } from "./weather.ts";
+import { type Tint, weathered } from "./weather.ts";
 
 const light = ([r, g, b]: Tint) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 test("a pure red loses some of its strength and none of its lightness, a stone colour stays", () => {

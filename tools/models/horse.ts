@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { NodeIO } from "@gltf-transform/core";
 import { slim, writer } from "./glb.ts";
+
 const [from, to] = process.argv.slice(2),
   raw = <T extends Float32Array | Uint32Array | Uint8Array>(k: string, T: new (buffer: ArrayBufferLike) => T) => {
     const b = readFileSync(`${from}/horse.${k}`);

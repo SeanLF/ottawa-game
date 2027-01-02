@@ -1,6 +1,6 @@
+import data from "./items.json" with { type: "json" };
 import type { Exhibit } from "./items-layout.ts";
 import sizes from "./items-sizes.json" with { type: "json" };
-import data from "./items.json" with { type: "json" };
 
 type Size = [wide: number, tall: number, deep: number];
 export const sized = (item: Omit<Exhibit, "radius" | "height">): Exhibit => {

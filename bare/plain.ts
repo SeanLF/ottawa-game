@@ -1,15 +1,15 @@
 import * as THREE from "three";
-import { InstancedMesh, MeshStandardNodeMaterial } from "three/webgpu";
-import { attribute, cross, dFdx, dFdy, normalize, positionView, vec3 } from "three/tsl";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { CELL } from "../src/base/core/core";
-import type { Block } from "../src/place/city/block";
-import { plain } from "../src/place/green/common";
-import { BARK, type Kind, KINDS, type Shape } from "../src/place/green/kinds";
-import { modelOf } from "../src/base/packed/binary";
-import { AGAIN, packed } from "../src/base/packed/packed";
-import { lifted, type Lists, shown, twoSided, wallTint } from "./shape.ts";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { attribute, cross, dFdx, dFdy, normalize, positionView, vec3 } from "three/tsl";
+import { InstancedMesh, MeshStandardNodeMaterial } from "three/webgpu";
+import { CELL } from "../src/base/core/core.ts";
+import { modelOf } from "../src/base/packed/binary.ts";
+import { AGAIN, packed } from "../src/base/packed/packed.ts";
+import type { Block } from "../src/place/city/block.ts";
+import { plain } from "../src/place/green/common.ts";
+import { BARK, KINDS, type Kind, type Shape } from "../src/place/green/kinds.ts";
+import { type Lists, lifted, shown, twoSided, wallTint } from "./shape.ts";
 
 export type Mode = "gl" | "gpu" | "clusters";
 interface Look {

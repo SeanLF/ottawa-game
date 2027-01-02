@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { firmSlice } from "../../place/buildings/firm-slice.ts";
 import { tall } from "../../base/core/solids.ts";
-import type { GlowLight } from "../../place/furniture/lamps.ts";
+import { firmSlice } from "../../place/buildings/firm-slice.ts";
 import { glowsOf } from "../../place/furniture/glows.ts";
-import type { ItemRow, Place } from "./items-layout.ts";
-import { reasonOf, type Source } from "./items-source.ts";
-import { EMPTY, type Firm, firm, planted, shellOf } from "./items-solid.ts";
+import type { GlowLight } from "../../place/furniture/lamps.ts";
 import data from "./items.json" with { type: "json" };
+import type { ItemRow, Place } from "./items-layout.ts";
+import { EMPTY, type Firm, firm, planted, shellOf } from "./items-solid.ts";
+import { reasonOf, type Source } from "./items-source.ts";
 
 const { field } = data;
 

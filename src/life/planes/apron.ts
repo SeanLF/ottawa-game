@@ -1,5 +1,5 @@
-import table from "./apron.json" with { type: "json" };
 import { offSegment } from "../../base/core/solid.ts";
+import table from "./apron.json" with { type: "json" };
 
 export type Kind = "stairs" | "belt" | "truck" | "power" | "train" | "chock" | "cone";
 export interface Berth {

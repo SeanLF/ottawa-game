@@ -150,7 +150,7 @@ export const bulbs = (p: V2, t: F): V3 => {
     s = p.sub(vec2(0, 84)),
     a = atan(s.x, s.y),
     star = s.length().sub(1.9).sub(a.mul(2.5).cos().abs().pow(3).mul(1.6));
-  let capped: V3 = mix(
+  const capped: V3 = mix(
     vec3(0.008, 0.02, 0.06),
     vec3(0.015, 0.2, 0.045).mul(
       n2(p.mul(vec2(3, 1.2)))

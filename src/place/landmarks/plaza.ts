@@ -1,6 +1,6 @@
 import { dice } from "../../base/core/chance.ts";
+import { frameOf, type Point, pen, type Sheet } from "./classic.ts";
 import { letters } from "./extras.ts";
-import { frameOf, pen, type Point, type Sheet } from "./classic.ts";
 import { cross, unit } from "./sheet.ts";
 import { word } from "./word.ts";
 

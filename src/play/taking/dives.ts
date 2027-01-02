@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import type { Body, Pose } from "../../life/people/pose.ts";
-import { ease, facing, flat, type Solved, type Stance, stances, STILL } from "../../life/people/stance.ts";
+import { ease, facing, flat, type Solved, STILL, type Stance, stances } from "../../life/people/stance.ts";
 
 export const ACTS = {
   dives: { frames: 18, fps: 30, speed: 0 },

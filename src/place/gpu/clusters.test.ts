@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as THREE from "three/webgpu";
 import { createMeshlets, ready } from "three/addons/utils/MeshletGeometryUtils.js";
+import * as THREE from "three/webgpu";
 import { clustered, revived, shapeOf } from "./clusters.ts";
 
 const FUNCTIONS = new Set(["position", "normal", "uv", "hasAttribute", "attribute", "chunkBounds", "chunkCone"]),

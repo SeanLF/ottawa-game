@@ -1,30 +1,30 @@
-import { pick } from "../../base/cities/city";
-import { chosen } from "../../play/you/who";
-import { harmless, isYoung, mayFly, mayHold, mayRide, TOO_SMALL } from "../../play/you/young.ts";
+import { pick } from "../../base/cities/city.ts";
 import { cheat } from "../../base/core/cheat.ts";
-import { learning } from "../chrome/learning.ts";
+import { input } from "../../base/core/controls.ts";
+import { uni } from "../../base/core/core.ts";
+import { gameOf } from "../../base/core/state.ts";
 import { note, see, show } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
-import { uni } from "../../base/core/core";
+import { world } from "../../base/core/world.ts";
+import { KINDS } from "../../life/planes/hull.ts";
+import { jet } from "../../life/planes/jet.ts";
+import { offered, taps } from "../../place/sitting/places.ts";
+import { skies } from "../../place/sky/skies.ts";
+import { emotes } from "../../play/emotes/index.ts";
+import { sky } from "../../play/fly/sky.ts";
+import { mayUse } from "../../play/games/register.ts";
+import { tempo } from "../../play/games/tempo.ts";
+import { barOn } from "../../play/player/arms.ts";
+import { rows } from "../../play/player/move.ts";
+import { leaving } from "../../play/player/out.ts";
+import { taken } from "../../play/player/taken.ts";
+import { waiting } from "../../play/rides/needs.ts";
 import { waits } from "../../play/taking/custody.ts";
 import { calledOf, pictureIdOf, same } from "../../play/taking/garage.ts";
 import { shelf } from "../../play/taking/shelf.ts";
+import { chosen } from "../../play/you/who.ts";
+import { harmless, isYoung, mayFly, mayHold, mayRide, TOO_SMALL } from "../../play/you/young.ts";
+import { learning } from "../chrome/learning.ts";
 import { pictureOf } from "./pictures.ts";
-import { emotes } from "../../play/emotes";
-import { sky } from "../../play/fly/sky.ts";
-import { tempo } from "../../play/games/tempo";
-import { jet } from "../../life/planes/jet";
-import { barOn } from "../../play/player/arms.ts";
-import { KINDS } from "../../life/planes/hull.ts";
-import { rows } from "../../play/player/move.ts";
-import { taken } from "../../play/player/taken.ts";
-import { leaving } from "../../play/player/out.ts";
-import { waiting } from "../../play/rides/needs.ts";
-import { offered, taps } from "../../place/sitting/places.ts";
-import { skies } from "../../place/sky/skies";
-import { world } from "../../base/core/world";
-import { gameOf } from "../../base/core/state";
-import { mayUse } from "../../play/games/register";
 import {
   aimed,
   all,
@@ -32,8 +32,8 @@ import {
   inUse,
   isOn,
   known,
-  pages,
   type Press,
+  pages,
   pressed,
   quicks,
   remembered,

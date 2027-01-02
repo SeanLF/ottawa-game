@@ -1,11 +1,11 @@
-import type { Site, Hole } from "./site.ts";
 import type { Opening } from "./js/facade.js";
-import type { Timber, Cell } from "./timber-plan.ts";
-import { columnsOf, isCovered, PLANTS, cellAt } from "./timber-plan.ts";
-import { CELL, OPENING, CAVE, STUD } from "./timber-pieces.ts";
-import { hexOf, mixed, colour } from "./slots.ts";
-import type { TimberPiece } from "./timber-pieces.ts";
 import { COPING } from "./roof.ts";
+import type { Hole, Site } from "./site.ts";
+import { colour, hexOf, mixed } from "./slots.ts";
+import type { TimberPiece } from "./timber-pieces.ts";
+import { CAVE, CELL, OPENING, STUD } from "./timber-pieces.ts";
+import type { Cell, Timber } from "./timber-plan.ts";
+import { cellAt, columnsOf, isCovered, PLANTS } from "./timber-plan.ts";
 
 const RECESS = 0.14;
 const CLOTH = "#d9d2c4";

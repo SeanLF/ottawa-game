@@ -1,6 +1,6 @@
 import { wrap } from "../../base/core/angle.ts";
 import { known } from "../../face/chrome/known.ts";
-import { awake, beasts, birth, type Beast, type Habits, type Pack, type Range } from "./beasts.ts";
+import { awake, type Beast, beasts, birth, type Habits, type Pack, type Range } from "./beasts.ts";
 import type { Home, Passer } from "./flock.ts";
 import { shapes } from "./loft.ts";
 

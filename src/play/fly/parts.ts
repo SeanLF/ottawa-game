@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { json } from "../../base/core/fetch.ts";
-import type { Riding } from "../player/cycle";
-import { type Act, figure } from "../player/figure";
 import { moves } from "../../base/draw/blocks/moves.ts";
-import { years } from "../you/who";
+import type { Riding } from "../player/cycle.ts";
+import { type Act, figure } from "../player/figure.ts";
+import { years } from "../you/who.ts";
 
 interface About {
   id: string;

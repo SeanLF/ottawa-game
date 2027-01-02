@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { looksOf } from "../../checks/drawn.ts";
 import { hullsOf } from "../../base/core/outline.ts";
+import { looksOf } from "../../checks/drawn.ts";
 import { gasKind, layout, shape } from "./gas.ts";
 import kinds from "./kinds.json" with { type: "json" };
 import { clear, placed, taken } from "./rules.ts";

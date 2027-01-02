@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Exhibit, layout, nearestView, type Place } from "./items-layout.ts";
 import data from "./items.json" with { type: "json" };
+import { type Exhibit, layout, nearestView, type Place } from "./items-layout.ts";
 
 const GROUP: Record<string, string> = {
   art: "Lighting",

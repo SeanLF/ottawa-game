@@ -1,6 +1,6 @@
-import { cdp } from "vitest/browser";
-import { expect, test } from "vitest";
 import * as THREE from "three";
+import { expect, test } from "vitest";
+import { cdp } from "vitest/browser";
 import { gate } from "./stream.ts";
 
 const sweep = (): Promise<unknown> =>

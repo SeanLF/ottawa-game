@@ -1,18 +1,18 @@
 import * as THREE from "three";
+import { cityOf } from "../../base/cities/city.ts";
 import { family, type Variant } from "../../base/contracts/material-looks.ts";
-import { named } from "../../base/draw/blocks/named.ts";
-import { cityOf } from "../../base/cities/city";
-import type { Block } from "../city/block";
-import { CELL, me, stands } from "../../base/core/core";
-import { meshesIn } from "../../base/draw/bundled.ts";
-import { world } from "../../base/core/world";
-import { pixels } from "../../base/draw/pixels";
-import { dropLift, putLift, setLiftActive } from "./height";
-import { liftRule } from "./lift";
-import type { Asked, Made, Shape } from "./kerbs.worker";
-import { oneCopy } from "../../base/draw/onecopy.ts";
-import { resting } from "../../base/draw/resting.ts";
+import { CELL, me, stands } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
 import { workerRest } from "../../base/detail/settings.ts";
+import { named } from "../../base/draw/blocks/named.ts";
+import { meshesIn } from "../../base/draw/bundled.ts";
+import { oneCopy } from "../../base/draw/onecopy.ts";
+import { pixels } from "../../base/draw/pixels.ts";
+import { resting } from "../../base/draw/resting.ts";
+import type { Block } from "../city/block.ts";
+import { dropLift, putLift, setLiftActive } from "./height.ts";
+import type { Asked, Made, Shape } from "./kerbs.worker.ts";
+import { liftRule } from "./lift.ts";
 
 interface Held {
   block: Block;

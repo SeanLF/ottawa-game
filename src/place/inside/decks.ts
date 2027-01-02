@@ -1,8 +1,8 @@
 import { MathUtils } from "three";
 import {
-  blockIn,
   type Blueprint,
   type Box,
+  blockIn,
   edgesIn,
   edgesOf,
   gaps,

@@ -1,4 +1,4 @@
-import type { Front } from "../shelter";
+import type { Front } from "../shelter.ts";
 import type { Field } from "./field.ts";
 
 export interface Eye {

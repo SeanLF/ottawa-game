@@ -1,6 +1,6 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { float, mix, varying, vec3 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import type { Look } from "./looks.ts";
 import { masks } from "./masks.ts";
 import { now } from "./now.ts";

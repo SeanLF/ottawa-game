@@ -1,5 +1,5 @@
-import * as THREE from "three/webgpu";
 import { MeshletDrawingPipeline } from "three/addons/pipelines/MeshletDrawingPipeline.js";
+import * as THREE from "three/webgpu";
 import { workerRest } from "../../base/detail/settings.ts";
 import { resting } from "../../base/draw/resting.ts";
 import { type Clusters, revived, shapeOf } from "./clusters.ts";

@@ -1,20 +1,25 @@
-import { pick } from "../../base/cities/city";
 import type * as THREE from "three";
-import { alarm } from "../traffic/alarm.ts";
-import { me, uni } from "../../base/core/core";
-import { sounds } from "../../base/sound/sounds.ts";
+import { pick } from "../../base/cities/city.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { happen } from "../../base/core/happens.ts";
-import { iceAt } from "../../place/rinks/ice";
-import type { Under } from "../../base/sound/steps.ts";
+import { world } from "../../base/core/world.ts";
 import { recorded } from "../../base/sound/recorded.ts";
-import { world } from "../../base/core/world";
-import { fauna, type Shown } from "./draw";
+import { sounds } from "../../base/sound/sounds.ts";
+import type { Under } from "../../base/sound/steps.ts";
+import { comesOut } from "../../place/day/wait.ts";
+import { iceAt } from "../../place/rinks/ice.ts";
+import { runaway } from "../../place/street/runaway.ts";
+import { byGrave } from "../../play/taking/grave.ts";
+import type { Person } from "../people/folk.ts";
+import { alarm } from "../traffic/alarm.ts";
+import { awake, beasts, type Pack, prowls, type Range, settles, type Tells } from "./beasts.ts";
+import { fauna, type Shown } from "./draw.ts";
 import {
   between,
   birds,
   type Flock,
-  geese,
   type Ground,
+  geese,
   type Him,
   type Home,
   homes,
@@ -26,18 +31,13 @@ import {
   slot,
   steps,
 } from "./flock.ts";
+import { shapes } from "./loft.ts";
+import { poseOf } from "./pose.ts";
+import { drey, habits, type Squirrel, scurry, type Tree, type Woods } from "./squirrel.ts";
 import { type Bite, mountOf, type Told } from "./temper.ts";
-import table from "./wild.json" with { type: "json" };
-import type { Person } from "../people/folk";
-import { runaway } from "../../place/street/runaway.ts";
-import { byGrave } from "../../play/taking/grave.ts";
-import { awake, beasts, type Pack, prowls, type Range, settles, type Tells } from "./beasts.ts";
 import { stemOf } from "./trunk.ts";
 import { comesAt, inView, meets, STAYS, type View, type Visit, visiting } from "./visit.ts";
-import { comesOut } from "../../place/day/wait";
-import { drey, habits, scurry, type Squirrel, type Tree, type Woods } from "./squirrel.ts";
-import { poseOf } from "./pose.ts";
-import { shapes } from "./loft.ts";
+import table from "./wild.json" with { type: "json" };
 
 interface Post extends Tree {
   skirt?: number;

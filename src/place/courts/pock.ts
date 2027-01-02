@@ -1,4 +1,4 @@
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
 import { ear } from "../../base/sound/ear.ts";
 import { out } from "../../base/sound/out.ts";
 

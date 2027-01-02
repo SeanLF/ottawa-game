@@ -1,6 +1,6 @@
 import { MathUtils } from "three";
+import { type Lies, lieOf, wheelGripOf } from "../../base/contracts/surfaces.ts";
 import type { Engine } from "./drive.ts";
-import { lieOf, type Lies, wheelGripOf } from "../../base/contracts/surfaces.ts";
 
 const table = lieOf("road").wheels;
 

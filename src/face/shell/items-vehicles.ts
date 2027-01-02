@@ -1,16 +1,15 @@
-import cityKinds from "../../life/transit/kinds.json" with { type: "json" };
 import * as THREE from "three";
 import vehicles from "../../base/contracts/vehicles.json" with { type: "json" };
 import { beaconsOf } from "../../base/contracts/vehicles.ts";
-import traffic from "../../life/traffic/traffic.json" with { type: "json" };
+import { fallbackModel } from "../../life/traffic/fine-rules.ts";
 import { lampOfModel } from "../../life/traffic/headlights.ts";
+import traffic from "../../life/traffic/traffic.json" with { type: "json" };
 import { resting } from "../../life/traffic/wheel-parts.ts";
 import type { Vehicle } from "../../life/traffic/wheels.ts";
+import type { Section } from "../../life/transit/coach.ts";
+import cityKinds from "../../life/transit/kinds.json" with { type: "json" };
 import type { Exhibit } from "./items-layout.ts";
 import { centred, type Source } from "./items-source.ts";
-import type { Section } from "../../life/transit/coach.ts";
-
-import { fallbackModel } from "../../life/traffic/fine-rules.ts";
 
 type Models = Record<string, { mass: number }>;
 type BoatKind = "canoe" | "kayak" | "rowing" | "tour" | "police-boat";

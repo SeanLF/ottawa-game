@@ -1,6 +1,6 @@
-import { dice } from "../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { dice } from "../../base/core/chance.ts";
 import { kickOff, play } from "./game.ts";
 import places from "./places.json" with { type: "json" };
 import rules from "./rinks.json" with { type: "json" };

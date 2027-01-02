@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { savedPaint } from "./paint.ts";
-import type { Mount } from "../player/taken.ts";
 import type { Vehicle } from "../player/move.ts";
+import type { Mount } from "../player/taken.ts";
+import { savedPaint } from "./paint.ts";
 
 const KEY = "under him",
   row = z.strictObject({

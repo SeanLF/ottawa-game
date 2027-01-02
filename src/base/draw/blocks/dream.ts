@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import { clamp, mix, renderGroup, uniform } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { uWave } from "../../core/values.ts";
 import { blend } from "../wave.ts";
 

@@ -1,4 +1,3 @@
-import * as THREE from "three/webgpu";
 import {
   attribute,
   cameraPosition,
@@ -13,13 +12,13 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { me } from "../../base/core/core";
+import * as THREE from "three/webgpu";
+import { me } from "../../base/core/core.ts";
+import { uOld, uSky } from "../../base/core/values.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import { uNeon } from "../cyberpunk/values";
-import { uOld } from "../../base/core/values.ts";
-import { type Light, litOf } from "../sky/light";
-import { faintest, onSphere, rowsOf } from "../sky/turn";
-import { uSky } from "../../base/core/values.ts";
+import { uNeon } from "../cyberpunk/values.ts";
+import { type Light, litOf } from "../sky/light.ts";
+import { faintest, onSphere, rowsOf } from "../sky/turn.ts";
 
 const DARK = 0.5,
   tint = new THREE.Color();

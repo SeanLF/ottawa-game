@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { doorsOf } from "./blueprint.ts";
-import { blueprint } from "./blueprint.ts";
+import { blueprint, doorsOf } from "./blueprint.ts";
 
 const DIR = new URL("halls/", import.meta.url),
   halls = readdirSync(DIR)

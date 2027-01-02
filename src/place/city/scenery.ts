@@ -1,13 +1,13 @@
 import type * as THREE from "three";
-import type { beaches } from "../beach";
-import { uni } from "../../base/core/core";
+import { uni } from "../../base/core/core.ts";
 import { type Step, stepIn } from "../../base/core/steps.ts";
-import type { far } from "../far";
-import { forest } from "../green/plants";
-import type { placed } from "../placed";
-import type { yards } from "../yards";
-import type { Block } from "./block";
-import type { gate } from "./stream";
+import type { beaches } from "../beach/index.ts";
+import type { far } from "../far/index.ts";
+import { forest } from "../green/plants.ts";
+import type { placed } from "../placed/index.ts";
+import type { yards } from "../yards/index.ts";
+import type { Block } from "./block.ts";
+import type { gate } from "./stream.ts";
 
 export const AT_ONCE = 10;
 

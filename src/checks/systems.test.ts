@@ -4,8 +4,8 @@ import { test } from "node:test";
 import { assembly, type Port } from "../base/core/system.ts";
 
 const STUBS: Record<string, string> = {
-  "../../place/day": "export const lure = () => null, nooks = () => null;",
-  "../../place/rinks/pools": "export const inPool = () => false;",
+  "../../place/day/index.ts": "export const lure = () => null, nooks = () => null;",
+  "../../place/rinks/pools.ts": "export const inPool = () => false;",
 };
 registerHooks({
   resolve: (specifier, context, next) =>

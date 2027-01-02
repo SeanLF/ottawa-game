@@ -1,18 +1,18 @@
 import { cn } from "cn";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { input } from "../../base/core/controls";
-import { ask } from "../../base/core/core";
-import { Act, Mark } from "./act";
-import { ease } from "../../base/core/ease.ts";
-import { Card } from "./ui/card";
-import { Switch } from "./ui/switch";
-import { PadGlyph, Sf } from "./glyphs";
 import { logos } from "../../base/controls/family.ts";
+import { input } from "../../base/core/controls.ts";
+import { ask } from "../../base/core/core.ts";
+import { ease } from "../../base/core/ease.ts";
 import { show } from "../../base/core/view.ts";
-import { useView } from "./view";
 import { PUBLIC } from "../../base/core/ways.ts";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
+import { Act, Mark } from "./act.tsx";
+import { PadGlyph, Sf } from "./glyphs.tsx";
+import { Card } from "./ui/card.tsx";
+import { Switch } from "./ui/switch.tsx";
+import { useView } from "./view.ts";
 import words from "./welcome.json" with { type: "json" };
 
 const card = "pointer-events-auto gap-0 rounded-2xl shadow-lift ring-0";

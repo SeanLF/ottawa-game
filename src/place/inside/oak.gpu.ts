@@ -1,10 +1,10 @@
-import { expect, test } from "vitest";
-import * as THREE from "three/webgpu";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import * as THREE from "three/webgpu";
+import { expect, test } from "vitest";
 import { lifts } from "../../base/core/core.ts";
-import { standIn } from "../gpu/standin.ts";
 import { able } from "../../base/packed/holding.ts";
+import { standIn } from "../gpu/standin.ts";
 import { furnishing } from "./model.ts";
 import { onGpu } from "./ongpu.ts";
 import { broughtBy } from "./plants.ts";

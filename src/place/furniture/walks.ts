@@ -1,7 +1,7 @@
+import { Fn, float, fwidth, If, step, vec2, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { Fn, If, float, fwidth, step, vec2, vec3 } from "three/tsl";
 import glyphs from "./glyphs.json" with { type: "json" };
-import { HAND, LENSES, phaseOf, WALK } from "./look";
+import { HAND, LENSES, phaseOf, WALK } from "./look.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

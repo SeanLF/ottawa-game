@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { z } from "zod";
 import { fieldsOf } from "../../face/chrome/fields.ts";
 import table from "../../play/games/games.json" with { type: "json" };
-import { gameOf, restored, shape } from "./state.ts";
 import { ready } from "../../play/you/recipe.ts";
+import { gameOf, restored, shape } from "./state.ts";
 
 const left = {
   style: "solarpunk",

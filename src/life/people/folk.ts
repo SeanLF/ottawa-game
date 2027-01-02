@@ -1,21 +1,27 @@
-import { waiters } from "./waiters.ts";
 import * as THREE from "three";
-import { carried } from "./carried.ts";
+import { lots, me, uni, wrap } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { flow, layers, world as town } from "../../base/core/world.ts";
+import { quality } from "../../base/detail/settings.ts";
+import limits from "../../base/visit/limits.json" with { type: "json" };
+import { crew, throng, tick } from "../../place/day/index.ts";
+import { drives, roadway, walks } from "../../place/road/roads.ts";
+import type { Shut } from "../../place/road/shut.ts";
+import { skies } from "../../place/sky/skies.ts";
+import { inHand, trail } from "../../place/street/clasp.ts";
+import { runaway } from "../../place/street/runaway.ts";
+import { witness } from "../../place/street/witness.ts";
+import { type Shy as Alarm, alarm } from "../../play/rides/alarm.ts";
+import { aside as dodge, type Rush } from "../../play/rides/aside.ts";
+import { type Gait as Hooves, gait as treads } from "../../play/rides/gaits.ts";
+import { thronged } from "../events/mass/areas.ts";
+import type { Sort as Skeleton } from "../physics/body.ts";
+import type { Lent } from "../physics/fallen.ts";
 import { beatAt, movingOf, shifted, stillOf } from "./act.ts";
-import { GRID, makeWays, middle, spot, wayBy, type Way } from "./ways.ts";
-import { letDown } from "./putdown.ts";
-import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt, staying } from "./space.ts";
-import { standingShare, unseen } from "./notice.ts";
-import { crowdUsual } from "./crowd-size.ts";
-import { timeJump } from "./jump.ts";
-import { company } from "./bodies";
-import { quality } from "../../base/detail/settings";
-import limits from "../../base/visit/limits.json";
-import { lots, me, uni, wrap } from "../../base/core/core";
-import { berth, WIDEST } from "./berth";
-import { dry, feet, footfall, type Shore } from "./afoot";
-import { grades, may } from "./level";
-import type { Shut } from "../../place/road/shut";
+import { dry, feet, footfall, type Shore } from "./afoot.ts";
+import { aftermath } from "./aftermath.ts";
+import { table as attire, attired, passes } from "./attire.ts";
+import { berth, WIDEST } from "./berth.ts";
 import {
   beside,
   clears,
@@ -27,63 +33,57 @@ import {
   lagOf,
   narrower,
   type Shy,
-  slides,
   type Spot,
+  slides,
   tarries,
   tucks,
   yields,
-} from "./beside";
-import { placed, palmAct, leansOn } from "./holding.ts";
-import { CHEST, HEAD, SEAT } from "./parents.ts";
-import { type Asks, backwards, facesHim, HURRY, retreats } from "./press.ts";
-import { staysOf } from "./kinds.ts";
-import { aftermath } from "./aftermath.ts";
-import { thinks } from "./thinks.ts";
-import { edgeOf, type Nook, type Sort } from "./nooks.ts";
-import { attired, passes, table as attire } from "./attire.ts";
-import { suits } from "./suits.ts";
-import { HELD_AT, heeds, isHeld, isLow, upright } from "./unhoused.ts";
-import { bumps, canters, picks, slips, type Gait, gait, gives, halts, sideOf, skirts, walks as paces } from "./gait.ts";
-import { type Gait as Hooves, gait as treads } from "../../play/rides/gaits.ts";
-import { orca } from "./orca.ts";
-import { chillOf, rowOf } from "./clothes";
-import { type DogAct, type Dogs, dogs } from "./dogs";
+} from "./beside.ts";
+import { company } from "./bodies.ts";
 import { AMBLES, bolt, grazes, type Loose } from "./bolt.ts";
-import { type Fear, frighten, type Nerves, posture } from "./fright";
-import { gaze, sight } from "./gaze";
+import { carried } from "./carried.ts";
+import { chillOf, rowOf } from "./clothes.ts";
+import { crowdUsual } from "./crowd-size.ts";
+import { type DogAct, type Dogs, dogs } from "./dogs.ts";
+import { type Fear, frighten, type Nerves, posture } from "./fright.ts";
+import { bumps, canters, type Gait, gait, gives, halts, walks as paces, picks, sideOf, skirts, slips } from "./gait.ts";
+import { gaze, sight } from "./gaze.ts";
 import {
   type Air,
   COLOURS,
+  DOORED,
   dated,
   doing,
   freeOf,
   kindFor,
-  DOORED,
   LEARNT,
+  type Member,
   ONCE,
   over,
-  QUIET,
-  SLOWED,
-  type Member,
   type Party,
   party,
-} from "./habits";
-import { type Prop, type Props, props } from "./props";
-import { headingTo } from "./steer";
-import { closed, passing, type Track, track, veer } from "./veer";
-import { alarm, type Shy as Alarm } from "../../play/rides/alarm";
-import { aside as dodge, type Rush } from "../../play/rides/aside";
-import { past } from "../../base/core/past";
-import { drives, roadway, walks } from "../../place/road/roads";
-import { skies } from "../../place/sky/skies";
-import { runaway } from "../../place/street/runaway";
-import type { Sort as Skeleton } from "../physics/body.ts";
-import type { Lent } from "../physics/fallen.ts";
-import { inHand, trail } from "../../place/street/clasp.ts";
-import { witness } from "../../place/street/witness";
-import { crew, throng, tick } from "../../place/day";
-import { thronged } from "../events/mass/areas";
-import { flow, layers, world as town } from "../../base/core/world";
+  QUIET,
+  SLOWED,
+} from "./habits.ts";
+import { leansOn, palmAct, placed } from "./holding.ts";
+import { timeJump } from "./jump.ts";
+import { staysOf } from "./kinds.ts";
+import { grades, may } from "./level.ts";
+import { edgeOf, type Nook, type Sort } from "./nooks.ts";
+import { standingShare, unseen } from "./notice.ts";
+import { orca } from "./orca.ts";
+import { CHEST, HEAD, SEAT } from "./parents.ts";
+import { type Asks, backwards, facesHim, HURRY, retreats } from "./press.ts";
+import { type Prop, type Props, props } from "./props.ts";
+import { letDown } from "./putdown.ts";
+import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt, staying } from "./space.ts";
+import { headingTo } from "./steer.ts";
+import { suits } from "./suits.ts";
+import { thinks } from "./thinks.ts";
+import { HELD_AT, heeds, isHeld, isLow, upright } from "./unhoused.ts";
+import { closed, passing, type Track, track, veer } from "./veer.ts";
+import { waiters } from "./waiters.ts";
+import { GRID, makeWays, middle, spot, type Way, wayBy } from "./ways.ts";
 
 export interface Person {
   drawn?: string;
@@ -431,9 +431,8 @@ export const folk = async (
       } else {
         const wanted = everyday(m, taken) ?? kindFor(m.as, ids, draw.grown, taken, at, mine);
         const ready = kindFor(m.as, ids, draw.grown, taken, at, mine, draw.there);
-        if (ready < 0 || ((world.variety?.() ?? true) && performance.now() >= varietyAt)) {
-          if (draw.ask(wanted)) varietyAt = performance.now() + limits.newBodyMs;
-        }
+        if ((ready < 0 || ((world.variety?.() ?? true) && performance.now() >= varietyAt)) && draw.ask(wanted))
+          varietyAt = performance.now() + limits.newBodyMs;
         kind = draw.there(wanted) ? wanted : ready;
         if (kind < 0) return null;
       }

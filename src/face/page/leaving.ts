@@ -1,8 +1,8 @@
 import type * as THREE from "three";
-import { still } from "../../base/core/core";
-import { empty } from "../../base/core/leave";
-import { cover } from "../loading-cover";
+import { still } from "../../base/core/core.ts";
+import { empty } from "../../base/core/leave.ts";
 import { left } from "../../play/saves/left.ts";
+import { cover } from "../loading-cover/index.ts";
 
 export const leaving = ({
   beat,

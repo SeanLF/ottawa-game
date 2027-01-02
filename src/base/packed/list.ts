@@ -1,6 +1,6 @@
+import { BARK, KINDS, LOW, TILES, TWIGS } from "../../place/green/kinds.ts";
 import kinds from "../../place/stone/kinds.json" with { type: "json" };
 import { cards } from "./cards.ts";
-import { BARK, KINDS, LOW, TILES, TWIGS } from "../../place/green/kinds.ts";
 
 interface PackedPage {
   file: string;

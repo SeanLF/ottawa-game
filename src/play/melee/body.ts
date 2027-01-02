@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
 import { response } from "../../base/core/fetch.ts";
 import { MINE } from "../../life/people/mine.ts";
-import { type Act, figure } from "../player/figure";
-import { masked } from "../player/headless.ts";
+import { type Act, figure } from "../player/figure.ts";
 import { MOVES } from "../player/gait.ts";
-import { type Hold, hold as hands } from "../player/hold";
+import { masked } from "../player/headless.ts";
+import { type Hold, hold as hands } from "../player/hold.ts";
 import type { Jumped } from "../player/jumper.ts";
 import { astride, type Frame } from "./astride.ts";
 import type { Swing } from "./blades.ts";

@@ -1,4 +1,4 @@
-import type { LayerSpecification, Map as Chart, StyleSpecification } from "maplibre-gl";
+import type { Map as Chart, LayerSpecification, StyleSpecification } from "maplibre-gl";
 
 export const styleUrl = "https://tiles.openfreemap.org/styles/liberty";
 const today = {

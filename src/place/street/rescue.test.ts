@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import traffic from "../../life/traffic/traffic.json" with { type: "json" };
 import { sirens } from "../../play/player/calls.ts";
 import { table, whoOf } from "../../play/taking/drivers.ts";
 import { gives } from "../../play/taking/law.ts";
 import { rides } from "../../play/taking/taking.ts";
-import traffic from "../../life/traffic/traffic.json" with { type: "json" };
 import { calledFor, lampsOf, leads, type Need, nearest, placeOf, rescue, truckFor, walksOff } from "./rescue.ts";
 
 const HIM = { x: 0, y: 0 },

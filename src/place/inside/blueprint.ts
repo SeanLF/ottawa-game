@@ -2,8 +2,8 @@ import { z } from "zod";
 import { among, pick } from "../../base/cities/city.ts";
 import { STYLES } from "../../base/contracts/city.ts";
 import coats from "./coats.json" with { type: "json" };
-import { SORTS, stocked } from "./stalls.ts";
 import type { Door, Plan, Plate, Point, Ramp, Room, Segment, Slab, Story } from "./plan.ts";
+import { SORTS, stocked } from "./stalls.ts";
 
 const metre = z.number(),
   pair = z.tuple([metre, metre]),

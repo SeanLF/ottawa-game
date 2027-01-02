@@ -4,12 +4,12 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { read } from "three/examples/jsm/libs/ktx-parse.module.js";
 import shapes from "../../public/trees/shapes.json" with { type: "json" };
-import { KINDS } from "../place/green/kinds.ts";
-import { details, type Form, forms, table } from "../place/green/stand.ts";
 import { cards } from "../base/packed/cards.ts";
+import { KINDS } from "../place/green/kinds.ts";
 import grown from "../place/green/shape.json" with { type: "json" };
+import { details, type Form, forms, table } from "../place/green/stand.ts";
 import rules from "./crown.json" with { type: "json" };
-import { type Card, cardsOf, trianglesIn, type Seen, seenCrown } from "./crown.ts";
+import { type Card, cardsOf, type Seen, seenCrown, trianglesIn } from "./crown.ts";
 
 const fileOf = (name: string): string => fileURLToPath(new URL(`../../public/trees/${name}`, import.meta.url)),
   known: Partial<Record<Form, Partial<typeof rules.most>>> = rules.known,

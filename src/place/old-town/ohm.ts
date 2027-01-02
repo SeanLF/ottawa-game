@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { bent } from "../../base/core/bent.ts";
 import { pool } from "../../play/player/wet.ts";
 import { levelled } from "./bank.ts";
-import { aside, ordered } from "./yard.ts";
 import wide from "./streets.json" with { type: "json" };
+import { aside, ordered } from "./yard.ts";
 
 type Spot = readonly [x: number, y: number];
 interface Way {

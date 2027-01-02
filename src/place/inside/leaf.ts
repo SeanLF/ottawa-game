@@ -1,9 +1,9 @@
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GetWoodPreset, WoodGenuses, WoodNodeMaterial } from "three/addons/materials/WoodNodeMaterial.js";
-import * as THREE from "three/webgpu";
-import type { Point } from "./plan.ts";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { mix, normalGeometry } from "three/tsl";
+import * as THREE from "three/webgpu";
 import sizes from "./doors.json" with { type: "json" };
+import type { Point } from "./plan.ts";
 
 const L = sizes.leaf,
   GROOVE = mix(0.3, 1, normalGeometry.z.abs().pow(3)),

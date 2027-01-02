@@ -1,13 +1,13 @@
 import * as THREE from "three";
-import { SKINNED } from "../fountains/skins.ts";
 import { pinned } from "../../base/draw/blocks/billboard.ts";
-import { ink, NONE, withSlot } from "./ink";
-import { flare, material } from "./look";
 import { flagMaterial, isFlagShape } from "../../base/draw/blocks/flag.ts";
-import { type Lit, lamps } from "./lamps";
-import { FLARE, POOL } from "./parts";
-import { castTo, levelAt } from "./pieces";
-import type { Level, Shape } from "./stock";
+import { SKINNED } from "../fountains/skins.ts";
+import { ink, NONE, withSlot } from "./ink.ts";
+import { type Lit, lamps } from "./lamps.ts";
+import { flare, material } from "./look.ts";
+import { FLARE, POOL } from "./parts.ts";
+import { castTo, levelAt } from "./pieces.ts";
+import type { Level, Shape } from "./stock.ts";
 
 export interface Group {
   shape: string;

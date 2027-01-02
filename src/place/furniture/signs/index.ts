@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { ShapeGeometry, Shape as Outline } from "three";
+import { Shape as Outline, ShapeGeometry } from "three";
 import { join as joined, rod } from "../../../base/draw/shape.ts";
-import { sheet, painted } from "../forms.ts";
+import { empty, pack, packs } from "../../../base/packed/holding.ts";
+import { painted, sheet } from "../forms.ts";
 import { PRINT } from "../print.ts";
 import atlas from "./atlas.json" with { type: "json" };
-import { empty, pack, packs } from "../../../base/packed/holding.ts";
 
 type SignOutline = "octagon" | "triangle" | "diamond" | "pentagon" | "disc" | "rectangle";
 interface SignRow {

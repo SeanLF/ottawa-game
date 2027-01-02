@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GRID, makeWays, middle, spot, wayBy, type Way } from "./ways.ts";
+import { GRID, makeWays, middle, spot, type Way, wayBy } from "./ways.ts";
 
 const way = (pts: number[], kind = 0): Way => {
   const far = new Float32Array(pts.length / 2);

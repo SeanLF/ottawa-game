@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Point } from "../beach/shore.ts";
-import { beyond, joined, seam, type Shape, sizeOf } from "./reach.ts";
+import { beyond, joined, type Shape, seam, sizeOf } from "./reach.ts";
 
 const box = (x0: number, y0: number, x1: number, y1: number): Point[] => [
     [x0, y0],

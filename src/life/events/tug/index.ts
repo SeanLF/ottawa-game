@@ -1,9 +1,9 @@
 import * as THREE from "three";
+import { lots, me } from "../../../base/core/core.ts";
 import { note } from "../../../base/core/view.ts";
-import type { Company } from "../../people/bodies";
-import { lots, me } from "../../../base/core/core";
 import { type Aboard, banks, type Seat } from "../../../place/sitting/places.ts";
-import type { Person } from "../party";
+import type { Company } from "../../people/bodies.ts";
+import type { Person } from "../party.ts";
 import { hauls } from "./hauls.ts";
 import { PULLS } from "./lesson.ts";
 import { begins, next, pulls, spotOf, TUG } from "./match.ts";
@@ -98,7 +98,7 @@ export const tug = (
   folk.learn(PULLS.lesson).catch((e: unknown) => {
     console.warn("nobody pulls", String(e));
   });
-  const teams = SIDES.map((side, t) =>
+  const teams = SIDES.flatMap((side, t) =>
     Array.from({ length: TUG.side }, (_, k) => ({
       side,
       k,
@@ -107,7 +107,7 @@ export const tug = (
         false,
       ),
     })),
-  ).flat();
+  );
   let on: 1 | -1 | 0 = 0,
     told = "",
     last = 0;

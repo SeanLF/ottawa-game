@@ -1,13 +1,13 @@
-import { wrap } from "../../base/core/angle.ts";
 import type * as THREE from "three";
-import { me, uni } from "../../base/core/core";
-import { day } from "../day";
-import { type Motion } from "../../play/player/move.ts";
-import { input } from "../../base/core/controls";
-import { past } from "../../base/core/past";
-import { boxOf, kept } from "../rinks/ice";
 import { openIce } from "../../base/contracts/surfaces.ts";
-import { world } from "../../base/core/world";
+import { wrap } from "../../base/core/angle.ts";
+import { input } from "../../base/core/controls.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { world } from "../../base/core/world.ts";
+import type { Motion } from "../../play/player/move.ts";
+import { day } from "../day/index.ts";
+import { boxOf, kept } from "../rinks/ice.ts";
 import { chute, type Lane } from "./chute.ts";
 import { track } from "./course.ts";
 import { type Racer, racer, skates } from "./skate.ts";
@@ -140,7 +140,7 @@ export const icecross = async (scene: THREE.Scene) => {
         }
         next = null;
         Object.assign(chute, { lane: within, skates: carries });
-        void import("./build").then(({ bars }) => {
+        void import("./build.ts").then(({ bars }) => {
           const posts = bars(track);
           if (up.length) kept.set("icecross", { box: boxOf(posts.map(({ x, y }) => [x, y])), posts });
         });
@@ -154,7 +154,7 @@ export const icecross = async (scene: THREE.Scene) => {
       }
       if (asked || !due(REACH)) return;
       asked = true;
-      void import("./build").then(({ pieces }) => {
+      void import("./build.ts").then(({ pieces }) => {
         if (asked) next = pieces(track);
       });
     },

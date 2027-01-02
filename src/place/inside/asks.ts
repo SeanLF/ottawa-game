@@ -1,5 +1,5 @@
+import { input } from "../../base/core/controls.ts";
 import { hush, note, see } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
 
 const SHOW = 1600,
   AGAIN = 1;

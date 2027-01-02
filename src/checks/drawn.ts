@@ -3,11 +3,11 @@ import { fileURLToPath } from "node:url";
 import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from "three";
 import type { Mesh, Placing } from "../base/core/outline.ts";
 import type { Kind } from "../base/design/item-kind.ts";
+import { io, shellOf } from "../life/people/source.ts";
 import { fountainShapes } from "../place/fountains/shape.ts";
 import { meshesOf } from "../place/furniture/solid.ts";
 import { type Stock, stockLists } from "../place/furniture/stock.ts";
 import { forms } from "../place/furniture/works.ts";
-import { io, shellOf } from "../life/people/source.ts";
 import { siteShapes } from "../place/sites/index.ts";
 
 export type Drawn = [Mesh, Placing][];

@@ -1,8 +1,8 @@
-import { on, type Plan, type Plate, type Point, type Segment } from "./plan.ts";
-import type { Ceiling } from "./lamps.ts";
 import { blocks } from "./department.ts";
-import { lookOf, type Style } from "./style.ts";
+import type { Ceiling } from "./lamps.ts";
+import { on, type Plan, type Plate, type Point, type Segment } from "./plan.ts";
 import type { Tint } from "./shell.ts";
+import { lookOf, type Style } from "./style.ts";
 
 export interface Lit {
   outline: Plan["outline"];

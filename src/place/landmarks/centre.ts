@@ -1,5 +1,5 @@
 import { frameOf, pen, sidesOf } from "./classic.ts";
-import { hood, panel, pane, pointed, reveal, spot, storey } from "./gothic.ts";
+import { hood, pane, panel, pointed, reveal, spot, storey } from "./gothic.ts";
 import type { sheet } from "./sheet.ts";
 
 type Point = number[];

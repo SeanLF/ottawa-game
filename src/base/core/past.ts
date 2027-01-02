@@ -1,6 +1,6 @@
 import { shows } from "../cities/city.ts";
-import { me, uni } from "./core.ts";
 import { beforeFront } from "../draw/wave.ts";
+import { me, uni } from "./core.ts";
 import { world } from "./world.ts";
 
 export const past = (x: number = me.x, y: number = me.y): boolean => {

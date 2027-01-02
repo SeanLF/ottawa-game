@@ -1,11 +1,11 @@
-import { cityOf, yearOf, type City } from "../../base/cities/city";
 import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
+import { type City, cityOf, yearOf } from "../../base/cities/city.ts";
 import type { Receipt as Rows } from "../../base/contracts/board.ts";
-import { world } from "../../base/core/world";
-import { day } from "../../place/day";
-import { LEAF } from "./leaves";
-import papers from "./papers.json";
+import { world } from "../../base/core/world.ts";
+import { day } from "../../place/day/index.ts";
+import { LEAF } from "./leaves.tsx";
+import papers from "./papers.json" with { type: "json" };
 
 interface Sheet {
   rows: Rows["rows"];

@@ -1,5 +1,5 @@
+import { float, fwidth, max, mix, mx_fractal_noise_float, mx_noise_float, smoothstep, vec2, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { fwidth, float, max, mix, mx_fractal_noise_float, mx_noise_float, smoothstep, vec2, vec3 } from "three/tsl";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

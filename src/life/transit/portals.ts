@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { drawnOnce } from "../../base/packed/holding.ts";
-import { OAK, WHITE } from "../../place/water/kinds";
-import { built } from "../../place/water/stone";
-import { beam, DREAM, heap, TODAY } from "../../place/water/sweep";
-import { doorOf, type Hall, halls, spotOf } from "./concourse";
+import { OAK, WHITE } from "../../place/water/kinds.ts";
+import { built } from "../../place/water/stone.ts";
+import { beam, DREAM, heap, TODAY } from "../../place/water/sweep.ts";
+import { doorOf, type Hall, halls, spotOf } from "./concourse.ts";
 
 const RED = "#c8202f",
   INK = "#23262a",

@@ -1,10 +1,10 @@
 import { cn } from "cn";
 import { useEffect } from "react";
-import { input } from "../../base/core/controls";
-import { Cue } from "./glyphs";
-import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
+import { input } from "../../base/core/controls.ts";
 import { show } from "../../base/core/view.ts";
-import { useView } from "./view";
+import { Cue } from "./glyphs.tsx";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.tsx";
+import { useView } from "./view.ts";
 
 export const Levels = ({ className }: { className?: string }) => {
   const floor = useView("floor"),

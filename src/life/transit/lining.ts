@@ -1,4 +1,4 @@
-import type { Section } from "./coach";
+import type { Section } from "./coach.ts";
 import { BACK, CAB, DEEP, FLOOR, seatsOf, TOP } from "./seats.ts";
 
 export type Paint = readonly [number, number, number];

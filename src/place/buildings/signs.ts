@@ -1,11 +1,11 @@
 import * as THREE from "three";
+import { CELL } from "../../base/core/core.ts";
+import { roomOf } from "../../base/design/shops.ts";
 import { named } from "../../base/draw/blocks/named.ts";
-import { CELL } from "../../base/core/core";
-import { oneDrawing } from "../../base/draw/onecopy";
-import { type Board, hung, inkOn, lettered, type Tint, usual } from "./signboard";
-import { roomOf } from "../../base/design/shops";
-import { bright as mayShine } from "../cyberpunk/quiet";
-import told from "./signs.json";
+import { oneDrawing } from "../../base/draw/onecopy.ts";
+import { bright as mayShine } from "../cyberpunk/quiet.ts";
+import { type Board, hung, inkOn, lettered, type Tint, usual } from "./signboard.ts";
+import told from "./signs.json" with { type: "json" };
 
 export type Sign = [
   ax: number,

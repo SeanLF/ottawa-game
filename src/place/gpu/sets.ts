@@ -1,12 +1,12 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { Fn, mx_fractal_noise_float, uv, vec2, vec3, vec4 } from "three/tsl";
-import told from "./scans/told.json" with { type: "json" };
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { spare, tablet } from "../../base/detail/settings.ts";
-import { fits } from "./fits.ts";
 import { oneDrawing } from "../../base/draw/onecopy.ts";
-import { smallPacked } from "../../base/packed/packed.ts";
 import { empty, pack, packs } from "../../base/packed/holding.ts";
+import { smallPacked } from "../../base/packed/packed.ts";
+import { fits } from "./fits.ts";
+import told from "./scans/told.json" with { type: "json" };
 import { smallOf } from "./small.ts";
 
 export type Name = keyof typeof told.skins;

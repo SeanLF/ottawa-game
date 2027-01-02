@@ -1,8 +1,8 @@
-import rows from "./here.json" with { type: "json" };
 import levels from "../../base/detail/levels.json" with { type: "json" };
-import { type Mix, curve } from "./busy.ts";
+import { curve, type Mix } from "./busy.ts";
 import type { Day } from "./date.ts";
-import { type Use, USES } from "./shape.ts";
+import rows from "./here.json" with { type: "json" };
+import { USES, type Use } from "./shape.ts";
 
 export const PLACES = ["office", "home", "food", "bar", "shop", "market", "school", "park", "stay"] as const;
 export type Place = (typeof PLACES)[number];

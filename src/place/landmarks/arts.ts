@@ -1,8 +1,8 @@
+import { ShapeUtils, Vector2 } from "three";
 import data from "./arts.json" with { type: "json" };
-import { body, level, upright } from "./shell.ts";
 import { covers, inside, type Part, type Wall, wallsOf } from "./shape.ts";
 import type { sheet } from "./sheet.ts";
-import { ShapeUtils, Vector2 } from "three";
+import { body, level, upright } from "./shell.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 type Point = number[];

@@ -1,6 +1,6 @@
 import type * as THREE from "three";
-import { AGAIN, packed } from "../../base/packed/packed";
-import { TILES } from "./kinds";
+import { AGAIN, packed } from "../../base/packed/packed.ts";
+import { TILES } from "./kinds.ts";
 
 export { TILES };
 export type Tile = (typeof TILES)[number];

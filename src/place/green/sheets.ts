@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { AGAIN, unpack } from "../../base/packed/packed";
-import { sheetOf } from "../../base/packed/holding";
-import { upload } from "../../base/core/core";
-import { spare, tablet } from "../../base/detail/settings";
+import { upload } from "../../base/core/core.ts";
+import { spare, tablet } from "../../base/detail/settings.ts";
+import { sheetOf } from "../../base/packed/holding.ts";
+import { AGAIN, unpack } from "../../base/packed/packed.ts";
 
 const loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });
 export const picture = async (file: string, colour: boolean) => {

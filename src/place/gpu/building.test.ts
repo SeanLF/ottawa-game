@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { shadersOf } from "./building.ts";
 import plan from "./building.json" with { type: "json" };
+import { shadersOf } from "./building.ts";
 
 test("while the first picture is still being looked through, the count is the expected one and never full", () => {
   assert.deepEqual(shadersOf({ asked: 10, done: 4, earlier: 0 }, false), {

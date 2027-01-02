@@ -1,5 +1,5 @@
-import { northOffset, toLngLat } from "../../base/core/frame";
-import { lights } from "./lights";
+import { northOffset, toLngLat } from "../../base/core/frame.ts";
+import { lights } from "./lights.ts";
 import type { Pane, Pin, Pins } from "./pane.ts";
 
 const LEAST = 22;
@@ -24,7 +24,7 @@ export const beacons = <P extends Pane>(map: P, pin: Pins<P>) => {
     around = false;
   return (): void => {
     const { now } = lights;
-    for (; all.length < now.length; ) all.push(more());
+    while (all.length < now.length) all.push(more());
     now.forEach(({ x, y, tone = "", name = "", face }, k) => {
       const dot = all[k].getElement();
       dot.style.backgroundColor = tone;

@@ -5,20 +5,20 @@ import { NodeIO } from "@gltf-transform/core";
 import { EXTMeshoptCompression, KHRMeshQuantization } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import { LISTED } from "../../base/cities/city.ts";
-import { heft, weightOf } from "../../life/traffic/weight.ts";
 import { all, known } from "../../face/wheel/slots.ts";
+import { heft, weightOf } from "../../life/traffic/weight.ts";
 import { slotOf } from "../../play/taking/garage.ts";
-import route from "./works-route.json" with { type: "json" };
 import {
   collection,
   collectionHour,
   collectionPace,
   timberWay,
+  WORKS_LIST,
   workLights,
   works,
-  WORKS_LIST,
   workWay,
 } from "./works.ts";
+import route from "./works-route.json" with { type: "json" };
 
 test("collection runs from seven until sixteen on weekdays", () => {
   assert.equal(collectionHour(1, 6.99), false);

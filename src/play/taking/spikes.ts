@@ -1,7 +1,7 @@
-import * as THREE from "three";
+import type * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { solid } from "../fly/parts";
-import { rod, soft, tinted } from "../rides/parts";
+import { solid } from "../fly/parts.ts";
+import { rod, soft, tinted } from "../rides/parts.ts";
 import type { Pose } from "./bar.ts";
 
 const BLACK = 0x1b1d1f,

@@ -1,16 +1,18 @@
-import { moves } from "../../base/draw/blocks/moves.ts";
-import { topOf } from "../../base/draw/top.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { blinds } from "./blinds";
-import { type Coachwork, coachMesh } from "./finish.ts";
+import { moves } from "../../base/draw/blocks/moves.ts";
+import { topOf } from "../../base/draw/top.ts";
 import { markLamps } from "../traffic/lamps.ts";
+import type { blinds } from "./blinds.ts";
+import { type Coachwork, coachMesh } from "./finish.ts";
+
 export { leaf } from "./finish.ts";
-import { type Passengers, passengers } from "../people/passengers";
-import { POLE } from "../people/sitting";
+
+import { type Passengers, passengers } from "../people/passengers.ts";
+import { POLE } from "../people/sitting.ts";
 import rules from "./rules.json" with { type: "json" };
-import { CAB, poseOf, seatsOf, standsOf, taken } from "./seats";
+import { CAB, poseOf, seatsOf, standsOf, taken } from "./seats.ts";
 
 export interface Section {
   id: string;

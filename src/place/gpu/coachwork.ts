@@ -1,4 +1,3 @@
-import type { Node } from "three/webgpu";
 import {
   abs,
   bumpMap,
@@ -12,6 +11,7 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { chanceNode } from "../../base/core/chance.ts";
 import type { Placed } from "../../base/draw/blocks/surface.ts";
 import type { World } from "../../base/draw/blocks/weather.ts";

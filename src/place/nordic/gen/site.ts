@@ -1,8 +1,8 @@
-import type { House } from "./style.ts";
-import type { Mesh, Frame, Point, Spot } from "./mesh.ts";
-import type { Kit } from "./kit.ts";
 import type { Fittings } from "./fittings.ts";
-import type { Slot, Colour } from "./slots.ts";
+import type { Kit } from "./kit.ts";
+import type { Frame, Mesh, Point, Spot } from "./mesh.ts";
+import type { Colour, Slot } from "./slots.ts";
+import type { House } from "./style.ts";
 
 export type Hole = {
   u: Spot;

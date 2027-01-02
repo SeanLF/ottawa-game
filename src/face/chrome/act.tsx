@@ -1,11 +1,11 @@
 import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
-import { keyOn } from "../../base/controls/family.ts";
 import { cap } from "../../base/controls/caps.ts";
-import { PadGlyph, Shown } from "./glyphs";
-import { Button } from "./ui/button";
-import { Kbd } from "./ui/kbd";
-import { useView } from "./view";
+import { keyOn } from "../../base/controls/family.ts";
+import { PadGlyph, Shown } from "./glyphs.tsx";
+import { Button } from "./ui/button.tsx";
+import { Kbd } from "./ui/kbd.tsx";
+import { useView } from "./view.ts";
 
 export const Mark = ({ action, className }: { action: string; className?: string }) => {
   const device = useView("device"),

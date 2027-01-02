@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { forecourt, treadAt, TOP } from "./forecourt.ts";
+import { forecourt, TOP, treadAt } from "./forecourt.ts";
 import { sheet } from "./sheet.ts";
 
 test("the terrace before the Supreme Court is level within 5 cm, from the door to the head of the steps", () => {

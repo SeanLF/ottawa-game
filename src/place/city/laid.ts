@@ -1,6 +1,7 @@
-import { among } from "../../base/cities/city.ts";
 import { ShapeUtils, Vector2 } from "three";
+import { among } from "../../base/cities/city.ts";
 import rows from "./laid.json" with { type: "json" };
+
 const bounds = rows.map((r) => [
   Math.min(...r.polygon.map((p) => p[0])),
   Math.min(...r.polygon.map((p) => p[1])),

@@ -1,7 +1,11 @@
-import * as THREE from "three/webgpu";
+import { bloom } from "three/addons/tsl/display/BloomNode.js";
+import { ao } from "three/addons/tsl/display/GTAONode.js";
+import { sharpen } from "three/addons/tsl/display/SharpenNode.js";
+import { ssgi } from "three/addons/tsl/display/SSGINode.js";
+import { taau } from "three/addons/tsl/display/TAAUNode.js";
+import { traa } from "three/addons/tsl/display/TRAANode.js";
 import {
   builtinAOContext,
-  uniform,
   diffuseColor,
   mix,
   mrt,
@@ -14,26 +18,22 @@ import {
   sample,
   screenUV,
   smoothstep,
+  uniform,
   unpackRGBToNormal,
   vec4,
   velocity,
 } from "three/tsl";
-import { uni } from "../../base/core/core";
-import { finished } from "../colour-vision/colours.ts";
-import { guest } from "./guest";
-import { after, inside } from "./after.ts";
-import { overlay } from "./overlay.ts";
-import { ao } from "three/addons/tsl/display/GTAONode.js";
-import { bloom } from "three/addons/tsl/display/BloomNode.js";
-import { ssgi } from "three/addons/tsl/display/SSGINode.js";
-import { sharpen } from "three/addons/tsl/display/SharpenNode.js";
-import { taau } from "three/addons/tsl/display/TAAUNode.js";
-import { traa } from "three/addons/tsl/display/TRAANode.js";
+import * as THREE from "three/webgpu";
 import { outlineOf } from "../../base/contracts/arch.ts";
-import type { Aperture, CityView, RoomView } from "../../base/contracts/picture";
+import type { Aperture, CityView, RoomView } from "../../base/contracts/picture.ts";
+import { uni } from "../../base/core/core.ts";
+import { finished } from "../colour-vision/colours.ts";
+import { after, inside } from "./after.ts";
+import { guest } from "./guest.ts";
 import { mirrored, withRough } from "./mirrored.ts";
-import { owned } from "./scene-pipes";
-import { rooms } from "./shapes";
+import { overlay } from "./overlay.ts";
+import { owned } from "./scene-pipes.ts";
+import { rooms } from "./shapes.ts";
 
 export const TONE = THREE.NeutralToneMapping;
 const SHADE = 0.75,

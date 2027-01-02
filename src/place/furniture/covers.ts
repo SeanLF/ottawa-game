@@ -1,9 +1,9 @@
 import * as THREE from "three";
+import { CELL, me, name, uni } from "../../base/core/core.ts";
 import { named } from "../../base/draw/blocks/named.ts";
-import { CELL, me, name, uni } from "../../base/core/core";
+import { art, FIRST, IRONS, MOTIFS } from "../../base/draw/covers-art.ts";
 import { drawnOnce } from "../../base/packed/holding.ts";
-import { art, FIRST, IRONS, MOTIFS } from "../../base/draw/covers-art";
-import { steam } from "./steam";
+import { steam } from "./steam.ts";
 
 export type Cover = [x: number, y: number, turn: number, sort: number, seed: number];
 const TILE = 4;

@@ -1,7 +1,4 @@
-import { logFrozen } from "../../base/draw/blocks/weather.ts";
-import { sineNode } from "../../base/core/chance.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   float,
@@ -16,18 +13,21 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { keepOut, type Outline } from "../../base/core/around";
-import { me, uni } from "../../base/core/core";
-import { drawnShape } from "../buildings/drawn-shape.ts";
-import { vapour } from "../landmarks/vapour";
-import { oldWave, past } from "../../base/core/past";
+import type { Node } from "three/webgpu";
+import { openIce } from "../../base/contracts/surfaces.ts";
+import { keepOut, type Outline } from "../../base/core/around.ts";
+import { sineNode } from "../../base/core/chance.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { oldWave, past } from "../../base/core/past.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import { openIce } from "../../base/contracts/surfaces.ts";
-import drift from "./drift.json";
-import { boards as wharves } from "./harbour";
-import falls from "./lumber.json";
-import { car, chain, HEARTH, log, pile, raft } from "./timber";
+import { logFrozen } from "../../base/draw/blocks/weather.ts";
+import { drawnShape } from "../buildings/drawn-shape.ts";
+import { vapour } from "../landmarks/vapour.ts";
+import drift from "./drift.json" with { type: "json" };
+import { boards as wharves } from "./harbour.ts";
+import falls from "./lumber.json" with { type: "json" };
+import { car, chain, HEARTH, log, pile, raft } from "./timber.ts";
 
 const data = {
   ...falls,

@@ -1,8 +1,8 @@
-import { type Change, clash, type Clashing } from "../physics/clash.ts";
-import type { Kick, Skid } from "../physics/skids.ts";
-import { formOf } from "../physics/rides.ts";
-import { meets, type Hull } from "../../play/taking/pilot.ts";
+import { type Hull, meets } from "../../play/taking/pilot.ts";
 import { leapt, under } from "../../play/taking/ram.ts";
+import { type Change, type Clashing, clash } from "../physics/clash.ts";
+import { formOf } from "../physics/rides.ts";
+import type { Kick, Skid } from "../physics/skids.ts";
 import raw from "./cars.json" with { type: "json" };
 
 interface Spot {

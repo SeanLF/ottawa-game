@@ -1,11 +1,11 @@
 import { existsSync, writeFileSync } from "node:fs";
 import type { Quaternion, Vector3 } from "three";
+import { bake } from "../../life/people/bakes.ts";
+import { bodyOf, half, keptOf } from "../../life/people/body.ts";
+import { MINE } from "../../life/people/mine.ts";
+import type { Pose } from "../../life/people/pose.ts";
 import { onto } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";
-import { bodyOf, half, keptOf } from "../../life/people/body.ts";
-import type { Pose } from "../../life/people/pose.ts";
-import { bake } from "../../life/people/bakes.ts";
-import { MINE } from "../../life/people/mine.ts";
 import { MADE, type Made, poser, REPLIES } from "./poses.ts";
 import { type Move, type Row, rows as table } from "./rows.ts";
 

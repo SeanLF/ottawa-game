@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { flat } from "../../life/traffic/wheels";
-import type { Figure } from "./figure";
 import { moves } from "../../base/draw/blocks/moves.ts";
+import { flat } from "../../life/traffic/wheels.ts";
+import type { Figure } from "./figure.ts";
 
 type Style = "town" | "bowl" | "vent";
 type Three = [number, number, number];

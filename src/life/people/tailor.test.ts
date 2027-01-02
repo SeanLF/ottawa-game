@@ -10,8 +10,8 @@ import {
   hull,
   mixed,
   outline,
-  patches,
   PIECE,
+  patches,
   skirt,
   slimmed,
 } from "./tailor.ts";

@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
 import { say } from "../../base/core/words.ts";
-import type { Place } from "./places";
+import type { Place } from "./places.ts";
 
 const FREE = "#f4f1ea",
   TALL = 0.042,

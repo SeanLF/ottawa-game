@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { longOf, onward, placeOn, rolls, type Run } from "./ride.ts";
+import { longOf, onward, placeOn, type Run, rolls } from "./ride.ts";
 
 const net = [
   {

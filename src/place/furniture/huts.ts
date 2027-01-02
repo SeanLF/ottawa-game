@@ -1,13 +1,15 @@
 import type { BufferGeometry } from "three";
+import { join as joined } from "../../base/draw/shape.ts";
 import { GLASS } from "./aimed.ts";
+import { type HutSettings, settingsOf } from "./families.ts";
 import { block, disc, GLOW, plate, sheet, WOOD } from "./forms.ts";
 import {
   BOXES,
   CHALK,
   type Coat,
   GLASSY,
-  hatch,
   type Hut,
+  hatch,
   hutOf,
   IRON,
   JARS,
@@ -18,8 +20,6 @@ import {
   shell,
   WARM,
 } from "./huts-parts.ts";
-import { join as joined } from "../../base/draw/shape.ts";
-import { type HutSettings, settingsOf } from "./families.ts";
 import {
   type BackPart,
   boardedDoor,

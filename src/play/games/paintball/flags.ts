@@ -1,5 +1,5 @@
-import { distance } from "../places.ts";
 import type { Spot } from "../index.ts";
+import { distance } from "../places.ts";
 import type { Team } from "./flight.ts";
 
 export interface FlagMatch {

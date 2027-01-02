@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { turns, fair, rateOf } from "./beat.ts";
+import { fair, rateOf, turns } from "./beat.ts";
 
 test("the clock of the page is told apart at 60 and 120, also with a slow frame between", () => {
   assert.equal(rateOf([17, 16, 17, 100, 17, 16, 33, 17]), 60);

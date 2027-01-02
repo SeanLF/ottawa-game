@@ -1,5 +1,5 @@
-import type { Spot } from "./mesh.ts";
 import { headOf } from "./bow.ts";
+import type { Spot } from "./mesh.ts";
 
 type Mouth = { line: Spot[]; deep: number; clear: { u: Spot; high: number } };
 export type End = { wide: number; crown: number; roof: "vault" | "beams"; jamb: number; mouth?: Mouth };

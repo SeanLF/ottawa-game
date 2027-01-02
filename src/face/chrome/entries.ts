@@ -1,7 +1,7 @@
+import { TABS, type Tab } from "../../base/contracts/tabs.ts";
 import { say } from "../../base/core/words.ts";
 import { plain } from "./finder.ts";
 import { NAMES } from "./tabs.ts";
-import { TABS, type Tab } from "../../base/contracts/tabs.ts";
 
 export interface Entry {
   tab: Tab;

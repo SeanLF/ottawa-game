@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { pieces, sources } from "../../base/draw/blocks/billboard.ts";
-import { EMBER, flames, flicker, smoke, TONGUES } from "./fire";
-import { kindle } from "./lamps";
+import { EMBER, flames, flicker, smoke, TONGUES } from "./fire.ts";
+import { kindle } from "./lamps.ts";
 import type { Heat as Any } from "./models.ts";
 
 type Heat = Exclude<Any, "lamp">;

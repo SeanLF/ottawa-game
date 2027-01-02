@@ -1,10 +1,10 @@
 import type * as THREE from "three";
-import type { growth } from "../../place/city/growth";
-import { tumbling } from "../../life/physics/city.ts";
-import { constrained, spare, tablet } from "../../base/detail/settings";
-import { fineTrees } from "../../place/green/plants";
-import { quietWork } from "../../base/visit/idle";
+import { constrained, spare, tablet } from "../../base/detail/settings.ts";
+import { quietWork } from "../../base/visit/idle.ts";
 import limits from "../../base/visit/limits.json" with { type: "json" };
+import { tumbling } from "../../life/physics/city.ts";
+import type { growth } from "../../place/city/growth.ts";
+import { fineTrees } from "../../place/green/plants.ts";
 import { type Job, nextJob } from "./wanted.ts";
 
 export const warming = ({

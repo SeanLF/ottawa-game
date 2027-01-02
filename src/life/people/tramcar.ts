@@ -1,8 +1,8 @@
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { type ColorRepresentation, CylinderGeometry, ExtrudeGeometry, Matrix4, Shape, Vector2 } from "three";
 import { writer } from "../../../tools/models/glb.ts";
-import rules from "../../place/old-town/trams.json" with { type: "json" };
 import wires from "../../place/old-town/tram.json" with { type: "json" };
+import rules from "../../place/old-town/trams.json" with { type: "json" };
 import { type AddOptions, type Builder, builder, KIND, LEATHER, p3 } from "./shapes.ts";
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.ts";

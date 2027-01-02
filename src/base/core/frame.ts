@@ -1,4 +1,4 @@
-import { bent } from "./bent";
+import { bent } from "./bent.ts";
 import { way } from "./ways.ts";
 
 export interface Frame {

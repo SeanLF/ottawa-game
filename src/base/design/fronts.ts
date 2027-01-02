@@ -1,10 +1,4 @@
-import { box1, mural } from "./mural.ts";
-import { boxed, hash1, noise2, stems, vineBare, vined } from "../draw/blocks/garden.ts";
-import { hashNode } from "../core/chance.ts";
-import { dreamAt } from "../draw/blocks/dream.ts";
-import { lights, now, shut } from "../draw/blocks/now.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   abs,
   attribute,
@@ -13,27 +7,33 @@ import {
   max,
   min,
   mix,
-  positionGeometry,
   normalGeometry,
+  positionGeometry,
   reference,
-  uniform,
   sin,
   smoothstep,
   step,
   texture,
+  uniform,
   vec2,
   vec3,
 } from "three/tsl";
-import { CELL, HALF, lots, me, uni } from "../core/core";
-import { paintingOn } from "../../place/drawn/gables";
+import type { Node } from "three/webgpu";
+import { paintingOn } from "../../place/drawn/gables.ts";
 import { banks, type Seat } from "../../place/sitting/places.ts";
-import { low, type Placed, street, type Wall } from "./compose";
-import { H, shape, W } from "./parts";
-import type { Roof } from "./roofplan";
-import { sills } from "./sills.ts";
-import { styles } from "./styles";
+import { hashNode } from "../core/chance.ts";
+import { CELL, HALF, lots, me, uni } from "../core/core.ts";
+import { dreamAt } from "../draw/blocks/dream.ts";
+import { boxed, hash1, noise2, stems, vineBare, vined } from "../draw/blocks/garden.ts";
+import { lights, now, shut } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { drawnOnce } from "../packed/holding.ts";
+import { low, type Placed, street, type Wall } from "./compose.ts";
+import { box1, mural } from "./mural.ts";
+import { H, shape, W } from "./parts.ts";
+import type { Roof } from "./roofplan.ts";
+import { sills } from "./sills.ts";
+import { styles } from "./styles.ts";
 
 uni.uStyles.value = styles.length;
 styles.forEach((s, k) => {

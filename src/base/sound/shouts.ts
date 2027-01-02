@@ -4,6 +4,7 @@ import table from "./shouts.json" with { type: "json" };
 
 export type Call = "large" | "rare" | "level";
 const { after, loud, rests } = table;
+
 export { after, loud };
 export const callsOf = (style: State["style"], what: Call): readonly string[] =>
   pick(table as unknown as Record<string, Record<Call, string[]>>, style)![what];

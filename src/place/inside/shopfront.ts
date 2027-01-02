@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import type { Pane } from "../../life/crash/panes.ts";
-import type { Front } from "../../life/crash/windows";
-import { styleOf } from "../buildings/signs";
-import type { Segment } from "./plan";
-import { paged, type Premise } from "./premises";
-import table from "./premises.json";
-import { Shell, type Tint } from "./shell";
+import type { Front } from "../../life/crash/windows.ts";
+import { styleOf } from "../buildings/signs.ts";
+import type { Segment } from "./plan.ts";
+import table from "./premises.json" with { type: "json" };
+import { type Premise, paged } from "./premises.ts";
+import { Shell, type Tint } from "./shell.ts";
 
 const {
     pier: PIER,

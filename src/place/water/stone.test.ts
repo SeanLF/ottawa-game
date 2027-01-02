@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { appear } from "../../base/draw/batch.ts";
-import { face, heap } from "./sweep.ts";
 import { placed } from "./stone.ts";
+import { face, heap } from "./sweep.ts";
 
 test("two shore walls share one batch, no loose shore mesh, and hiding one hides only its part", () => {
   const scene = new THREE.Scene(),

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { solidAt } from "../../base/core/solid.ts";
-import { outline, contains, deckSurface, holds, level } from "./deckfloor.ts";
+import { contains, deckSurface, holds, level, outline } from "./deckfloor.ts";
+
 test("packed rings keep holes and edge ties without joining consecutive rings", () => {
   const rings = [
       [

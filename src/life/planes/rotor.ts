@@ -1,7 +1,7 @@
-import { wrap } from "../../base/core/angle.ts";
-import { share } from "../../base/core/curve.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
+import { wrap } from "../../base/core/angle.ts";
+import { share } from "../../base/core/curve.ts";
 import raw from "./rotor.json" with { type: "json" };
 import type { Helm, Run } from "./run.ts";
 

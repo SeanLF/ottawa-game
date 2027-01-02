@@ -1,12 +1,12 @@
 import {
-  boxClearances,
   type BoxFootprint,
+  boxClearances,
+  type Line,
   nearestPoint,
   overlapsHeight,
   type RoundFootprint,
   roundClearance,
   type Span,
-  type Line,
 } from "./solid.ts";
 
 export interface Edges {

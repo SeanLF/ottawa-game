@@ -1,18 +1,18 @@
-import { rootOf } from "../green/stems";
-import { CELL, me, name } from "../../base/core/core";
-import { roofHeight } from "../../base/design/roofs";
-import { landing } from "../bridge/landing";
-import type { Post, Topped } from "../../base/core/room";
-import { past } from "../../base/core/past";
-import { tall } from "../../base/core/solids";
-import { stairAt } from "../stairs";
-import { overAt, passes } from "../through";
-import { below } from "../through/open";
-import { lowAt, rampAt } from "../under";
-import type { Block } from "./block";
-import { sourced } from "./sourced";
-import { flight } from "../../base/draw/reach";
-import { liftOf } from "../paving/height";
+import { CELL, me, name } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import type { Post, Topped } from "../../base/core/room.ts";
+import { tall } from "../../base/core/solids.ts";
+import { roofHeight } from "../../base/design/roofs.ts";
+import { flight } from "../../base/draw/reach.ts";
+import { landing } from "../bridge/landing.ts";
+import { rootOf } from "../green/stems.ts";
+import { liftOf } from "../paving/height.ts";
+import { stairAt } from "../stairs/index.ts";
+import { overAt, passes } from "../through/index.ts";
+import { below } from "../through/open.ts";
+import { lowAt, rampAt } from "../under/index.ts";
+import type { Block } from "./block.ts";
+import { sourced } from "./sourced.ts";
 
 export type Terrain = ReturnType<typeof terrain>;
 export interface Put {

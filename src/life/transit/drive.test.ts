@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { railRoom, railSpeed, rule } from "./drive.ts";
 import type { Path } from "./timetable.ts";
+
 const track: Path = {
   at: new Float64Array([0, 0, 200, 0]),
   far: new Float64Array([0, 200]),

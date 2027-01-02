@@ -1,5 +1,3 @@
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   float,
@@ -12,6 +10,8 @@ import {
   vec3,
   vertexColor,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { Surface } from "../../../base/draw/blocks/surface.ts";
 
 type F = Node<"float">;

@@ -1,7 +1,7 @@
+import { pointed } from "./gothic.ts";
 import type { Tools } from "./joinery.ts";
 import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
-import { pointed } from "./gothic.ts";
 
 const GREY = (v: number): Tint => [v, v, v],
   PAPER: Tint = [0.8, 0.79, 0.75],

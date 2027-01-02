@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { leapt, pushed, under, wears, WRECK } from "./ram.ts";
+import { leapt, pushed, under, WRECK, wears } from "./ram.ts";
 
 const car = { front: 2.3, rear: -2.3, wide: 1.8 },
   at = { x: 10, y: 5, face: Math.PI / 2 };

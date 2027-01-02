@@ -1,7 +1,7 @@
 import type { Texture } from "three";
-import type { Node } from "three/webgpu";
-import * as THREE from "three/webgpu";
 import { dFdx, dFdy, float, int, mix, smoothstep, texture, uniform, vec2, vec3 } from "three/tsl";
+import type * as THREE from "three/webgpu";
+import type { Node } from "three/webgpu";
 import { evenly, picture, scan } from "../gpu/sets.ts";
 
 type F = Node<"float">;

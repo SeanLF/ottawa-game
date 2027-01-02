@@ -1,6 +1,9 @@
-import type { Node } from "three/webgpu";
+import * as THREE from "three";
+import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
   attribute,
+  batchColor,
   float,
   mix,
   mx_noise_float,
@@ -10,45 +13,41 @@ import {
   smoothstep,
   step,
   uniform,
-  batchColor,
   varying,
   varyingProperty,
   vec2,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import type { Wheel } from "../../base/contracts/vehicles.ts";
+import { climate } from "../../base/core/calendar.ts";
+import { world } from "../../base/core/world.ts";
+import { spare, tablet } from "../../base/detail/settings.ts";
+import { moves } from "../../base/draw/blocks/moves.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
 import { loadSnow, winterLoad } from "../../base/draw/blocks/weather.ts";
-import { aboutY, geared } from "./gear.ts";
-import { depthsOf, lensed } from "./lenses.ts";
-import { placed } from "./placed.ts";
-import { moves } from "../../base/draw/blocks/moves.ts";
 import { shortNormals } from "../../base/draw/normals.ts";
 import { drawnTall } from "../../base/draw/top.ts";
-import { modelOf } from "../../base/packed/binary";
-import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { taken } from "../../play/player/taken";
-import { bendy, frontShift, hinge } from "../transit/joint";
-import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { spare, tablet } from "../../base/detail/settings";
-import { battered, dented, harmUniform } from "../harm/battered";
-import { cracks, glazed, models, nearest } from "../harm/harm.ts";
+import { modelOf } from "../../base/packed/binary.ts";
 import type { Drawn } from "../../place/old-town/drawn.ts";
-import type { Machine } from "./plough";
-import frame from "../people/bikes.json";
+import { works } from "../../place/street/works.ts";
+import { taken } from "../../play/player/taken.ts";
+import { coated, coatRow } from "../../play/taking/livery.ts";
+import { battered, dented, harmUniform } from "../harm/battered.ts";
+import { cracks, glazed, models, nearest } from "../harm/harm.ts";
+import frame from "../people/bikes.json" with { type: "json" };
+import { bendy, frontShift, hinge } from "../transit/joint.ts";
 import cityKinds from "../transit/kinds.json" with { type: "json" };
 import { livery } from "../transit/livery.ts";
-import { busTake } from "../transit/take";
-import { coated, coatRow } from "../../play/taking/livery.ts";
-import { climate } from "../../base/core/calendar";
-import { world } from "../../base/core/world";
-import { works } from "../../place/street/works";
-import { type Part, partsOf, resting, wheelGears, wheelParts } from "./wheel-parts.ts";
-import { AMBER, BRAKE, LAMP, markLamps } from "./lamps.ts";
-import type { Wheel } from "../../base/contracts/vehicles.ts";
-
+import { busTake } from "../transit/take.ts";
 import { shellFit } from "./fine-rules.ts";
+import { aboutY, geared } from "./gear.ts";
+import { AMBER, BRAKE, LAMP, markLamps } from "./lamps.ts";
+import { depthsOf, lensed } from "./lenses.ts";
+import { placed } from "./placed.ts";
+import type { Machine } from "./plough.ts";
+import { type Part, partsOf, resting, wheelGears, wheelParts } from "./wheel-parts.ts";
 
 export interface Vehicle extends Machine {
   fallback?: { id: string; front: number; rear: number; wide: number; tall: number };

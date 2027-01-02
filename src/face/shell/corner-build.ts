@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import type { furniture } from "../../place/furniture";
+import type { furniture } from "../../place/furniture/index.ts";
 import data from "./corner.json" with { type: "json" };
-import { type Placement, shop } from "./corner-shop.ts";
 import { counter, flagpole, house, hut, sign } from "./corner-buildings.ts";
 import { oldBuilders } from "./corner-old.ts";
+import { type Placement, shop } from "./corner-shop.ts";
 
 export type Furniture = Awaited<ReturnType<typeof furniture>>;
 export type Row = "new" | "before";

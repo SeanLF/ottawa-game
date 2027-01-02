@@ -1,14 +1,14 @@
-import { packed } from "./columns.ts";
-import { modelOf } from "../../base/packed/binary.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { forget, once } from "../../base/core/once.ts";
+import { phone } from "../../base/detail/settings.ts";
+import { modelOf } from "../../base/packed/binary.ts";
+import { packed } from "./columns.ts";
 import rules from "./fine.json" with { type: "json" };
 import { EACH, MOVES, WIDE } from "./fine-layout.ts";
-import { phone } from "../../base/detail/settings.ts";
 import heads from "./heads.json" with { type: "json" };
 import { lender } from "./lent.ts";
-import { forget, once } from "../../base/core/once.ts";
 
 export interface Fine {
   geometry: THREE.BufferGeometry;

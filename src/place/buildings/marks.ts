@@ -1,12 +1,12 @@
-import type { Raised } from "../bridge/raised.ts";
 import type { Outline } from "../../base/core/around.ts";
 import type { State } from "../../base/core/state.ts";
-import type { Dial } from "../landmarks/clock.ts";
-import type { Through } from "../through/open.ts";
-import looks from "../landmarks/looks.json" with { type: "json" };
-import type { Level } from "./landmark-model.ts";
-import { shareOf } from "../../base/draw/drawn.ts";
 import rules from "../../base/draw/drawn.json" with { type: "json" };
+import { shareOf } from "../../base/draw/drawn.ts";
+import type { Raised } from "../bridge/raised.ts";
+import type { Dial } from "../landmarks/clock.ts";
+import looks from "../landmarks/looks.json" with { type: "json" };
+import type { Through } from "../through/open.ts";
+import type { Level } from "./landmark-model.ts";
 
 type City = "today" | "solarpunk";
 export interface Mark {

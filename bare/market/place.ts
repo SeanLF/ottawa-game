@@ -1,24 +1,24 @@
-import * as THREE from "three/webgpu";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import type { Block } from "../../src/place/city/block";
-import { CELL, me, opaque } from "../../src/base/core/core";
-import { furniture } from "../../src/place/furniture";
-import { nordic } from "../../src/place/nordic";
-import { skins as before } from "../../src/place/nordic/skins";
-import type { Skin } from "../../src/place/nordic/soup.ts";
-import { paving } from "../../src/place/paving";
+import * as THREE from "three/webgpu";
 import type { Pattern } from "../../src/base/contracts/paving.ts";
-import rows from "../../src/place/placed/rows.json";
+import { CELL, me, opaque } from "../../src/base/core/core.ts";
+import type { Block } from "../../src/place/city/block.ts";
+import { furniture } from "../../src/place/furniture/index.ts";
+import { groundSkin } from "../../src/place/gpu/ground.ts";
+import { houseSkins, pavingSkin, pieceSkin, stallSkin, type World } from "../../src/place/gpu/skins.ts";
+import { thingSkin } from "../../src/place/gpu/thing.ts";
+import { nordic } from "../../src/place/nordic/index.ts";
+import { skins as before } from "../../src/place/nordic/skins.ts";
+import type { Skin } from "../../src/place/nordic/soup.ts";
+import { paving } from "../../src/place/paving/index.ts";
+import rows from "../../src/place/placed/rows.json" with { type: "json" };
 import type { Row } from "../../src/place/placed/rows.ts";
 import { isStall } from "../../src/place/street/market.ts";
 import type { Area, More } from "../area.ts";
 import type { Piece } from "../plain.ts";
 import { fieldOf } from "./field.ts";
-import { groundSkin } from "../../src/place/gpu/ground.ts";
-import { houseSkins, pavingSkin, pieceSkin, stallSkin, type World } from "../../src/place/gpu/skins.ts";
-import { thingSkin } from "../../src/place/gpu/thing.ts";
 
 export interface Town extends More {
   houses: ReturnType<typeof nordic>;

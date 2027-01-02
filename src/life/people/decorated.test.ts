@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { builder } from "./shapes.ts";
 import car from "./decorated-car.json" with { type: "json" };
 import { mirrored, type Row } from "./decorated-rows.ts";
-import { things } from "./sports.ts";
+import { builder } from "./shapes.ts";
 import sizes from "./sports.json" with { type: "json" };
+import { things } from "./sports.ts";
 
 test("every row of the car names a thing that exists, or a light line", () => {
   for (const row of car.rows) assert.ok(row.kind === "glow" || Object.hasOwn(things, row.kind), row.kind);

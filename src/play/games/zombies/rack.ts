@@ -1,12 +1,12 @@
+import { world } from "../../../base/core/world.ts";
 import { type ArmId, blades, isBlade } from "../../melee/blades.ts";
-import { club } from "../../melee/club";
-import { GUNS, guns } from "./guns.ts";
-import type { Body, Part, Blow, Triple } from "./gun.ts";
-import type { noise } from "./noise.ts";
-import type { View } from "..";
+import { club } from "../../melee/club.ts";
 import { barOn } from "../../player/arms.ts";
-import { world } from "../../../base/core/world";
-import { shooter, type Town } from "./shooter";
+import type { View } from "..";
+import type { Blow, Body, Part, Triple } from "./gun.ts";
+import { GUNS, guns } from "./guns.ts";
+import type { noise } from "./noise.ts";
+import { shooter, type Town } from "./shooter.ts";
 
 interface Range<T> {
   view: View;

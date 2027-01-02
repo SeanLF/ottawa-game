@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { footed } from "../../checks/feet.ts";
 import type { Tile } from "../../base/contracts/answers.ts";
+import { footed } from "../../checks/feet.ts";
 import type { Fences } from "../../place/furniture/fences.ts";
 import { withWorks } from "../../place/furniture/works.ts";
 import feet from "../../place/placed/feet-1.json" with { type: "json" };

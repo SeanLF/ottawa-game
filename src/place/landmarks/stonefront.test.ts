@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import buildings from "./buildings.json" with { type: "json" };
-import { floorsOf, frontage, merged, type Front } from "./stonefront.ts";
+import { type Front, floorsOf, frontage, merged } from "./stonefront.ts";
 
 const fronts = buildings.flatMap((b) => ("front" in b ? [{ name: b.name, front: b.front as Front }] : []));
 const wall = (from: number, to: number, top = 24) => ({

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { type Node, MeshBasicNodeMaterial } from "three/webgpu";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
   float,
   normalViewGeometry,
@@ -9,20 +9,20 @@ import {
   varying,
   vec3,
 } from "three/tsl";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { aside } from "./chase.ts";
-import { me, uni } from "../../base/core/core";
+import { MeshBasicNodeMaterial, type Node } from "three/webgpu";
+import { me, uni } from "../../base/core/core.ts";
 import { now } from "../../base/draw/blocks/now.ts";
-import { solid } from "../fly/parts";
-import type { View } from "../games";
-import type { Body, Part } from "../games/zombies/gun.ts";
+import { recorded } from "../../base/sound/recorded.ts";
 import { sounds } from "../../base/sound/sounds.ts";
-import { sirens } from "../player/calls";
+import { signals } from "../../place/street/signals.ts";
+import { solid } from "../fly/parts.ts";
+import type { View } from "../games/index.ts";
+import type { Body, Part } from "../games/zombies/gun.ts";
+import { sirens } from "../player/calls.ts";
 import { covered as covers } from "../player/cover.ts";
 import { crouched } from "../player/crouch.ts";
-import { rod, soft, tinted } from "../rides/parts";
-import { recorded } from "../../base/sound/recorded";
-import { signals } from "../../place/street/signals";
+import { rod, soft, tinted } from "../rides/parts.ts";
+import { aside } from "./chase.ts";
 import { downed, type Flyer, type Him, hunted, NONE, type Top } from "./hunt.ts";
 import { LEAF } from "./livery.ts";
 

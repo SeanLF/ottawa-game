@@ -1,10 +1,10 @@
-import { taken } from "./lots.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { elderly, teachersOf } from "../houses/learn.ts";
 import { told } from "../houses/known.ts";
+import { elderly, teachersOf } from "../houses/learn.ts";
 import { rows, SURE } from "../houses/shape.ts";
 import lasting from "./lasting.json" with { type: "json" };
+import { taken } from "./lots.ts";
 import stock from "./stock.json" with { type: "json" };
 import { stood } from "./stood.ts";
 import years from "./years.json" with { type: "json" };

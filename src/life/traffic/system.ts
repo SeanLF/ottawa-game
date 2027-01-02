@@ -1,11 +1,11 @@
-import { ground } from "../../place/city/port.ts";
 import { outdoorStep } from "../../base/core/steps.ts";
 import type { System } from "../../base/core/system.ts";
-import { walkers } from "../people/port.ts";
+import { ground } from "../../place/city/port.ts";
 import { bulk } from "../people/bolt.ts";
+import { walkers } from "../people/port.ts";
 import { line } from "../transit/port.ts";
 import { birds, driven, loose, others, type Street, street, swept, takers } from "./port.ts";
-import type { Traffic } from "./traffic";
+import type { Traffic } from "./traffic.ts";
 
 const needs = {
   ground,

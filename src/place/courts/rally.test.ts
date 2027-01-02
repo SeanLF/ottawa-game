@@ -1,8 +1,8 @@
-import { dice } from "../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { dice } from "../../base/core/chance.ts";
 import rules from "./courts.json" with { type: "json" };
-import { advance, ballAt, type Contact, joins, match, placeOf, share, stanceOf, type Swing, swings } from "./rally.ts";
+import { advance, ballAt, type Contact, joins, match, placeOf, type Swing, share, stanceOf, swings } from "./rally.ts";
 
 const swing = (frame: number, frames: number, at: Contact["at"], from: number[], to: number[]): Contact => ({
   frame,

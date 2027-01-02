@@ -1,5 +1,5 @@
 import { type Blueprint, heightOf, placed } from "./blueprint.ts";
-import type { View } from "./house";
+import type { View } from "./house.ts";
 
 export const viewsOf = (h: Pick<Blueprint, "at" | "facing" | "street" | "views" | "levels">): View[] => {
   const { page, own, turn } = placed(h);

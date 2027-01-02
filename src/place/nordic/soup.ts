@@ -1,17 +1,16 @@
-import { MathUtils } from "three";
-import { chance } from "../../base/core/chance.ts";
-import { ShapeUtils, Vector2 } from "three";
+import { MathUtils, ShapeUtils, Vector2 } from "three";
 import type { NordicCoat } from "../../base/contracts/material-looks.ts";
+import { chance } from "../../base/core/chance.ts";
 import type { Side } from "../houses/outline.ts";
-import { inside } from "./interior.ts";
-import { bare, type Stretch } from "./plots.ts";
-import { weathered } from "./weather.ts";
+import table from "./gen/data/slots.json" with { type: "json" };
 import { openings } from "./gen/js/facade.js";
 import type { Mesh } from "./gen/mesh.ts";
 import { sideFrame } from "./gen/side.ts";
 import { colour, type Slot, tintOf, wallSlot } from "./gen/slots.ts";
-import table from "./gen/data/slots.json" with { type: "json" };
+import { inside } from "./interior.ts";
+import { bare, type Stretch } from "./plots.ts";
 import { type Dressed, pieces } from "./street.ts";
+import { weathered } from "./weather.ts";
 
 export type Skin = NordicCoat;
 export type Soup = Partial<Record<Skin, { at: number[]; tint: number[]; uv: number[]; normal: number[] }>>;

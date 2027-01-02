@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carries, gradual, NEAR, reaches, SOLE, steep, STEP, strolls, treads, underfoot } from "./treads.ts";
+import { carries, gradual, NEAR, reaches, SOLE, STEP, steep, strolls, treads, underfoot } from "./treads.ts";
 
 const DT = 1 / 60,
   tan = (deg: number): number => Math.tan((deg * Math.PI) / 180);

@@ -1,21 +1,21 @@
+import games from "../../play/games/games.json" with { type: "json" };
 import {
   type Control,
   type Device,
   type PadButton,
-  padButtons,
   type PadKey,
   type PadStick,
+  padButtons,
   padSticks,
 } from "../contracts/controls.ts";
-import { controlSets, pressOf, type Remapping, remapping, resolve } from "../controls/resolve.ts";
 import { fitted } from "../controls/console.ts";
 import { padOf } from "../controls/family.ts";
 import { type Spot, stirred, taken } from "../controls/hand.ts";
 import { holderOf } from "../controls/holder.ts";
 import { latch, loose } from "../controls/latch.ts";
+import { controlSets, pressOf, type Remapping, remapping, resolve } from "../controls/resolve.ts";
 import raw from "../controls/sets.json" with { type: "json" };
 import glass from "../controls/touch.json" with { type: "json" };
-import games from "../../play/games/games.json" with { type: "json" };
 
 export const mouse = [
   { symbol: "cursorarrow.click", says: "Go there", how: "Click" },

@@ -1,7 +1,7 @@
-import { Mesh, KIT, inFrame } from "./mesh.ts";
+import type { Spot } from "./mesh.ts";
+import { inFrame, KIT, Mesh } from "./mesh.ts";
 import type { Slot } from "./slots.ts";
 import { shaded, WHITE } from "./slots.ts";
-import type { Spot } from "./mesh.ts";
 
 const SNOW_DOOR = { wide: 1.9, deep: 1.5, low: 2.25, high: 2.85, way: 1.05, head: 2.1 };
 const FLY_PORCH = { bays: 3, bay: 0.95, deep: 1.9, sill: 0.55, head: 2.35 };

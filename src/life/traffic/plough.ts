@@ -1,4 +1,4 @@
-import type { Jet } from "./plume";
+import type { Jet } from "./plume.ts";
 
 export interface Machine {
   id: string;

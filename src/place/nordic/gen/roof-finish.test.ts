@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { roofFinish, type RoofFinish } from "./roof-finish.ts";
+import { type RoofFinish, roofFinish } from "./roof-finish.ts";
 
 const finish: RoofFinish = {
   copper: "copper_green",

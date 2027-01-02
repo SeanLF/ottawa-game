@@ -1,16 +1,16 @@
 import { wrap } from "../../base/core/angle.ts";
-import { note, see, show } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
-import { me } from "../../base/core/core";
-import places from "../feats/places.json" with { type: "json" };
-import type { Folk } from "../../life/people/folk";
+import { input } from "../../base/core/controls.ts";
+import { me } from "../../base/core/core.ts";
 import { happen } from "../../base/core/happens.ts";
-import { hold } from "../player/hold";
-import type { Player } from "../player/player";
-import type { Ride } from "../../life/traffic/traffic";
-import { world } from "../../base/core/world";
-import { answers, solemn } from "./answers";
-import { begun, goneAt, LEAD, type Move, next, pictureAt, type Playing, rows } from "./rows.ts";
+import { note, see, show } from "../../base/core/view.ts";
+import { world } from "../../base/core/world.ts";
+import type { Folk } from "../../life/people/folk.ts";
+import type { Ride } from "../../life/traffic/traffic.ts";
+import places from "../feats/places.json" with { type: "json" };
+import { hold } from "../player/hold.ts";
+import type { Player } from "../player/player.ts";
+import { answers, solemn } from "./answers.ts";
+import { begun, goneAt, LEAD, type Move, next, type Playing, pictureAt, rows } from "./rows.ts";
 
 interface Site {
   pose: Player["pose"];

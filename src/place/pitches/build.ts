@@ -1,17 +1,17 @@
 import * as THREE from "three";
-import { along, type Spot as Flat } from "../bridge/drape";
-import type { Post, Topped } from "../../base/core/room";
-import { boxOf } from "../rinks/ice";
-import { post } from "../rinks/build";
-import { dots } from "../courts/build";
-import courts from "../courts/courts.json";
-import { drape, flat, LIFT, paint, sheet, stripe, surface } from "../courts/ground";
-import { hang, hung, netting } from "../courts/netting";
-import { IRON, SLAB, WHITE } from "../water/kinds";
-import { built } from "../water/stone";
-import { beam, BOTH, face, heap, type Spot, WARM } from "../water/sweep";
-import { diamond, fit, isDiamond, marks, type Place, type Point } from "./marks";
-import rules from "./pitches.json";
+import type { Post, Topped } from "../../base/core/room.ts";
+import { along, type Spot as Flat } from "../bridge/drape.ts";
+import { dots } from "../courts/build.ts";
+import courts from "../courts/courts.json" with { type: "json" };
+import { drape, flat, LIFT, paint, sheet, stripe, surface } from "../courts/ground.ts";
+import { hang, hung, netting } from "../courts/netting.ts";
+import { post } from "../rinks/build.ts";
+import { boxOf } from "../rinks/ice.ts";
+import { IRON, SLAB, WHITE } from "../water/kinds.ts";
+import { built } from "../water/stone.ts";
+import { BOTH, beam, face, heap, type Spot, WARM } from "../water/sweep.ts";
+import { diamond, fit, isDiamond, marks, type Place, type Point } from "./marks.ts";
+import rules from "./pitches.json" with { type: "json" };
 
 type Height = (x: number, y: number) => number | null;
 export interface Made {

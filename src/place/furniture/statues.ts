@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry } from "three";
+import { join as joined } from "../../base/draw/shape.ts";
 import raw from "../landmarks/figures.json" with { type: "json" };
 import { block, painted } from "./forms.ts";
-import { join as joined } from "../../base/draw/shape.ts";
 
 interface Thin {
   v: number[];

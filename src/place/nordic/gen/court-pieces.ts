@@ -1,8 +1,8 @@
-import { Mesh, KIT, inFrame } from "./mesh.ts";
-import type { Spot, Point } from "./mesh.ts";
-import { colour, shaded, WHITE } from "./slots.ts";
-import type { Colour } from "./slots.ts";
+import type { Point, Spot } from "./mesh.ts";
+import { inFrame, KIT, Mesh } from "./mesh.ts";
 import { write } from "./row/letters.ts";
+import type { Colour } from "./slots.ts";
+import { colour, shaded, WHITE } from "./slots.ts";
 
 const wood = "larch";
 const OAK: Colour = colour("#c4905a");

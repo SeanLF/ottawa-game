@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+
 const [from, out] = process.argv.slice(2),
   KEEPS = 9000;
 const all = JSON.parse(readFileSync(`${from}/package/index.json`, "utf8")),

@@ -1,6 +1,6 @@
-import { note } from "../../base/core/view.ts";
-import { solemn } from "../emotes/answers";
 import { happen } from "../../base/core/happens.ts";
+import { note } from "../../base/core/view.ts";
+import { solemn } from "../emotes/answers.ts";
 import { tricks } from "./index.ts";
 import { bill, lineOf, type Trick, worth } from "./rules.ts";
 import { watchers } from "./watchers.ts";

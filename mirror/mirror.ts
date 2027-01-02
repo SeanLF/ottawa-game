@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { openSync, readFileSync, statSync } from "node:fs";
-import { homedir } from "node:os";
 import { createSecureServer } from "node:http2";
+import { homedir } from "node:os";
+
 const { HOME_AT = "", NAME_AT = "", KEYS = "", PORT = "8322", GAME = "" } = process.env,
   BUG = Number(process.env.BUG ?? 9444),
   page = GAME || `https://${NAME_AT}:8321/?whole`,

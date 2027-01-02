@@ -1,19 +1,19 @@
-import * as THREE from "three/webgpu";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
-import { lifts, me, sunWay, uni } from "../../src/base/core/core";
-import { light } from "../../src/place/sky/light";
-import { world as clock } from "../../src/base/core/world";
-import { area } from "../area.ts";
-import { dresser, piecesOf } from "../plain.ts";
-import { bounced, caught, hourOf, hazy, kept, sky, sunlight } from "../../src/place/gpu/light.ts";
+import { fog, mix, positionLocal, uniform, vec3 } from "three/tsl";
+import * as THREE from "three/webgpu";
+import { lifts, me, sunWay, uni } from "../../src/base/core/core.ts";
+import { world as clock } from "../../src/base/core/world.ts";
+import { bounced, caught, hazy, hourOf, kept, sky, sunlight } from "../../src/place/gpu/light.ts";
 import { mirror } from "../../src/place/gpu/mirror.ts";
-import { crowd } from "./crowd.ts";
 import { pipe } from "../../src/place/gpu/pipe.ts";
-import { landOf, settle, stalls, things, town, type Town } from "./place.ts";
 import { blotches, evenly, loaded } from "../../src/place/gpu/sets.ts";
 import { lightsUp, scans, type World } from "../../src/place/gpu/skins.ts";
+import { light } from "../../src/place/sky/light.ts";
+import { area } from "../area.ts";
+import { dresser, piecesOf } from "../plain.ts";
+import { crowd } from "./crowd.ts";
+import { landOf, settle, stalls, type Town, things, town } from "./place.ts";
 import { grown } from "./trees.ts";
-import { fog, mix, positionLocal, uniform, vec3 } from "three/tsl";
 
 const ask = new URLSearchParams(location.search),
   off = new Set((ask.get("no") ?? "gi").split(",")),

@@ -1,6 +1,6 @@
-import { dice } from "../../../base/core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { dice } from "../../../base/core/chance.ts";
 import { CALM, type Happens, long, next, pallor, petted, posed, type Soul, type State } from "./soul.ts";
 
 const quiet: Happens = { t: 0, fear: false, bite: false, shot: false, cures: false, spared: false, calms: 6, turns: 4 };

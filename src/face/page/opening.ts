@@ -1,12 +1,12 @@
-import { still } from "../../base/core/core";
-import { NEAR } from "./curtain.ts";
+import { still } from "../../base/core/core.ts";
 import { see, show } from "../../base/core/view.ts";
-import { handheld } from "../../base/detail/settings";
-import { faultOf } from "../shell/faults";
-import { live } from "../shell/live";
-import { deaf, wakes } from "../../base/sound/ear";
-import { buildOf } from "./news";
+import { handheld } from "../../base/detail/settings.ts";
+import { deaf, wakes } from "../../base/sound/ear.ts";
+import { faultOf } from "../shell/faults.ts";
+import { live } from "../shell/live.ts";
+import { NEAR } from "./curtain.ts";
 import type { curtaining } from "./curtaining.ts";
+import { buildOf } from "./news.ts";
 
 const MUTE_AFTER = 2500;
 

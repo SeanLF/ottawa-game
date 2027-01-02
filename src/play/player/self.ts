@@ -1,50 +1,50 @@
-import { wrap } from "../../base/core/angle.ts";
-import { bytesOf } from "../../base/packed/binary";
 import * as THREE from "three";
-import { AGAIN } from "../../life/people/bodies";
-import { emotes } from "../emotes";
-import { type Mixer, mixer, type Sheet } from "../emotes/mixer.ts";
-import { much, rows as moves } from "../emotes/rows.ts";
-import { drawers as flights } from "../fly";
-import { air } from "../fly/air";
-import { canopy } from "../fly/canopy";
-import { type Fly, flyers } from "../fly/flight.ts";
-import { drawers } from "../rides";
-import { HIGH } from "../rides/boot";
-import { type Feet as Pair, type Shoes, shoes } from "../rides/shoes";
-import type { About } from "../rides/board";
-import type { Drawer } from "./cycle";
-import { type Act, type Figure, figure } from "./figure";
-import { gait, MOVES, type Name, pace, shown as steps, STEPS } from "./gait.ts";
-import { rows, type Vehicle } from "./move.ts";
-import { me as body } from "../../base/core/core";
+import { wrap } from "../../base/core/angle.ts";
+import { me as body } from "../../base/core/core.ts";
 import { response } from "../../base/core/fetch.ts";
-import { crouch, crouched, slopes } from "./crouch.ts";
-import { icy } from "./glide.ts";
-import { type Croucher, croucher, type Sheet as Bent } from "./croucher.ts";
-import { spring } from "../fly/limbs.ts";
-import { eyes, sways } from "./eyes.ts";
-import { footing } from "../games/zombies/stance.ts";
-import { type Aged, aged } from "./aged.ts";
-import { chosen, tiny, years, young } from "../you/who";
-import { loadSmall, loadTiny, type SmallBody, type TinyBody } from "./small-body.ts";
-import { EYE, headless } from "./headless.ts";
-import { hold } from "./hold";
-import { leant } from "./lean.ts";
+import { bytesOf } from "../../base/packed/binary.ts";
+import { feet as soles } from "../../base/sound/steps.ts";
+import { hauls } from "../../life/events/tug/hauls.ts";
+import { AGAIN } from "../../life/people/bodies.ts";
 import { tumbling } from "../../life/physics/city.ts";
 import type { Thrown } from "../../life/physics/fallen.ts";
-import { jet } from "../../life/planes/jet";
-import { type Jumper, jumper, type Jumps } from "./jumper.ts";
-import { type Mount, nameOf, taken } from "./taken.ts";
-import type { Player } from "./player";
-import { sits } from "./sits";
-import { caped } from "../fly/caped.ts";
-import { hauls } from "../../life/events/tug/hauls.ts";
-import { paddler } from "../../place/water/paddler";
-import { rowed } from "../../place/water/rowed.ts";
-import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
+import { jet } from "../../life/planes/jet.ts";
 import { offered } from "../../place/sitting/places.ts";
-import { feet as soles } from "../../base/sound/steps.ts";
+import { paddler } from "../../place/water/paddler.ts";
+import { rowed } from "../../place/water/rowed.ts";
+import { emotes } from "../emotes/index.ts";
+import { type Mixer, mixer, type Sheet } from "../emotes/mixer.ts";
+import { rows as moves, much } from "../emotes/rows.ts";
+import { air } from "../fly/air.ts";
+import { canopy } from "../fly/canopy.ts";
+import { caped } from "../fly/caped.ts";
+import { type Fly, flyers } from "../fly/flight.ts";
+import { drawers as flights } from "../fly/index.ts";
+import { spring } from "../fly/limbs.ts";
+import { footing } from "../games/zombies/stance.ts";
+import type { About } from "../rides/board.ts";
+import { HIGH } from "../rides/boot.ts";
+import { drawers } from "../rides/index.ts";
+import { type Feet as Pair, type Shoes, shoes } from "../rides/shoes.ts";
+import { chosen, tiny, years, young } from "../you/who.ts";
+import { type Aged, aged } from "./aged.ts";
+import { crouch, crouched, slopes } from "./crouch.ts";
+import { type Sheet as Bent, type Croucher, croucher } from "./croucher.ts";
+import type { Drawer } from "./cycle.ts";
+import { eyes, sways } from "./eyes.ts";
+import { type Act, type Figure, figure } from "./figure.ts";
+import { gait, MOVES, type Name, pace, STEPS, shown as steps } from "./gait.ts";
+import { icy } from "./glide.ts";
+import { EYE, headless } from "./headless.ts";
+import { hold } from "./hold.ts";
+import { type Jumper, type Jumps, jumper } from "./jumper.ts";
+import { leant } from "./lean.ts";
+import { rows, type Vehicle } from "./move.ts";
+import type { Player } from "./player.ts";
+import { sits } from "./sits.ts";
+import { loadSmall, loadTiny, type SmallBody, type TinyBody } from "./small-body.ts";
+import { type Mount, nameOf, taken } from "./taken.ts";
+import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
 
 const EMOTES = "me-emotes-1",
   CROUCH = "me-crouch-3",
@@ -261,7 +261,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   const hauling = (): Drawer | null => {
     if (!made.has("hauls")) {
       made.set("hauls", null);
-      import("../../life/events/tug/himself")
+      import("../../life/events/tug/himself.ts")
         .then((m) => m.hauler(scene))
         .then(keep("hauls"))
         .catch((e) => {

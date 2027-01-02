@@ -1,4 +1,4 @@
-import type { Order } from "../../life/people/folk";
+import type { Order } from "../../life/people/folk.ts";
 
 const HANDS = 2.4,
   CATCH = 5;

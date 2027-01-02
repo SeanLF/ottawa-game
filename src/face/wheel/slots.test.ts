@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isDrawn } from "../chrome/open.ts";
+import { LISTED } from "../../base/cities/city.ts";
+import { STYLES } from "../../base/contracts/city.ts";
 import { latch, loose } from "../../base/controls/latch.ts";
 import sets from "../../base/controls/sets.json" with { type: "json" };
+import { gameOf } from "../../base/core/state.ts";
 import flyers from "../../play/fly/flyers.json" with { type: "json" };
 import games from "../../play/games/games.json" with { type: "json" };
-import rides from "../../play/player/rides.json" with { type: "json" };
-import { STYLES } from "../../base/contracts/city.ts";
-import { gameOf } from "../../base/core/state.ts";
 import { mayUse, roundHand } from "../../play/games/register.ts";
-import { LISTED } from "../../base/cities/city.ts";
+import rides from "../../play/player/rides.json" with { type: "json" };
+import { isDrawn } from "../chrome/open.ts";
 import {
   aimed,
   all,
@@ -18,8 +18,8 @@ import {
   inUse,
   isOn,
   known,
-  pages,
   type Press,
+  pages,
   pressed,
   quicks,
   remembered,

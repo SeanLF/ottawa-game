@@ -2,11 +2,11 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { BufferAttribute, BufferGeometry, CylinderGeometry } from "three";
 import { slim, writer } from "../../../tools/models/glb.ts";
 import car from "./decorated-car.json" with { type: "json" };
+import { mirrored } from "./decorated-rows.ts";
 import { builder, KIND, prism, RUBBER } from "./shapes.ts";
 import { io, shellOf } from "./source.ts";
-import { type Placed, things } from "./sports.ts";
 import sports from "./sports.json" with { type: "json" };
-import { mirrored } from "./decorated-rows.ts";
+import { type Placed, things } from "./sports.ts";
 
 const [from, to] = process.argv.slice(2),
   write = writer(io, true),

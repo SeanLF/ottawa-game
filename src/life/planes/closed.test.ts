@@ -1,9 +1,9 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
 import { hallowed } from "./alone.ts";
 import { back, CLOSED, LAND, turned } from "./closed.ts";
-import { aloft, crafts, type Craft, type Helm, next, parked } from "./run.ts";
+import { aloft, type Craft, crafts, type Helm, next, parked } from "./run.ts";
 
 const DT = 1 / 60;
 const flown = (

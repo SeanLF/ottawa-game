@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Hull } from "./outline.ts";
 import settings from "./outline.json" with { type: "json" };
+import type { Hull } from "./outline.ts";
 import { cored, type Outlined, outlined, resolved, type Stood } from "./outlined.ts";
 import { offPosts } from "./room.ts";
 

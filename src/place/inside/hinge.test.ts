@@ -1,15 +1,15 @@
-import { arches, carve, fill, places, sizes } from "../../base/contracts/cuts.ts";
-import { Mason, outlineOf as reveal } from "./mason.ts";
-import { wings } from "./rotor.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Mesh, MeshBasicMaterial, Vector3 } from "three";
-import { doorsOf, placed, planOf, type Blueprint } from "./blueprint.ts";
+import { outlineOf } from "../../base/contracts/arch.ts";
+import { arches, carve, fill, places, sizes } from "../../base/contracts/cuts.ts";
+import { type Blueprint, doorsOf, placed, planOf } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
 import { hingeOf, jambsOf, turnOf } from "./hinge.ts";
-import { lanes, outOf, sideOf, type Lane } from "./lanes.ts";
-import { outlineOf } from "../../base/contracts/arch.ts";
+import { type Lane, lanes, outOf, sideOf } from "./lanes.ts";
+import { Mason, outlineOf as reveal } from "./mason.ts";
 import type { Point } from "./plan.ts";
+import { wings } from "./rotor.ts";
 import { opening } from "./side.ts";
 
 const MILLIMETRE = 0.001,

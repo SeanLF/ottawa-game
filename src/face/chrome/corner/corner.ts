@@ -1,13 +1,13 @@
-import { toLngLat } from "../../../base/core/frame";
-import { past } from "../../../base/core/past";
+import { toLngLat } from "../../../base/core/frame.ts";
+import { past } from "../../../base/core/past.ts";
 import { show } from "../../../base/core/view.ts";
 import { missing } from "../../../place/old-town/stood.ts";
-import type { World } from "../../page/chrome";
-import type { Hands } from "../chart";
+import type { World } from "../../page/chrome.tsx";
+import type { Hands } from "../chart.ts";
 import { following } from "../following.ts";
 import { lookOf } from "../look.ts";
 import type { LngLat, Seen } from "../pane.ts";
-import { landmarks } from "../places";
+import { landmarks } from "../places.ts";
 import { storeys } from "../storeys.ts";
 import { fingers } from "./fingers.ts";
 import { type Lens, lens as lensOf } from "./lens.ts";

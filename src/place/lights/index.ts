@@ -1,15 +1,11 @@
-import { shows } from "../../base/cities/city";
-import { neonStrength, neonWave } from "../cyberpunk/values";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraPosition,
   cross,
   dFdx,
   dFdy,
-  float,
   Fn,
+  float,
   normalize,
   positionWorld,
   smoothstep,
@@ -20,14 +16,18 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { shows } from "../../base/cities/city.ts";
+import { me } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { world } from "../../base/core/world.ts";
 import { billboard, each, pieces } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { into } from "../../base/draw/blocks/offscreen.ts";
-import { grown, hung, type Standing } from "./bulbs.ts";
-import { me } from "../../base/core/core";
 import { named, open } from "../../life/events/on.ts";
-import { world } from "../../base/core/world";
-import { past } from "../../base/core/past";
+import { neonStrength, neonWave } from "../cyberpunk/values.ts";
+import { grown, hung, type Standing } from "./bulbs.ts";
 import { reel, type Season, seen } from "./film.ts";
 import table from "./hill.json" with { type: "json" };
 import { sceneOf } from "./show.ts";

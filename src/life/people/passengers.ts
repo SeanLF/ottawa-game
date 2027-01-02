@@ -1,3 +1,6 @@
+import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   attribute,
   batchColor,
@@ -14,28 +17,25 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import { me, uni } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { bonesIn } from "../../base/draw/blocks/pose.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
+import { skies } from "../../place/sky/skies.ts";
+import { backOf, CUT, MOST as FULL, MORE, type Near, nigh, picked } from "./aboard.ts";
+import { type Company, company } from "./bodies.ts";
+import { sheet } from "./closet.ts";
 import { fitted, flat } from "./cloth.ts";
 import { clothAt } from "./cloth-pattern.ts";
+import { ABOARD, chillOf, coated, rowOf, type Wear, wearOf } from "./clothes.ts";
+import { footwells } from "./footwell.ts";
 import { wears } from "./garments.ts";
+import { phones } from "./handy.ts";
 import { seatedPose } from "./person-pose.ts";
 import { dull } from "./person-surface.ts";
-import * as THREE from "three";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { company, type Company } from "./bodies";
-import { me, uni } from "../../base/core/core";
-import { sheet } from "./closet";
-import { skies } from "../../place/sky/skies";
-import { world } from "../../base/core/world";
-import { backOf, CUT, MORE, MOST as FULL, type Near, nigh, picked } from "./aboard";
-import { ABOARD, chillOf, coated, rowOf, type Wear, wearOf } from "./clothes";
-import { footwells } from "./footwell.ts";
-import { phones } from "./handy";
-import { chosen, headed, type Place } from "./sitting";
-import { PIECE } from "./tailor";
+import { chosen, headed, type Place } from "./sitting.ts";
+import { PIECE } from "./tailor.ts";
 
 interface Baked {
   people: string[];

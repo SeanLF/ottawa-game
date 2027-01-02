@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import shapes from "../../../public/trees/shapes.json" with { type: "json" };
+import laid from "../../life/events/laid.json" with { type: "json" };
 import { hullAt, shapeRow } from "../../place/green/crowns.ts";
 import grown from "../../place/green/shape.json" with { type: "json" };
-import laid from "../../life/events/laid.json" with { type: "json" };
-import { carved, FESTIVAL } from "./items-festival.ts";
 import { load } from "./items-buildings.ts";
+import { carved, FESTIVAL } from "./items-festival.ts";
 import type { Exhibit } from "./items-layout.ts";
-import { centred, type Source } from "./items-source.ts";
 import { sized } from "./items-sized.ts";
+import { centred, type Source } from "./items-source.ts";
 
 const PIECES: string[] = [
   ...new Set(Object.values(laid).flatMap((plan) => plan.pieces.map(([model]) => String(model)))),

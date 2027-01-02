@@ -1,6 +1,3 @@
-import { plantSnow, treeCover } from "../../base/draw/blocks/weather.ts";
-import { hashNode } from "../../base/core/chance.ts";
-import { dreamAt } from "../../base/draw/blocks/dream.ts";
 import {
   attribute,
   Break,
@@ -28,13 +25,16 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { areas } from "../city/sourced.ts";
+import { hashNode } from "../../base/core/chance.ts";
 import { uni } from "../../base/core/core.ts";
+import { dreamAt } from "../../base/draw/blocks/dream.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { plantSnow, treeCover } from "../../base/draw/blocks/weather.ts";
+import { areas } from "../city/sourced.ts";
 import type { Files } from "./files.ts";
-import type { plan } from "./plan.ts";
 import { goneOf, heightOf, holeOf, ownerAt, season } from "./land.ts";
 import { uNearer, uSprout } from "./look.ts";
+import type { plan } from "./plan.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

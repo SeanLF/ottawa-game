@@ -1,6 +1,3 @@
-import { glintNode } from "../../base/core/chance.ts";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraPosition,
@@ -18,14 +15,17 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { me, uni } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
+import { glintNode } from "../../base/core/chance.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { sounds } from "../../base/sound/sounds.ts";
-import table from "./fireworks.json";
-import { inAir, KINDS, type Shell, shines, WATER } from "./fireworks";
+import table from "./fireworks.json" with { type: "json" };
+import { inAir, KINDS, type Shell, shines, WATER } from "./fireworks.ts";
 import { FAR } from "./hearing.ts";
+import type { Spot } from "./shows.ts";
 import { SLOTS, STARS } from "./slots.ts";
-import type { Spot } from "./shows";
-import { whole } from "./whole";
+import { whole } from "./whole.ts";
 
 const SITES: readonly Spot[] = Object.values(table.sites).map((site) => (([x, y]) => ({ x, y }))(site[2])),
   over = (): Spot =>

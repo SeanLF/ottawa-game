@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { berth, due, hold } from "./plough.ts";
 import { months } from "../../base/core/calendar.ts";
+import { berth, due, hold } from "./plough.ts";
 import rules from "./traffic.json" with { type: "json" };
 
 test("ploughs are out only when snow lies, and never in the car-free city", () => {

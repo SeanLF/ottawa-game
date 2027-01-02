@@ -1,6 +1,3 @@
-import { smoothGrain as noise } from "../../base/core/chance.ts";
-import { offSegment } from "../../base/core/solid.ts";
-import { dreamAt } from "../../base/draw/blocks/dream.ts";
 import * as THREE from "three";
 import {
   attribute,
@@ -13,15 +10,18 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { type Held, hold, release } from "../../base/draw/batch";
-import { bankSnow } from "../../base/draw/blocks/weather.ts";
+import { smoothGrain as noise } from "../../base/core/chance.ts";
+import { CELL, me } from "../../base/core/core.ts";
+import { offSegment } from "../../base/core/solid.ts";
+import { type Held, hold, release } from "../../base/draw/batch.ts";
+import { dreamAt } from "../../base/draw/blocks/dream.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import { maskOf } from "../city/block";
-import type { Terrain } from "../city/terrain";
-import { CELL, me } from "../../base/core/core";
-import { bankAt, type Near, steady } from "../road/kerb";
-import { beside, type Net, trimmed } from "../road/roads";
-import rules from "./winter.json";
+import { bankSnow } from "../../base/draw/blocks/weather.ts";
+import { maskOf } from "../city/block.ts";
+import type { Terrain } from "../city/terrain.ts";
+import { bankAt, type Near, steady } from "../road/kerb.ts";
+import { beside, type Net, trimmed } from "../road/roads.ts";
+import rules from "./winter.json" with { type: "json" };
 
 const { rank, reach, step: PACE, look, open, broad } = rules.banks,
   GRID = 16,

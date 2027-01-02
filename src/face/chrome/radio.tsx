@@ -1,23 +1,23 @@
-import type { Id } from "../../base/cities/city";
 import { cn } from "cn";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { input } from "../../base/core/controls";
+import type { Id } from "../../base/cities/city.ts";
+import type { List, Station } from "../../base/contracts/radio.ts";
+import { input } from "../../base/core/controls.ts";
+import { ease } from "../../base/core/ease.ts";
 import { say } from "../../base/core/words.ts";
 import { radio } from "../../base/sound/music.ts";
-import type { List, Station } from "../../base/contracts/radio.ts";
-import { ease } from "../../base/core/ease.ts";
-import { Mark } from "./act";
-import { Dial, Music } from "./music";
-import { Keys, Sf } from "./glyphs";
+import { Mark } from "./act.tsx";
+import { called, Frequency } from "./frequency.tsx";
+import { Keys, Sf } from "./glyphs.tsx";
 import { STAYS } from "./hud.ts";
-import { sceneOf } from "./parts";
-import { useShown } from "./status";
-import { Button } from "./ui/button";
-import { Popover, PopoverContent } from "./ui/popover";
-import { called, Frequency } from "./frequency";
+import { Dial, Music } from "./music.tsx";
+import { sceneOf } from "./parts.tsx";
 import { rove, wayOf } from "./rove.ts";
-import { useThumbs } from "./thumbs";
-import { useView } from "./view";
+import { useShown } from "./status.tsx";
+import { useThumbs } from "./thumbs.tsx";
+import { Button } from "./ui/button.tsx";
+import { Popover, PopoverContent } from "./ui/popover.tsx";
+import { useView } from "./view.ts";
 
 export const NAMES: Record<Station, string> = {
   fits: "Fits the city",

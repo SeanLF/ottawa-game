@@ -1,5 +1,5 @@
 import type { Side } from "../houses/outline.ts";
-import { gridOf, type Grid } from "./heights.ts";
+import { type Grid, gridOf } from "./heights.ts";
 import place from "./place.json" with { type: "json" };
 import { coveredBy, plotsOf, type Stretch } from "./plots.ts";
 import { core, type Like, likeOf, pour, type Skin, type Soup } from "./soup.ts";

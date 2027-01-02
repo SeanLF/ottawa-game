@@ -1,5 +1,6 @@
-import { type BufferGeometry, CircleGeometry, CylinderGeometry, Matrix4, Vector3 } from "three";
+import { type BufferGeometry, CircleGeometry, CylinderGeometry, type Matrix4, Vector3 } from "three";
 import { box, cast, heap, KIND, list, PART, put } from "./coachwork.ts";
+
 type Heap = ReturnType<typeof heap>;
 interface Side {
   x: number;

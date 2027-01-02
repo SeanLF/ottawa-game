@@ -1,16 +1,16 @@
-import { oath } from "../../play/taking/oath";
-import { alarm } from "../../life/traffic/alarm.ts";
+import { input } from "../../base/core/controls.ts";
+import { me, uni } from "../../base/core/core.ts";
 import { see } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
-import { me, uni } from "../../base/core/core";
-import { answers } from "../../play/emotes/answers";
-import { admired } from "./admired.ts";
+import { world } from "../../base/core/world.ts";
 import { watching } from "../../life/parade/watching.ts";
+import type { Folk, Order, Person } from "../../life/people/folk.ts";
+import { alarm } from "../../life/traffic/alarm.ts";
+import { answers } from "../../play/emotes/answers.ts";
+import { isBlade } from "../../play/melee/blades.ts";
+import { oath } from "../../play/taking/oath.ts";
 import { watchers } from "../../play/tricks/watchers.ts";
 import { remarks } from "../../play/you/notices.ts";
-import type { Folk, Order, Person } from "../../life/people/folk";
-import { isBlade } from "../../play/melee/blades.ts";
-import { world } from "../../base/core/world";
+import { admired } from "./admired.ts";
 import { next, paces, points, type Stare, unaware } from "./stare.ts";
 
 const LOOKS = 0.15,

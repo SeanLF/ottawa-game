@@ -1,23 +1,23 @@
 import { InstancedMesh, Matrix4, Quaternion, type Scene, Vector3 } from "three";
-import { company } from "../people/bodies";
-import { me } from "../../base/core/core";
-import { day } from "../../place/day";
-import type { Folk } from "../people/folk";
-import type { Wear } from "../people/clothes";
-import { past } from "../../base/core/past";
-import { skies } from "../../place/sky/skies";
+import { me } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
+import { layers, world } from "../../base/core/world.ts";
+import { sendRows } from "../../base/draw/rows.ts";
 import { plays, share } from "../../base/sound/stage.ts";
-import { sendRows } from "../../base/draw/rows";
+import { day } from "../../place/day/index.ts";
+import { skies } from "../../place/sky/skies.ts";
 import { inView } from "../../play/taking/left.ts";
-import { layers, world } from "../../base/core/world";
-import fits from "./fits.json";
-import { type Gear, GEAR, look, shapeOf } from "./gear";
+import { company } from "../people/bodies.ts";
+import type { Wear } from "../people/clothes.ts";
+import type { Folk } from "../people/folk.ts";
+import fits from "./fits.json" with { type: "json" };
+import { GEAR, type Gear, look, shapeOf } from "./gear.ts";
 import { handAt } from "./hold.ts";
-import { type Does, meets, now0, nowOf, type Now, type Place, table } from "./ranks.ts";
+import { type Does, meets, type Now, now0, nowOf, type Place, table } from "./ranks.ts";
 import { type One, placeOf, type Show, showOf, type Unit } from "./shows.ts";
 import { tunes } from "./tune.ts";
-import { dueOf, idle, turned } from "./when.ts";
 import { watching } from "./watching.ts";
+import { dueOf, idle, turned } from "./when.ts";
 
 const LESSONS = ["march-1", "march-guard-1"],
   ROUND = 24,

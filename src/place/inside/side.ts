@@ -1,5 +1,5 @@
+import { frontOf, type Lane, outOf, sideOf, spotOf } from "./lanes.ts";
 import type { Opening } from "./portal.ts";
-import { frontOf, spotOf, type Lane, outOf, sideOf } from "./lanes.ts";
 
 const REACH = 7,
   ASIDE = 1;

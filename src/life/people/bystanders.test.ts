@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bygone, cast, type Danger, type Deed, dangerOf, type Does, table, temperOf, wants } from "./bystanders.ts";
+import { bygone, cast, type Danger, type Deed, type Does, dangerOf, table, temperOf, wants } from "./bystanders.ts";
 import { thinks } from "./thinks.ts";
 
 const crowdOf = (n: number, seed: number) => Array.from({ length: n }, (_, k) => ({ own: seed * 31.7 + k * 7.31 })),

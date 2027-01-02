@@ -1,24 +1,18 @@
 import { cn } from "cn";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Sf } from "./glyphs";
-import type { Inside } from "./page";
-import { Sections } from "./sections";
-import { useView } from "./view";
-import { Button } from "./ui/button";
-import { chillOf, coated, rowOf } from "../../life/people/clothes";
-import { past } from "../../base/core/past";
-import { skies } from "../../place/sky/skies";
-import { world } from "../../base/core/world";
-import { AGES, ages, type Age, facesAt } from "../../play/you/ages.ts";
-import { isYoung } from "../../play/you/young.ts";
-import { honours } from "../../play/feats";
-import { PARTS, partOf } from "../../play/you/sections.ts";
+import { past } from "../../base/core/past.ts";
+import { world } from "../../base/core/world.ts";
+import { chillOf, coated, rowOf } from "../../life/people/clothes.ts";
+import { skies } from "../../place/sky/skies.ts";
+import { honours } from "../../play/feats/index.ts";
+import { AGES, type Age, ages, facesAt } from "../../play/you/ages.ts";
 import { COSTUMES, earns, nameOf, OUTFITS, outfits } from "../../play/you/costumes.ts";
+import { Portrait } from "../../play/you/himself.tsx";
 import { beardOf, type Table } from "../../play/you/inks.ts";
 import { measured } from "../../play/you/look.ts";
-import names from "../../play/you/names.json";
-import rows from "../../play/you/parts.json";
-import { Portrait } from "../../play/you/himself.tsx";
+import names from "../../play/you/names.json" with { type: "json" };
+import rows from "../../play/you/parts.json" with { type: "json" };
+import { pictureOf } from "../../play/you/pictures.ts";
 import type { Sight } from "../../play/you/portrait.ts";
 import {
   type Body,
@@ -34,7 +28,13 @@ import {
   surprise,
   tailor,
 } from "../../play/you/recipe.ts";
-import { pictureOf } from "../../play/you/pictures.ts";
+import { PARTS, partOf } from "../../play/you/sections.ts";
+import { isYoung } from "../../play/you/young.ts";
+import { Sf } from "./glyphs.tsx";
+import type { Inside } from "./page.tsx";
+import { Sections } from "./sections.tsx";
+import { Button } from "./ui/button.tsx";
+import { useView } from "./view.ts";
 
 const { says } = names;
 const SIGHTS: Record<(typeof PARTS)[number], Sight> = {

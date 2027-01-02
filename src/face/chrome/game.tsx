@@ -1,37 +1,37 @@
-import intro from "./intro.json" with { type: "json" };
+import { cn } from "cn";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { Leaf } from "../../base/contracts/view.ts";
+import { input } from "../../base/core/controls.ts";
+import { since } from "../../base/core/said.ts";
+import { see, show } from "../../base/core/view.ts";
+import { saves } from "../../play/saves/index.ts";
+import { grouped, NAME, type Save } from "../../play/saves/rules.ts";
+import { Faces } from "../../play/you/faces.tsx";
+import names from "../../play/you/names.json" with { type: "json" };
+import { running } from "../page/news.ts";
+import { crowd } from "../shell/here.ts";
+import { newer } from "../shell/newer.ts";
 import groups from "./credits.json" with { type: "json" };
 import {
   licenceOf,
   OPENING,
   type Part,
-  partsIn,
   type Piece,
+  partsIn,
   piecesOf,
   shorter,
   up,
   type Work,
   workOf,
 } from "./credits.ts";
-import { cn } from "cn";
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { saves } from "../../play/saves";
-import { grouped, NAME, type Save } from "../../play/saves/rules.ts";
-import { Faces } from "../../play/you/faces";
-import { Maker, roll } from "./maker";
-import names from "../../play/you/names.json";
-import type { Inside } from "./page";
-import { Sf } from "./glyphs";
-import { since } from "../../base/core/said.ts";
-import { Hint } from "./thumbs";
-import { Button } from "./ui/button";
-import type { Leaf } from "../../base/contracts/view.ts";
-import { see, show } from "../../base/core/view.ts";
-import { useView } from "./view";
-import { input } from "../../base/core/controls";
-import { crowd } from "../shell/here.ts";
-import { Export, Import, Stored } from "./transfer";
-import { running } from "../page/news.ts";
-import { newer } from "../shell/newer.ts";
+import { Sf } from "./glyphs.tsx";
+import intro from "./intro.json" with { type: "json" };
+import { Maker, roll } from "./maker.tsx";
+import type { Inside } from "./page.tsx";
+import { Hint } from "./thumbs.tsx";
+import { Export, Import, Stored } from "./transfer.tsx";
+import { Button } from "./ui/button.tsx";
+import { useView } from "./view.ts";
 
 const FOCUS = "outline-none in-data-[by=keys]:focus:ringing",
   SAID = 2500,

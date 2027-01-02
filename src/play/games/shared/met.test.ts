@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Body, Triple } from "../zombies/gun.ts";
-import type { Car, Met } from "../paintball/field.ts";
 import type { Post } from "../../../base/core/room.ts";
+import type { Car, Met } from "../paintball/field.ts";
+import type { Body, Triple } from "../zombies/gun.ts";
 import { firstMet } from "./met.ts";
 
 const from: Triple = [0, 0, 1],

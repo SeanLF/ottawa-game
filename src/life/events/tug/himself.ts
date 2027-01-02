@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Drawer } from "../../../play/player/cycle";
-import { type Act, figure } from "../../../play/player/figure";
+import type { Drawer } from "../../../play/player/cycle.ts";
+import { type Act, figure } from "../../../play/player/figure.ts";
 import { EYE, headless } from "../../../play/player/headless.ts";
 import { HIS, hauls } from "./hauls.ts";
 

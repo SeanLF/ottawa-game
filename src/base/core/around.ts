@@ -1,7 +1,7 @@
-import { crestOf, nearRings } from "./crest.ts";
-import type { Post, Topped } from "./room";
-import { nearestPoint, type Span } from "./solid.ts";
 import settings from "./around.json" with { type: "json" };
+import { crestOf, nearRings } from "./crest.ts";
+import type { Post, Topped } from "./room.ts";
+import { nearestPoint, type Span } from "./solid.ts";
 
 export type Outline = [number, number][];
 interface Kept {

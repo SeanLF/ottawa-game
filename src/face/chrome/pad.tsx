@@ -1,12 +1,11 @@
 import { cn } from "cn";
 import { useId, useRef } from "react";
-import { input } from "../../base/core/controls";
-import type { PadKey } from "../../base/contracts/controls.ts";
-import type { Family } from "../../base/contracts/controls.ts";
-import { isPadKey } from "../../base/controls/family.ts";
+import type { Family, PadKey } from "../../base/contracts/controls.ts";
 import type { Way } from "../../base/contracts/hint.ts";
-import { padOf, type Part, partOf, RISE } from "./pads.ts";
-import { useFrame, useView } from "./view";
+import { isPadKey } from "../../base/controls/family.ts";
+import { input } from "../../base/core/controls.ts";
+import { type Part, padOf, partOf, RISE } from "./pads.ts";
+import { useFrame, useView } from "./view.ts";
 
 const STICKS = ["Gamepad_Left2D", "Gamepad_Right2D"] as const;
 const CAP = 0.92,

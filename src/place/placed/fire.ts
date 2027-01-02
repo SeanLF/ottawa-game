@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import { float, hash, instanceIndex, mix, smoothstep, step, uv, vec2, vec3 } from "three/tsl";
-import { uni } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import { uni } from "../../base/core/core.ts";
 import { billboard, pieces } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 

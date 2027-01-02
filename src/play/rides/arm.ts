@@ -1,10 +1,10 @@
-import { wrap } from "../../base/core/angle.ts";
 import * as THREE from "three";
-import { me } from "../../base/core/core";
+import { wrap } from "../../base/core/angle.ts";
+import { me } from "../../base/core/core.ts";
 import type { Pane } from "../../life/harm/harm.ts";
-import { type Figure, figure, MINE } from "../player/figure";
+import { type Figure, figure, MINE } from "../player/figure.ts";
 import { headless } from "../player/headless.ts";
-import { hold } from "../player/hold";
+import { hold } from "../player/hold.ts";
 
 import { mirrored, shoulderAt } from "./window.ts";
 

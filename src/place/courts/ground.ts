@@ -1,13 +1,13 @@
-import { snowCover } from "../../base/draw/blocks/weather.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import { attribute, fwidth, mx_noise_float, positionWorld, varying } from "three/tsl";
-import { along, facet, type Spot } from "../bridge/drape";
+import type { Node } from "three/webgpu";
 import { now } from "../../base/draw/blocks/now.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
-import { marks, type Point } from "./marks";
-import rules from "./courts.json";
-import { type Court, spot, type Yard } from "./yards";
+import { snowCover } from "../../base/draw/blocks/weather.ts";
+import { along, facet, type Spot } from "../bridge/drape.ts";
+import rules from "./courts.json" with { type: "json" };
+import { marks, type Point } from "./marks.ts";
+import { type Court, spot, type Yard } from "./yards.ts";
 
 type Height = (x: number, y: number) => number | null;
 export const LIFT = 0.02;

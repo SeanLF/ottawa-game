@@ -1,5 +1,5 @@
-import type { UnitLook } from "./shop-look.ts";
 import type { Lettering } from "./js/names.js";
+import type { UnitLook } from "./shop-look.ts";
 
 type Shop = {
   trade: string;

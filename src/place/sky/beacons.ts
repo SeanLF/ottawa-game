@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { cameraPosition, dot, float, instanceIndex, normalize, vec2 } from "three/tsl";
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
 import { billboard, flock } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { type Lit, sweeping } from "./sweeps.ts";

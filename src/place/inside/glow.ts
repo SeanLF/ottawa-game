@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   float,
@@ -14,6 +13,7 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { Surface } from "../../base/draw/blocks/surface.ts";
 import { frameOf, type Lit, SIDE } from "./lightmap.ts";
 

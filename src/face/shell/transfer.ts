@@ -1,7 +1,14 @@
 import { z } from "zod";
+import { STATIONS } from "../../base/contracts/radio.ts";
+import { remapping } from "../../base/controls/resolve.ts";
+import { newId } from "../../base/core/id.ts";
+import { shape as worldShape } from "../../base/core/state.ts";
+import { PUBLIC } from "../../base/core/ways.ts";
+import { local } from "../../base/core/words.ts";
+import onair from "../../base/sound/live.json" with { type: "json" };
+import songs from "../../base/sound/music.json" with { type: "json" };
 import { both, shape as feats } from "../../play/feats/rules.ts";
 import { better, record as round } from "../../play/games/zombies/end.ts";
-import { most } from "../../play/skills/rules.ts";
 import {
   added,
   branch,
@@ -11,22 +18,15 @@ import {
   oldSave,
   read,
   records,
-  save,
   type Save,
+  save,
 } from "../../play/saves/rules.ts";
 import { character, commit, fitted } from "../../play/saves/store.ts";
-import { newId } from "../../base/core/id.ts";
-import { spot, type Store } from "./hand.ts";
-import { local } from "../../base/core/words.ts";
+import { most } from "../../play/skills/rules.ts";
+import { type Store, spot } from "./hand.ts";
 import table from "./stored.json" with { type: "json" };
 import groups from "./stored-groups.json" with { type: "json" };
 import limits from "./transfer.json" with { type: "json" };
-import songs from "../../base/sound/music.json" with { type: "json" };
-import onair from "../../base/sound/live.json" with { type: "json" };
-import { STATIONS } from "../../base/contracts/radio.ts";
-import { shape as worldShape } from "../../base/core/state.ts";
-import { remapping } from "../../base/controls/resolve.ts";
-import { PUBLIC } from "../../base/core/ways.ts";
 
 export const TAG = "ottawa1:",
   LIMIT = limits.text,
@@ -264,7 +264,7 @@ const bytesOf = async (stream: ReadableStream<Uint8Array>, limit: number): Promi
     parts: Uint8Array[] = [];
   let size = 0;
   try {
-    for (;;) {
+    while (true) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;

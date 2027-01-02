@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { abutments, hidden, type Edge } from "./abutment.ts";
+import { abutments, type Edge, hidden } from "./abutment.ts";
 
 const bridge = (ground: (x: number) => number): Edge[] => {
     const out: Edge[] = [];

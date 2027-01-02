@@ -1,9 +1,9 @@
-import { farLandCover, frostCover } from "../../base/draw/blocks/weather.ts";
+import type { Texture } from "three";
 import {
   attribute,
   cameraPosition,
-  float,
   Fn,
+  float,
   interleavedGradientNoise,
   ivec2,
   mix,
@@ -22,14 +22,14 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import type { Texture } from "three";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { evenly } from "../gpu/sets.ts";
 import { uSeason, uWet } from "../../base/core/values.ts";
-import { LEVEL, REGION } from "./plan.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import { farLandCover, frostCover } from "../../base/draw/blocks/weather.ts";
+import { evenly } from "../gpu/sets.ts";
 import type { Files } from "./files.ts";
+import { LEVEL, REGION } from "./plan.ts";
 import { type Plans, tilled } from "./tilled.ts";
 
 type V2 = Node<"vec2">;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { powers } from "../player/powers.ts";
 import type { Parked } from "../../life/traffic/traffic.ts";
+import { powers } from "../player/powers.ts";
 import { before, fitted, hoist } from "./hoist.ts";
 
 const car = { front: 2.3, rear: -2.3, wide: 1.85 },

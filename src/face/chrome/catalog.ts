@@ -1,7 +1,7 @@
 import { defineCatalog } from "@json-render/core";
 import { shadcnComponentDefinitions as standard } from "@json-render/shadcn/catalog";
 import { z } from "zod";
-import { schema } from "../../base/design/catalog";
+import { schema } from "../../base/design/catalog.ts";
 
 const side = z.enum(["top", "left", "right"]),
   how = z.object({ kind: z.enum(["key", "button", "symbol", "word"]), name: z.string() });

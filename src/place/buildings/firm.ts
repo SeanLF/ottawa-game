@@ -1,10 +1,10 @@
-import type { Outline } from "../../base/core/around";
-import type { Raised } from "../bridge/raised";
-import { me } from "../../base/core/core";
-import { spare } from "../../base/detail/settings";
+import type { Outline } from "../../base/core/around.ts";
+import { me } from "../../base/core/core.ts";
+import { tall } from "../../base/core/solids.ts";
+import { spare } from "../../base/detail/settings.ts";
+import type { Raised } from "../bridge/raised.ts";
 import { firmSlice } from "./firm-slice.ts";
-import { modelled, type Shape } from "./modelled";
-import { tall } from "../../base/core/solids";
+import { modelled, type Shape } from "./modelled.ts";
 
 interface Model {
   file: string;

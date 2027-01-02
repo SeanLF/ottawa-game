@@ -1,10 +1,10 @@
 import { outline } from "../../../base/design/gables.ts";
-import type { House } from "./style.ts";
-import type { Spot, Mesh } from "./mesh.ts";
-import type { Skin } from "./site.ts";
-import { sideFrame } from "./side.ts";
-import { tintOf } from "./slots.ts";
+import type { Mesh, Spot } from "./mesh.ts";
 import { inFrame } from "./mesh.ts";
+import { sideFrame } from "./side.ts";
+import type { Skin } from "./site.ts";
+import { tintOf } from "./slots.ts";
+import type { House } from "./style.ts";
 
 const THICK = 0.34;
 const PROUD = 0.07;

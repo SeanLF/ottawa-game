@@ -1,13 +1,12 @@
-import { chanceNode } from "../../base/core/chance.ts";
-import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import {
   abs,
   attribute,
   bumpMap,
   cameraPosition,
   cameraViewMatrix,
+  Fn,
   float,
+  If,
   max,
   min,
   mix,
@@ -15,52 +14,55 @@ import {
   normalView,
   normalWorldGeometry,
   positionWorld,
-  smoothstep,
-  texture,
   renderGroup,
+  select,
+  smoothstep,
   step,
+  struct,
+  texture,
   uniform,
   uv,
+  varying,
   vec2,
   vec3,
   vec4,
-  varying,
-  select,
-  Fn,
-  If,
-  struct,
 } from "three/tsl";
-import type { Skin } from "../nordic/soup.ts";
+import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { family } from "../../base/contracts/material-looks.ts";
-import type { Lies } from "../../base/contracts/surfaces.ts";
 import type { Pattern } from "../../base/contracts/paving.ts";
+import type { Lies } from "../../base/contracts/surfaces.ts";
+import { pictureWide } from "../../base/contracts/textures.ts";
+import { chanceNode } from "../../base/core/chance.ts";
+import { PLANS } from "../../base/design/shops.ts";
 import { named } from "../../base/draw/blocks/named.ts";
 import { lights, shut } from "../../base/draw/blocks/now.ts";
-import { PLANS } from "../../base/design/shops.ts";
-import { THEN } from "../old-town/trades.ts";
-import { Glazing, Stuff } from "./light.ts";
 import { lying, spots, type World } from "../../base/draw/blocks/weather.ts";
-import { evenly, fetched, scan, type Scan, type Name } from "./sets.ts";
-import { pictureWide } from "../../base/contracts/textures.ts";
-import { LAID, mossy } from "./paving-look.ts";
-import { setted, slabbed } from "./slabs.ts";
-import { pitched } from "./pitch.ts";
-import { aged, copperSkin, patinaOf } from "./copper.ts";
-import { stoneWall } from "./stone.ts";
-import { knownOf } from "./known.ts";
-import { flatRoof } from "./felt.ts";
-import { type Finish, FINISHES, SURFACE_DEFAULT, SURFACES } from "./part.ts";
-import { carved } from "./carved.ts";
-import { LEFT_ON, openings, type Wall } from "./openings.ts";
-import { flameHere } from "./years.ts";
 import { neonHere, neonPane } from "../cyberpunk/tsl.ts";
+import type { Skin } from "../nordic/soup.ts";
+import { THEN } from "../old-town/trades.ts";
+import { carved } from "./carved.ts";
+import { aged, copperSkin, patinaOf } from "./copper.ts";
+import { flatRoof } from "./felt.ts";
+import { knownOf } from "./known.ts";
+import { Glazing, Stuff } from "./light.ts";
+import { LEFT_ON, openings, type Wall } from "./openings.ts";
+import { FINISHES, type Finish, SURFACE_DEFAULT, SURFACES } from "./part.ts";
+import { LAID, mossy } from "./paving-look.ts";
+import { pitched } from "./pitch.ts";
+import { evenly, fetched, type Name, type Scan, scan } from "./sets.ts";
+import { setted, slabbed } from "./slabs.ts";
+import { stoneWall } from "./stone.ts";
 import { across, type Ledges, weathered } from "./wear.ts";
 import window from "./window.json" with { type: "json" };
-import { raisedNormal, roomAverage, roomFinish, type RoomView, windowLight } from "./window.ts";
+import { type RoomView, raisedNormal, roomAverage, roomFinish, windowLight } from "./window.ts";
+import { flameHere } from "./years.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
+
 export type { World };
+
 type F = Node<"float">;
 interface Coat {
   set: Name;

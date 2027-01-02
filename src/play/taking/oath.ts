@@ -1,6 +1,6 @@
 import { note } from "../../base/core/view.ts";
-import { crowdDay } from "../../life/events/mass/areas";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
+import { crowdDay } from "../../life/events/mass/areas.ts";
 import { dressed } from "../you/feast.ts";
 import { refusal, sworn } from "./peace.ts";
 

@@ -1,13 +1,13 @@
-import * as THREE from "three/webgpu";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { texture, uv } from "three/tsl";
-import type { Kind } from "../../src/life/people/bodies";
+import * as THREE from "three/webgpu";
+import type { Kind } from "../../src/life/people/bodies.ts";
+import { sheet } from "../../src/life/people/closet.ts";
 import { plain } from "../../src/life/people/columns.ts";
-import { sheet } from "../../src/life/people/closet";
 import { Stuff } from "../../src/place/gpu/light.ts";
+import spots from "./people.json" with { type: "json" };
 import { posed } from "./pose.ts";
-import spots from "./people.json";
 
 type Spot = [id: string, act: string, share: number, x: number, y: number, way: number];
 export const crowd = async (height: (x: number, y: number) => number): Promise<THREE.Mesh[]> => {

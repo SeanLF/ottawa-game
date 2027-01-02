@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  apart,
   APART,
+  apart,
   boxOf,
   type Drawing,
   groupsIn,
@@ -11,8 +11,8 @@ import {
   type Paving,
   RIM,
   type Sort,
-  spaced,
   type Spot,
+  spaced,
 } from "./places.ts";
 
 const one = (sort: Sort, metres: [number, number], id: string): Drawing => ({ id, sort, metres, at: [0, 0, 1, 1] });

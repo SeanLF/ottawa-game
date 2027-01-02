@@ -1,14 +1,14 @@
-import type { World } from "../page/chrome";
-import { input } from "../../base/core/controls";
-import { northOffset } from "../../base/core/frame";
-import { phone } from "../../base/detail/settings";
-import type { chart, Hands } from "./chart";
-import type { corner } from "./corner/corner.ts";
-import type { Plan } from "./places";
-import type { Travel } from "./travel";
 import type { MapSize } from "../../base/contracts/view.ts";
+import { input } from "../../base/core/controls.ts";
+import { northOffset } from "../../base/core/frame.ts";
 import { note, see, show } from "../../base/core/view.ts";
 import { world as playing } from "../../base/core/world.ts";
+import { phone } from "../../base/detail/settings.ts";
+import type { World } from "../page/chrome.tsx";
+import type { chart, Hands } from "./chart.ts";
+import type { corner } from "./corner/corner.ts";
+import type { Plan } from "./places.ts";
+import type { Travel } from "./travel.ts";
 
 export const sized =
   "w-(--w) h-(--h) data-[map=small]:[--w:12.25rem] data-[map=small]:[--h:8.25rem] data-[map=near]:[--w:19.5rem] data-[map=near]:[--h:13.75rem] low:data-[map=small]:[--w:9rem] low:data-[map=small]:[--h:6rem] data-[map=large]:[--w:min(55rem,var(--wide))] data-[map=large]:[--h:min(38.75rem,calc(var(--tall)-3.75rem-var(--foot)-var(--under)))] compact:data-[map=large]:[--w:100vw]! compact:data-[map=large]:[--h:100dvh]! max-sm:data-[map=small]:[--w:7.75rem] max-sm:data-[map=small]:[--h:6.5rem] max-sm:data-[map=near]:[--w:12.5rem] max-sm:data-[map=near]:[--h:10rem]";
@@ -151,14 +151,14 @@ export const miniMap = (world: World, travel: Travel) => {
       if (see("map") === "large") bring();
       return;
     }
-    const made = await import("./chart");
+    const made = await import("./chart.ts");
     attach();
     drawn = made.chart(world, element, pin, hands);
   };
   const bring = (): void => {
     if (drawn || fetching || !small) return;
     fetching = true;
-    import("./chart")
+    import("./chart.ts")
       .then((made) => {
         if (!small || see("map") !== "large") return;
         glass = document.createElement("div");

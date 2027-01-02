@@ -1,7 +1,7 @@
-import { input } from "../../base/core/controls";
-import { me } from "../../base/core/core";
+import { input } from "../../base/core/controls.ts";
+import { me } from "../../base/core/core.ts";
 import { happen } from "../../base/core/happens.ts";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
 import type { Contact } from "./contact.ts";
 
 export type Cause = Contact["cause"] | "landing" | "jump" | "tip" | "shot" | "hit" | "bite" | "wind";

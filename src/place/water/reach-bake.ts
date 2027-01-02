@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { inside, type Point } from "../beach/shore.ts";
 import { bent } from "../../base/core/bent.ts";
 import type { Frame } from "../../base/core/frame.ts";
-import { beyond, joined, seam, type Shape, sizeOf } from "./reach.ts";
+import { inside, type Point } from "../beach/shore.ts";
+import { beyond, joined, type Shape, seam, sizeOf } from "./reach.ts";
 
 const [map, old, file] = process.argv.slice(2),
   CITY = "http://127.0.0.1:8318",

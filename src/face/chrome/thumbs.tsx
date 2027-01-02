@@ -1,16 +1,16 @@
 import { useEffect, useRef } from "react";
-import { input, layered } from "../../base/core/controls";
 import type { PadKey } from "../../base/contracts/controls.ts";
+import { cap } from "../../base/controls/caps.ts";
 import { native } from "../../base/controls/console.ts";
 import { keyOn } from "../../base/controls/family.ts";
-import { cap } from "../../base/controls/caps.ts";
-import { PadGlyph, Sf } from "./glyphs";
+import { input, layered } from "../../base/core/controls.ts";
+import { PadGlyph, Sf } from "./glyphs.tsx";
 import type { Leads } from "./leads.ts";
-import type { Inside } from "./page";
+import type { Inside } from "./page.tsx";
 import { rove } from "./rove.ts";
 import { push, rest, type Way } from "./split.ts";
-import { Kbd } from "./ui/kbd";
-import { useFrame, useView } from "./view";
+import { Kbd } from "./ui/kbd.tsx";
+import { useFrame, useView } from "./view.ts";
 
 const byKeys = () => document.documentElement.dataset.by === "keys";
 const SPEED = 1100,

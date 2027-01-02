@@ -1,10 +1,10 @@
-import { CELL, HALF, me, name } from "../../base/core/core";
-import { constrained, quality } from "../../base/detail/settings";
-import limits from "../../base/visit/limits.json";
-import { drops, type Eye, farFrom, flight, type Rule, type Spot, takes, worth } from "../../base/draw/reach";
-import type { Block } from "./block";
-import { nearest, sourced } from "./sourced";
-import { cellsWithin, NEAR, withNeighbours } from "../../face/page/curtain";
+import { CELL, HALF, me, name } from "../../base/core/core.ts";
+import { constrained, quality } from "../../base/detail/settings.ts";
+import { drops, type Eye, farFrom, flight, type Rule, type Spot, takes, worth } from "../../base/draw/reach.ts";
+import limits from "../../base/visit/limits.json" with { type: "json" };
+import { cellsWithin, NEAR, withNeighbours } from "../../face/page/curtain.ts";
+import type { Block } from "./block.ts";
+import { nearest, sourced } from "./sourced.ts";
 
 const ROUND = [
     [0, 0],

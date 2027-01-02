@@ -1,10 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fineBrake, fineLamps, finePaint, fineSlot } from "./fine-rules.ts";
 import { Box3, Vector3 } from "three";
-import { BODY_SPECS, CAR_PARTS, buildCarGeometry, buildLightbarGeometry } from "../../../vendor/slop-newyork/cars.js";
-import { fallbackModel, roadWidth, shellFit, trafficModels } from "./fine-rules.ts";
+import { BODY_SPECS, buildCarGeometry, buildLightbarGeometry, CAR_PARTS } from "../../../vendor/slop-newyork/cars.js";
 import kinds from "./fine.json" with { type: "json" };
+import {
+  fallbackModel,
+  fineBrake,
+  fineLamps,
+  finePaint,
+  fineSlot,
+  roadWidth,
+  shellFit,
+  trafficModels,
+} from "./fine-rules.ts";
 
 test("only a visible near mapped car with intact paint goes to the fine layer", () => {
   const near = new Map([[2, "sedan"]]);

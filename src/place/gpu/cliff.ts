@@ -1,4 +1,3 @@
-import type { Node } from "three/webgpu";
 import {
   cameraViewMatrix,
   float,
@@ -11,9 +10,10 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import rules from "../city/slope.json" with { type: "json" };
+import type { Node } from "three/webgpu";
 import { chanceNode } from "../../base/core/chance.ts";
 import { spots, type World } from "../../base/draw/blocks/weather.ts";
+import rules from "../city/slope.json" with { type: "json" };
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

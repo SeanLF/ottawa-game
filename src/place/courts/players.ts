@@ -1,35 +1,35 @@
 import * as THREE from "three";
-import { company } from "../../life/people/bodies";
-import { offer, see, show } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
-import { lots, me, uni } from "../../base/core/core";
-import { json } from "../../base/core/fetch.ts";
 import { hash } from "../../base/core/chance.ts";
+import { input } from "../../base/core/controls.ts";
+import { lots, me, uni } from "../../base/core/core.ts";
+import { json } from "../../base/core/fetch.ts";
 import { happen } from "../../base/core/happens.ts";
-import type { Grab } from "../../play/player/hands";
+import { offer, see, show } from "../../base/core/view.ts";
+import { layers, world as settings } from "../../base/core/world.ts";
+import { company } from "../../life/people/bodies.ts";
+import type { Grab } from "../../play/player/hands.ts";
 import { banks, offered } from "../sitting/places.ts";
-import { BENCH } from "../water/ice";
-import { layers, world as settings } from "../../base/core/world";
-import type { Made } from "./build";
-import rules from "./courts.json";
-import { paddle, racket } from "./gear";
-import { hand } from "./hand";
-import type { Sport } from "./marks";
-import { pock } from "./pock";
+import { BENCH } from "../water/ice.ts";
+import type { Made } from "./build.ts";
+import rules from "./courts.json" with { type: "json" };
+import { paddle, racket } from "./gear.ts";
+import { hand } from "./hand.ts";
+import type { Sport } from "./marks.ts";
+import { pock } from "./pock.ts";
 import {
   advance,
   ballAt,
   type Contact,
   joins,
-  match,
   type Match,
+  match,
+  type Swing,
   share,
   stanceOf,
-  type Swing,
   swings,
   type Three,
-} from "./rally";
-import { aimOf, frameOf, onto, spot, type Yard } from "./yards";
+} from "./rally.ts";
+import { aimOf, frameOf, onto, spot, type Yard } from "./yards.ts";
 
 type Held = [x: number, y: number, z: number, qx: number, qy: number, qz: number, qw: number];
 type Table = Record<

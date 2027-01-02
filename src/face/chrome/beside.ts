@@ -1,6 +1,6 @@
-import type { Inside } from "../../place/inside";
 import { covers } from "../../place/inside/drawing.ts";
-import type { Spot } from "./places";
+import type { Inside } from "../../place/inside/index.ts";
+import type { Spot } from "./places.ts";
 
 export const away = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
 export interface Room extends Spot {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Node } from "three/webgpu";
 import { positionWorld, vec2 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import { CITIES } from "../../base/cities/city.ts";
 import { LAYERS } from "../../base/cities/sets.ts";
 import { dreamAt } from "../../base/draw/blocks/dream.ts";

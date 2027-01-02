@@ -1,18 +1,18 @@
-import { DEPTH } from "../place/gpu/depth.ts";
 import * as THREE from "three";
 import { ivec2, screenCoordinate, texture, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial, QuadMesh, type WebGPURenderer } from "three/webgpu";
-import { nodesOf } from "../place/gpu/standin.ts";
-import { CELL, me } from "../base/core/core";
-import { deckAt } from "../place/bridge/decks";
-import { toLocal } from "../base/core/frame";
-import { past } from "../base/core/past";
-import { beside, farFromWalls, wallsNear } from "../base/core/room";
-import { formerly, type Named } from "../place/road/streets";
-import { world } from "../base/core/world";
-import type { Terrain } from "../place/city/terrain";
-import { type Fault, patches, verdict } from "./verdict";
+import { CELL, me } from "../base/core/core.ts";
+import { toLocal } from "../base/core/frame.ts";
+import { past } from "../base/core/past.ts";
+import { beside, farFromWalls, wallsNear } from "../base/core/room.ts";
 import { way } from "../base/core/ways.ts";
+import { world } from "../base/core/world.ts";
+import { deckAt } from "../place/bridge/decks.ts";
+import type { Terrain } from "../place/city/terrain.ts";
+import { DEPTH } from "../place/gpu/depth.ts";
+import { nodesOf } from "../place/gpu/standin.ts";
+import { formerly, type Named } from "../place/road/streets.ts";
+import { type Fault, patches, verdict } from "./verdict.ts";
 
 interface Lab {
   renderer: Parameters<typeof nodesOf>[0];

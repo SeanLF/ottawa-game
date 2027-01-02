@@ -1,12 +1,12 @@
-import { flight, footed } from "../src/place/stairs/flight.ts";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { gzipSync, gunzipSync } from "node:zlib";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { createServer } from "vite";
-import type { Deck } from "../src/place/bridge/decks.ts";
-import type { Stair } from "../src/place/stairs/flight.ts";
 import { halls, stairsOf, withHalls } from "../src/life/transit/concourse.ts";
 import { plates } from "../src/place/bridge/deckfloor.ts";
+import type { Deck } from "../src/place/bridge/decks.ts";
+import type { Stair } from "../src/place/stairs/flight.ts";
+import { flight, footed } from "../src/place/stairs/flight.ts";
 import { barriersOf } from "../src/play/player/rails.ts";
 
 Object.assign(globalThis, {

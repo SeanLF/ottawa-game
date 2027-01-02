@@ -1,7 +1,7 @@
 import type { Geometry, Position } from "geojson";
-import { toLngLat } from "../../../base/core/frame";
-import { drawing } from "../../../place/inside/drawing";
-import type { Plan } from "../../../place/inside/plan";
+import { toLngLat } from "../../../base/core/frame.ts";
+import { drawing } from "../../../place/inside/drawing.ts";
+import type { Plan } from "../../../place/inside/plan.ts";
 import type { Sheet } from "../storeys.ts";
 import type { Floor, FloorShape } from "./paint.ts";
 import { type Spot, spotOf } from "./place.ts";

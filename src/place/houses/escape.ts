@@ -1,5 +1,5 @@
 import type { Face } from "./shape.ts";
-import { box, dyed, flat, type Frame, type Sink } from "./sink.ts";
+import { box, dyed, type Frame, flat, type Sink } from "./sink.ts";
 
 export type Escape = NonNullable<Face["escape"]>;
 interface Level {

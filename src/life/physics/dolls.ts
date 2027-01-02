@@ -7,13 +7,13 @@ import {
   LIMBS,
   PIECES,
   type Placed,
-  placed,
   piecesOf,
+  placed,
   type Root,
   type Sort,
 } from "./body.ts";
-import numbers from "./numbers.json" with { type: "json" };
 import { DOLL, type Engine } from "./groups.ts";
+import numbers from "./numbers.json" with { type: "json" };
 import { buoys, type Dips, type Level } from "./water.ts";
 
 export const STATES = ["falls", "lies"] as const;

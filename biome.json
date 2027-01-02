@@ -48,10 +48,19 @@
     },
     "linter": {
       "enabled": false
+    },
+    "assist": {
+      "enabled": false
     }
   },
   "assist": {
-    "enabled": false
+    "enabled": true,
+    "actions": {
+      "preset": "none",
+      "source": {
+        "organizeImports": "on"
+      }
+    }
   },
   "overrides": [
     {
@@ -127,7 +136,9 @@
           "level": "error",
           "fix": "safe"
         },
-        "noUnusedFunctionParameters": "off"
+        "noUnusedFunctionParameters": "off",
+        "useImportExtensions": "error",
+        "useJsonImportAttributes": "error"
       },
       "suspicious": {
         "preset": "recommended",
@@ -146,11 +157,21 @@
         "noImportCycles": "off"
       },
       "complexity": {
-        "noCommaOperator": "error"
+        "noCommaOperator": "error",
+        "useWhile": "error",
+        "noExtraBooleanCast": "error",
+        "useSimpleNumberKeys": "error",
+        "useFlatMap": "error"
       },
       "nursery": {
         "noFloatingPromises": "error",
         "noMisusedPromises": "error"
+      },
+      "style": {
+        "useImportType": "error",
+        "useConst": "error",
+        "useCollapsedIf": "error",
+        "useCollapsedElseIf": "error"
       }
     }
   }

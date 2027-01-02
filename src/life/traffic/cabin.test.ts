@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { type BufferGeometry, FrontSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
-import { BODY_SPECS, CAR_PARTS, buildCarGeometry, carCabin, carSeats } from "../../../vendor/slop-newyork/cars.js";
+import { BODY_SPECS, buildCarGeometry, CAR_PARTS, carCabin, carSeats } from "../../../vendor/slop-newyork/cars.js";
 import { cabin, floorOf } from "./cabin.ts";
 
 type Spec = (typeof BODY_SPECS)[keyof typeof BODY_SPECS];

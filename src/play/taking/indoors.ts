@@ -1,20 +1,20 @@
-import { oath } from "./oath";
+import { me, uni } from "../../base/core/core.ts";
+import type { Person } from "../../life/people/folk.ts";
 import { alarm } from "../../life/traffic/alarm.ts";
-import { me, uni } from "../../base/core/core";
+import type { Inside } from "../../place/inside/index.ts";
+import { panic } from "../../place/inside/panic.ts";
 import { grazed, through } from "../games/zombies/bystander.ts";
 import type { Blow, Body, Part } from "../games/zombies/gun.ts";
-import { marks } from "../games/zombies/marks";
+import { marks } from "../games/zombies/marks.ts";
 import type { noise } from "../games/zombies/noise.ts";
-import type { Rack } from "../games/zombies/rack";
-import type { Inside } from "../../place/inside";
-import { panic } from "../../place/inside/panic.ts";
+import type { Rack } from "../games/zombies/rack.ts";
 import type { ArmId } from "../melee/blades.ts";
 import { bell } from "./bell.ts";
+import type { Site } from "./index.ts";
+import { oath } from "./oath.ts";
 import { quiet } from "./quiet.ts";
 import { CHILD, scold } from "./scold.ts";
 import type { Siege } from "./siege.ts";
-import type { Site } from ".";
-import type { Person } from "../../life/people/folk";
 
 export interface Guard {
   is: (p: Person) => boolean;
@@ -132,7 +132,7 @@ export const indoors = (
   const loads = async (own: Range): Promise<void> => {
     const { scene } = own.home,
       [{ rack }] = await Promise.all([
-        import("../games/zombies/rack"),
+        import("../games/zombies/rack.ts"),
         house?.souls(height()).folk?.learn("undead-4"),
         house?.souls(height()).standers?.learn("undead-4"),
       ]),

@@ -1,10 +1,10 @@
 import { cn } from "cn";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { input } from "../../base/core/controls";
 import { glyphs } from "../../base/controls/family.ts";
-import { Hint, Sf } from "./glyphs";
+import { input } from "../../base/core/controls.ts";
+import { Hint, Sf } from "./glyphs.tsx";
 import { board, type Key, keyAt, push, rest, type Side, spotOf, step, wide } from "./split.ts";
-import { useFrame, useView } from "./view";
+import { useFrame, useView } from "./view.ts";
 
 const sides: Side[] = ["left", "right"],
   trigger = { left: "Gamepad_LeftTriggerAxis", right: "Gamepad_RightTriggerAxis" } as const;

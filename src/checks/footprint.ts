@@ -1,5 +1,5 @@
-import { type Hull, hullsOf, type Mesh, type Placing } from "../base/core/outline.ts";
 import settings from "../base/core/outline.json" with { type: "json" };
+import { type Hull, hullsOf, type Mesh, type Placing } from "../base/core/outline.ts";
 import { nearestIn, type Outlined } from "../base/core/outlined.ts";
 
 type Spot = readonly [out: number, side: number, up: number];

@@ -1,5 +1,5 @@
-import { RAILS } from "../bridge/rails.ts";
 import { readFileSync } from "node:fs";
+import { RAILS } from "../bridge/rails.ts";
 import { band, lengths, penOf, sideways } from "./bands.ts";
 import type { sheet } from "./sheet.ts";
 

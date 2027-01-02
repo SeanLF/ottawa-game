@@ -1,15 +1,15 @@
 import * as THREE from "three";
-import { see } from "../../base/core/view.ts";
-import { me } from "../../base/core/core";
+import { me } from "../../base/core/core.ts";
 import { happen } from "../../base/core/happens.ts";
+import { see } from "../../base/core/view.ts";
+import { world } from "../../base/core/world.ts";
 import { offered } from "../sitting/places.ts";
-import { world } from "../../base/core/world";
-import { asking } from "./asks";
-import { gateOf, heightOf, placed, type Stage } from "./blueprint";
-import { Mason } from "./mason";
-import type { Segment } from "./plan";
-import { barred, height, rests, step as next } from "./ride";
-import { faceOf, LEAF, leafUp, PROUD } from "./shaft";
+import { asking } from "./asks.ts";
+import { gateOf, heightOf, placed, type Stage } from "./blueprint.ts";
+import { Mason } from "./mason.ts";
+import type { Segment } from "./plan.ts";
+import { barred, height, step as next, rests } from "./ride.ts";
+import { faceOf, LEAF, leafUp, PROUD } from "./shaft.ts";
 
 const NEAR = 3.2,
   CLEAR = 0.34,

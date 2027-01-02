@@ -1,5 +1,5 @@
-import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { mismatches } from "./mismatch.ts";
 
 type Dress = (m: THREE.Material, o: THREE.Object3D, casts: boolean) => THREE.NodeMaterial | null;

@@ -1,5 +1,5 @@
-import { running } from "../page/news.ts";
 import { PUBLIC } from "../../base/core/ways.ts";
+import { running } from "../page/news.ts";
 import { faultOf } from "./faults.ts";
 
 const KEEPS = 6,

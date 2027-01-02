@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { type Blueprint, sidesOf } from "./blueprint.ts";
 import { lancet, onArches, pointed } from "./gothic.ts";
 import { HALLS } from "./halls.ts";
-import { domed, type Dome } from "./library.ts";
+import { type Dome, domed } from "./library.ts";
 import { type Nave, vaulted } from "./nave.ts";
 import { cornersAt, type Fan, fanned } from "./rotunda.ts";
 

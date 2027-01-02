@@ -1,6 +1,6 @@
 import { ease } from "../core/ease.ts";
-import levels from "./levels.json" with { type: "json" };
 import { watched } from "./fell.ts";
+import levels from "./levels.json" with { type: "json" };
 import { bounds, type Choice, first, sample } from "./rules.ts";
 
 const query = new URLSearchParams(globalThis.location?.search ?? "");

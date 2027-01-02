@@ -1,18 +1,18 @@
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cn } from "cn";
 import { type CSSProperties, useEffect, useSyncExternalStore } from "react";
-import { recorded } from "../../base/sound/told.ts";
-import { ease } from "../../base/core/ease.ts";
-import { Keys, Sf } from "./glyphs";
-import type { Link } from "../../base/contracts/tabs.ts";
-import { busy as fights, hold, leads, MOST } from "../../base/core/toasts.ts";
 import type { News } from "../../base/contracts/news.ts";
-import { toasts } from "./toasts.ts";
-import { Toast, ToastContent, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from "./ui/toast";
+import type { Link } from "../../base/contracts/tabs.ts";
+import { ease } from "../../base/core/ease.ts";
+import { busy as fights, hold, leads, MOST } from "../../base/core/toasts.ts";
+import { recorded } from "../../base/sound/told.ts";
 import { newer } from "../shell/newer.ts";
 import { useNewer } from "../shell/newer.tsx";
-import { Button } from "./ui/button";
-import { useView } from "./view";
+import { Keys, Sf } from "./glyphs.tsx";
+import { toasts } from "./toasts.ts";
+import { Button } from "./ui/button.tsx";
+import { Toast, ToastContent, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from "./ui/toast.tsx";
+import { useView } from "./view.ts";
 
 const useBrief = (news: News | undefined): boolean => {
   const mute = useView("mute"),
@@ -123,9 +123,7 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
           <Honour news={toast.data} brief={brief} />
         </ToastContent>
       ) : (
-        <ToastContent
-          className={cn(Boolean(toast.description) ? [PAIR, !toast.data?.symbol && "low:pl-4 slim:pl-4"] : LINE)}
-        >
+        <ToastContent className={cn(toast.description ? [PAIR, !toast.data?.symbol && "low:pl-4 slim:pl-4"] : LINE)}>
           {toast.data?.symbol && !asks(toast.data, toast.title) && (
             <span
               className={cn(
@@ -143,7 +141,7 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
           <div className={cn("min-w-0 flex-1 self-center", asks(toast.data, toast.title) && "sr-only")}>
             <ToastTitle
               className={cn(
-                Boolean(toast.description)
+                toast.description
                   ? "low:text-sm low:leading-4.5 slim:text-sm slim:leading-4.5"
                   : "text-sm leading-4.5 font-normal low:text-[0.8125rem] slim:text-[0.8125rem]",
               )}

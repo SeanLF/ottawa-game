@@ -1,5 +1,5 @@
-import type { Put } from "./furnish.ts";
 import { offSegment } from "../../base/core/solid.ts";
+import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Segment, type Story } from "./plan.ts";
 
 type Kind = "case" | "mural" | "niche" | "plants";

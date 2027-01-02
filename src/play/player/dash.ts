@@ -1,8 +1,8 @@
-import { wrap } from "../../base/core/angle.ts";
 import { MathUtils } from "three";
+import { wrap } from "../../base/core/angle.ts";
 import { roomy } from "../../place/bridge/landing.ts";
-import { empty, net, type Net, route, smoothed, type Spot } from "./route.ts";
-import { clock, follow, gentle, heights, ride, type Ride, seat, standing } from "./rush.ts";
+import { empty, type Net, net, route, type Spot, smoothed } from "./route.ts";
+import { clock, follow, gentle, heights, type Ride, ride, seat, standing } from "./rush.ts";
 
 export interface Rush {
   ride: Ride;

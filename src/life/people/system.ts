@@ -1,13 +1,13 @@
-import { ground } from "../../place/city/port.ts";
 import { joined } from "../../base/core/joined.ts";
 import { outdoorStep } from "../../base/core/steps.ts";
 import type { System } from "../../base/core/system.ts";
-import { lure, nooks } from "../../place/day";
-import { inPool } from "../../place/rinks/pools";
+import { ground } from "../../place/city/port.ts";
+import { lure, nooks } from "../../place/day/index.ts";
+import { inPool } from "../../place/rinks/pools.ts";
 import { street } from "../traffic/port.ts";
 import { line } from "../transit/port.ts";
 import { bulk } from "./bolt.ts";
-import type { Folk } from "./folk";
+import type { Folk } from "./folk.ts";
 import { chill, loads, riding, signed, still, uncovered, type Walkers, walkers } from "./port.ts";
 
 const needs = { ground, street, line, still, loads, riding, signed, chill, uncovered };

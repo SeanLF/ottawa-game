@@ -3,6 +3,7 @@ import { float, hash, instanceIndex, mix, smoothstep, step, vec3 } from "three/t
 import { billboard, pieces, sources } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { type Jet, lifeOf, REST } from "./jet.ts";
+
 export type { Jet } from "./jet.ts";
 
 const EACH = 48;

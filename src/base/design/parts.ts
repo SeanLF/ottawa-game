@@ -1,6 +1,6 @@
-import { dice } from "../core/chance.ts";
 import * as THREE from "three";
-import type { Placed } from "./compose";
+import { dice } from "../core/chance.ts";
+import type { Placed } from "./compose.ts";
 
 export const W = 3.6,
   H = 3.3;

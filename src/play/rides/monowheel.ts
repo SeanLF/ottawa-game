@@ -1,16 +1,16 @@
 import * as THREE from "three";
-import { json } from "../../base/core/fetch.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../../base/core/core";
-import type { Drawer } from "../player/cycle";
-import { figure } from "../player/figure";
+import { uni } from "../../base/core/core.ts";
+import { json } from "../../base/core/fetch.ts";
 import { moves } from "../../base/draw/blocks/moves.ts";
+import type { Drawer } from "../player/cycle.ts";
+import { figure } from "../player/figure.ts";
 import { strain, type Wheels } from "../player/move.ts";
-import type { About } from "./board";
+import { years } from "../you/who.ts";
+import type { About } from "./board.ts";
 import { nodded } from "./knock.ts";
-import { soft, tinted } from "./parts";
+import { soft, tinted } from "./parts.ts";
 import { away, type Loose, loose } from "./runaway.ts";
-import { years } from "../you/who";
 
 const R = 0.148,
   TYRE = 0.168,

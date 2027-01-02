@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
 import { build, type Rolldown } from "vite";
-import { before, type Chunk, judged } from "./opening.ts";
 import config from "./opening.json" with { type: "json" };
+import { before, type Chunk, judged } from "./opening.ts";
 
 const root = join(import.meta.dirname, "..", ".."),
   chunk = (file: string, bytes: number, imports: string[] = []): Chunk => ({

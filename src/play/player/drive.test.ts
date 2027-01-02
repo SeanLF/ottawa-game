@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../base/core/angle.ts";
 import { drive, locked } from "./drive.ts";
 import { type Motion, parked, rows, type Vehicle, type Wish } from "./move.ts";
 

@@ -1,8 +1,8 @@
-import { sounds } from "./sounds.ts";
 import type { Ramp } from "../../place/inside/plan.ts";
-import rows from "./own.json" with { type: "json" };
 import { worn } from "./mix.ts";
+import rows from "./own.json" with { type: "json" };
 import { type Heard, recorded } from "./recorded.ts";
+import { sounds } from "./sounds.ts";
 
 interface Row {
   runs: Heard;

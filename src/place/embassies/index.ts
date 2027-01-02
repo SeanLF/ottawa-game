@@ -1,15 +1,15 @@
-import { modern } from "../../base/cities/city";
 import * as THREE from "three";
 import { z } from "zod";
-import { me, uni } from "../../base/core/core";
-import { drawnShape } from "../buildings/drawn-shape.ts";
-import { keepOut } from "../../base/core/around";
-import { drives, kerbs } from "../road/roads";
-import { world } from "../../base/core/world";
-import data from "./embassies.json";
-import guard from "./security.json";
-import { catalogue, firstClear, guarded, placed, type Ground } from "./rules.ts";
+import { modern } from "../../base/cities/city.ts";
+import { keepOut } from "../../base/core/around.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { world } from "../../base/core/world.ts";
 import { flagField, flagMaterial, flagRows, setFlagRow } from "../../base/draw/blocks/flag.ts";
+import { drawnShape } from "../buildings/drawn-shape.ts";
+import { drives, kerbs } from "../road/roads.ts";
+import data from "./embassies.json" with { type: "json" };
+import { catalogue, firstClear, type Ground, guarded, placed } from "./rules.ts";
+import guard from "./security.json" with { type: "json" };
 
 const APART = 2.6;
 export const flagpoles = (count: number) => {

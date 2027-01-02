@@ -1,7 +1,7 @@
-import type { Group } from "../furniture/stage";
+import type { Group } from "../furniture/stage.ts";
 import { BED_RINGS, PARK } from "../landmarks/cliff.ts";
+import { guests, type Plot, plotOf, type Spot } from "./shrubs.ts";
 import table from "./small.json" with { type: "json" };
-import { guests, type Plot, plotOf, type Spot } from "./shrubs";
 
 type Kind = Spot["kind"];
 type Row = readonly [kind: string, along: number, high: number, wide: number];

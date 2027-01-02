@@ -1,27 +1,27 @@
-import { among, cityOf } from "../../base/cities/city";
+import { among, cityOf } from "../../base/cities/city.ts";
+import { input } from "../../base/core/controls.ts";
+import { me, uni } from "../../base/core/core.ts";
+import { past } from "../../base/core/past.ts";
 import { hush, note, see, show } from "../../base/core/view.ts";
-import { input } from "../../base/core/controls";
-import { me, uni } from "../../base/core/core";
-import { answers } from "../emotes/answers";
-import type { Folk, Person } from "../../life/people/folk";
-import type { Inside } from "../../place/inside";
-import { cities, kindOf } from "../../place/inside/premises.ts";
-import { opens } from "../../place/inside/street";
-import { past } from "../../base/core/past";
+import { world } from "../../base/core/world.ts";
+import type { Folk, Person } from "../../life/people/folk.ts";
 import { utters } from "../../life/people/tongue.ts";
-import { purse } from "../purse";
+import type { Sign } from "../../place/buildings/signs.ts";
+import { table as hours } from "../../place/day/shape.ts";
+import type { Inside } from "../../place/inside/index.ts";
+import { cities, kindOf } from "../../place/inside/premises.ts";
+import { opens } from "../../place/inside/street.ts";
 import { offered } from "../../place/sitting/places.ts";
-import { world } from "../../base/core/world";
+import { answers } from "../emotes/answers.ts";
+import { purse } from "../purse/index.ts";
+import { slotOf } from "../taking/garage.ts";
+import { shelf } from "../taking/shelf.ts";
 import { counter, type Pour, type Shop } from "./counter.ts";
-import type { Sign } from "../../place/buildings/signs";
 import { doorAt, wayOut } from "./doors.ts";
 import { kit } from "./kit.ts";
 import { menuOf, never } from "./menus.ts";
 import { type Place, porch, type Spot } from "./porch.ts";
 import { clerkSays, deskAt, doorTrade, owned, table, tradeOf, used, type Ware } from "./rules.ts";
-import { slotOf } from "../taking/garage.ts";
-import { shelf } from "../taking/shelf.ts";
-import { table as hours } from "../../place/day/shape.ts";
 
 const ARM = 4,
   LINE = 4000,

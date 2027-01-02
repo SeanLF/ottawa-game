@@ -1,11 +1,11 @@
-import { share } from "../../base/core/curve.ts";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../../base/core/core";
-import type { Riding } from "../player/cycle";
-import { tinted } from "../rides/parts";
+import { uni } from "../../base/core/core.ts";
+import { share } from "../../base/core/curve.ts";
+import type { Riding } from "../player/cycle.ts";
+import { tinted } from "../rides/parts.ts";
 import { spread } from "./chute.ts";
-import { solid } from "./parts";
+import { solid } from "./parts.ts";
 
 const CELLS = 9,
   SPAN = 7.6,

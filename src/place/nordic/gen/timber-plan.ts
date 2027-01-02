@@ -1,11 +1,11 @@
-import table from "./data/timber.json" with { type: "json" };
-import type { House } from "./style.ts";
-import type { Stand } from "./rooftop-plan.ts";
-import { floorOf } from "./roof.ts";
-import type { Point } from "./mesh.ts";
-import { chance } from "./js/lots.js";
 import { LEAF } from "./court-pieces.ts";
+import table from "./data/timber.json" with { type: "json" };
 import trees from "./data/trees.json" with { type: "json" };
+import { chance } from "./js/lots.js";
+import type { Point } from "./mesh.ts";
+import { floorOf } from "./roof.ts";
+import type { Stand } from "./rooftop-plan.ts";
+import type { House } from "./style.ts";
 
 type CellKind = "gallery" | "winter" | "window" | "balcony" | "stair";
 export type Cell = {

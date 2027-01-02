@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { misses, type Moving } from "./close.ts";
+import { type Moving, misses } from "./close.ts";
 
 const him = (more: Partial<Moving> = {}): Moving => ({
   x: 0,

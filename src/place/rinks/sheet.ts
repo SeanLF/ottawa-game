@@ -1,6 +1,4 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
-import { identified } from "../../base/contracts/material-looks.ts";
 import {
   attribute,
   float,
@@ -16,11 +14,13 @@ import {
   varying,
   vec3,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import { identified } from "../../base/contracts/material-looks.ts";
 import { iceLook } from "../../base/draw/blocks/ice.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 import { shown } from "../../base/draw/blocks/shown.ts";
 import { type Parts, Surface } from "../../base/draw/blocks/surface.ts";
-import type { Frame, Loop } from "./turn";
+import type { Frame, Loop } from "./turn.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

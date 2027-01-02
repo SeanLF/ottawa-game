@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { rowOf } from "../../life/people/clothes.ts";
 import { restored } from "../../base/core/state.ts";
+import { rowOf } from "../../life/people/clothes.ts";
 import { isHers } from "../../life/people/frame.ts";
 import { FIRST, ids, ones } from "./people.ts";
 import { pure } from "./recipe.ts";

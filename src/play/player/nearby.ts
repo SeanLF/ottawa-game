@@ -1,7 +1,7 @@
 import {
   type Box,
-  type Edges,
   boxStops,
+  type Edges,
   type Post,
   postStops,
   type Standing,

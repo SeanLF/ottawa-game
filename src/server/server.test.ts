@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { pack as cars } from "./buses.ts";
 import { dayFor } from "./days.ts";
 import { placed } from "./place.ts";
-import { Away, pack, pace, planes } from "./planes.ts";
+import { Away, pace, pack, planes } from "./planes.ts";
 import { read, weather } from "./weather.ts";
 
 const middle = placed({ lng: -75.6967, lat: 45.42067 }),

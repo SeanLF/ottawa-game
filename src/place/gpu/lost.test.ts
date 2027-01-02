@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parseSync, type ESTree } from "vite";
+import { type ESTree, parseSync } from "vite";
 import { family, familyPrefixes, materialLook } from "../../base/contracts/material-looks.ts";
 
 const sources = globSync(["src/**/*.ts", "src/**/*.tsx"], {

@@ -1,5 +1,5 @@
-import type { Node } from "three/webgpu";
 import { float, If, mix, positionGeometry, smoothstep, vec2, vec3, vec4 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import type { Bones } from "../../base/draw/blocks/pose.ts";
 import { motion } from "../../life/people/person-pose.ts";
 

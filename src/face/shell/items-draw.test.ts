@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { tall } from "../../base/core/solids.ts";
-import { type Exhibit, layout } from "./items-layout.ts";
 import data from "./items.json" with { type: "json" };
 import { facing, gallery, grounded, rooted, simplified, still } from "./items-draw.ts";
+import { type Exhibit, layout } from "./items-layout.ts";
 import { FRONT_EAST } from "./items-source.ts";
 
 test("every exhibit is put down by its own bounding box", () => {

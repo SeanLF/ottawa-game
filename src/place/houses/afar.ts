@@ -1,6 +1,6 @@
 import { along, holes, type Stand, storeys } from "./front.ts";
 import type { Face } from "./shape.ts";
-import { dyed, flat, type Frame, named, pane, rect, type Sink, type Tone } from "./sink.ts";
+import { dyed, type Frame, flat, named, pane, rect, type Sink, type Tone } from "./sink.ts";
 
 const HOME = -1;
 const SHOP = 3.05,

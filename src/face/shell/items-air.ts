@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import type { Fly } from "../../play/fly/flight.ts";
 import type { Load } from "../../life/planes/cart.ts";
+import type { Fly } from "../../play/fly/flight.ts";
 import type { Exhibit } from "./items-layout.ts";
-import { centred, type Source } from "./items-source.ts";
 import { sized } from "./items-sized.ts";
+import { centred, type Source } from "./items-source.ts";
 
 const MOMENT = 10;
 const snowbird = async (many: number): Promise<THREE.Object3D> => {

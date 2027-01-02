@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
-import { hinged, leafOf, panels, pullOf } from "./leaf.ts";
 import { outlineOf } from "../../base/contracts/arch.ts";
+import { hinged, leafOf, panels, pullOf } from "./leaf.ts";
 import type { Point } from "./plan.ts";
 
 const SIZES = [

@@ -1,19 +1,18 @@
 import * as THREE from "three";
-import { me, uni } from "../../../base/core/core";
+import { me, uni } from "../../../base/core/core.ts";
+import { eased } from "../../../base/core/curve.ts";
 import { response } from "../../../base/core/fetch.ts";
-import { figure, MINE } from "../../player/figure";
 import { frame } from "../../../life/people/frame.ts";
+import { figure, MINE } from "../../player/figure.ts";
+import { MOVES } from "../../player/gait.ts";
+import type { Hold, Rides } from "../../player/hold.ts";
+import { about } from "../../rides/board.ts";
 import { refit, shiftOf } from "../../you/fitted.ts";
 import { type Look, lookOf } from "../../you/look.ts";
-import { chosen, chosenKey } from "../../you/who";
-import { eased } from "../../../base/core/curve.ts";
-import { MOVES } from "../../player/gait.ts";
-import type { Hold, Rides } from "../../player/hold";
-import { about } from "../../rides/board";
+import { chosen, chosenKey } from "../../you/who.ts";
 import { type Act, carriage, type Now, REACHES, type Sheet, type Walk } from "./carriage.ts";
-import { sleeves } from "./sleeves.ts";
 import type { Piece } from "./guns.ts";
-import { WRIST } from "./sleeves.ts";
+import { sleeves, WRIST } from "./sleeves.ts";
 import { fired, footing, holstered, next, pulled, ready, type Wish } from "./stance.ts";
 
 export interface Bearer {

@@ -1,9 +1,9 @@
-import { Mesh, inFrame, KIT } from "./mesh.ts";
-import type { Frame, Point, Spot } from "./mesh.ts";
-import { shaded, colour, WHITE, tintOf } from "./slots.ts";
-import { chance } from "./js/lots.js";
-import type { Slot } from "./slots.ts";
 import { cap } from "./cap-lamp.ts";
+import { chance } from "./js/lots.js";
+import type { Frame, Point, Spot } from "./mesh.ts";
+import { inFrame, KIT, Mesh } from "./mesh.ts";
+import type { Slot } from "./slots.ts";
+import { colour, shaded, tintOf, WHITE } from "./slots.ts";
 
 const OAK = colour("#7d5a38");
 const DARK = colour("#4a3626");

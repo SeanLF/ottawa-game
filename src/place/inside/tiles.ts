@@ -1,8 +1,8 @@
-import type { Label, Room, Story } from "./plan";
-import type { Shell, Tint } from "./shell";
-import type { Sign } from "./build";
-import type { Look } from "./style";
-import type { Fitted } from "./washrooms";
+import type { Sign } from "./build.ts";
+import type { Label, Room, Story } from "./plan.ts";
+import type { Shell, Tint } from "./shell.ts";
+import type { Look } from "./style.ts";
+import type { Fitted } from "./washrooms.ts";
 
 const UNDER = 0.35,
   POST = 0.09,

@@ -1,6 +1,6 @@
 import type { Court } from "./court.ts";
-import type { Put } from "./furnish.ts";
 import { falling } from "./fall.ts";
+import type { Put } from "./furnish.ts";
 import { type Along, type RailKind, railingsOf, unrailed } from "./railings.ts";
 import { along, riseOn, rowsOf, solidsOf } from "./solids.ts";
 import type { Fitted } from "./washrooms.ts";

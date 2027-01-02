@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import { attribute, cameraViewMatrix, max, mod, smoothstep, step, uniform, vec2, vec3, vec4 } from "three/tsl";
-import { uni } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import { uni } from "../../base/core/core.ts";
 import { billboard, each, pieces } from "../../base/draw/blocks/billboard.ts";
 import { now } from "../../base/draw/blocks/now.ts";
 

@@ -1,6 +1,6 @@
-import { wrap } from "../../../base/core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { wrap } from "../../../base/core/angle.ts";
 import { fallen, lamed, type Shot } from "./falls.ts";
 
 const shot: Shot = { way: Math.PI, face: 0, push: 1, far: 12, head: false, heavy: false, room: true, lot: 0 },

@@ -359,4 +359,5 @@ const flag = (p: V2, t: F): V3 => {
 };
 
 const sceneOf: Record<string, (p: V2, t: F) => V3> = { arches, aurora, river, leaves, wheat, flag, snow, bulbs, knit };
+
 export { sceneOf };

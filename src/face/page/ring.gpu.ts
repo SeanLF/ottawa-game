@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, expect, test } from "vitest";
 import * as THREE from "three/webgpu";
-import type { RoomView } from "../../base/contracts/picture";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import type { RoomView } from "../../base/contracts/picture.ts";
 import { DEPTH } from "../../place/gpu/depth.ts";
 import { doorways, once, RoomPass, TONE } from "../../place/gpu/pipe.ts";
 import { cursor, type Hit } from "./cursor.ts";

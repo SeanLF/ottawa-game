@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   asin,
   attribute,
@@ -9,25 +10,24 @@ import {
   ivec2,
   min,
   mix,
+  normalGeometry,
   normalize,
   positionGeometry,
-  normalGeometry,
   sin,
   step,
   textureLoad,
   vec2,
   vec3,
 } from "three/tsl";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Node } from "three/webgpu";
 import { me, uni } from "../../base/core/core.ts";
-import { sendRows } from "../../base/draw/rows.ts";
+import { once } from "../../base/core/once.ts";
 import { moves as casting } from "../../base/draw/blocks/moves.ts";
 import { type Placed, Surface } from "../../base/draw/blocks/surface.ts";
-import FILES from "./prop-files.json" with { type: "json" };
+import { sendRows } from "../../base/draw/rows.ts";
 import { brolly } from "./brolly-skin.ts";
 import { crowds } from "./crowds.ts";
-import { once } from "../../base/core/once.ts";
+import FILES from "./prop-files.json" with { type: "json" };
 
 const PROPS = [
   "umbrella",

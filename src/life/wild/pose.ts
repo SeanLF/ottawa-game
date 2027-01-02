@@ -1,5 +1,5 @@
-import table from "./poses.json" with { type: "json" };
 import type { Kind } from "./loft.ts";
+import table from "./poses.json" with { type: "json" };
 
 export interface Held {
   turns: [number, number, number];

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { surface } from "../contracts/surfaces.ts";
-import { leaf, leaves, packRows, resolve, row, rows, thing, things, type Row } from "./things.ts";
 import { forms } from "../../place/furniture/works.ts";
+import { surface } from "../contracts/surfaces.ts";
+import { leaf, leaves, packRows, type Row, resolve, row, rows, thing, things } from "./things.ts";
 
 const leafRow = (id: string, shape = id.split(":")[1] ?? id, extra: Record<string, unknown> = {}): Row =>
   leaf.parse({ id, shape, surface: "paint", ...extra });

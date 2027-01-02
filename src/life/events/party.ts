@@ -1,16 +1,16 @@
 import * as THREE from "three";
-import type { Company } from "../people/bodies";
-import { lots, me } from "../../base/core/core";
-import { flags } from "./flags";
-import { tee } from "../people/clothes";
-import { CARVER } from "./ice/carver.ts";
-import type { tools } from "./ice/tools";
-import { TEAMS } from "./teams.ts";
+import { lots, me } from "../../base/core/core.ts";
+import type { Company } from "../people/bodies.ts";
+import { tee } from "../people/clothes.ts";
+import { flags } from "./flags.ts";
 import { doing, type Look, lookOf, turned } from "./guests.ts";
+import { CARVER } from "./ice/carver.ts";
+import type { tools } from "./ice/tools.ts";
+import type { Close } from "./mass/index.ts";
 import { DYES } from "./mass/look.ts";
-import type { Close } from "./mass";
-import type { Spot } from "./shows";
-import { worn } from "./worn";
+import type { Spot } from "./shows.ts";
+import { TEAMS } from "./teams.ts";
+import { worn } from "./worn.ts";
 
 export type Place = [
   x: number,
@@ -117,7 +117,7 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
   const hires = (): void => {
     if (hired) return;
     hired = true;
-    Promise.all([import("./ice/tools"), folk.learn(CARVER.lesson)]).then(
+    Promise.all([import("./ice/tools.ts"), folk.learn(CARVER.lesson)]).then(
       ([m]) => {
         trade = m.tools(scene);
       },

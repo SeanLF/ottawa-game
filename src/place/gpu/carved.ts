@@ -1,6 +1,6 @@
+import { Break, bool, Fn, If, Loop, positionWorld, uniformArray, vec2 } from "three/tsl";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { Fn, Loop, If, Break, bool, positionWorld, uniformArray, vec2 } from "three/tsl";
 import { arches, DEPTH, type Four, places, ROOM, sizes } from "../../base/contracts/cuts.ts";
 
 type V4 = Node<"vec4">;

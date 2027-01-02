@@ -6,11 +6,11 @@ import { basename, join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { z } from "zod";
-import { markLayer } from "../../src/face/chrome/marklayer.ts";
-import { quiet } from "../../src/face/chrome/look.ts";
-import { thenLayers } from "../../src/face/chrome/then.ts";
 import { addressOf, place, spotOf } from "../../src/face/chrome/corner/place.ts";
 import type { Row, Square } from "../../src/face/chrome/corner/rows.ts";
+import { quiet } from "../../src/face/chrome/look.ts";
+import { markLayer } from "../../src/face/chrome/marklayer.ts";
+import { thenLayers } from "../../src/face/chrome/then.ts";
 import old from "../../src/place/old-town/map.json" with { type: "json" };
 
 interface Point {

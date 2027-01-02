@@ -1,7 +1,7 @@
-import { named } from "../../base/draw/blocks/named.ts";
 import * as THREE from "three";
-import type { Run } from "./shore";
-import { shallows, STRIDE } from "./shallows";
+import { named } from "../../base/draw/blocks/named.ts";
+import { STRIDE, shallows } from "./shallows.ts";
+import type { Run } from "./shore.ts";
 
 export const RIVER = 0,
   CANAL = 1;

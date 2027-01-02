@@ -13,7 +13,7 @@ const CITY = process.env.CITY ?? "http://127.0.0.1:8318",
   skip = plan ? false : "the data server is away";
 const islands = (...all: Parameters<typeof search>): Island[] => {
   const work = search(...all);
-  for (;;) {
+  while (true) {
     const { done, value } = work.next();
     if (done) return value;
   }

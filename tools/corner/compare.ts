@@ -1,8 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { webkit } from "playwright";
-import { z } from "zod";
 import sharp, { type OverlayOptions } from "sharp";
+import { z } from "zod";
 import limits from "./check.json" with { type: "json" };
 import { drawer, WORKSHOP } from "./drawer.ts";
 import type { Shot } from "./page.ts";

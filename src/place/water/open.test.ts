@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { BOARD, MOSSY, OAK, SOIL } from "./kinds.ts";
 import { openWater } from "./open.ts";
 import { raise } from "./shore.ts";
-import { DREAM, heap, type Heap, type Node } from "./sweep.ts";
+import { DREAM, type Heap, heap, type Node } from "./sweep.ts";
 
 const LONG = 14,
   nodes = (drop: number): Node[] =>

@@ -1,11 +1,11 @@
-import { useStyles, FABRICS, FAMILIES } from "./style.ts";
-import type { Lots } from "./js/lots.js";
-import type { Fabric } from "./js/facade.js";
-import type { Style, Variant, Gable } from "./style.ts";
-import { USES } from "./js/facade.js";
-import { chance, choose } from "./js/lots.js";
-import { builtIn, fireIn, folded, changesFor } from "./history.ts";
 import streets from "./data/chain.json" with { type: "json" };
+import { builtIn, changesFor, fireIn, folded } from "./history.ts";
+import type { Fabric } from "./js/facade.js";
+import { USES } from "./js/facade.js";
+import type { Lots } from "./js/lots.js";
+import { chance, choose } from "./js/lots.js";
+import type { Gable, Style, Variant } from "./style.ts";
+import { FABRICS, FAMILIES, useStyles } from "./style.ts";
 
 export interface Rules {
   plots: { narrow: number; wide: number; corner: number; floors: number };

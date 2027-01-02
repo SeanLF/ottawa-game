@@ -1,32 +1,32 @@
-import { leafAt } from "./cloth-stitch.ts";
-import type { Node } from "three/webgpu";
-
 import {
-  vec3,
+  abs,
+  add,
+  clamp,
+  distance,
   dot,
-  sin,
-  fract,
   Fn,
+  float,
   floor,
+  fract,
+  fwidth,
+  If,
+  length,
+  max,
+  min,
+  mix,
   mul,
+  select,
+  sin,
+  smoothstep,
+  step,
   sub,
   vec2,
-  mix,
-  float,
-  fwidth,
-  max,
-  step,
-  select,
-  abs,
-  distance,
-  smoothstep,
-  clamp,
-  add,
-  If,
-  min,
-  length,
+  vec3,
   vec4,
 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import { leafAt } from "./cloth-stitch.ts";
+
 const TONES = vec3(0.3, 0.59, 0.11);
 const lotAt = Fn(
   ([p]: [Node<"vec3">]) => {

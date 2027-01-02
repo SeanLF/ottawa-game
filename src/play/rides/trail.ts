@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import { attribute, float, mx_noise_float, positionGeometry, smoothstep, step, varying, vec3 } from "three/tsl";
-import { uni } from "../../base/core/core";
+import type { Node } from "three/webgpu";
+import { uni } from "../../base/core/core.ts";
 import { Surface } from "../../base/draw/blocks/surface.ts";
 
 const SPOTS = 200,

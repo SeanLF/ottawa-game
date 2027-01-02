@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { spare, tablet } from "../../base/detail/settings";
-import type { Afar } from "../old-town/afar";
+import { spare, tablet } from "../../base/detail/settings.ts";
 import { into } from "../../base/draw/blocks/offscreen.ts";
+import type { Afar } from "../old-town/afar.ts";
 import { paster } from "./heights.ts";
-import { GROUND, type Piece, UNIT } from "./pieces";
+import { GROUND, type Piece, UNIT } from "./pieces.ts";
 import { cover, dot, frame, full, OLDER, range, stroke, then as thenShare, wipe, wood } from "./strokes.ts";
 
 const HALVES = [1024, 4096, 16384];

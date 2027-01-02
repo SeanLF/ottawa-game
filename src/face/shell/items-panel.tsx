@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Sf } from "../chrome/glyphs";
-import { Button } from "../chrome/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../chrome/ui/select";
-import type { ItemRow, Place } from "./items-layout";
-import { allPlaces, type PlaceUse, usedText } from "./items-used";
-import { surfaceInfo } from "./items-surfaces-info";
-import { world } from "../../base/core/world";
+import { world } from "../../base/core/world.ts";
+import { Sf } from "../chrome/glyphs.tsx";
+import { Button } from "../chrome/ui/button.tsx";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../chrome/ui/select.tsx";
+import type { ItemRow, Place } from "./items-layout.ts";
+import { surfaceInfo } from "./items-surfaces-info.ts";
+import { allPlaces, type PlaceUse, usedText } from "./items-used.ts";
 
 const SurfaceLine = ({ item }: { item: { id: string; group?: string } }) => {
   const info = surfaceInfo(item);

@@ -1,8 +1,8 @@
 import { type Berth, type Car, placed } from "../../place/sitting/aboard.ts";
 import type { Aboard, Seat } from "../../place/sitting/places.ts";
-import type { Section } from "./coach";
-import { type BusOffer, busTake, helmed } from "./take.ts";
+import type { Section } from "./coach.ts";
 import { FLOOR, seatsOf, windowSeat } from "./seats.ts";
+import { type BusOffer, busTake, helmed } from "./take.ts";
 
 export interface Carrier {
   id: object;

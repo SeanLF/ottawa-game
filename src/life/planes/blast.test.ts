@@ -4,7 +4,7 @@ import feats from "../../play/feats/feats.json" with { type: "json" };
 import heckles from "../../play/feats/heckles.json" with { type: "json" };
 import skills from "../../play/skills/skills.json" with { type: "json" };
 import { ram, WRECK, wears } from "../../play/taking/ram.ts";
-import { type Blast, bursts, burnt, ignites, leaves, over, piece, quakes, row, sooted } from "./blast.ts";
+import { type Blast, burnt, bursts, ignites, leaves, over, piece, quakes, row, sooted } from "./blast.ts";
 
 const at = (into: Blast["into"], z = 10): Blast => ({
     x: 0,

@@ -1,7 +1,7 @@
-import { band, boulder, penOf } from "./bands.ts";
-import { lathe } from "./old.ts";
 import { RAILS, SEAT_TOP } from "../bridge/rails.ts";
+import { band, boulder, penOf } from "./bands.ts";
 import data from "./kiweki.json" with { type: "json" };
+import { lathe } from "./old.ts";
 import type { sheet } from "./sheet.ts";
 
 type Point = number[];

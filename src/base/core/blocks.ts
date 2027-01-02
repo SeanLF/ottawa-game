@@ -1,6 +1,6 @@
 import { cellOf } from "./cells.ts";
 import type { Edges } from "./room.ts";
-import { solidAt, type SolidVolume } from "./solid.ts";
+import { type SolidVolume, solidAt } from "./solid.ts";
 import { GAP, HEAD, type SolidSource, WAIST } from "./solids.ts";
 
 export interface Block {
