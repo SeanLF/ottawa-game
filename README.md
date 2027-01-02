@@ -45,6 +45,8 @@ Some tests, `mise run dev`, `mise run gate` and `builder` need the city data its
 
 ## Where things are
 
+A map of every folder and shared helper in `src` is in [src/README.md](src/README.md).
+
 | Folder                            | What is in it                                       |
 | --------------------------------- | --------------------------------------------------- |
 | `src`, `public`                   | the page, one folder for each thing in the city     |

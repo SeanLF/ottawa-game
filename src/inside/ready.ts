@@ -57,6 +57,11 @@ export const patient = <T>(ask: () => Promise<T>, now = () => performance.now())
     }
   };
 };
+export const showing = (open: ReadonlySet<number>, work: () => void, look: () => void): void => {
+  const had = open.size;
+  work();
+  if (open.size > had) look();
+};
 export const ready = (
   renderer: Pick<THREE.WebGLRenderer, "initTexture">,
   scene: THREE.Scene,

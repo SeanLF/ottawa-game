@@ -6,4 +6,10 @@ Numbers and kinds are rows in json files. Rules are pure functions with a test b
 
 Data that `builder` reads or makes is live: a new version gets a new file name.
 
+The workshop is the folder `ottawa-workshop` beside this one (`OTTAWA_WORKSHOP`), not on GitHub: city data, source models, measurements, and `lanes/`, a git worktree for each job. Change code in a lane of your own, never in the main checkout. Nothing private from there goes into this repository.
+
+Read `src/README.md` before you add a file or a helper: it says where code lives and which shared helpers exist.
+
+Use three.js the way its docs say: no private fields (`_name`), no replaced methods, no new patch. Name things in its words (geometry, material, mesh, instance); a function starts with a verb.
+
 `mise tasks` lists every command.

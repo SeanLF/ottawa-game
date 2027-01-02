@@ -23,7 +23,7 @@ import type { Plan, Room, Story } from "./plan";
 import { portal } from "./portal";
 import { seatsOf } from "./guests.ts";
 import { visitors } from "./public";
-import { alongside, patient, type Put, ready, tries, type Work } from "./ready";
+import { alongside, patient, type Put, ready, showing, tries, type Work } from "./ready";
 import { type City, styleOf } from "./style";
 import { surroundings } from "./surroundings";
 import type { Piece } from "./furnish";
@@ -437,7 +437,11 @@ export const inside = async (
                 ? { ms: BITE, hurry: false }
                 : { ms: open.size || now().whole ? SOON : FIRST, hurry: true }
               : share(g, whole ? 0 : WORK + paid - prep.spent());
-        prep.run(open.size && !hold ? Math.min(ms, SOON) : ms, hurry);
+        showing(
+          open,
+          () => prep.run(open.size && !hold ? Math.min(ms, SOON) : ms, hurry),
+          () => !inn && base.look(z),
+        );
       }
       doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens);
       if (inn) me.indoors = walk.near(z).level;
