@@ -2,19 +2,22 @@ import type * as THREE from "three";
 import type { Motion as Driven } from "../../base/contracts/vehicle-motion.ts";
 import type { cells } from "../../base/core/spatial-hash-cells.ts";
 import type { Team } from "../../place/buildings/old-town/horse-teams.ts";
-import type { Gate } from "../../place/ground/roads/junctions.ts";
+import type { Boxes, Gate } from "../../place/ground/roads/junctions.ts";
+import type { Net } from "../../place/ground/roads/road-network.ts";
 import type { Nerve } from "../../place/street/street-life/driver-panic.ts";
 import type { Leg } from "../../place/street/street-life/rescue.ts";
 import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
 import type { Collection } from "../../place/street/street-life/works.ts";
 import type { Harm } from "../damage/dents-and-panes.ts";
 import type { Standing } from "../damage/parked-damage.ts";
+import { footing } from "../people/footing.ts";
 import type { Motion } from "../people/motion.ts";
 import type { Shy } from "../people/walking-together.ts";
 import type { Box } from "../public-transport/bus-sightlines.ts";
 import type { Rider } from "./cyclists.ts";
 import type { blank, Path } from "./lane-paths.ts";
 import type { Gear } from "./snow-blower.ts";
+import { AHEAD, WHOLE } from "./traffic-limits.ts";
 import type { Yard } from "./vehicle-renderer.ts";
 
 export interface Way {
@@ -251,4 +254,20 @@ export interface ParkingLot {
   park: (at: Omit<Parked, "kind" | "draw" | "yard">, his?: boolean) => Parked | null;
   unpark: (one: Parked) => void;
   take: (ride: Ride) => Taken | null;
+}
+
+export const unknown = ({ path: { far }, s, gates }: Ride): boolean => {
+  const end = far[far.length - 1],
+    last = gates.at(-1);
+  return end - s < AHEAD + 20 || (last !== undefined && end - last.b < 2 && end - s < WHOLE);
+};
+export const heightOf = (world: Ground, x: number, y: number, up: boolean) =>
+  up ? (world.deck(x, y) ?? world.height(x, y)) : footing(world.height(x, y), world.deck(x, y));
+
+export interface Roads {
+  ways: Way[];
+  near: Map<string, Set<number>>;
+  crossings: Boxes;
+  net: Net;
+  arms: Map<number, number[]>;
 }

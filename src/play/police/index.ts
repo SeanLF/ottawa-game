@@ -75,13 +75,15 @@ import { nothingStolen } from "./protected-places.ts";
 import { type Body, type Build, leapt, ram, under, WRECK, wears } from "./ram.ts";
 import { changes, fits, KINDS, type Stand, waiting } from "./ride-stands.ts";
 import { kept, keeps as notes, read as readUnder, write as writeUnder } from "./saved-ride.ts";
+import { empty, minded, modelOf, mountOf, thing } from "./stealable-things.ts";
 import { takingVehicles } from "./taking-vehicles.ts";
+import { SHOW } from "./theft-limits.ts";
 import { startState } from "./theft-state.ts";
 import type { Left, Loose, Prize, Site } from "./theft-types.ts";
 import { hoist } from "./tow-lift.ts";
 import { trafficOffences } from "./traffic-offences.ts";
 import { hittable, vehicleImpacts } from "./vehicle-impacts.ts";
-import { beside, empty, meant, minded, modelOf, mountOf, rides, type Spot, thing } from "./vehicle-theft.ts";
+import { beside, meant, rides, type Spot } from "./vehicle-theft.ts";
 import { byGrave, GRAVE } from "./war-memorial.ts";
 import { armed } from "./weapon-reactions.ts";
 
@@ -92,8 +94,6 @@ const CURB = 3.4,
   STANDS = 0.4,
   TELLS = 1.2,
   STOCKS = 2,
-  BESIDE = 0.6,
-  SHOW = 1600,
   GONE = 120,
   GUIDES = 7,
   EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
@@ -247,7 +247,6 @@ export const taking = (
     site,
     law,
     motorOf,
-    BESIDE,
   });
 
   const blocks = (s: Left, all: readonly Ride[]): void => {
@@ -333,7 +332,7 @@ export const taking = (
       );
     },
   });
-  const { suffers, smokes } = burningVehicles(state, { site, leave, motorOf, help, parks, frees, SHOW });
+  const { suffers, smokes } = burningVehicles(state, { site, leave, motorOf, help, parks, frees });
   const { mighty, take, brings } = takingVehicles(state, {
     site,
     law,
@@ -345,8 +344,6 @@ export const taking = (
     strong,
     help,
     dented,
-    SHOW,
-    BESIDE,
   });
 
   let lifted: string | null = null;
@@ -518,7 +515,7 @@ export const taking = (
     noticed = -99,
     singed = -99,
     broke = -99;
-  const { minds, tested } = trafficOffences(state, { site, law, leave, posts, did, SHOW });
+  const { minds, tested } = trafficOffences(state, { site, law, leave, posts, did });
 
   const of = (p: Person): Order | null => {
     const helps = help.order(p);

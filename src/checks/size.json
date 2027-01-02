@@ -54,12 +54,12 @@
       "imports": 103
     },
     "src/play/police/index.ts": {
-      "lines": 2133,
-      "imports": 100
+      "lines": 1100,
+      "imports": 88
     },
     "src/life/traffic/traffic.ts": {
-      "lines": 2184,
-      "imports": 82
+      "lines": 1470,
+      "imports": 79
     }
   }
 }

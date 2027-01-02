@@ -37,11 +37,13 @@ import { clears, known, parkedOwn, parks, stay } from "./leaving-vehicles.ts";
 import type { medics } from "./medics.ts";
 import { oath } from "./officer-costume.ts";
 import { nothingStolen } from "./protected-places.ts";
+import { empty, minded, mountOf, refuses, thing } from "./stealable-things.ts";
+import { BESIDE, SHOW } from "./theft-limits.ts";
 import type { TheftState } from "./theft-state.ts";
 import type { Site } from "./theft-types.ts";
 import type { hoist } from "./tow-lift.ts";
 import type { Spot } from "./vehicle-theft.ts";
-import { empty, headway, landing, minded, mountOf, refuses, rides, thing } from "./vehicle-theft.ts";
+import { headway, landing, rides } from "./vehicle-theft.ts";
 import { byGrave, GRAVE } from "./war-memorial.ts";
 
 interface Needs {
@@ -55,8 +57,6 @@ interface Needs {
   strong: ReturnType<typeof hoist>;
   help: ReturnType<typeof medics>;
   dented: ReturnType<typeof damage>;
-  SHOW: number;
-  BESIDE: number;
 }
 
 const alongside = ({ x, y, look }: Spot & { look: number }): (Spot & { face: number })[] =>
@@ -73,7 +73,7 @@ const LATELY = 0.7,
 
 export const takingVehicles = (state: TheftState, needs: Needs) => {
   const tooSmall = (): boolean => {
-    note({ symbol: "", says: TOO_SMALL }, needs.SHOW);
+    note({ symbol: "", says: TOO_SMALL }, SHOW);
     if (minded()) needs.law.small();
     return true;
   };
@@ -84,9 +84,9 @@ export const takingVehicles = (state: TheftState, needs: Needs) => {
       post({
         title: make.name,
         line: tellsOf(make, hundred(made(rows.car, one.model, one.paint))),
-        least: needs.SHOW * 2,
+        least: SHOW * 2,
       });
-    if (first && !quiet) note({ symbol: "", says: "Yours now, it's on the wheel" }, needs.SHOW * 3);
+    if (first && !quiet) note({ symbol: "", says: "Yours now, it's on the wheel" }, SHOW * 3);
   };
   const standable = (x: number, y: number): boolean =>
     needs.site.free(x, y) ||
@@ -147,7 +147,7 @@ export const takingVehicles = (state: TheftState, needs: Needs) => {
   const take = (): boolean => {
     if (needs.strong.holds() || mighty()) {
       const done = needs.strong.press(needs.site.pose());
-      if (done === null) note({ symbol: "", says: "No room for it here" }, needs.SHOW);
+      if (done === null) note({ symbol: "", says: "No room for it here" }, SHOW);
       else if (done) {
         hush();
         if (needs.strong.holds()) happen("power", "lift");
@@ -187,7 +187,7 @@ export const takingVehicles = (state: TheftState, needs: Needs) => {
           happen("took", model);
         }
         keepsIt({ model, paint: "" });
-        if (got.people.length && shore) note({ symbol: "", says: "I was using that." }, needs.SHOW);
+        if (got.people.length && shore) note({ symbol: "", says: "I was using that." }, SHOW);
       }
       state.nearBoat = null;
       return true;
@@ -334,7 +334,7 @@ export const takingVehicles = (state: TheftState, needs: Needs) => {
     keepsIt({ model: mount.model, paint: mount.paint });
     if (shouts) {
       state.said = state.began + SHOUTS;
-      note({ symbol: "", says: shouts }, needs.SHOW * 2);
+      note({ symbol: "", says: shouts }, SHOW * 2);
     }
     return true;
   };
@@ -344,7 +344,7 @@ export const takingVehicles = (state: TheftState, needs: Needs) => {
       street = needs.site.street(),
       pose = needs.site.pose(),
       says = (line: string): void => {
-        note({ symbol: "", says: line }, needs.SHOW * 2);
+        note({ symbol: "", says: line }, SHOW * 2);
       };
     shelf.asks = null;
     shelf.lends = null;
@@ -477,7 +477,7 @@ export const takingVehicles = (state: TheftState, needs: Needs) => {
       const back = k > 1 ? k - 1 : 0,
         at = { x: x - Math.cos(face) * back, y: y - Math.sin(face) * back, face },
         by = k ? { x: at.x * 2 - me.x, y: at.y * 2 - me.y } : me,
-        to = landing(at, by, wide === null ? rides.aside : wide / 2 + needs.BESIDE, needs.site.free),
+        to = landing(at, by, wide === null ? rides.aside : wide / 2 + BESIDE, needs.site.free),
         p = crowd.alight(
           id,
           { ...to, z, face: Math.atan2(y - to.y, x - to.x) },

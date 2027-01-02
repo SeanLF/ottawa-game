@@ -10,6 +10,7 @@ import { rows, type Vehicle } from "../player/move.ts";
 import type { Sort } from "./despawn-rules.ts";
 import type { wanted } from "./law-enforcement.ts";
 import { WRECK } from "./ram.ts";
+import { BESIDE } from "./theft-limits.ts";
 import type { TheftState } from "./theft-state.ts";
 import type { Left, Loose, Site } from "./theft-types.ts";
 import { landing, rides, type Spot } from "./vehicle-theft.ts";
@@ -18,7 +19,6 @@ interface Needs {
   site: Site;
   law: ReturnType<typeof wanted>;
   motorOf: (model: string) => ReturnType<NonNullable<ReturnType<Site["street"]>>["make"]> | null;
-  BESIDE: number;
 }
 
 const NEXT = 0.6;
@@ -68,7 +68,7 @@ export const parkedOwn = (state: TheftState, site: Site, w: { model: string; pai
   });
 
 export const leavingVehicles = (state: TheftState, needs: Needs) => {
-  const { site, law, motorOf, BESIDE } = needs;
+  const { site, law, motorOf } = needs;
   const keep = (thing: Spot, says: string, there: () => boolean, clear: () => void, as: Sort): void => {
     stay(state, thing, says, there, clear, as);
   };

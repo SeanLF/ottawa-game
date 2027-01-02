@@ -12,6 +12,7 @@ import type { Ride, Turning, Way } from "./ride.ts";
 import { berth } from "./snow-plough.ts";
 import rules from "./traffic.json" with { type: "json" };
 import { REACH } from "./traffic-limits.ts";
+import type { TrafficState } from "./traffic-state.ts";
 
 interface Needs {
   ways: Way[];
@@ -20,8 +21,7 @@ interface Needs {
   crossings: Boxes;
   back: Map<string, number>;
   chance: () => number;
-  stalled: () => ReadonlySet<number>;
-  feast: () => boolean;
+  state: TrafficState;
 }
 const FULL = 3,
   ROOM = 0.15,
@@ -49,7 +49,7 @@ export const closed = (w: Way): boolean =>
     );
   }));
 
-export const routePlanning = ({ ways, arms, net, crossings, back, chance, stalled, feast }: Needs) => {
+export const routePlanning = ({ ways, arms, net, crossings, back, chance, state }: Needs) => {
   const load = new Float32Array(ways.length * 2),
     queued = new Float32Array(ways.length * 2 * LANES),
     crammed = (way: number, forth: boolean): number =>
@@ -127,8 +127,8 @@ export const routePlanning = ({ ways, arms, net, crossings, back, chance, stalle
           k === r.way ||
           !workWay(r.model, o) ||
           (bike ? !o.bike : o.rank < 0 || o.pace > slow) ||
-          (past() ? lost(o) : stalled().has(k)) ||
-          (feast() && closed(o))
+          (past() ? lost(o) : state.stalled.has(k)) ||
+          (state.feast && closed(o))
         )
           continue;
         const out = o.ends[0] === node;

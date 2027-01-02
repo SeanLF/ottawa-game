@@ -14,6 +14,7 @@ import { rows, type Vehicle } from "../player/move.ts";
 import type { Sort } from "./despawn-rules.ts";
 import type { Fire, medics } from "./medics.ts";
 import { ram, WRECK } from "./ram.ts";
+import { SHOW } from "./theft-limits.ts";
 import type { TheftState } from "./theft-state.ts";
 import type { Site } from "./theft-types.ts";
 import { rides } from "./vehicle-theft.ts";
@@ -27,7 +28,6 @@ interface Needs {
   help: ReturnType<typeof medics>;
   parks: (at: Omit<Parked, "kind" | "draw" | "yard">, as: Sort) => Parked | null;
   frees: (horse: object, way: number) => boolean;
-  SHOW: number;
 }
 
 const ROOM = 5;
@@ -93,7 +93,7 @@ export const burningVehicles = (state: TheftState, needs: Needs) => {
     world.set({ ride: "walk" });
     note(
       { symbol: "", says: own ? `The ${says} is a wreck` : `The ${says} is broken. There is a new one on the wheel` },
-      needs.SHOW * 2,
+      SHOW * 2,
     );
   };
   const suffers = (much: number, into = 0): void => {

@@ -24,6 +24,7 @@ import { rows, type Vehicle } from "../player/move.ts";
 import { signal } from "../rides/horn-signals.ts";
 import type { guards } from "./guards.ts";
 import type { wanted } from "./law-enforcement.ts";
+import { SHOW } from "./theft-limits.ts";
 import type { TheftState } from "./theft-state.ts";
 import type { Site } from "./theft-types.ts";
 
@@ -33,7 +34,6 @@ interface Needs {
   leave: (roll?: { vx: number; vy: number }) => void;
   posts: ReturnType<typeof guards>;
   did: (...deed: Parameters<ReturnType<typeof wanted>["did"]>) => void;
-  SHOW: number;
 }
 
 export const trafficOffences = (state: TheftState, needs: Needs) => {
@@ -129,7 +129,7 @@ export const trafficOffences = (state: TheftState, needs: Needs) => {
     needs.site.turn(pose.face);
     if (taken.now) needs.leave();
     world.set({ ride: "walk" });
-    post({ title, line: filled(line, { money: money(sum, past()) }), symbol: "steeringwheel", least: needs.SHOW * 4 });
+    post({ title, line: filled(line, { money: money(sum, past()) }), symbol: "steeringwheel", least: SHOW * 4 });
   };
   return { minds, tested };
 };

@@ -610,6 +610,8 @@
         "src/play/player/jet-flight.ts",
         "src/play/player/jumping-and-crouching.ts",
         "src/play/player/player-collisions.ts",
+        "src/life/traffic/patrol-dispatch.ts",
+        "src/life/traffic/vehicles-entering.ts",
         "src/play/police/leaving-vehicles.ts",
         "src/play/police/taking-vehicles.ts",
         "src/play/police/traffic-offences.ts",
@@ -961,6 +963,10 @@
         "src/play/player/going-places.ts",
         "src/play/player/jet-flight.ts",
         "src/play/player/player-collisions.ts",
+        "src/life/traffic/knocked-vehicles.ts",
+        "src/life/traffic/parked-vehicles.ts",
+        "src/life/traffic/patrol-dispatch.ts",
+        "src/life/traffic/vehicles-entering.ts",
         "src/play/police/leaving-vehicles.ts",
         "src/play/police/taking-vehicles.ts",
         "src/play/police/traffic-offences.ts",
@@ -1270,6 +1276,7 @@
         "tools/models/glb.ts",
         "tools/models/ploughs.ts",
         "tools/models/trains.ts",
+        "src/life/traffic/vehicles-entering.ts",
         "src/play/police/leaving-vehicles.ts"
       ],
       "linter": {
