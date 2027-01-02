@@ -7,9 +7,8 @@ import type { Discs, Ground, Parked, Ride } from "./ride.ts";
 import type { routePlanning } from "./route-planning.ts";
 import type { streetQueries } from "./street-queries.ts";
 import { one } from "./traffic-demand.ts";
+import { NEAR } from "./traffic-limits.ts";
 import type { Demand } from "./vehicle-turn.ts";
-
-const NEAR = 55;
 
 type His = ReturnType<NonNullable<Ground["his"]>>;
 

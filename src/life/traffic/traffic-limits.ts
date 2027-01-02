@@ -7,6 +7,7 @@ export const REACH = 300,
   NEWS = 90,
   AHEAD = 42,
   EASY = 1.3,
+  NEAR = 55,
   GRID = 64,
   WHOLE = 180;
 

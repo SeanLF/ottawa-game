@@ -627,7 +627,9 @@
         "src/life/traffic/vehicle-errands.ts",
         "src/life/traffic/vehicle-course.ts",
         "src/life/traffic/vehicle-motion.ts",
-        "src/life/traffic/vehicle-speed.ts"
+        "src/life/traffic/vehicle-speed.ts",
+        "src/life/traffic/vehicle-drawing.ts",
+        "src/life/traffic/vehicle-effects.ts"
       ],
       "linter": {
         "rules": {
@@ -994,7 +996,9 @@
         "src/life/traffic/vehicle-errands.ts",
         "src/life/traffic/vehicle-course.ts",
         "src/life/traffic/vehicle-motion.ts",
-        "src/life/traffic/vehicle-speed.ts"
+        "src/life/traffic/vehicle-speed.ts",
+        "src/life/traffic/vehicle-drawing.ts",
+        "src/life/traffic/vehicle-effects.ts"
       ],
       "linter": {
         "rules": {
@@ -1313,7 +1317,9 @@
         "src/life/traffic/vehicle-errands.ts",
         "src/life/traffic/vehicle-course.ts",
         "src/life/traffic/vehicle-motion.ts",
-        "src/life/traffic/vehicle-speed.ts"
+        "src/life/traffic/vehicle-speed.ts",
+        "src/life/traffic/vehicle-drawing.ts",
+        "src/life/traffic/vehicle-effects.ts"
       ],
       "linter": {
         "rules": {
@@ -1420,7 +1426,9 @@
         "src/life/traffic/vehicle-errands.ts",
         "src/life/traffic/vehicle-course.ts",
         "src/life/traffic/vehicle-motion.ts",
-        "src/life/traffic/vehicle-speed.ts"
+        "src/life/traffic/vehicle-speed.ts",
+        "src/life/traffic/vehicle-drawing.ts",
+        "src/life/traffic/vehicle-effects.ts"
       ],
       "linter": {
         "rules": {

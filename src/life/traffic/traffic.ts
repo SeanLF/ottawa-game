@@ -2,14 +2,9 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { float } from "three/tsl";
-import { flashOf } from "../../base/contracts/vehicles.ts";
-import { happen } from "../../base/core/game-events.ts";
 import { past } from "../../base/core/old-city-check.ts";
 import { json, lots, me, uni } from "../../base/core/runtime-globals.ts";
 import { cellOf, cells } from "../../base/core/spatial-hash-cells.ts";
-import { now as skyNow } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
-import { headbeams } from "../../base/drawing/shader-nodes/headlight-beams.ts";
-import { footed } from "../../place/buildings/old-town/horse-vehicle-rules.ts";
 import {
   boxes,
   type Gate,
@@ -28,65 +23,53 @@ import { mood, nearDanger } from "../../place/street/street-life/danger-state.ts
 import { horns } from "../../place/street/street-life/horns.ts";
 import { late, manners } from "../../place/street/street-life/manners.ts";
 import { isStall, marketStreets } from "../../place/street/street-life/market.ts";
-import { admired } from "../../place/street/street-life/onlookers.ts";
-import { HELD, housed, stood as standsOn } from "../../place/street/street-life/parking.ts";
-import { lampsOf, rescue } from "../../place/street/street-life/rescue.ts";
+import { HELD, housed } from "../../place/street/street-life/parking.ts";
+import { rescue } from "../../place/street/street-life/rescue.ts";
 import { signals } from "../../place/street/street-life/vehicle-lights.ts";
-import { WORKS_LIST, type WorkModel, workLights, workModel, works } from "../../place/street/street-life/works.ts";
+import { WORKS_LIST, type WorkModel, workModel } from "../../place/street/street-life/works.ts";
 import { young } from "../../play/character/current-character.ts";
 import { parked as standing } from "../../play/player/move.ts";
 import { coated, coatRow, dressed } from "../../play/police/livery.ts";
-import { CUT } from "../people/aboard.ts";
-import { pitch, sway, travel, steer as wheelTurn } from "../people/motion.ts";
-import { type Passengers, passengers } from "../people/passengers.ts";
-import { seatsFor } from "../people/riding.ts";
 import type { Loose } from "../people/runaway-horses.ts";
-import { rearOf } from "../public-transport/articulation.ts";
 import type { Box } from "../public-transport/bus-sightlines.ts";
 import { busModels } from "../public-transport/bus-takeover.ts";
-import { unlit } from "./bike-geometry.ts";
 import { bikeWeaving } from "./bike-weaving.ts";
 import { contacts } from "./contact-shadows.ts";
 import { riders as crowd, type Rider } from "./cyclists.ts";
 import { decoratedGlow } from "./decorated-lights.ts";
 import { trafficModels } from "./detailed-car-rules.ts";
 import { fineCars } from "./detailed-cars.ts";
-import { lampColour, lampFault, lampOfModel } from "./headlights.ts";
 import { knockedVehicles } from "./knocked-vehicles.ts";
-import { blank, spot } from "./lane-paths.ts";
+import { blank } from "./lane-paths.ts";
 import { parkedVehicles } from "./parked-vehicles.ts";
 import { passing, quiet } from "./passing.ts";
 import { patrolDispatch } from "./patrol-dispatch.ts";
 import { patrolStops } from "./patrol-stops.ts";
-import { type Counts, type Disc, type Ground, heightOf, type Parked, type Ride, type Taken, type Way } from "./ride.ts";
+import type { Counts, Disc, Ground, Parked, Ride, Taken, Way } from "./ride.ts";
 import { rightOfWay } from "./right-of-way.ts";
 import { routePlanning } from "./route-planning.ts";
-import { lever, tremble } from "./snow-blower.ts";
 import { spray } from "./snow-spray.ts";
 import { streetQueries } from "./street-queries.ts";
 import rules from "./traffic.json" with { type: "json" };
 import { trafficArrivals } from "./traffic-arrivals.ts";
 import { trafficDemand } from "./traffic-demand.ts";
-import { CELL, GRID, NEWS, ONE } from "./traffic-limits.ts";
+import { CELL, GRID, NEWS } from "./traffic-limits.ts";
 import { trafficObstacles } from "./traffic-obstacles.ts";
 import { startSeason, trafficSeason } from "./traffic-season.ts";
 import { startState } from "./traffic-state.ts";
 import { vehicleCourse } from "./vehicle-course.ts";
+import { vehicleDrawing } from "./vehicle-drawing.ts";
+import { startCabins, vehicleEffects } from "./vehicle-effects.ts";
 import { vehicleErrands } from "./vehicle-errands.ts";
-import { poseOf, vehicleMotion } from "./vehicle-motion.ts";
+import { vehicleMotion } from "./vehicle-motion.ts";
 import { vehicleNerves } from "./vehicle-nerves.ts";
 import { garage, packed, type Vehicle } from "./vehicle-renderer.ts";
 import { vehicleSpeed } from "./vehicle-speed.ts";
 import { vehicleTurns } from "./vehicle-turn.ts";
 import { vehiclesEntering } from "./vehicles-entering.ts";
-import { stateOf } from "./wheel-parts.ts";
 
-const NEAR = 55,
-  MOST = 220,
-  SPARE = 2.4,
-  FALLS = 1.5,
-  BLINKS = 0.9,
-  JAM = 5;
+const MOST = 220,
+  SPARE = 2.4;
 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => {
   for (let t = performance.now(); ; ) {
@@ -166,17 +149,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     flashes = beacons(scene),
     glows = decoratedGlow(scene),
     throws = spray(scene, 24);
-  let folk: Passengers | null = null;
-  passengers(scene, true)
-    .then((made) => {
-      folk = made;
-    })
-    .catch((e: unknown) => {
-      console.warn("no car passengers", String(e));
-    });
-  let jammed = -99;
-  const beam = headbeams(scene, MOST),
-    beamTint = new THREE.Color();
+  const cabins = startCabins(scene, MOST);
   const rides: Ride[] = [],
     parked: Parked[] = [],
     discs = cells(CELL, (): Disc => ({ x: 0, y: 0, z: 0, r: 0, who: null, walks: null, him: false, stuck: false }));
@@ -243,7 +216,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   });
   const nose = blank(),
     at = blank();
-  const height = (x: number, y: number, up: boolean) => heightOf(world, x, y, up);
   const { yields, see } = rightOfWay({
     rides,
     ways,
@@ -308,13 +280,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     world,
   });
   const place = new THREE.Matrix4(),
-    ahead = new THREE.Vector3(),
-    up = new THREE.Vector3(),
-    left = new THREE.Vector3(),
     ray = new THREE.Matrix4(),
-    lean = new THREE.Euler(),
-    seatPlace = new THREE.Matrix4(),
-    seatLocal = new THREE.Matrix4();
+    stood = new THREE.Vector3(),
+    upright = new THREE.Vector3(),
+    axis = new THREE.Vector3();
   let frame = 0;
   const gone = (k: number) => {
     const r = rides[k];
@@ -327,9 +296,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     r.crew?.gang.splice(r.crew.gang.indexOf(r), 1);
     rides.splice(k, 1);
   };
-  const stood = new THREE.Vector3(),
-    upright = new THREE.Vector3(),
-    axis = new THREE.Vector3();
   const take = (r: Ride): Taken | null => {
     const k = rides.indexOf(r);
     if (k < 0 || !r.yard) return null;
@@ -408,6 +374,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const { followsCourse } = vehicleCourse(state, { leaves, turned, passes, rejoin, astray, see, weave });
   const { picksPull } = vehicleSpeed(state);
   const { moves: movesVehicle } = vehicleMotion(state, { world, ways, gone, plough });
+  const effects = vehicleEffects(state, { cabins, warns, flashes, glows, throws, fine, street, place, ray });
+  const painter = vehicleDrawing(state, { riders, contact, effects, fine, world, parked, place, ray, at });
   const { layObstacles } = trafficObstacles({ rides, parked, discs, world, lay, count, clearLoads });
   const step = (dt: number) => {
     fine.restore();
@@ -430,175 +398,20 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     warns.begin();
     let jam = 0;
     sweepLitter(now);
-    contact.begin();
-    flashes.begin();
-    glows.begin();
-    throws.begin();
-    riders.begin();
-    folk?.begin();
-    let beams = 0;
+    painter.opens();
     for (let k = rides.length - 1; k >= 0; k -= 1) {
       const turn = turnOf(rides[k], k);
       if (departs(turn, demand)) continue;
-      const { ride: r, bike, team, drawn, path: p, far } = turn;
       if (reactsAndQuits(turn, moment)) continue;
       jam += queuesImpatiently(turn, moment);
       takesNerve(turn);
-      const { nerve } = turn;
       followsCourse(turn, moment);
       runsErrands(turn, moment);
       picksPull(turn);
       if (!movesVehicle(turn, moment)) continue;
-      const { pull, b, lx, ly, za, zb } = turn,
-        l = Math.hypot(lx, ly) || 1;
-      if (!r.yard) continue;
-      const make = r.yard.list[r.kind],
-        face = Math.atan2(r.dy, r.dx) + (bike ? Math.atan2(r.slide, Math.max(1.2, r.v)) : 0);
-      r.move = travel(r.move, face, r.v * (r.turn ? poseOf(r.turn).way : 1), pull, dt);
-      if (bike) riders.step(r, pull, dt);
-      ahead.set(lx, zb - za, -ly).normalize();
-      left.set(-ly / l, 0, -lx / l);
-      up.crossVectors(ahead, left).normalize();
-      if (up.y < 0) up.negate();
-      left.crossVectors(up, ahead);
-      place.makeBasis(left, up, ahead).setPosition(r.x, r.z + 0.02, -r.y);
-      if (!r.sunk && r.yard.cars.visible) contact.put(place, make);
-      if (bike && nerve?.does === "starts")
-        place.multiply(
-          ray.makeRotationZ(Math.sin((now - nerve.since) * 21) * 0.13 * Math.max(0, 1 - (now - nerve.since) * 1.8)),
-        );
-      if (bike) riders.tip(r, place);
-      else if (r.sunk) place.compose(r.sunk.at, r.sunk.turn, ONE);
-      else place.multiply(ray.makeRotationZ(-sway(r.move, r.v))).multiply(ray.makeRotationX(-pitch(r.move)));
-      if (team && drawn && state.stable) {
-        r.kind = footed(r.kind, uni.uSeason.value.x);
-        r.model = r.yard.list[r.kind].id;
-        if (team.gone) {
-          team.fell = Math.min(1, team.fell + dt * FALLS);
-          if (drawn.tips)
-            place
-              .multiply(ray.makeTranslation(0, drawn.axle ?? 0, 0))
-              .multiply(ray.makeRotationX(drawn.tips * team.fell * team.fell))
-              .multiply(ray.makeTranslation(0, -(drawn.axle ?? 0), 0));
-        }
-        const ox = b.x,
-          oy = b.y,
-          h = spot(p, r.s + drawn.horse, 1, at);
-        state.stable.drives.show(
-          team,
-          drawn,
-          place,
-          r.v,
-          face,
-          h.x - h.dy * r.off - ox,
-          h.y + h.dx * r.off - oy,
-          height(h.x, h.y, h.up) ?? r.z,
-          dt,
-        );
-      }
-      const { cars, shapeAt, list: kinds } = r.yard,
-        lamps = flashOf(r.model) ? undefined : kinds[r.kind].lamps;
-      r.braking = pull < -0.9 || r.v < 0.2;
-      if (r.gear && far < 130) {
-        const load = Math.min(1, r.v / rules.ploughs.pace);
-        place.multiply(ray.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + r.draw, load))));
-        throws.put(place, make.id, { flow: r.gear.flow, load, floor: r.z, vx: r.dx * r.v, vy: r.dy * r.v });
-      }
-      if (lamps && far < 260 && !r.sunk) flashes.put(place, lamps);
-      if (r.model === "decorated" && far < 260 && !r.sunk) {
-        glows.put(place);
-        admired.seen(r.x, r.y);
-      }
-      const workLamps =
-        !r.left && far < works.flash.reach
-          ? workLights(r.model, state.clock, r.collection?.until !== undefined)
-          : undefined;
-      if (workLamps) flashes.put(place, workLamps);
-      if (!bike && !team && !r.sunk && far < 160) {
-        if (nerve?.does === "stands" || (r.halt && r.halt.as !== "patrol" && r.halt.as !== "called"))
-          warns.hazard(place, r, (r.own * 0.6180339887) % 1);
-        if (r.blinks !== undefined && now - r.blinks < BLINKS) warns.flash(place, r, now - r.blinks);
-        if (r.open) warns.door(place, r.open, r.paint, { wide: make.wide, tall: r.tall });
-      }
-      const slot = r.draw,
-        shape = r.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1);
-      const shell = shapeAt[shape],
-        paint = r.yard.harm.stain(slot, r.kind, packed(r.paint), r.harm, place);
-      if (!bike && !team && !r.sunk && far < 160 && (r.halt?.as === "patrol" || (r.wails ?? 0) > state.clock || r.call))
-        warns.siren(place, (r.yard === street ? fine.beacons(shell, paint) : undefined) ?? lampsOf(r.model));
-      cars.setGeometryIdAt(slot, shell).setMatrixAt(slot, place);
-      cars.setVisibleAt(slot, true);
-      cars.setColorAt(
-        slot,
-        stateOf(
-          paint,
-          r.move.roll,
-          team ? team.turn : wheelTurn(r.move, make.base ?? (r.front - r.rear) * 0.6),
-          team
-            ? team.fell
-            : bike
-              ? unlit(riders.wind(r), lampFault("bikes", r.own) > 0)
-              : r.gear
-                ? lever(pull < -0.9 || r.v < 0.2, r.gear.lift)
-                : (pull < -0.9 || r.v < 0.2 ? 1 : 0) + (r.fleet === "cars" ? lampFault("cars", r.own) * 0.1 : 0),
-        ) as unknown as THREE.Color,
-      );
-      if (folk && !bike && !team && !r.sunk && far < CUT && fine.smooth(r.kind)) {
-        const seats = seatsFor(make.id, r.own);
-        if (seats.length) {
-          for (const s of seats) {
-            seatLocal.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z);
-            folk.put(seatPlace.multiplyMatrices(place, seatLocal), s.pose, s.seed, false, s.feet);
-          }
-          fine.clear(slot);
-        }
-      }
-      if (bike) {
-        riders.show(r, place, state.clock - r.turned < 0.9 ? r.peek * 1.2 : 0, dt);
-        continue;
-      }
-      if (!team && skyNow.night.value > 0.05 && far < 200) {
-        ray
-          .makeBasis(left.multiplyScalar(5.5), up, ahead.multiplyScalar(17))
-          .setPosition(
-            r.x + r.dx * (r.front + 8.4),
-            r.z + ((zb - za) / l) * (r.front + 8.4) + 0.12,
-            -(r.y + r.dy * (r.front + 8.4)),
-          );
-        beam.setMatrixAt(beams, ray);
-        beam.setColorAt(
-          beams,
-          beamTint.set(lampColour({ model: r.model, lamp: lampOfModel(r.model) ?? r.fleet, own: r.own })),
-        );
-        beams += 1;
-      }
+      painter.drawsVehicle(turn, moment);
     }
-    for (const { yard, kind, draw, joint, x, y, z, face } of parked) {
-      if (!yard.cars.visible || !yard.cars.getVisibleAt(draw)) continue;
-      contact.put(yard.cars.getMatrixAt(draw, place), yard.list[kind]);
-      if (joint !== undefined) {
-        const tail = rearOf({ x, y, face }, joint),
-          on = standsOn(world.height, { ...tail, z }, tail);
-        place.makeBasis(stood.set(...on.left), upright.set(...on.up), axis.set(...on.ahead));
-        contact.put(place.setPosition(tail.x, on.z + 0.02, -tail.y), tail);
-      }
-    }
-    folk?.end();
-    contact.end();
-    fine.place();
-    flashes.end();
-    warns.end();
-    if (jam >= JAM && now - jammed > 20) {
-      jammed = now;
-      happen("jammed", undefined, jam);
-    }
-    throws.end();
-    beam.count = beams;
-    beam.visible = beams > 0;
-    if (beams) {
-      beam.instanceMatrix.needsUpdate = true;
-      if (beam.instanceColor) beam.instanceColor.needsUpdate = true;
-    }
+    painter.closes(jam, now);
   };
   const lights = {
     at: (x: number, y: number) =>
