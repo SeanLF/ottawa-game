@@ -1,5 +1,6 @@
 import { standsFor } from "../../base/replay/stand-in.ts";
-import type { Folk, Order, Person } from "../../life/people/crowd.ts";
+import type { Folk } from "../../life/people/crowd.ts";
+import type { Order, Person } from "../../life/people/person.ts";
 
 type Rule = Parameters<Folk["minds"]>[0];
 export type Walker = Person & { name: string; habit: string; told?: Order | null };

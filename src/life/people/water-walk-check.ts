@@ -1,5 +1,5 @@
 import { createServer } from "vite";
-import type { Person } from "./crowd.ts";
+import type { Person } from "./person.ts";
 
 const SERVER = process.env.DATA ?? "http://127.0.0.1:8318",
   MINUTES = 2,

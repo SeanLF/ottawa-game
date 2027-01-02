@@ -1,4 +1,5 @@
-import type { Folk, Person } from "../../../life/people/crowd.ts";
+import type { Folk } from "../../../life/people/crowd.ts";
+import type { Person } from "../../../life/people/person.ts";
 import type { Parked, ParkingLot, Ride } from "../../../life/traffic/ride.ts";
 import type { Body } from "../../../play/games/zombies/gun-state.ts";
 

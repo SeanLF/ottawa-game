@@ -10,7 +10,7 @@ import { lights } from "../../interface/hud/beacon-state.ts";
 import { life as lives } from "../../life/ageing/index.ts";
 import { table as aging, type Ending, sentenced } from "../../life/ageing/rules.ts";
 import { jet } from "../../life/aircraft/parked-aircraft.ts";
-import type { Order, Person } from "../../life/people/crowd.ts";
+import type { Order, Person } from "../../life/people/person.ts";
 import { courtFor, type Dock, dockOf, ready, sits, stepsOf } from "../../place/buildings/interiors/justice.ts";
 import { young } from "../character/current-character.ts";
 import { tempo } from "../games/slow-motion.ts";

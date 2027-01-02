@@ -1,5 +1,5 @@
 import { textOf } from "../../base/replay/digest.ts";
-import type { Order, Person } from "./crowd.ts";
+import type { Order, Person } from "./person.ts";
 import type { Stage } from "./replay-stage.ts";
 
 export const FIELDS = [

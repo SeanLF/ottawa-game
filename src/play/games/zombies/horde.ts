@@ -1,6 +1,7 @@
 import { Frustum, Matrix4, Sphere, Vector3 } from "three";
 import { me } from "../../../base/core/runtime-globals.ts";
-import type { Folk, Person } from "../../../life/people/crowd.ts";
+import type { Folk } from "../../../life/people/crowd.ts";
+import type { Person } from "../../../life/people/person.ts";
 import type { Stage } from "..";
 import type { Front } from "../doorway-shelter.ts";
 import type { Wave } from "../game-table.ts";

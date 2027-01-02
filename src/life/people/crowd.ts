@@ -4,16 +4,15 @@ import { lots, me, uni, wrap } from "../../base/core/runtime-globals.ts";
 import { flow, layers, world as town } from "../../base/core/world-settings.ts";
 import limits from "../../base/idle-work/limits.json" with { type: "json" };
 import { quality } from "../../base/quality/settings.ts";
-import type { Shut } from "../../place/ground/roads/road-closures.ts";
 import { drives, roadway, walks } from "../../place/ground/roads/road-network.ts";
 import { skies } from "../../place/nature/sky/live-sky.ts";
 import { crew, throng, tick } from "../../place/street/daily-schedule/index.ts";
 import { inHand, trail } from "../../place/street/street-life/hand-holding.ts";
 import { runaway } from "../../place/street/street-life/runaway.ts";
 import { witness } from "../../place/street/street-life/witness.ts";
-import { type Shy as Alarm, alarm } from "../../play/rides/bystander-fright.ts";
+import { alarm } from "../../play/rides/bystander-fright.ts";
 import { aside as dodge, type Rush } from "../../play/rides/dodge-rules.ts";
-import { type Gait as Hooves, gait as treads } from "../../play/rides/gaits.ts";
+import { gait as treads } from "../../play/rides/gaits.ts";
 import { thronged } from "../events/crowd-days/crowd-areas.ts";
 import type { Lent } from "../physics/fallen-bodies.ts";
 import type { Sort as Skeleton } from "../physics/ragdoll-pieces.ts";
@@ -23,9 +22,10 @@ import { table as attire, attired, passes } from "./attire.ts";
 import { carried } from "./carried.ts";
 import { chillOf, rowOf } from "./clothes.ts";
 import { crowdUsual } from "./crowd-size.ts";
+import { startState } from "./crowd-state.ts";
 import { staysOf } from "./crowd-types.ts";
-import { type DogAct, type Dogs, dogs } from "./dogs.ts";
-import { type Fear, frighten, type Nerves, posture } from "./fright.ts";
+import { dogs } from "./dogs.ts";
+import { type Fear, frighten, posture } from "./fright.ts";
 import { bumps, canters, type Gait, gait, gives, halts, walks as paces, picks, sideOf, skirts, slips } from "./gait.ts";
 import { gaze, sight } from "./gaze.ts";
 import {
@@ -50,33 +50,32 @@ import { edgeOf, type Nook, type Sort } from "./nooks.ts";
 import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt, staying } from "./obstacles.ts";
 import { orca } from "./orca.ts";
 import { CHEST, HEAD, SEAT } from "./parents.ts";
+import type { Dog, Near, Order, Part, Person, Rule, World } from "./person.ts";
 import { berth, WIDEST } from "./personal-space.ts";
 import { leansOn, palmAct, placed } from "./prop-placement.ts";
-import { type Prop, type Props, props } from "./props.ts";
+import { type Prop, props } from "./props.ts";
 import { letDown } from "./putdown.ts";
 import { waiters } from "./queue-waiters.ts";
-import { type Asks, backwards, facesHim, HURRY, retreats } from "./reporter-animations.ts";
+import { backwards, facesHim, HURRY, retreats } from "./reporter-animations.ts";
 import { AMBLES, bolt, grazes, type Loose } from "./runaway-horses.ts";
 import { headingTo } from "./steer.ts";
 import { suits } from "./suits.ts";
 import { timeJump } from "./time-jump.ts";
 import { HELD_AT, heeds, isHeld, isLow, upright } from "./unhoused.ts";
 import { thinks } from "./update-throttle.ts";
-import { closed, passing, type Track, track, veer } from "./veer.ts";
+import { closed, passing, track, veer } from "./veer.ts";
 import { standingShare, unseen } from "./visibility.ts";
 import { grades, may } from "./walkability.ts";
-import { dry, feet, footfall, type Shore } from "./walking-ground.ts";
+import { dry, feet, footfall } from "./walking-ground.ts";
 import {
   beside,
   clears,
   heads,
-  type Keeps,
   keeps,
   keepsPace,
   keepUp,
   lagOf,
   narrower,
-  type Shy,
   type Spot,
   slides,
   tarries,
@@ -85,121 +84,6 @@ import {
 } from "./walking-together.ts";
 import { GRID, makeWays, middle, spot, type Way, wayBy } from "./ways.ts";
 
-export interface Person {
-  drawn?: string;
-  kind: number;
-  x: number;
-  y: number;
-  z: number;
-  face: number;
-  size: number;
-  pace: number;
-  way: number;
-  forth: boolean;
-  s: number;
-  side: number;
-  act: number[];
-  own: number;
-  shy?: Shy;
-  about?: Iterable<Near>;
-}
-interface Near {
-  x: number;
-  y: number;
-  r: number;
-  moving?: boolean;
-  vx?: number;
-  vy?: number;
-}
-interface Part {
-  owes?: number;
-  habit: string;
-  does: Member;
-  shown: string;
-  lead?: Person;
-  mate?: Person;
-  rolled: number;
-  look: number;
-  dog?: Dog;
-  kid: boolean;
-  nerves: Nerves;
-  seen?: Alarm;
-  plays: string;
-  told?: Order;
-  stood?: { at: Person; what: string };
-  track?: Track;
-  gait: Gait;
-  lag: number;
-  keeps?: Keeps;
-  asks?: Asks;
-  hoofs?: { now: Hooves; was: Hooves; turns: number };
-  here: number;
-}
-export interface Order {
-  act: string;
-  since?: number;
-  pace?: number;
-  to?: [dx: number, dy: number];
-  from?: { x: number; y: number };
-  backs?: boolean;
-  ill?: number;
-  keep?: boolean | number;
-  gone?: boolean;
-  by?: Person;
-  into?: boolean;
-  lies?: boolean;
-  rate?: number;
-  row?: number;
-  high?: number;
-  mount?: { kind: number };
-}
-export interface Rule {
-  least: number;
-  begin: (people: Person[], dt: number) => void;
-  of: (p: Person) => Order | null;
-  pet?: (d: Dog) => PetOrder | null;
-  placed?: () => void;
-  shut?: () => boolean;
-}
-export interface PetOrder {
-  act: DogAct;
-  since?: number;
-  back?: boolean;
-  pace?: number;
-  to?: [dx: number, dy: number];
-  ill?: number;
-  gone?: boolean;
-}
-export interface Dog {
-  x: number;
-  y: number;
-  z: number;
-  face: number;
-  breed: number;
-  own: number;
-  size: number;
-  act: "walk" | "run" | "stand" | "sniff";
-  from?: { x: number; y: number };
-}
-interface World extends Shore {
-  variety?: () => boolean;
-  height: (x: number, y: number) => number | null;
-  low?: (x: number, y: number) => number | null;
-  shut?: Shut;
-  on?: (x: number, y: number, z: number) => number | null;
-  solid: (x: number, y: number) => unknown;
-  track?: (x: number, y: number, room: number) => boolean;
-  posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean; slides?: boolean }>;
-  rush?: () => Rush | null;
-  nooks?: (x: number, y: number, far: number, sort: Sort) => Nook[];
-  lure?: (
-    chance: () => number,
-    x: number,
-    y: number,
-    stand: (far: number) => number,
-    fit: (x: number, y: number) => boolean,
-  ) => { x: number; y: number } | null;
-}
 const LONG = 0.65,
   REACH = 150,
   KERB = 2.2,
@@ -284,10 +168,8 @@ export const folk = async (
   };
   const { all } = draw;
   if (layers().people) await draw.first();
-  let rule: Rule | null = null,
-    street: Rule | null = null,
-    lays = (_: Person, order: Order | null): Order | null => order,
-    frame = 0;
+  let street: Rule | null = null,
+    lays = (_: Person, order: Order | null): Order | null => order;
   const missing = new Set<string>(),
     untaught = (name: string, acts: Record<string, number[]>): number[] => {
       if (!missing.has(name)) {
@@ -333,7 +215,7 @@ export const folk = async (
       plays: shown,
       gait: gait(),
       lag: 0,
-      here: frame,
+      here: state.frame,
     });
     return one;
   };
@@ -442,39 +324,38 @@ export const folk = async (
     }
     return kinds;
   };
-  let most = 1,
-    total = 0,
-    looked = [1e9, 1e9];
+
   const busy = (w: Way): number => {
     if (roofed) return flow("people");
     const [x, y] = middle(w);
     return thronged(x, y) ? 0 : throng(x, y);
   };
-  let share = 0,
-    when = "";
+
   const count = () => {
-    if (Math.hypot(looked[0] - me.x, looked[1] - me.y) < 25 && when === tick()) return;
-    looked = [me.x, me.y];
-    when = tick();
+    if (Math.hypot(state.looked[0] - me.x, state.looked[1] - me.y) < 25 && state.when === tick()) return;
+    state.looked = [me.x, me.y];
+    state.when = tick();
     const here = new Set<number>(),
       g = Math.ceil(REACH / GRID),
       i = Math.floor(me.x / GRID),
       j = Math.floor(me.y / GRID);
     for (let a = i - g; a <= i + g; a += 1)
       for (let b = j - g; b <= j + g; b += 1) for (const k of near.get(`${a},${b}`) ?? []) here.add(k);
-    most = 1e-3;
-    total = 0;
+    state.most = 1e-3;
+    state.total = 0;
     let now = 0;
     for (const k of here) {
       const w = ways[k];
       if (w.kind === 2 || (w.kind === 3 && !me.dream)) continue;
       w.now = busy(w);
       const all = (Math.min(w.long, REACH) * w.crowd) / 100;
-      most = Math.max(most, w.crowd * w.now);
-      total += all;
+      state.most = Math.max(state.most, w.crowd * w.now);
+      state.total += all;
       now += all * w.now;
     }
-    share = total ? Math.max(now / total, roofed || thronged(me.x, me.y) ? 0 : throng(me.x, me.y)) : 0;
+    state.share = state.total
+      ? Math.max(now / state.total, roofed || thronged(me.x, me.y) ? 0 : throng(me.x, me.y))
+      : 0;
   };
   const find = (close: boolean): Way | null => {
     for (let k = 0; k < 24; k += 1) {
@@ -485,7 +366,7 @@ export const folk = async (
         );
       if (!here?.size) continue;
       const w = ways[[...here][Math.floor(chance() * here.size)]];
-      if (w.long > 1 && w.kind !== 2 && chance() < ((w.crowd * (w.now ?? 0)) / most) ** 2 && clear(w)) return w;
+      if (w.long > 1 && w.kind !== 2 && chance() < ((w.crowd * (w.now ?? 0)) / state.most) ** 2 && clear(w)) return w;
     }
     return null;
   };
@@ -513,18 +394,17 @@ export const folk = async (
   };
   const planted = (x: number, y: number): boolean => plantedAt(world.posts?.(x, y) ?? NONE, x, y);
   const about = (p: Person): Iterable<Near> => {
-    if (!p.about || (frame + p.own) % EACH === 0) p.about = staying(world.posts?.(p.x, p.y) ?? NONE, p.x, p.y);
+    if (!p.about || (state.frame + p.own) % EACH === 0) p.about = staying(world.posts?.(p.x, p.y) ?? NONE, p.x, p.y);
     return p.about;
   };
   const pushed = (p: Person): boolean => pushedAt(p, about(p));
   const open = (x: number, y: number): boolean =>
-    !world.solid(x, y) && (self ? may(world, x, y, self.z, self) : dry(world, x, y));
+    !world.solid(x, y) && (state.self ? may(world, x, y, state.self.z, state.self) : dry(world, x, y));
   const lessons = new Map<string, boolean>(),
     wardrobe = suits(draw.hire),
     dress = suits(draw.hire, attired),
     wears = new Set([0, 1].flatMap(attired).map((d) => `${d.body}-${d.model}`));
-  let learning = 0,
-    dressing = false;
+
   const lacks = (members: readonly Member[]): boolean => {
     let any = false;
     for (const { act } of members) {
@@ -533,11 +413,11 @@ export const folk = async (
       any = true;
       if (!lessons.has(lesson)) {
         lessons.set(lesson, false);
-        learning += 1;
+        state.learning += 1;
         draw
           .learn(lesson)
           .finally(() => {
-            learning -= 1;
+            state.learning -= 1;
           })
           .then(
             () => lessons.set(lesson, true),
@@ -549,7 +429,7 @@ export const folk = async (
       }
     }
     const bare = members.some((m) => m.as === "suit") && !wardrobe.of(air().chill);
-    dressing ||= bare;
+    state.dressing ||= bare;
     return any || bare;
   };
   const outworn = (p: Person, chill: number): boolean => {
@@ -623,11 +503,11 @@ export const folk = async (
         if (host) host.mate ??= one;
         first ??= one;
       }
-      if (door) guests.add(one);
+      if (door) state.guests.add(one);
     }
   };
-  const guests = new WeakSet<Person>();
-  const standing = (far: number): number => standingShare(people, (p) => guests.has(p), me, far);
+
+  const standing = (far: number): number => standingShare(people, (p) => state.guests.has(p), me, far);
   const nookBy = (x: number, y: number, sort: Sort, close: boolean): Nook | undefined =>
     (world.nooks?.(x, y, sort === "wall" || sort === "shut" ? 45 : 90, sort) ?? [])
       .flatMap((n) => (sort === "kerb" ? (edgeOf(n, (a, b) => road?.(a, b, 0.05) ?? false) ?? []) : n))
@@ -647,7 +527,7 @@ export const folk = async (
         );
       });
   const arrive = (close: boolean) => {
-    const door = rule
+    const door = state.rule
       ? null
       : world.lure?.(chance, me.x, me.y, standing, (x, y) => {
           const dx = x - me.x,
@@ -692,7 +572,7 @@ export const folk = async (
     if (chance() < (staysOf(now.of) ?? (me.dream ? 0.34 : 0.16)) && w.long > 5) {
       const group = party(true, now, chance);
       if (group.by) {
-        const nook = rule ? undefined : nookBy(x, y, group.by, close),
+        const nook = state.rule ? undefined : nookBy(x, y, group.by, close),
           deck = nook && world.height(nook.x, nook.y);
         if (nook && deck !== null && deck !== undefined) linger(nook.x, nook.y, deck, way, s, 0, group, false, nook);
         return;
@@ -702,7 +582,8 @@ export const folk = async (
       return;
     }
     const { id, pace, members } = party(false, now, chance);
-    if (twice(id) || lacks(members) || (rule && members.some((m) => m.act === "shoulders" || upright(m.act)))) return;
+    if (twice(id) || lacks(members) || (state.rule && members.some((m) => m.act === "shoulders" || upright(m.act))))
+      return;
     const kinds = cast(members, x, y);
     if (!kinds) return;
     const forth = chance() < 0.5,
@@ -767,12 +648,11 @@ export const folk = async (
     p.forth = forth;
     p.side = aside(ways[to], p.s, forth, margin(ways[to]));
   };
-  let goods: Props | null = null,
-    pack: Dogs | null = null;
+  const state = startState();
   if (!roofed)
     dogs(scene).then(
       (d) => {
-        pack = d;
+        state.pack = d;
       },
       (e) => {
         console.warn("no dogs", String(e));
@@ -780,7 +660,7 @@ export const folk = async (
     );
   const hands = props(scene).then(
     (g) => {
-      goods = g;
+      state.goods = g;
     },
     (e) => {
       console.warn("empty hands", String(e));
@@ -804,7 +684,7 @@ export const folk = async (
     ahead = new THREE.Vector3(0, 0, 1),
     tint = Object.fromEntries(Object.entries(COLOURS).map(([k, l]) => [k, l.map((c) => new THREE.Color(c))]));
   const heel = (p: Person, part: Part, dt: number) => {
-    if (!pack || !part.does.dog) return;
+    if (!state.pack || !part.does.dog) return;
     const still = !p.pace,
       [side, back] = still ? [-0.7, -0.55] : [-0.5, -0.95],
       [x, y] = beside(p, side, back),
@@ -813,12 +693,12 @@ export const folk = async (
         y,
         z: p.z,
         face: p.face + (still ? chance() * 5 : 0),
-        breed: Math.floor(chance() * pack.breeds.length),
+        breed: Math.floor(chance() * state.pack.breeds.length),
         own: Math.floor(chance() * 4096),
         size: 0.85 + chance() * 0.3,
         act: still ? (chance() < 0.7 ? "sniff" : "stand") : p.pace > 1.8 ? "run" : "walk",
       }),
-      { id, neck } = pack.breeds[d.breed],
+      { id, neck } = state.pack.breeds[d.breed],
       coats = tint[id];
     if (!still) {
       d.act = (part.told?.pace ?? p.pace) > 1.8 ? "run" : "walk";
@@ -829,8 +709,8 @@ export const folk = async (
       settle(d, dt);
     }
     root.compose(at.set(d.x, d.z, -d.y), turn.setFromAxisAngle(up, d.face + Math.PI / 2), size.setScalar(d.size));
-    pack.put(d.breed, root, { act: d.act, pace: p.pace, phase: d.own / 4096 }, coats[d.own % coats.length]);
-    if (!goods || Math.hypot(p.x - me.x, p.y - me.y) > 45 || !draw.palm(p.kind, false, p.act, palm)) return;
+    state.pack.put(d.breed, root, { act: d.act, pace: p.pace, phase: d.own / 4096 }, coats[d.own % coats.length]);
+    if (!state.goods || Math.hypot(p.x - me.x, p.y - me.y) > 45 || !draw.palm(p.kind, false, p.act, palm)) return;
     hand
       .copy(palm)
       .applyMatrix4(
@@ -839,19 +719,19 @@ export const folk = async (
     collar.fromArray(neck[d.act]).applyMatrix4(root).sub(hand);
     const far = collar.length();
     turn.setFromUnitVectors(ahead, collar.divideScalar(far || 1));
-    goods.put("leash", held.compose(hand, turn, size.set(1, 0.12, far)), tint.leash[d.own % tint.leash.length]);
+    state.goods.put("leash", held.compose(hand, turn, size.set(1, 0.12, far)), tint.leash[d.own % tint.leash.length]);
   };
   const beds = (p: Person, shown: string): void => {
-    if (!goods) return;
+    if (!state.goods) return;
     const lies = shown === "sleeps";
     root.compose(at.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), size.setScalar(p.size));
-    goods.put(
+    state.goods.put(
       "bedroll",
       held.compose(at.set(0, 0, lies ? -0.4 : 0), tilt.identity(), size.set(1, 1, lies ? 1.42 : 1)).premultiply(root),
       tint.bedroll[p.own % tint.bedroll.length],
     );
     if (!lies)
-      goods.put(
+      state.goods.put(
         "cup",
         held.compose(at.set(0.42, 0.042, 0.62), tilt.identity(), size.setScalar(1)).premultiply(root),
         tint.cup[p.own % tint.cup.length],
@@ -859,7 +739,7 @@ export const folk = async (
   };
   const carry = (p: Person, { shown, rolled, does, told }: Part) => {
     const thing = carried({ shown, carry: does.carry, told });
-    if (!goods || !thing || Math.hypot(p.x - me.x, p.y - me.y) > 90) return;
+    if (!state.goods || !thing || Math.hypot(p.x - me.x, p.y - me.y) > 90) return;
     if (thing === "bedroll") {
       beds(p, shown);
       return;
@@ -869,14 +749,16 @@ export const folk = async (
     if (!draw.palm(p.kind, true, palmAct(thing, p.act, acts), palm)) return;
     root.compose(at.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), size.setScalar(p.size));
     if (!placed({ thing, act: p.act, acts, palm, root, size: p.size, time: uni.uT.value, target: held })) return;
-    goods.put(thing as Prop, held, tint[thing][p.own % tint[thing].length], thing === "pram" ? rolled : 0);
+    state.goods.put(thing as Prop, held, tint[thing][p.own % tint[thing].length], thing === "pram" ? rolled : 0);
   };
   const pocket = new THREE.Matrix4(),
     hangs = (p: Person, high: number, face: number): void => {
       const row =
-        goods && Math.hypot(p.x - me.x, p.y - me.y) < 110 ? goods.rowOf(all[p.kind].id, draw.coated(p.kind)) : -1;
-      if (!goods || row < 0 || !draw.bone(p.kind, goods.bone, p.act, pocket)) return;
-      goods.put(
+        state.goods && Math.hypot(p.x - me.x, p.y - me.y) < 110
+          ? state.goods.rowOf(all[p.kind].id, draw.coated(p.kind))
+          : -1;
+      if (!state.goods || row < 0 || !draw.bone(p.kind, state.goods.bone, p.act, pocket)) return;
+      state.goods.put(
         "pack",
         root
           .compose(at.set(p.x, p.z + high, -p.y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(p.size))
@@ -895,7 +777,7 @@ export const folk = async (
     p.way = lead.way;
     p.forth = lead.forth;
     p.s = lead.s;
-    part.here = frame;
+    part.here = state.frame;
     part.look += (gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, null) - part.look) * Math.min(1, dt * 5);
     if (!neck || !now) return;
     root
@@ -929,7 +811,7 @@ export const folk = async (
     const neck = draw.neck(p.kind),
       skull = draw.skull(p.kind);
     if (
-      !goods ||
+      !state.goods ||
       !neck ||
       !skull ||
       draw.coated(p.kind) ||
@@ -952,7 +834,7 @@ export const folk = async (
           size.set(x / 0.085, y / 0.085, z / 0.1),
         ),
       );
-    goods.put("headphones", root, tint.headphones[p.own % tint.headphones.length]);
+    state.goods.put("headphones", root, tint.headphones[p.own % tint.headphones.length]);
   };
   const scared = (p: Person, part: Part, rush: Rush | null, flees: boolean, dt: number): boolean => {
     const { acts } = all[p.kind],
@@ -986,7 +868,7 @@ export const folk = async (
     }
     return scare !== null && plays === scare.act;
   };
-  const strays = new Set<Dog>();
+
   const spare = new WeakSet<Person>();
   const joins = (one: Person, hurt: Person): void => {
     const a = parts.get(one),
@@ -1087,7 +969,7 @@ export const folk = async (
       plays: "",
       gait: gait(),
       lag: 0,
-      here: frame,
+      here: state.frame,
     });
     return parts.get(p);
   };
@@ -1181,18 +1063,18 @@ export const folk = async (
   };
   const loose = (part: Part, from: { x: number; y: number }): void => {
     if (!part.dog) return;
-    strays.add(Object.assign(part.dog, { from: { x: from.x, y: from.y } }));
+    state.strays.add(Object.assign(part.dog, { from: { x: from.x, y: from.y } }));
     part.dog = undefined;
     part.does = { ...part.does, dog: false };
   };
   const roam = (d: Dog, dt: number): void => {
-    if (!pack) return;
-    const order = rule?.pet?.(d),
+    if (!state.pack) return;
+    const order = state.rule?.pet?.(d),
       pace = order ? (order.pace ?? 0) : BOLT,
       from = d.from ?? me,
       goal = order?.to ? Math.atan2(order.to[1], order.to[0]) : order ? d.face : Math.atan2(d.y - from.y, d.x - from.x);
     if (order?.gone || Math.hypot(d.x - me.x, d.y - me.y) > (order ? REACH : 70)) {
-      strays.delete(d);
+      state.strays.delete(d);
       return;
     }
     const open = (q: number) =>
@@ -1212,39 +1094,33 @@ export const folk = async (
     }
     settle(d, dt);
     root.compose(at.set(d.x, d.z, -d.y), turn.setFromAxisAngle(up, d.face + Math.PI / 2), size.setScalar(d.size));
-    pack.put(
+    state.pack.put(
       d.breed,
       root,
       { act: order?.act ?? "run", pace, phase: d.own / 4096, since: order?.since, back: order?.back, ill: order?.ill },
-      tint[pack.breeds[d.breed].id][d.own % tint[pack.breeds[d.breed].id].length],
+      tint[state.pack.breeds[d.breed].id][d.own % tint[state.pack.breeds[d.breed].id].length],
     );
   };
-  const pets = (): Dog[] => [...people.flatMap((p) => parts.get(p)?.dog ?? []), ...strays];
-  let filled = 0,
-    since = uni.uT.value,
-    was = { x: me.x, y: me.y, hour: town.get().hour, month: town.get().month },
-    dream = me.dream,
-    era = past(),
-    turned = false,
-    gx = 0,
-    gy = 0;
+  const pets = (): Dog[] => [...people.flatMap((p) => parts.get(p)?.dog ?? []), ...state.strays];
+  let dream = me.dream,
+    era = past();
   const afresh = (): void => {
-    filled = 0;
-    since = uni.uT.value;
+    state.filled = 0;
+    state.since = uni.uT.value;
   };
   const jumped = (): boolean => {
     const { hour, month } = town.get(),
-      change = timeJump(was, { x: me.x, y: me.y, hour, month });
-    turned = change.turned;
-    was = change.now;
+      change = timeJump(state.was, { x: me.x, y: me.y, hour, month });
+    state.turned = change.turned;
+    state.was = change.now;
     return change.jumped;
   };
   const goalAt: [number, number, number, number] = [0, 0, 0, 0];
   const push = (a: number, b: number, room: number, force: number): void => {
     const [dx, dy] = apart(a, b, room, force);
     if (dx || dy) {
-      gx += dx;
-      gy += dy;
+      state.gx += dx;
+      state.gy += dy;
     }
   };
   const avoid = orca(),
@@ -1252,25 +1128,24 @@ export const folk = async (
     off: number[] = [],
     him = { x: me.x, y: me.y, vx: 0, vy: 0 };
   const pal: Spot = { x: 0, y: 0, face: 0 };
-  let self: Person | null = null,
-    headed = 0;
+
   const taken = (x: number, y: number): boolean => {
     for (const o of people)
-      if (Math.abs(o.x - x) < ELBOW && Math.abs(o.y - y) < ELBOW && o !== self) {
+      if (Math.abs(o.x - x) < ELBOW && Math.abs(o.y - y) < ELBOW && o !== state.self) {
         const q = parts.get(o);
-        if (q && !q.gait.v && q.lead !== self && Math.hypot(o.x - x, o.y - y) < ELBOW) return true;
+        if (q && !q.gait.v && q.lead !== state.self && Math.hypot(o.x - x, o.y - y) < ELBOW) return true;
       }
     return false;
   };
   const room = (x: number, y: number): boolean => open(x, y) && !planted(x, y) && !taken(x, y),
-    side = (): 0 | 1 | -1 => (self ? sideOf(self.x, self.y, headed, room) : 0);
+    side = (): 0 | 1 | -1 => (state.self ? sideOf(state.self.x, state.self.y, state.headed, room) : 0);
   const leads = (way: number): boolean => {
-    if (!self) return true;
+    if (!state.self) return true;
     for (const d of [0.6, 1.2, 1.8]) {
-      const x = self.x + Math.cos(way) * d,
-        y = self.y + Math.sin(way) * d;
+      const x = state.self.x + Math.cos(way) * d,
+        y = state.self.y + Math.sin(way) * d;
       if (!open(x, y) || taken(x, y)) return false;
-      for (const q of about(self)) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.3) return false;
+      for (const q of about(state.self)) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.3) return false;
     }
     return true;
   };
@@ -1339,7 +1214,7 @@ export const folk = async (
       const g = part.gait,
         [ax, ay] = yields(p, p.shy),
         way = Math.atan2(ay, ax);
-      self = p;
+      state.self = p;
       const free = among(p, part, way, HEEDS, me.lift < 3 ? HIM : 0, true);
       p.face = paces(g, p.face, way, HEEDS, free.x, free.y, uni.uT.value, dt, 1.2, true);
       moves(p, g, g.v, dt, true, true);
@@ -1350,7 +1225,7 @@ export const folk = async (
       v = first?.gait.v ?? 0,
       { side: hand, back } = part.does,
       k = (part.keeps ??= keeps());
-    self = p;
+    state.self = p;
     pal.x = lead.x;
     pal.y = lead.y;
     pal.face = heads(k, lead.face, v, back, dt);
@@ -1368,7 +1243,7 @@ export const folk = async (
         t,
         dt,
       );
-    headed = wish;
+    state.headed = wish;
     if (pace > ENDS) gives(g, t, p.own, side);
     else g.round = 0;
     const way = g.round ? skirts(g, wish, dt, leads) : wish,
@@ -1398,7 +1273,7 @@ export const folk = async (
   };
   const clearOf = (x: number, y: number): boolean => {
     if (!open(x, y)) return false;
-    if (self) for (const q of about(self)) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.1) return false;
+    if (state.self) for (const q of about(state.self)) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.1) return false;
     return true;
   };
   const moves = (p: Person, g: Gait, v: number, dt: number, walls: boolean, passes: boolean): void => {
@@ -1424,7 +1299,7 @@ export const folk = async (
     if (dream !== me.dream) {
       dream = me.dream;
       afresh();
-      looked = [1e9, 1e9];
+      state.looked = [1e9, 1e9];
     }
     if (era !== past()) {
       era = past();
@@ -1442,12 +1317,12 @@ export const folk = async (
           }
         }
     }
-    turned = false;
+    state.turned = false;
     if (jumped()) afresh();
-    const usual = crowdUsual(me.dream, share, total, quality().people),
-      want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
+    const usual = crowdUsual(me.dream, state.share, state.total, quality().people),
+      want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, state.rule?.least ?? 0);
     const { rain, chill } = air();
-    if (dressing && wardrobe.of(chill)) dressing = false;
+    if (state.dressing && wardrobe.of(chill)) state.dressing = false;
     let left = people.length;
     const gone = new Set<Person>();
     for (let k = people.length - 1; k >= 0; k -= 1) {
@@ -1463,9 +1338,9 @@ export const folk = async (
       if (
         !parts.get(p)?.lead &&
         (outworn(p, chill) ||
-          (turned && !told && !rule && (far > 60 || (far > 12 && unseen(p, far, me)))) ||
+          (state.turned && !told && !state.rule && (far > 60 || (far > 12 && unseen(p, far, me)))) ||
           far > REACH * 1.12 ||
-          (far > 115 && guests.has(p) && !rule) ||
+          (far > 115 && state.guests.has(p) && !state.rule) ||
           (left > want * 1.15 && (!want || (far > 45 && unseen(p, far, me)))) ||
           (!me.dream && ways[p.way].kind === 3))
       ) {
@@ -1479,10 +1354,14 @@ export const folk = async (
           lead = parts.get(p)?.lead;
         if (gone.has(p) || (lead && gone.has(lead))) people.splice(k, 1);
       }
-    for (let k = 0; k < 6 && !street?.shut?.() && people.length < (learning || dressing ? want * 0.6 : want); k += 1)
-      arrive(filled < want * 1.5 && (rule !== null || uni.uT.value - since < FIRST));
-    if (filled < want * 1.5) filled += 6;
-    frame += 1;
+    for (
+      let k = 0;
+      k < 6 && !street?.shut?.() && people.length < (state.learning || state.dressing ? want * 0.6 : want);
+      k += 1
+    )
+      arrive(state.filled < want * 1.5 && (state.rule !== null || uni.uT.value - state.since < FIRST));
+    if (state.filled < want * 1.5) state.filled += 6;
+    state.frame += 1;
     draw.begin();
     for (const b of herd) {
       const open = (x: number, y: number): boolean => !world.solid(x, y) && may(world, x, y, b.z, b),
@@ -1494,12 +1373,12 @@ export const folk = async (
       if (z !== null) b.z = z;
       draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [first, count, walks ? (beats * AMBLES) / pace : beats, 0]);
     }
-    goods?.begin();
-    pack?.begin();
+    state.goods?.begin();
+    state.pack?.begin();
     const rush = world.rush?.() ?? null;
-    rule?.begin(people, dt);
-    if (frame % 60 === 0) aftermath.step(people);
-    if (rule) aftermath.clear();
+    state.rule?.begin(people, dt);
+    if (state.frame % 60 === 0) aftermath.step(people);
+    if (state.rule) aftermath.clear();
     const whole = dt;
     const going = dt > 0 ? Math.min(1, 8 / Math.max(8, Math.hypot(me.x - him.x, me.y - him.y) / dt)) / dt : 0;
     him.vx = (me.x - him.x) * going;
@@ -1515,7 +1394,7 @@ export const folk = async (
         part =
           parts.get(p) ??
           (waiters.has(p) &&
-          (rule?.of(p) ??
+          (state.rule?.of(p) ??
             street?.of(p) ??
             runaway.of(p) ??
             witness.of(p, { child: child(p), spared: spared(p), minds: false, lead: null }))
@@ -1523,10 +1402,10 @@ export const folk = async (
             : undefined);
       if (
         part &&
-        !rule &&
+        !state.rule &&
         !thinks(
           Math.hypot(p.x - me.x, p.y - me.y),
-          frame,
+          state.frame,
           (part.lead ?? p).own,
           part.told !== undefined || part.asks !== undefined || part.does.act === "high" || part.dog !== undefined,
         )
@@ -1567,8 +1446,8 @@ export const folk = async (
         if (!part.told) part.plays = "";
       }
       const told = part
-          ? (rule?.of(p) ??
-            (rule ? null : aftermath.of(p)) ??
+          ? (state.rule?.of(p) ??
+            (state.rule ? null : aftermath.of(p)) ??
             street?.of(p) ??
             runaway.of(p) ??
             witness.of(p, {
@@ -1584,7 +1463,14 @@ export const folk = async (
         ),
         low = part !== undefined && isLow(part.does.act),
         tied = part !== undefined && (part.does.act === "led" || isHeld(part.does.act));
-      if (part && !order && !p.pace && !part.lead && (frame + p.own) % 40 === 0 && over(part.habit, town.get().hour)) {
+      if (
+        part &&
+        !order &&
+        !p.pace &&
+        !part.lead &&
+        (state.frame + p.own) % 40 === 0 &&
+        over(part.habit, town.get().hour)
+      ) {
         part.habit = "going home";
         part.mate = undefined;
         stroll(p, rain);
@@ -1619,7 +1505,7 @@ export const folk = async (
             part.does.act !== "helps"
           ? scared(p, part, rush, !!flee, dt)
           : false;
-      if (part) part.here = frame;
+      if (part) part.here = state.frame;
       if (lead) {
         p.way = lead.way;
         p.forth = lead.forth;
@@ -1646,30 +1532,31 @@ export const folk = async (
         p.face = face;
         settle(p, dt);
       } else if (p.pace && !holds) {
-        self = p;
+        state.self = p;
         let w = ways[p.way];
-        gx = gy = 0;
+        state.gx = state.gy = 0;
         for (let tries = 0; tries < 12 && !order?.to; tries += 1) {
           const [x, y, dx, dy] = spot(w, p.forth ? p.s : w.long - p.s, goalAt),
             sign = p.forth ? 1 : -1;
-          gx = x + dy * sign * p.side - p.x;
-          gy = y - dx * sign * p.side - p.y;
-          headed = Math.atan2(dy * sign, dx * sign);
-          if ((gx * dx + gy * dy) * sign > Math.max(1, 0.9 * Math.abs(gx * dy - gy * dx))) break;
+          state.gx = x + dy * sign * p.side - p.x;
+          state.gy = y - dx * sign * p.side - p.y;
+          state.headed = Math.atan2(dy * sign, dx * sign);
+          if ((state.gx * dx + state.gy * dy) * sign > Math.max(1, 0.9 * Math.abs(state.gx * dy - state.gy * dx)))
+            break;
           p.s += 0.35;
           if (p.s > w.long) {
             next(p, order?.from);
             w = ways[p.way];
           }
         }
-        if (order?.to) [gx, gy] = order.to;
-        const far = Math.hypot(gx, gy) || 1;
-        gx /= far;
-        gy /= far;
+        if (order?.to) [state.gx, state.gy] = order.to;
+        const far = Math.hypot(state.gx, state.gy) || 1;
+        state.gx /= far;
+        state.gy /= far;
         const walks = part && !order?.mount && !order?.backs && order?.ill === undefined ? part : null;
         if (flee) {
-          gx += flee[0];
-          gy += flee[1];
+          state.gx += flee[0];
+          state.gy += flee[1];
         }
         if (order?.from)
           push(p.x - order.from.x, p.y - order.from.y, passing(part?.track, uni.uT.value) ? 2.5 : 7, 1.6);
@@ -1689,13 +1576,13 @@ export const folk = async (
                   1.3,
                 );
             }
-        if (p.shy) [gx, gy] = clears(gx, gy, p, p.shy);
+        if (p.shy) [state.gx, state.gy] = clears(state.gx, state.gy, p, p.shy);
         const runs =
           part && order && told?.act === "jog" && !order.into
             ? (part.track = track(part.track, p.x, p.y, uni.uT.value, p.own))
             : null;
         if (runs && closed(runs, uni.uT.value) && !order?.to) back(p);
-        const want = Math.atan2(gy, gx) + (runs ? veer(runs, uni.uT.value) : 0),
+        const want = Math.atan2(state.gy, state.gx) + (runs ? veer(runs, uni.uT.value) : 0),
           goal = runs ? (headingTo(p.x, p.y, want, p.face, open) ?? want) : want,
           left = wrap(goal - p.face);
         if (walks) {
@@ -1708,15 +1595,15 @@ export const folk = async (
             pace = own * (order || p.shy ? 1 : tarries(walks.lag)),
             toHim =
               order?.to !== undefined &&
-              (me.x - p.x) * gx + (me.y - p.y) * gy > 0.7 * Math.hypot(me.x - p.x, me.y - p.y);
-          self = p;
+              (me.x - p.x) * state.gx + (me.y - p.y) * state.gy > 0.7 * Math.hypot(me.x - p.x, me.y - p.y);
+          state.self = p;
           if (!order && !flee) {
             if (gives(g, t, p.own, side) === "back") {
               back(p);
-              headed += Math.PI;
+              state.headed += Math.PI;
             }
           } else g.round = 0;
-          const way = g.round ? skirts(g, headed, dt, leads) : goal,
+          const way = g.round ? skirts(g, state.headed, dt, leads) : goal,
             walls = !order?.into,
             free = pace > ENDS ? among(p, walks, way, pace, me.lift < 3 && !toHim ? HIM : 0, walls) : NOWAY;
           p.face = paces(
@@ -1737,12 +1624,12 @@ export const folk = async (
           const g = part.gait,
             pace = order.pace ?? 0,
             was = p.face;
-          self = p;
-          headed = Math.atan2(gy, gx);
-          if (pace > ENDS) headed = picks(p.x, p.y, headed, p.face, g.v, clearOf);
-          const free = pace > ENDS ? among(p, part, headed, pace, me.lift < 3 ? HORSE : 0, true) : NOWAY,
+          state.self = p;
+          state.headed = Math.atan2(state.gy, state.gx);
+          if (pace > ENDS) state.headed = picks(p.x, p.y, state.headed, p.face, g.v, clearOf);
+          const free = pace > ENDS ? among(p, part, state.headed, pace, me.lift < 3 ? HORSE : 0, true) : NOWAY,
             along = Math.hypot(free.x, free.y);
-          p.face = canters(g, p.face, along > ENDS ? Math.atan2(free.y, free.x) : headed, along, dt);
+          p.face = canters(g, p.face, along > ENDS ? Math.atan2(free.y, free.x) : state.headed, along, dt);
           (part.hoofs ??= { now: "stand", was: "stand", turns: 0 }).turns = dt > 0 ? (p.face - was) / dt : 0;
           const to = g.v
             ? slips(
@@ -1803,7 +1690,8 @@ export const folk = async (
         if (part.stood) carry(part.stood.at, { ...part, shown: part.stood.what });
         if (!order || part.shown === "pram" || isLow(part.shown) || SLOWED[part.shown] || order.act === "films")
           carry(p, part);
-        if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && rule?.pet?.(part.dog))) loose(part, p);
+        if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && state.rule?.pet?.(part.dog)))
+          loose(part, p);
         else heel(p, part, dt);
       }
       const face = order?.mount ? p.face - ALONG : p.face;
@@ -1831,16 +1719,16 @@ export const folk = async (
         draw.put(order.mount.kind, p.x, p.y, p.z, face, p.size, trod);
       }
     }
-    for (const d of strays) roam(d, dt);
-    rule?.placed?.();
+    for (const d of state.strays) roam(d, dt);
+    state.rule?.placed?.();
     street?.placed?.();
   };
   const herd: Loose[] = [],
     trod = [0, 1, 0, 0, 0, 1, 0, 0] as Person["act"];
   const rest = (): void => {
     draw.begin();
-    goods?.begin();
-    pack?.begin();
+    state.goods?.begin();
+    state.pack?.begin();
   };
   return {
     step,
@@ -1878,7 +1766,7 @@ export const folk = async (
     hire: draw.hire,
     beast: draw.beast,
     rule: (to: Rule | null): void => {
-      rule = to;
+      state.rule = to;
       if (to) putDown();
       afresh();
     },

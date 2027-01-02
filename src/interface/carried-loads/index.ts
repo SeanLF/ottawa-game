@@ -7,7 +7,7 @@ import { sounds } from "../../base/sound/synth.ts";
 import { bodyOf, type Crashing, type Other } from "../../life/crashes/car-collisions.ts";
 import { mended } from "../../life/crashes/damage-rules.ts";
 import type { Throws } from "../../life/crashes/thrown-pieces.ts";
-import type { Person } from "../../life/people/crowd.ts";
+import type { Person } from "../../life/people/person.ts";
 import { BED } from "../../life/physics/vehicle-bodies.ts";
 import { type Clashing, clash } from "../../life/physics/vehicle-collision.ts";
 import { lost, weightOf } from "../../life/traffic/vehicle-weight.ts";

@@ -8,7 +8,7 @@ import { note, see } from "../../../base/core/ui-store.ts";
 import { world } from "../../../base/core/world-settings.ts";
 import { armOf } from "../../../interface/command-wheel/slots.ts";
 import { lights } from "../../../interface/hud/beacon-state.ts";
-import type { Dog, Order, Person, PetOrder } from "../../../life/people/crowd.ts";
+import type { Dog, Order, Person, PetOrder } from "../../../life/people/person.ts";
 import { headingTo } from "../../../life/people/steer.ts";
 import { alarm } from "../../../life/traffic/alarm.ts";
 import { clearDanger, endDanger, warnOf } from "../../../place/street/street-life/danger-state.ts";

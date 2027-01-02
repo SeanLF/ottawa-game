@@ -1,7 +1,8 @@
 import { past } from "../../base/core/old-city-check.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { note } from "../../base/core/ui-store.ts";
-import type { Folk, Order, Person } from "../../life/people/crowd.ts";
+import type { Folk } from "../../life/people/crowd.ts";
+import type { Order, Person } from "../../life/people/person.ts";
 import { utters } from "../../life/people/speech.ts";
 import { solemn } from "../emotes/crowd-replies.ts";
 import { outfitOf } from "./appearance-recipe.ts";

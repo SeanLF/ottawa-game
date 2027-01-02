@@ -1,5 +1,5 @@
 import { rowOf } from "../../../life/people/clothes.ts";
-import type { Person } from "../../../life/people/crowd.ts";
+import type { Person } from "../../../life/people/person.ts";
 import type { Loose } from "../../../life/people/runaway-horses.ts";
 import type { Ride } from "../../../life/traffic/ride.ts";
 import { mayFall, onSaddle } from "../../../place/street/street-life/unseated.ts";

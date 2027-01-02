@@ -1,6 +1,6 @@
 import type { Hold } from "./arm-poses.ts";
-import type { Order } from "./crowd.ts";
 import { KERB } from "./nightlife-animations.ts";
+import type { Order } from "./person.ts";
 import type { Body, Pose } from "./pose.ts";
 import { type Arm, flat, type Stance, stances } from "./stance.ts";
 
