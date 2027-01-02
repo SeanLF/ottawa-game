@@ -37,7 +37,7 @@ import { aims, drifts, leans, softens } from "../drinking/rules.ts";
 import { emotes } from "../emotes/index.ts";
 import { sky } from "../flying/balloon-controls.ts";
 import { windAt } from "../flying/balloon-physics.ts";
-import { CRASH, type Fly, flown, flyers, hurts, paceAt } from "../flying/flight-physics.ts";
+import { CRASH, flown, flyers, hurts, paceAt } from "../flying/flight-physics.ts";
 import { dips, kneels, lands, later } from "../flying/landing-stages.ts";
 import { jumps, opens } from "../flying/parachute-rules.ts";
 import { made } from "../police/car-makes.ts";
@@ -59,18 +59,7 @@ import { rig, type Shot } from "./camera-rig.ts";
 import { overrideShot, seatedShot, travelShot } from "./camera-shot.ts";
 import { type Far, zooms } from "./camera-zoom.ts";
 import { atCar, bumped, type Held } from "./contact.ts";
-import {
-  type Facts as Afoot,
-  crouch,
-  crouched,
-  dip,
-  rises as gotUp,
-  lying,
-  settles,
-  slid,
-  slopes,
-  UPRIGHT,
-} from "./crouch.ts";
+import { type Facts as Afoot, crouch, crouched, dip, rises as gotUp, lying, settles, slid, slopes } from "./crouch.ts";
 import { batter, taken, wears, worn } from "./current-vehicle.ts";
 import { eased, limps } from "./damaged-handling.ts";
 import { leaving } from "./dismount-request.ts";
@@ -88,7 +77,7 @@ import { eyes, knees } from "./head-bob.ts";
 import { hold } from "./held-item.ts";
 import { playerJetFlight } from "./jet-flight.ts";
 import { playerJumpingAndCrouching } from "./jumping-and-crouching.ts";
-import { type Air, PULL } from "./leaps.ts";
+import { PULL } from "./leaps.ts";
 import {
   build,
   crowdPace,
@@ -107,10 +96,11 @@ import {
 import { nearbyScene } from "./nearby.ts";
 import { photography } from "./photo.ts";
 import { playerCollisions } from "./player-collisions.ts";
-import { ABOVE, AGAIN, brow, calm, HARSH, HIGH, HUSH, KNOCKS, RECOIL, ROOM, SAYS } from "./player-limits.ts";
+import { ABOVE, AGAIN, brow, calm, HARSH, HIGH, HUSH, KNOCKS, LOW, RECOIL, ROOM, SAYS } from "./player-limits.ts";
+import { playerPose } from "./player-pose.ts";
 import { startState } from "./player-state.ts";
 import type { Ways } from "./player-surroundings.ts";
-import { rules as able, powers, sneezed, sneezing, through, still as unpowered } from "./powers.ts";
+import { rules as able, powers, sneezed, through, still as unpowered } from "./powers.ts";
 import { rideFooting } from "./ride-footing.ts";
 import seatingRows from "./seating.json" with { type: "json" };
 import { seating, sunk } from "./seating.ts";
@@ -145,7 +135,6 @@ const GIVEN = 90,
   OVER = 0.3,
   CABIN = 1.5,
   STEP_UP = 0.35,
-  LOW = 2.5,
   PATIENCE = 0.7,
   DROP = 0.35,
   EDGE = 1.2,
@@ -183,8 +172,7 @@ export const player = (ways: Ways) => {
   let against: Held[] = [];
   const wavers = { side: 0, up: 0 };
   const heads = { nods: 0, leans: 0 };
-  let rise = 0,
-    crashed = -Infinity,
+  let crashed = -Infinity,
     bound = false,
     mute = false,
     smash: {
@@ -374,7 +362,7 @@ export const player = (ways: Ways) => {
       craft = own ?? (fly === "plane" ? SMALL : null),
       v = Math.hypot(m.vx, m.vy),
       way = m.face;
-    state.fall = Math.min(0, own ? jet.run.up : rise) - PUSHED;
+    state.fall = Math.min(0, own ? jet.run.up : state.rise) - PUSHED;
     if (craft) {
       const [ahead, aside] = JETS[craft.kind].door;
       jets.flees(
@@ -512,16 +500,6 @@ export const player = (ways: Ways) => {
     if (spot) go(...spot, true, { seen: true, face: Math.atan2(spot[1] - me.y, spot[0] - me.x) });
   };
   const GUARDS = { ...rows.walk, ...rows.skates.guards };
-  const laced = (): boolean => {
-    const { ride } = world.get();
-    return (
-      ride === "skates" &&
-      footing.now === null &&
-      !photo.left &&
-      !indoors() &&
-      waits(rows.skates.needs, uni.uSeason.value.x) === null
-    );
-  };
   const free = (a: number, b: number, room: Inside | null, climb: number): boolean => {
     if (mall()?.lane(a, b, (state.eye ?? 0) + me.lift) ?? (room ? null : chute.lane(a, b, (state.eye ?? 0) + me.lift)))
       return true;
@@ -1048,6 +1026,20 @@ export const player = (ways: Ways) => {
     twist,
     pains,
   });
+  const { laced, leaps, pose } = playerPose(state, {
+    m,
+    view,
+    camera,
+    footing,
+    dogs,
+    sitting,
+    photo,
+    surface: (x, y, z) => surface(x, y, z),
+    riding,
+    indoors,
+    rest,
+    balloon: () => balloon(),
+  });
   const lensed = (): void => {
     const on = world.get().camera === "photo";
     if (on === (photo.left !== null) || state.eye === null) return;
@@ -1317,7 +1309,7 @@ export const player = (ways: Ways) => {
         own = sitting.now?.seat.on && sitting.now.way.foot === 1 ? 0 : 1 / dt;
       state.vx += ((me.x - x0) * own - state.vx) * k;
       state.vy += ((me.y - y0) * own - state.vy) * k;
-      rise += (((state.eye ?? 0) + me.lift - z0) / dt - rise) * k;
+      state.rise += (((state.eye ?? 0) + me.lift - z0) / dt - state.rise) * k;
     }
     state.wrote = me.look;
     photo.step(dt);
@@ -1366,7 +1358,7 @@ export const player = (ways: Ways) => {
     }
     const inAir = flightRow(world.get().fly, state.blown !== null, state.drop, jet.now?.kind ?? null),
       quick = jet.now && jet.run.craft === "fighter" ? Math.abs(jet.run.v) : Math.hypot(m.vx, m.vy);
-    flightCamera = flightSeat(flightCamera, inAir, quick, rise, dt);
+    flightCamera = flightSeat(flightCamera, inAir, quick, state.rise, dt);
     sky.other = state.drop !== null || jet.now !== null || state.blown !== null;
     sky.up =
       state.flying ||
@@ -1531,98 +1523,6 @@ export const player = (ways: Ways) => {
     rumble("tip", 1, 1, 380);
     return true;
   };
-  const leaps = (): Air | null => {
-    if (
-      photo.left ||
-      state.trip ||
-      sitting.now ||
-      state.fling ||
-      state.flying ||
-      state.flew ||
-      state.aloft ||
-      riding() ||
-      (state.stage && state.stage.act !== "lands") ||
-      state.drop
-    )
-      return null;
-    const over = me.lift - rest(),
-      falls = over > 0.02;
-    return state.hop || falls
-      ? {
-          up: (state.hop ? state.leap : 0) + (falls ? state.fall : 0),
-          over: state.hop + Math.max(0, over),
-          jumped: state.jumped,
-        }
-      : null;
-  };
-  const pose = () => ({
-    trips: state.trip !== null,
-    sat: satAt(small.sat),
-    led: small.led,
-    power: {
-      floats: !photo.left && state.aloft && balloon(),
-      holds: powers.holds,
-      ...sneezing(powers.sneeze),
-    },
-    squat: photo.left ? UPRIGHT : state.squat,
-    air: leaps(),
-    flat: flat(state.fling),
-    flung: state.fling?.thrown ?? null,
-    gets: upAgain(state.fling),
-    way: state.fling?.way ?? 0,
-    x: photo.left?.x ?? me.x,
-    y: photo.left?.y ?? me.y,
-    z: photo.left ? photo.left.eye + photo.left.lift : (state.eye ?? 0) + me.lift + state.hop,
-    face: photo.left?.face ?? m.face,
-    lean: m.lean,
-    down: m.down,
-    jolt: m.jolt,
-    drift: m.drift,
-    grinds: Math.max(0, ...state.touches.map((c) => c.along)),
-    beat: m.beat,
-    stop: m.stop,
-    on: footing.now,
-    bend: m.bend,
-    joint: taken.now?.joint,
-    line: dogs.line,
-    under: (x: number, y: number) => surface(x, y, (state.eye ?? 0) + me.lift + 1),
-    ride: photo.left ? null : riding(),
-    trick: photo.left ? null : tricks.now(),
-    lost: photo.left ? null : state.spilt,
-    laced: laced(),
-    speed: photo.left ? 0 : Math.hypot(state.vx, state.vy),
-    goes: photo.left ? { x: 0, y: 0 } : { x: state.vx, y: state.vy },
-    ahead: m.vx * Math.cos(m.face) + m.vy * Math.sin(m.face),
-    high: !photo.left && me.lift - rest() > LOW,
-    stands: !photo.left && !state.flying && !state.aloft && me.lift - rest() < STEP.down,
-    rise: photo.left ? 0 : rise,
-    drop: photo.left ? null : state.drop,
-    fly: (!photo.left && balloon() && !state.drop
-      ? null
-      : state.drop && !photo.left
-        ? "arms"
-        : state.flying
-          ? world.get().fly
-          : ((sky.up && (state.flew || state.aloft || state.trip)) ||
-                (state.stage && (state.flew || state.stage.act !== "lands"))) &&
-              !photo.left
-            ? "arms"
-            : null) as Fly | null,
-    stage: photo.left ? null : state.stage,
-    sits:
-      sitting.now && !photo.left && (!sitting.now.seat.on || sunk(sitting.now) > 0)
-        ? {
-            down: sunk(sitting.now),
-            low: sitting.now.low,
-            z: THREE.MathUtils.lerp(sitting.now.low, sitting.now.seat.z, sunk(sitting.now)),
-            high: sitting.now.seat.high ?? sitting.now.seat.z - sitting.now.low,
-          }
-        : null,
-    falls: sky.up && !state.flying && !state.stage && !state.trip && !photo.left && !state.drop,
-    far: photo.left ? Math.hypot(me.x - photo.left.x, me.y - photo.left.y) : view.away(),
-    eyes: photo.left ? null : camera.position,
-    known: state.eye !== null && state.blown === null,
-  });
   return {
     walls: () => nearby.walls,
     sit,

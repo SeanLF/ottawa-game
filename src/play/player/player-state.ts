@@ -39,6 +39,7 @@ export interface PlayerState {
   skated: number | null;
   ace: Hands;
   squat: Crouch;
+  rise: number;
 }
 
 export const startState = (): PlayerState => ({
@@ -71,4 +72,5 @@ export const startState = (): PlayerState => ({
   skated: null,
   ace: RESTS,
   squat: UPRIGHT,
+  rise: 0,
 });
