@@ -4,7 +4,6 @@ import {
   around,
   type Body,
   type Box,
-  clearOf,
   type Post,
   postStops,
   type Standing,
@@ -20,7 +19,6 @@ import { hush, note, see } from "../../base/core/ui-store.ts";
 import { world } from "../../base/core/world-settings.ts";
 import { borrows, flight, passing } from "../../base/drawing/view-distance.ts";
 import { spare } from "../../base/quality/settings.ts";
-import type { Hit } from "../../interface/browser-page/ground-cursor.ts";
 import { hallowed } from "../../life/aircraft/abandoned-aircraft.ts";
 import { stunts as aerial, aerobatic, over as follows } from "../../life/aircraft/aerobatics.ts";
 import { open as airy, back as home, turned as kept } from "../../life/aircraft/airspace-limits.ts";
@@ -39,7 +37,6 @@ import { inner, lidAt } from "../../place/buildings/passages/index.ts";
 import type { DeckWalls } from "../../place/ground/bridges/bridge-builder.ts";
 import { bellyAt, deckAt } from "../../place/ground/bridges/bridge-decks.ts";
 import { raised } from "../../place/ground/bridges/raised-surfaces.ts";
-import { beside } from "../../place/ground/bridges/ramp-landings.ts";
 import type { Block } from "../../place/ground/city-blocks/block.ts";
 import type { Terrain } from "../../place/ground/city-blocks/terrain.ts";
 import { cheeks } from "../../place/ground/house-steps/index.ts";
@@ -105,11 +102,11 @@ import { eased, limps } from "./damaged-handling.ts";
 import { leaving } from "./dismount-request.ts";
 import { dogTeam } from "./dog-team.ts";
 import { type Footing as FallFooting, fell as fallFrom } from "./fall-detection.ts";
-import { dash, type Rush, wake } from "./fast-travel.ts";
-import { standing } from "./fast-travel-path.ts";
+import { dash, wake } from "./fast-travel.ts";
 import { flightRow, flightSeat, flightView } from "./flight-view.ts";
 import { gaze } from "./gaze.ts";
 import { icy, SEATED as SAT_BY, glide as slipped, slips, heads as veers } from "./glide.ts";
+import { playerGoingPlaces } from "./going-places.ts";
 import { gripOn, onto } from "./grip.ts";
 import { groundChecks } from "./ground.ts";
 import { rumble } from "./haptics.ts";
@@ -135,7 +132,7 @@ import {
 import { nearbyScene } from "./nearby.ts";
 import { photography } from "./photo.ts";
 import { playerCollisions } from "./player-collisions.ts";
-import { KNOCKS } from "./player-limits.ts";
+import { brow, calm, KNOCKS } from "./player-limits.ts";
 import { startState } from "./player-state.ts";
 import { rules as able, floated, powers, sneezed, sneezing, through, still as unpowered } from "./powers.ts";
 import { rideFooting } from "./ride-footing.ts";
@@ -150,12 +147,11 @@ import { squeezes } from "./squeeze.ts";
 import { storeys } from "./storeys.ts";
 import { depthOf, mayEnter, mayLeave, sinkRate, swimPace } from "./swim.ts";
 import { carries, gradual, NEAR, reaches, SOLE, STEP, steep, strolls, treads, underfoot } from "./treads.ts";
-import { airTrip, ambleTrip, directLine, roomTrip, tripBase, tripFrame } from "./trip.ts";
+import { tripBase } from "./trip.ts";
 import { flat, since as rising, rises as stands, type Tumble, thrown, tumbles, gets as upAgain } from "./tumble.ts";
 import { pilot, wished } from "./vehicle-input.ts";
 import { hides, passes, standsIn, stature } from "./wall-clearance.ts";
 
-type Gate = NonNullable<ReturnType<Inside["porch"]>>;
 export interface Ways {
   blocks: Map<string, Block>;
   land: Terrain;
@@ -180,8 +176,7 @@ export interface Ways {
   ice: (x: number, y: number) => number | null;
   paved: (x: number, y: number) => Footing | null | undefined;
 }
-const calm = matchMedia("(prefers-reduced-motion: reduce)"),
-  steady = (): boolean => calm.matches,
+const steady = (): boolean => calm.matches,
   LEVEL = { up: 0, left: 0 },
   SURE: readonly [number, number] = [0, 0];
 const GIVEN = 90,
@@ -203,12 +198,7 @@ const GIVEN = 90,
   OFF = 2,
   CABIN = 1.5,
   STEP_UP = 0.35,
-  SIGHT = 260,
-  SAME = 80,
-  LOFTY = 14,
-  JUST = 12,
   LEAP = Math.sqrt(2 * PULL * 1.2),
-  EYES = 1.7,
   HIGH = 260,
   ROOM = 0.3,
   LOW = 2.5,
@@ -233,7 +223,6 @@ const GIVEN = 90,
   BELOW = 2,
   LAME = 0.3,
   LENS = { ...rows.walk, gain: 2.2, ease: 3 };
-const brow = (): number => EYES * years().size;
 const SMALL = { kind: 2, coat: RED };
 export type Player = ReturnType<typeof player>;
 seat.of = () => taken.now;
@@ -349,140 +338,6 @@ export const player = (ways: Ways) => {
     return true;
   };
   const arriving = arrivals(fade, { place, settled: run.settled, freed });
-  const ashore = (x: number, y: number, d: number): boolean => {
-    for (let s = 1; s < d; s += 1) if (drowned(me.x + ((x - me.x) * s) / d, me.y + ((y - me.y) * s) / d)) return false;
-    return true;
-  };
-  const go = (x: number, y: number, down = true, more: Placement = {}): void => {
-    const d = Math.hypot(x - me.x, y - me.y),
-      end = more.lift ?? (down ? 0 : me.lift),
-      base = tripBase(me, { x, y, lift: end }, more.face ?? null, more.then ?? null);
-    if (state.trip?.rush && Math.hypot(state.trip.x - x, state.trip.y - y) < SAME) {
-      if (!state.trip.rush.street) {
-        run.shift(state.trip.rush, state.trip.t, state.trip, { x, y }, more.face ?? null, more.tilt ?? null);
-        state.trip.x = x;
-        state.trip.y = y;
-      }
-      return;
-    }
-    if (fade.busy()) return;
-    m.down = m.jolt = 0;
-    const over = d < 900 ? above(me.x, me.y, x, y) : 90,
-      street = end === 0 && me.lift < LOFTY && !photo.left && !more.seen;
-    if (street && (indoors() || (calm.matches && d > JUST))) {
-      arriving.cut(x, y, more);
-      return;
-    }
-    if (street && (d > SIGHT || !directLine(street, over > 1, !ashore(x, y, d)))) {
-      const way = run.plan(me, { x, y }, state.eye);
-      if (!way) {
-        arriving.cut(x, y, more);
-        return;
-      }
-      touched.start();
-      state.trip = {
-        ...base,
-        long: way.lasts,
-        rush: run.begin(way, { lift: me.lift, look: me.look, tilt: me.tilt }, more.face ?? null, more.tilt ?? null),
-      };
-      state.hop = state.fall = 0;
-      return;
-    }
-    state.trip = airTrip(base, d, over, Boolean(more.seen));
-  };
-  const rushed = (dt: number, going: number, rush: Rush): void => {
-    if (!state.trip) return;
-    const before = run.halt(rush, state.trip);
-    if (before) Object.assign(state.trip, before);
-    const now = run.move(
-        rush,
-        state.trip.t,
-        state.trip,
-        (x, y, z) => {
-          const deck = deckAt(x, y),
-            ground = standing(height(x, y), ice(x, y) ?? wet(x, y));
-          return deck !== null && Math.abs(deck - z) < Math.abs((ground ?? Infinity) - z) ? deck : ground;
-        },
-        dt,
-      ),
-      stopped = touched.called(rush.since, going, input.down.size > 0);
-    Object.assign(me, { x: now.x, y: now.y, lift: now.lift, look: now.look, tilt: now.tilt });
-    state.eye = now.eye;
-    state.trip.t = now.t;
-    Object.assign(m, parked(now.face));
-    state.vx = state.vy = 0;
-    state.wrote = me.look;
-    if (!stopped && now.t < 1) return;
-    const { then } = state.trip;
-    state.trip = null;
-    m.face = me.look;
-    if (!stopped) then?.();
-  };
-  const amble = (x: number, y: number, face: number, then: (() => void) | null = null): void => {
-    state.trip = ambleTrip(tripBase(me, { x, y, lift: 0 }, face, then));
-  };
-  const pass = (inn: Inside, gate: Gate): void => {
-    const { out } = gate.door,
-      inward = !indoors(),
-      face = Math.atan2(inward ? -out[1] : out[1], inward ? -out[0] : out[0]),
-      first = inward ? inn.outside(gate, 1.6) : inn.before(gate),
-      last = inward ? inn.inner(gate) : inn.outside(gate, 2.6),
-      on = () => amble(...last, face);
-    if (inward) go(...first, true, { face, then: on });
-    else amble(...first, face, on);
-  };
-  const visit = (h: Hit): void => {
-    const room = indoors(),
-      wall = h.kind === "wall",
-      inn = mall(h.x, h.y),
-      gate = wall && me.lift < 40 ? inn?.porch(h.x, h.y) : null;
-    if (inn && gate) {
-      pass(inn, gate);
-      return;
-    }
-    if (room) {
-      const back = wall ? 1.5 : 0,
-        up = h.z + (wall ? 0 : brow()),
-        [x, y] = clearOf([room.walk], h.x + h.normal[0] * back, h.y - h.normal[2] * back, up, 0.5);
-      if (!room.walk.straight([me.x, me.y, (state.eye ?? 0) + me.lift], [x, y], wall ? null : h.z)) return;
-      state.trip = roomTrip(
-        { ...tripBase(me, { x, y, lift: 0 }, wall ? Math.atan2(h.y - y, h.x - x) : null, null), l0: 0 },
-        (state.eye ?? 0) + me.lift,
-        h.kind === "ground" ? h.z : (state.eye ?? 0),
-      );
-      return;
-    }
-    if (h.kind === "roof") {
-      go(h.x, h.y, false, { lift: roof(h.x, h.y, h.z - (height(h.x, h.y) ?? h.z)) + 0.3 });
-      return;
-    }
-    if (h.kind === "ground") {
-      const spot = beside(solid, h.x, h.y);
-      go(
-        ...(drowned(...spot) && !mayEnter(riding() === null, barred()) ? (shore(...spot, drowned, dry) ?? spot) : spot),
-      );
-      return;
-    }
-    const nx = h.normal[0],
-      ny = -h.normal[2];
-    let back = 2;
-    while (back < 7.5 && !solid(h.x + nx * (back + 1.6), h.y + ny * (back + 1.6))) back += 0.5;
-    const [x, y] = beside(solid, h.x + nx * back, h.y + ny * back);
-    go(x, y, true, { face: Math.atan2(h.y - y, h.x - x) });
-  };
-  const enter = (x: number, y: number, level: number): void => {
-    const inn = mall(x, y);
-    if (!inn) return;
-    if (!indoors()) {
-      pass(inn, inn.nearest(x, y));
-      return;
-    }
-    visit({ x, y, z: inn.walk.story(level).floor, kind: "ground", normal: [0, 1, 0], far: 0 });
-  };
-  const leave = (x: number, y: number, down = true, more: Placement = {}): void => {
-    if (!down) me.indoors = null;
-    go(x, y, down, more);
-  };
   const closer = (out: number): void => {
     if (photo.left) {
       photo.adjust(Math.exp(out));
@@ -738,29 +593,6 @@ export const player = (ways: Ways) => {
     state.fall = 0;
     if (speed > 2) rumble("landing", speed / 14, speed / 8, 90);
     if (speed > HARSH && !drowned(me.x, me.y)) pains("landing", speed);
-  };
-  const carried = (dt: number, going: number): void => {
-    if (!state.trip) return;
-    if (state.trip.rush) {
-      rushed(dt, going, state.trip.rush);
-      return;
-    }
-    if (going > 0.2 && !state.trip.firm) {
-      state.trip = null;
-      return;
-    }
-    const frame = tripFrame(state.trip, m.face, dt);
-    state.trip.t = frame.t;
-    Object.assign(me, frame.position);
-    m.vx = m.vy = state.fall = 0;
-    if (frame.velocity) Object.assign(m, frame.velocity);
-    if (frame.face !== null) m.face = frame.face;
-    if (frame.sight) Object.assign(me, frame.sight);
-    if (state.trip.t < 1) return;
-    const { then } = state.trip;
-    state.trip = null;
-    state.aloft = me.lift > rest() + 0.5;
-    then?.();
   };
   const floats = (): boolean => {
     const ride = riding();
@@ -1703,6 +1535,20 @@ export const player = (ways: Ways) => {
       mounted: () => riding() !== null,
     },
   );
+  const { go, visit, enter, leave, carried } = playerGoingPlaces(state, {
+    m,
+    ways,
+    riding,
+    indoors,
+    barred,
+    photo,
+    run,
+    touched,
+    arriving,
+    drowned,
+    dry,
+    rest,
+  });
   const { meets, meetsWall, struck, bump, rams } = playerCollisions(state, {
     m,
     ways,
