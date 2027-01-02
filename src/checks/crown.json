@@ -3,9 +3,10 @@
   "known": {
     "broad": { "gaps": 0.132, "apart": 0.088, "jump": 0.129 },
     "tall": { "gaps": 0.113, "apart": 0.048, "jump": 0.119 },
-    "cone": { "gaps": 0.073, "jump": 0.113 },
     "small": { "gaps": 0.157, "apart": 0.075, "jump": 0.12 }
   },
+  "tip": 0.1,
+  "was": { "maple": "broad", "spruce": "cone" },
   "pictures": 250000,
   "model": 600000
 }

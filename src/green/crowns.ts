@@ -16,7 +16,11 @@ const number = z.number(),
     wide: number,
     clear: number,
     foot: number,
-    hang: number,
+    lie: z.strictObject({ out: number, up: number, loose: number, hang: number }),
+    stray: number,
+    towards: z.enum(["middle", "axis"]),
+    under: z.strictObject({ high: number, out: number }).optional(),
+    tip: z.strictObject({ from: number, size: number }).optional(),
     cards: z.record(z.string(), pair),
   }),
   levels = z.array(number.nullable()).max(4);
@@ -111,8 +115,20 @@ export const fitting = (sprays: readonly Spray[], { low, high, most }: Frame) =>
     return p.set(p.x * k, p.y, p.z * k);
   };
 };
-export const inside = ({ at }: Spray, { low, high, most }: Frame): boolean =>
-  at.y >= low && Math.hypot(at.x, at.z) <= most(at.y) * 1.04 + high * 0.01;
+export const inside = (
+  { at }: Spray,
+  { low, high, most }: Frame,
+  { stray, under }: Pick<Crown, "stray" | "under">,
+): boolean => {
+  const out = Math.hypot(at.x, at.z);
+  return (
+    at.y >= low &&
+    out <= most(at.y) * stray + high * 0.01 &&
+    !(under && at.y < under.high * high && out < under.out * most(at.y))
+  );
+};
+export const tipAt = (y: number, { low, high }: Frame, tip: Crown["tip"]): number =>
+  tip ? Math.min(1, Math.max(0, ((y - low) / (high - low) - tip.from) / (1 - tip.from))) : 0;
 
 const WAYS = [
   [0, 1, 0],
@@ -136,7 +152,7 @@ export const openness = (spots: readonly Vector3[], high: number): number[] => {
 
 const AROUND = 14,
   UP = 11;
-const ranked = (sprays: readonly Spray[], frame: Frame, seed: number): Ranked[] => {
+const ranked = (sprays: readonly Spray[], frame: Frame, tip: Crown["tip"], seed: number): Ranked[] => {
   const { low, high, most } = frame,
     open = openness(
       sprays.map((s) => s.at),
@@ -155,12 +171,15 @@ const ranked = (sprays: readonly Spray[], frame: Frame, seed: number): Ranked[] 
     .map((s, k) => {
       const out = outOf(s.at),
         crowd = Math.max(0.15, (many.get(sector(s.at)) ?? 1) / full) ** 0.7,
-        worth = (0.15 + out ** 2 / crowd) * (0.25 + most(s.at.y) / most(low + (high - low) * 0.32));
+        worth =
+          (0.15 + out ** 2 / crowd) *
+          (0.25 + tipAt(s.at.y, frame, tip) + most(s.at.y) / most(low + (high - low) * 0.32));
       return { ...s, seed: k, open: open[k], out, rank: hash(k * 1.7 + 3, k * 0.9 + seed) / worth };
     })
     .sort((a, b) => a.rank - b.rank);
 };
-const TOP = 0.4;
+const TOP = 0.4,
+  EVER = 1.2;
 const clumped = (one: Ranked, all: readonly Ranked[], near: number): Vector3 => {
   const beside = all.filter((q) => q.at.distanceToSquared(one.at) < near * near),
     middle = beside.reduce((sum, q) => sum.add(q.at), new Vector3()).divideScalar(beside.length);
@@ -173,19 +192,25 @@ const shares = (values: readonly number[]): ((v: number) => number) => {
   const sorted = [...values].sort((a, b) => a - b);
   return (v) => sorted.findIndex((x) => x >= v) / sorted.length;
 };
+const backOf: Record<Crown["towards"], (at: Vector3, by: number, middle: Vector3) => Vector3> = {
+  middle: (at, by, middle) => {
+    const way = at.clone().sub(middle).normalize();
+    return way.setY(way.y * (way.y > 0 ? TOP : 1)).multiplyScalar(by);
+  },
+  axis: ({ x, z }, by) => new Vector3(x, 0, z).clampLength(0, by),
+};
 export const crownOf = (
   sprays: readonly Spray[],
   frame: Frame,
-  { cards, hang }: Crown,
-  level: string,
-  seed: number,
+  { cards, lie, tip, towards }: Crown,
+  { level, seed, evergreen = 0 }: { level: string; seed: number; evergreen?: number },
 ): Soup => {
   const { low, high } = frame,
     near = level === "near",
     [most, size] = cards[level],
     spare = ((size - cards.near[1]) * high) / 2,
     middle = new Vector3(0, (low + high) / 2, 0),
-    kept = ranked(sprays, frame, seed).slice(0, most),
+    kept = ranked(sprays, frame, tip, seed).slice(0, most),
     share = shares(kept.map((s) => s.open)),
     own = near ? 1 : 0.25,
     clump = high * (near ? 0.07 : 0.11),
@@ -193,21 +218,23 @@ export const crownOf = (
   if (near) kept.sort((a, b) => b.out - a.out);
   for (const one of kept) {
     const r = (n: number) => hash(one.seed * 0.71 + n * 9, one.seed * 1.3 + n) - 0.5,
+      point = tipAt(one.at.y, frame, tip),
       away = new Vector3(one.at.x, (one.at.y - high * 0.45) * 0.8, one.at.z).normalize(),
       face = away
         .clone()
-        .multiplyScalar(0.55)
-        .add(new Vector3(r(1) * 1.3, 0.6 + r(2) * 0.9, r(3) * 1.3))
+        .multiplyScalar(lie.out)
+        .add(
+          new Vector3(r(1) * 1.3 * lie.loose, (lie.up + r(2) * 0.9 * lie.loose) * (1 - point), r(3) * 1.3 * lie.loose),
+        )
         .normalize(),
       along = one.along
         .clone()
-        .add(new Vector3(0, -hang, 0))
+        .add(new Vector3(0, -lie.hang * (1 - point) + point * 3, 0))
         .addScaledVector(away, 0.4);
     along.addScaledVector(face, -along.dot(face)).normalize();
     const side = new Vector3().crossVectors(along, face),
-      big = high * size * (1 + 0.4 * r(4)),
-      inward = one.at.clone().sub(middle).normalize(),
-      spot = one.at.clone().addScaledVector(inward.setY(inward.y * (inward.y > 0 ? TOP : 1)), -spare),
+      big = high * size * (1 + 0.4 * r(4)) * (1 + ((tip?.size ?? 1) - 1) * point),
+      spot = one.at.clone().sub(backOf[towards](one.at, spare, middle).multiplyScalar(1 - point)),
       lean = away
         .clone()
         .multiplyScalar(0.5)
@@ -229,7 +256,7 @@ export const crownOf = (
       out.at.push(p.x, p.y, p.z);
       out.up.push(up.x, up.y, up.z);
       out.uv.push(x + 0.5, 0.5 - y);
-      out.ink.push(share(one.open), Math.min(1, Math.max(0, p.y / high)), r(5) + 0.5);
+      out.ink.push(share(one.open), Math.min(1, Math.max(0, p.y / high)), r(5) + 0.5 + evergreen * EVER);
     }
     out.index.push(first, first + 1, first + 3, first + 1, first + 2, first + 3);
   }

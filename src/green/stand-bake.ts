@@ -110,7 +110,7 @@ for (const [form, row] of Object.entries(shape)) {
       fit = fitting(grown, frame),
       { high } = frame;
     for (const spray of grown) fit(spray.at, false);
-    const kept = grown.filter((spray) => inside(spray, frame));
+    const kept = grown.filter((spray) => inside(spray, frame, row));
     for (let k = 0; k < at.count; k += 1) {
       spot.fromBufferAttribute(at, k);
       if (spot.y > high * 0.1) fit(spot, true);
@@ -118,7 +118,11 @@ for (const [form, row] of Object.entries(shape)) {
     }
     const span = { wide: row.wide * high, high };
     for (const [level, { wood: triangles }] of Object.entries(stand.levels)) {
-      const leaf = crownOf(kept, frame, row, level, seed),
+      const leaf = crownOf(kept, frame, row, {
+          level,
+          seed,
+          evergreen: stand.forms[form as keyof typeof stand.forms].evergreen,
+        }),
         stem = packed(trunk(wood, triangles));
       put(doc, `${variant}-${level}-leaf`, leaf, span);
       put(doc, `${variant}-${level}-wood`, stem, span);

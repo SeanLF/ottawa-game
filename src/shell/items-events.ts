@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import shapes from "../../public/trees/shapes.json" with { type: "json" };
+import { hullAt, shapeRow } from "../green/crowns.ts";
+import grown from "../green/shape.json" with { type: "json" };
 import laid from "../events/laid.json" with { type: "json" };
 import { carved, FESTIVAL } from "./items-festival.ts";
 import { load } from "./items-buildings.ts";
@@ -29,13 +31,14 @@ const xmas = async (): Promise<THREE.Object3D> => {
     group = new THREE.Group();
   if (!fir || !lights || !star) throw new Error("no Christmas tree parts");
   const high = fir.matrix[5],
-    wide = high * shapes.spruce.wide;
+    wide = high * shapes.spruce.wide,
+    { hull } = shapeRow.parse(grown.spruce);
   group.add(await treeOf("spruce", high, wide));
   const count = 160,
     points = Array.from({ length: count }, (_, k) => {
       const u = k / (count - 1),
         a = u * Math.PI * 16,
-        r = wide * (1 - u) * 0.92 + 0.08;
+        r = wide * hullAt(hull, u) + 0.08;
       return new THREE.Vector3(Math.cos(a) * r, 0.8 + u * (high - 1.4), Math.sin(a) * r);
     }),
     cord = new THREE.Mesh(

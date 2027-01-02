@@ -20,6 +20,7 @@ import {
 } from "three/tsl";
 import type { LeafLook } from "../contracts/leaf-looks.ts";
 import { chanceNode } from "../core/chance.ts";
+import { plantSnow, treeCover } from "../draw/blocks/weather.ts";
 import { crowned } from "./crown.ts";
 import { Leaf } from "./light.ts";
 import { ofObject } from "./own.ts";
@@ -65,6 +66,7 @@ export const grownLeaf = (): Skin => {
   return { skin, alpha: seen.a };
 };
 
+type Ripe = NonNullable<LeafLook["autumn"]>;
 type Direct = Parameters<THREE.PhongLightingModel["direct"]>;
 class ThinLight extends THREE.PhongLightingModel {
   readonly through: V3;
@@ -103,7 +105,7 @@ class ThinLeaf extends THREE.MeshLambertNodeMaterial {
     return this.model?.() as never;
   }
 }
-const ramped = (ramp: LeafLook["autumn"]["ramp"], turn: F): V3 =>
+const ramped = (ramp: Ripe["ramp"], turn: F): V3 =>
   ramp
     .slice(1)
     .reduce<V3>(
@@ -130,12 +132,16 @@ export const thinLeaf = ({ light, shadow, far, green, under, autumn }: LeafLook)
       .sub(varying(shapes.treeTone()).mul(0.5))
       .clamp(0, 1)
       .mul(varying(ever).oneMinus()),
-    { turn: by } = autumn,
-    ripe = sky.mul(by.sky).add(high.mul(by.high)).add(tone.mul(by.tone)).add(tree.mul(by.tree)).sub(by.late),
-    turn = float(ripe.saturate().mul(fall)),
-    red = vec3(lum.mul(autumn.light[0]).add(autumn.light[1])).mul(ramped(autumn.ramp, turn)),
+    ripened = ({ turn: by, light: [much, least], ramp }: Ripe): V3 => {
+      const ripe = sky.mul(by.sky).add(high.mul(by.high)).add(tone.mul(by.tone)).add(tree.mul(by.tree)).sub(by.late),
+        red = vec3(lum.mul(much).add(least)).mul(ramped(ramp, float(ripe.saturate().mul(fall))));
+      return vec3(mix(summer, red, fall));
+    },
     below = smoothstep(under.from, under.to, positionWorld.sub(cameraPosition).normalize().y),
-    shown = vec3(mix(summer, red, fall).mul(mix(vec3(1), vec3(...under.tint), below))),
+    coat = autumn
+      ? ripened(autumn)
+      : plantSnow(summer, treeCover(shapes.live.season.x, sky.mul(0.6).add(tone.mul(0.5)), ever.greaterThan(0.5))),
+    shown = vec3(coat.mul(mix(vec3(1), vec3(...under.tint), below))),
     skin = new ThinLeaf({ side: THREE.DoubleSide, alphaTest: CUT });
   skin.colorNode = vec4(shown, seen.a);
   skin.normalNode = normalView.mul(faceDirection);

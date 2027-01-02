@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
-import { type Crown, crownOf, flared, frameOf, hullAt, inside, openness, type Spray } from "./crowns.ts";
+import { type Crown, crownOf, flared, frameOf, hullAt, inside, openness, type Spray, tipAt } from "./crowns.ts";
 import shape from "./shape.json" with { type: "json" };
 import { details, table } from "./stand.ts";
 
@@ -14,7 +14,9 @@ const row: Crown = {
     wide: 0.5,
     clear: 0.2,
     foot: 0.5,
-    hang: 0.2,
+    lie: { out: 0.55, up: 0.6, loose: 1, hang: 0.2 },
+    stray: 1.04,
+    towards: "middle",
     cards: { near: [40, 0.1], light: [10, 0.3] },
   },
   spray = (x: number, y: number, z: number): Spray => ({ at: new Vector3(x, y, z), along: new Vector3(0, 1, 0) }),
@@ -32,8 +34,16 @@ test("a spray under the crown or out of its outline is left out", () => {
   const frame = frameOf([spray(0, 1, 0), spray(0, 10, 0)], row);
   assert.deepEqual([frame.low, frame.high], [2, 10]);
   assert.deepEqual(
-    [spray(0, 1.9, 0), spray(5.1, 6, 0), spray(5.5, 6, 0), spray(3, 9.5, 0)].map((s) => inside(s, frame)),
+    [spray(0, 1.9, 0), spray(5.1, 6, 0), spray(5.5, 6, 0), spray(3, 9.5, 0)].map((s) => inside(s, frame, row)),
     [false, true, false, false],
+  );
+});
+test("a form that is bare under its skirt keeps the low sprays on the outside only", () => {
+  const frame = frameOf([spray(0, 1, 0), spray(0, 10, 0)], row),
+    under = { high: 0.4, out: 0.7 };
+  assert.deepEqual(
+    [spray(1, 3, 0), spray(2.8, 3, 0), spray(1, 5, 0)].map((s) => inside(s, frame, { ...row, under })),
+    [false, true, true],
   );
 });
 test("a leaf on the outside sees more of the sky than one in the middle", () => {
@@ -48,7 +58,7 @@ test("a leaf on the outside sees more of the sky than one in the middle", () => 
 test("a crown keeps the cards that its row allows, and large cards stand further in so that it does not grow", () => {
   const frame = frameOf(grown, row),
     reach = (level: string): number[] => {
-      const { at, index, ink } = crownOf(grown, frame, row, level, 7);
+      const { at, index, ink } = crownOf(grown, frame, row, { level, seed: 7 });
       assert.equal(index.length / 6, row.cards[level][0]);
       assert.ok(ink.every((v) => v >= 0 && v <= 1));
       return Array.from({ length: at.length / 12 }, (_, k) => {
@@ -57,6 +67,27 @@ test("a crown keeps the cards that its row allows, and large cards stand further
       });
     };
   assert.ok(Math.max(...reach("light")) < Math.max(...reach("near")) - 0.5);
+});
+test("a crown with a tip ends in small cards that stand up, and the crown without one does not", () => {
+  const frame = frameOf(grown, row),
+    topOf = (tip: Crown["tip"]): number => {
+      const { at } = crownOf(grown, frame, { ...row, tip }, { level: "light", seed: 7 }),
+        cards = Array.from({ length: at.length / 12 }, (_, k) =>
+          [0, 1, 2, 3].map((q) => at.slice((k * 4 + q) * 3, (k * 4 + q) * 3 + 3)),
+        ),
+        [high] = cards.sort((a, b) => Math.max(...b.map((p) => p[1])) - Math.max(...a.map((p) => p[1])));
+      return Math.hypot(...[0, 2].map((c) => Math.max(...high.map((p) => p[c])) - Math.min(...high.map((p) => p[c]))));
+    };
+  assert.ok(topOf({ from: 0.7, size: 0.3 }) < topOf(undefined) * 0.6);
+  assert.deepEqual(
+    [frame.low, (frame.low + frame.high) / 2, frame.high].map((y) => tipAt(y, frame, { from: 0.5, size: 1 })),
+    [0, 0, 1],
+  );
+  assert.equal(tipAt(frame.high, frame, undefined), 0);
+});
+test("an evergreen marks its cards, so that they stay on in winter", () => {
+  const { ink } = crownOf(grown, frameOf(grown, row), row, { level: "near", seed: 7, evergreen: 1 });
+  assert.ok(ink.every((v, k) => k % 3 !== 2 || (v > 1.01 && v <= 2.2)));
 });
 test("a trunk is wider at the ground, and a branch stays as it is", () => {
   assert.ok(flared(new Vector3(1, 0, 0), 40, 1, 0.5, 3).x > 1.2);

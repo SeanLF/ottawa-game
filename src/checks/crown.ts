@@ -10,10 +10,12 @@ export interface Seen {
   low: number;
   top: number;
   wide: number;
+  point: number;
 }
 const CELLS = 48,
   VIEWS = 8,
-  FINE = 8;
+  FINE = 8,
+  PEAK = 0.04;
 
 const partOf = async (file: string, name: string) => {
   const node = (await io.read(file))
@@ -78,12 +80,14 @@ const apartIn = (filled: ReadonlySet<number>): number => {
 export const seenCrown = (cards: readonly Card[]): Seen => {
   const views = Array.from({ length: VIEWS }, (_, k) => outline(cards, (k / VIEWS) * Math.PI)),
     all = cards.flat(),
-    far = all.map(([x, , z]) => Math.hypot(x, z)).sort((a, b) => a - b);
+    far = all.map(([x, , z]) => Math.hypot(x, z)).sort((a, b) => a - b),
+    top = Math.max(...all.map((p) => p[1]));
   return {
     gaps: Math.max(...views.map(gapsIn)),
     apart: Math.max(...views.map(apartIn)),
     low: Math.min(...all.map((p) => p[1])),
-    top: Math.max(...all.map((p) => p[1])),
+    top,
+    point: Math.max(...all.filter((p) => p[1] > top - PEAK).map(([x, , z]) => Math.hypot(x, z))),
     wide: far[Math.floor(far.length * 0.95)],
   };
 };
