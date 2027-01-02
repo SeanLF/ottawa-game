@@ -6,6 +6,8 @@ import { type Hands, NONE as RESTS } from "./aerobatics.ts";
 import type { Contact } from "./contact.ts";
 import { type Crouch, UPRIGHT } from "./crouch.ts";
 import type { fell as fallFrom } from "./fall-detection.ts";
+import { rows } from "./move.ts";
+import { NEAR } from "./treads.ts";
 import type { Trip } from "./trip.ts";
 import type { Tumble } from "./tumble.ts";
 
@@ -43,6 +45,10 @@ export interface PlayerState {
   quiet: number;
   boost: number;
   roofed: boolean;
+  takes: number;
+  strolled: boolean;
+  sank: number;
+  pace: number;
 }
 
 export const startState = (): PlayerState => ({
@@ -79,4 +85,8 @@ export const startState = (): PlayerState => ({
   quiet: 0,
   boost: 0,
   roofed: false,
+  takes: NEAR,
+  strolled: false,
+  sank: 0,
+  pace: rows.walk.cruise,
 });
