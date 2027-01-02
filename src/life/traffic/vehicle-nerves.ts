@@ -22,6 +22,25 @@ interface Needs {
 const scaredAs = ({ ride, bike }: Turn): Scared | null =>
   bike ? "bikes" : ride.fleet === "cars" || ride.fleet === "carts" ? ride.fleet : null;
 
+const honks = (turn: Turn, { dt, now, impatientHorns }: Moment, noise: ReturnType<typeof horns>): void => {
+  const { ride: r, bike, team, far } = turn,
+    { does } = r.nerve,
+    luck = (r.own * 0.381966) % 1;
+  if (
+    !bike &&
+    !team &&
+    !r.left &&
+    r.wait > 1.2 &&
+    far < 110 &&
+    now - r.rang > 3 + luck * 5 &&
+    r.by &&
+    quiet() < 45 &&
+    impatientHorns &&
+    noise.horn(r, now, luck, luck > 0.5)
+  )
+    r.rang = now;
+  if (does === "leaves" && !bike && r.v < 0.05) r.open = Math.min(1, r.open + dt * 3);
+};
 const queues = (turn: Turn, { now, impatientHorns, hisServes }: Moment, noise: ReturnType<typeof horns>): number => {
   const { ride: r, bike, team, far } = turn,
     place3 = !bike && !team && !r.left && !r.turn && !r.free && r.wait > 1 && far < 110 ? behind(r) : 0;
@@ -92,25 +111,6 @@ export const vehicleNerves = (needs: Needs) => {
     }
     return false;
   };
-  const honks = (turn: Turn, { dt, now, impatientHorns }: Moment): void => {
-    const { ride: r, bike, team, far } = turn,
-      { does } = r.nerve,
-      luck = (r.own * 0.381966) % 1;
-    if (
-      !bike &&
-      !team &&
-      !r.left &&
-      r.wait > 1.2 &&
-      far < 110 &&
-      now - r.rang > 3 + luck * 5 &&
-      r.by &&
-      quiet() < 45 &&
-      impatientHorns &&
-      noise.horn(r, now, luck, luck > 0.5)
-    )
-      r.rang = now;
-    if (does === "leaves" && !bike && r.v < 0.05) r.open = Math.min(1, r.open + dt * 3);
-  };
   const reactsAndQuits = (turn: Turn, moment: Moment): boolean => {
     const { ride: r } = turn,
       fleet = scaredAs(turn);
@@ -118,7 +118,7 @@ export const vehicleNerves = (needs: Needs) => {
     const was = r.nerve.does,
       plan = decides(turn, fleet, moment);
     if (r.nerve.does !== was && changes(turn, plan, moment)) return true;
-    honks(turn, moment);
+    honks(turn, moment, noise);
     return false;
   };
   const takesNerve = (turn: Turn): void => {

@@ -18,6 +18,34 @@ export const poseOf = ({ way, k }: Turning): Pose => {
   return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, face: a.face + (b.face - a.face) * f, way: b.way };
 };
 
+const followsUTurn = ({ ride: r, a, b }: Turn, ways: Way[]): void => {
+  if (!r.turn) return;
+  const { x, y, face } = poseOf(r.turn),
+    up = ways[r.turn.to].up,
+    long = (r.front - r.rear) * 0.62;
+  Object.assign(a, { x, y, up });
+  Object.assign(b, { x: x + Math.cos(face) * long, y: y + Math.sin(face) * long, up });
+};
+const followsBody = ({ ride: r, a, b }: Turn, world: Ground): void => {
+  if (!r.free) return;
+  const {
+      x,
+      y,
+      m: { face },
+    } = r.free,
+    c = Math.cos(face),
+    s = Math.sin(face);
+  for (const [q, d] of [
+    [a, r.rear * 0.62],
+    [b, r.front * 0.62],
+  ] as const) {
+    q.x = x + c * d;
+    q.y = y + s * d;
+    const deck = world.deck(q.x, q.y),
+      low = world.height(q.x, q.y);
+    q.up = deck !== null && (low === null || Math.abs(deck - r.z) < Math.abs(low - r.z));
+  }
+};
 interface Needs {
   world: Ground;
   ways: Way[];
@@ -43,34 +71,6 @@ export const vehicleMotion = (state: TrafficState, needs: Needs) => {
         q.x -= q.dy * r.off;
         q.y += q.dx * r.off;
       }
-    }
-  };
-  const followsUTurn = ({ ride: r, a, b }: Turn): void => {
-    if (!r.turn) return;
-    const { x, y, face } = poseOf(r.turn),
-      up = ways[r.turn.to].up,
-      long = (r.front - r.rear) * 0.62;
-    Object.assign(a, { x, y, up });
-    Object.assign(b, { x: x + Math.cos(face) * long, y: y + Math.sin(face) * long, up });
-  };
-  const followsBody = ({ ride: r, a, b }: Turn): void => {
-    if (!r.free) return;
-    const {
-        x,
-        y,
-        m: { face },
-      } = r.free,
-      c = Math.cos(face),
-      s = Math.sin(face);
-    for (const [q, d] of [
-      [a, r.rear * 0.62],
-      [b, r.front * 0.62],
-    ] as const) {
-      q.x = x + c * d;
-      q.y = y + s * d;
-      const deck = world.deck(q.x, q.y),
-        low = world.height(q.x, q.y);
-      q.up = deck !== null && (low === null || Math.abs(deck - r.z) < Math.abs(low - r.z));
     }
   };
   const stands = (turn: Turn): boolean => {
@@ -108,8 +108,8 @@ export const vehicleMotion = (state: TrafficState, needs: Needs) => {
     turn.a = spot(p, Math.max(0, r.s + (drawn ? 0 : r.rear * 0.62)), 1, tail);
     turn.b = spot(p, r.s + (drawn ? (drawn.pin ?? drawn.horse) : r.front * 0.62), 1, head);
     swerves(turn, moment.dt);
-    followsUTurn(turn);
-    followsBody(turn);
+    followsUTurn(turn, ways);
+    followsBody(turn, world);
     if (!stands(turn)) {
       gone(turn.k);
       return false;

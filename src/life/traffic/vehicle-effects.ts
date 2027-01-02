@@ -28,6 +28,21 @@ export interface Axes {
   left: THREE.Vector3;
 }
 
+const signalsOthers = (
+  turn: Turn,
+  make: Vehicle,
+  now: number,
+  warns: ReturnType<typeof signals>,
+  place: THREE.Matrix4,
+): void => {
+  const { ride: r, bike, team, far, nerve } = turn;
+  if (!bike && !team && !r.sunk && far < 160) {
+    if (nerve?.does === "stands" || (r.halt && r.halt.as !== "patrol" && r.halt.as !== "called"))
+      warns.hazard(place, r, (r.own * 0.6180339887) % 1);
+    if (r.blinks !== undefined && now - r.blinks < BLINKS) warns.flash(place, r, now - r.blinks);
+    if (r.open) warns.door(place, r.open, r.paint, { wide: make.wide, tall: r.tall });
+  }
+};
 interface Needs {
   cabins: ReturnType<typeof startCabins>;
   warns: ReturnType<typeof signals>;
@@ -66,22 +81,13 @@ export const vehicleEffects = (state: TrafficState, needs: Needs) => {
         : undefined;
     if (workLamps) flashes.put(place, workLamps);
   };
-  const signalsOthers = (turn: Turn, make: Vehicle, now: number): void => {
-    const { ride: r, bike, team, far, nerve } = turn;
-    if (!bike && !team && !r.sunk && far < 160) {
-      if (nerve?.does === "stands" || (r.halt && r.halt.as !== "patrol" && r.halt.as !== "called"))
-        warns.hazard(place, r, (r.own * 0.6180339887) % 1);
-      if (r.blinks !== undefined && now - r.blinks < BLINKS) warns.flash(place, r, now - r.blinks);
-      if (r.open) warns.door(place, r.open, r.paint, { wide: make.wide, tall: r.tall });
-    }
-  };
   const lights = (turn: Turn, make: Vehicle, now: number): void => {
     const { ride: r } = turn,
       lamps = flashOf(r.model) ? undefined : r.yard?.list[r.kind].lamps;
     r.braking = turn.pull < -0.9 || r.v < 0.2;
     throwsSnow(turn, make);
     shines(turn, lamps);
-    signalsOthers(turn, make, now);
+    signalsOthers(turn, make, now, warns, place);
   };
   const sirens = ({ ride: r, bike, team, far }: Turn, shell: number, paint: number): void => {
     if (!bike && !team && !r.sunk && far < 160 && (r.halt?.as === "patrol" || (r.wails ?? 0) > state.clock || r.call))

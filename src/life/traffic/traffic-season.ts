@@ -18,6 +18,12 @@ import { garage, type Vehicle } from "./vehicle-renderer.ts";
 export const startSeason = () => ({ eager: 160, fresh: 160, dream: me.dream, era: past() });
 export type Season = ReturnType<typeof startSeason>;
 
+const turnDream = (season: Season): void => {
+  if (season.dream !== me.dream) {
+    season.dream = me.dream;
+    season.eager = season.fresh = 160;
+  }
+};
 interface Needs {
   scene: THREE.Scene;
   loader: GLTFLoader;
@@ -34,12 +40,6 @@ export const trafficSeason = (state: TrafficState, needs: Needs) => {
   const { scene, loader, ways, rides, parked, season, gone, emptyMarket, unpark } = needs;
   let asked = false,
     harnessed = false;
-  const turnDream = (): void => {
-    if (season.dream !== me.dream) {
-      season.dream = me.dream;
-      season.eager = season.fresh = 160;
-    }
-  };
   const turnEra = (): void => {
     if (season.era !== past()) {
       season.era = past();
@@ -60,7 +60,7 @@ export const trafficSeason = (state: TrafficState, needs: Needs) => {
     }
   };
   const turnSeason = (): void => {
-    turnDream();
+    turnDream(season);
     turnEra();
     turnFeast();
   };
