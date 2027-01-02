@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { cityOf } from "../../base/city-styles/city.ts";
 import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { around, type Body, type Post, postStops, wallsNear } from "../../base/core/body-collision.ts";
 import { cheat } from "../../base/core/cheat-code.ts";
@@ -97,6 +96,7 @@ import { photography } from "./photo.ts";
 import { playerCollisions } from "./player-collisions.ts";
 import { playerFooting } from "./player-footing.ts";
 import { ABOVE, AGAIN, brow, calm, HARSH, HIGH, HUSH, KNOCKS, LOW, RECOIL, ROOM, SAYS } from "./player-limits.ts";
+import { playerModes } from "./player-modes.ts";
 import { playerPose } from "./player-pose.ts";
 import { startState } from "./player-state.ts";
 import type { Ways } from "./player-surroundings.ts";
@@ -120,8 +120,7 @@ import { hides, passes, standsIn, stature } from "./wall-clearance.ts";
 const steady = (): boolean => calm.matches,
   LEVEL = { up: 0, left: 0 },
   SURE: readonly [number, number] = [0, 0];
-const GIVEN = 90,
-  COMES = { soon: 3, most: 1.8, after: 0.4 },
+const COMES = { soon: 3, most: 1.8, after: 0.4 },
   HEADS = {
     nods: 0.8,
     leans: 0.4,
@@ -161,7 +160,6 @@ export const player = (ways: Ways) => {
   const springs = knees();
   const state = startState();
   const twist: Twist = { spin: 0 };
-  let knows = false;
   let behind: Far = { far: 1, owed: 0, eyes: false };
   let boost = 0,
     pace = rows.walk.cruise,
@@ -1023,67 +1021,20 @@ export const player = (ways: Ways) => {
     balloon: () => balloon(),
   });
   const footingAt = playerFooting(state, { ways, photo, indoors, floats, barred, drowned, rest, floor });
-  const lensed = (): void => {
-    const on = world.get().camera === "photo";
-    if (on === (photo.left !== null) || state.eye === null) return;
-    if (on) {
-      if (indoors()) {
-        world.set({ camera: "eyes" });
-        return;
-      }
-      sitting.rise();
-      photo.begin(camera.position, state.eye, state.hop, () => {
-        state.trip = null;
-        state.hop = state.fall = 0;
-      });
-    } else photo.end();
-    m.vx = m.vy = m.lean = m.down = m.jolt = m.drift = m.due = 0;
-    state.wrote = me.look;
-    view.jump();
-  };
-  const seated = (): void => {
-    const { fly, style } = world.get();
-    if (!jet.now && fly === "jet") {
-      if (cheat.on && sky.asks === "up" && !photo.left && !indoors()) {
-        sky.asks = null;
-        me.lift = Math.max(me.lift, GIVEN);
-        jets.given(me.look, me.lift);
-      } else world.set({ fly: "arms" });
-    }
-    if (!jet.now || photo.left) return;
-    if (fly === "jet") sky.asks = null;
-    if (
-      fly === "jet" &&
-      !riding() &&
-      !indoors() &&
-      !state.trip &&
-      !sitting.now &&
-      !state.fling &&
-      cityOf(style).engines
-    )
-      return;
-    jets.drops(dry);
-    state.aloft = state.flying = me.lift > ROOM;
-  };
-  const tells = (): void => {
-    const up = jet.now ? !jet.run.down : state.flying;
-    if (!up) {
-      knows = false;
-      return;
-    }
-    if (knows || photo.left || state.drop || me.lift < opens.high * 1.5 || !jumps(world.get().fly, past())) return;
-    knows = true;
-    note({ symbol: "figure.fall", says: "Jump out", action: "arms" }, SAYS);
-  };
+  const changesModes = playerModes(state, {
+    m,
+    view,
+    camera,
+    sitting,
+    photo,
+    arriving,
+    indoors,
+    riding,
+    dry,
+    asked,
+  });
   const step = (dt: number): void => {
-    lensed();
-    seated();
-    tells();
-    if (sitting.now && (state.trip || state.fling)) sitting.clear();
-    if (sitting.now && (sky.asks || riding())) sitting.rise();
-    offered.carried = sitting.now?.seat.on !== undefined;
-    if (sky.asks) asked();
-    arriving.step(me.x, me.y, state.trip !== null);
+    changesModes();
     narrow =
       !photo.left && !state.trip?.rush && state.eye !== null && Boolean(mall()?.lane(me.x, me.y, state.eye + me.lift));
     footing.step(world.get().ride, dt, () => ({
