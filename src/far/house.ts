@@ -33,11 +33,11 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const ALL: readonly Shade[] = [...brickTones, ...paleTones];
 const hash = (v: F): F => sineNode(v.mul(12.9898).add(78.233));
-const is = (a: F, k: number): F => step(a.sub(k).abs(), 0.5) as unknown as F;
+const is = (a: F, k: number): F => step(a.sub(k).abs(), 0.5);
 const box = (v: F, lo: number, hi: number, soft: F): F =>
   smoothstep(float(lo).sub(soft), float(lo).add(soft), v).mul(
     smoothstep(float(hi).sub(soft), float(hi).add(soft), v).oneMinus(),
-  ) as unknown as F;
+  );
 const shadeAt = (seed: F): V3 => {
   const brick = hash(seed.add(21)).lessThan(0.55),
     pick = hash(seed.add(31)),
@@ -75,9 +75,7 @@ const paintOf = (spot: V4, walls: V4, mark: V4, rest: V3, nrm: V3): { pixel: V3;
     ),
     group = su.max(sv).mul(2.5).max(1).log2().ceil().exp2(),
     far = vec2(u, v).div(group),
-    dot = box(far.x.fract(), 0.28, 0.72, float(0.12) as unknown as F).mul(
-      box(far.y.fract(), 0.3, 0.74, float(0.12) as unknown as F),
-    ),
+    dot = box(far.x.fract(), 0.28, 0.72, float(0.12)).mul(box(far.y.fract(), 0.3, 0.74, float(0.12))),
     glass = mix(vec3(0.045, 0.062, 0.085), vec3(0.11, 0.15, 0.19), pick.mul(0.6).add(0.2)),
     walled = mix(mix(wall, vec3(0.075, 0.095, 0.12), dot.mul(0.5).add(0.08)), mix(wall, glass, win.mul(0.92)), detail),
     cover = roofCover(season.x),

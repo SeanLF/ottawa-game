@@ -39,7 +39,6 @@ import { uNearer, uSprout } from "./look.ts";
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-type V4 = Node<"vec4">;
 const ROW = 16,
   BASE = 8,
   WOODS = 12288;
@@ -77,7 +76,7 @@ const growingOf = (drawn: ReturnType<typeof plan>["uniforms"]) => {
     layer = (p: V2, k: number): F => {
       const w = wins[k],
         uv = p.sub(w.xy).div(w.z.mul(2)).add(0.5) as V2;
-      return (texture(lands, uv).depth(int(k)).level(float(0)) as unknown as V4).r as F;
+      return texture(lands, uv).depth(int(k)).level(float(0)).r as F;
     },
     r = (p: V2): F =>
       inWin(p, 1)
@@ -125,7 +124,7 @@ const placementOf = (
     tone = vec3(hashNode(cell.add(0.5)), hashNode(cell.yx.add(17)), 0) as V3,
     wide = unit.mul(BASE),
     reach = at.x.abs().max(at.y.abs()),
-    canopyAt = (lod: F): F => (texture(canopy, at.div(WOODS * 2).add(0.5) as V2).level(lod) as unknown as V4).r as F,
+    canopyAt = (lod: F): F => texture(canopy, at.div(WOODS * 2).add(0.5) as V2).level(lod).r as F,
     code = reach.lessThan(12280).select(canopyAt(float(0)).mul(255), growing(at)) as F,
     dream = dreamAt(at),
     lod = wide.div(12).log2().add(1).clamp(0, 6) as F,
