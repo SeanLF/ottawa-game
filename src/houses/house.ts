@@ -1,5 +1,6 @@
 import { ShapeUtils } from "three/src/extras/ShapeUtils.js";
 import { Vector2 } from "three/src/math/Vector2.js";
+import { stacks } from "../old/stack.ts";
 import { afar } from "./afar.ts";
 import { front } from "./front.ts";
 import { type Room, TOWER } from "./lot.ts";
@@ -37,7 +38,13 @@ const plain = (face: Face): Face => ({
   on: undefined,
   span: [0, 1],
   each: face.each * 1.5,
-  ground: { tall: face.ground.tall, units: [] },
+  ground: {
+    tall: face.ground.tall,
+    units:
+      !face.floors.length && face.ground.units.some((u) => u.kind === "window")
+        ? [{ kind: "window", wide: 1, n: 1, door: "none" }]
+        : [],
+  },
   piers: undefined,
   quoins: undefined,
   swags: undefined,
@@ -238,6 +245,42 @@ const hatch: typeof dormer = (s, f, u, v, tall, lean, shape, tone, seed) => {
     ],
     tone,
   );
+};
+const LUCARNE = { in: 0.55, tall: 2.5, least: 1.8, face: 0.48, foot: 0.2, crown: 0.75 };
+export interface Slope {
+  from: number;
+  to: number;
+  low: number;
+  pitch: number;
+  far: number;
+}
+export const lucarnes = ({ from, to, pitch, far }: Omit<Slope, "low">, each: number) => {
+  const tall = Math.min(LUCARNE.tall, ((far - LUCARNE.in) * pitch - LUCARNE.crown) / LUCARNE.face);
+  if (tall < LUCARNE.least) return null;
+  const n = Math.max(1, Math.floor((to - from) / each) + 1),
+    step = n > 1 ? (to - from) / (n - 1) : 0;
+  return {
+    tall,
+    lean: (tall * LUCARNE.face + LUCARNE.crown) / pitch / 1.05,
+    at: n > 1 ? Array.from({ length: n }, (_, k) => from + k * step) : [(from + to) / 2],
+  };
+};
+const lucarned = (
+  s: Sink,
+  f: Frame,
+  slope: Slope,
+  { shape, each }: NonNullable<Row["roof"]["dormers"]>,
+  tone: Tone,
+  seed: number,
+  bare: boolean | undefined,
+) => {
+  const set = lucarnes(slope, each);
+  if (!set) return;
+  const g = { ...f, ax: f.ax - f.dy * LUCARNE.in, ay: f.ay + f.dx * LUCARNE.in },
+    v = slope.low + LUCARNE.in * slope.pitch - LUCARNE.foot * set.tall;
+  set.at.forEach((u, k) => {
+    (bare ? hatch : dormer)(s, g, u, v, set.tall, set.lean, shape, tone, (seed + k * 0.37) % 1);
+  });
 };
 const lid = (s: Sink, f: Frame, spots: readonly (readonly [number, number])[], v: number, tone: Tone) => {
   const here = spots.map(([x, y]) => new Vector2(x, y)),
@@ -485,6 +528,9 @@ const pitched = (
   else alongRoof(shape);
 };
 const BOXED = 0.93,
+  SIDE = 1.6,
+  BEHIND = 0.7,
+  ABOVE = 0.8,
   STEEP = 1.15,
   SPIRE = 4;
 const ends = (
@@ -576,6 +622,7 @@ export const house = (ask: Ask): Sink => {
     s.cuts = [];
   });
   const tone = dyed(roof.tone, "metal"),
+    dormers = roof.dormers?.tone ? dyed(roof.dormers.tone, "plaster") : tone,
     f = frameOf(sides[0], base, top);
   if (!sloped) {
     lid(
@@ -599,7 +646,13 @@ export const house = (ask: Ask): Sink => {
       { tone, wall, trim: dyed(first.trim, "boards") },
       (seed * 3.1) % 1,
       ask.far,
+      (g, k, slope) => {
+        if (roof.dormers && typeof role[k] !== "string")
+          lucarned(s, g, slope, roof.dormers, dormers, (seed * 3.1) % 1, ask.far);
+      },
     );
+    const [x, y] = bones.at.reduce((a, b) => (b[2] > a[2] ? b : a));
+    if (roof.chimney) stacks(s, [x, y], [x + f.dx, y + f.dy], base, [[0, BEHIND, top + ABOVE]], !ask.far);
     return s;
   }
   if (boxed) {
@@ -608,20 +661,34 @@ export const house = (ask: Ask): Sink => {
         ({ a: [x, y] }) => [(x - g.ax) * g.dx + (y - g.ay) * g.dy, (x - g.ax) * g.dy - (y - g.ay) * g.dx] as const,
       ),
       us = at.map((p) => p[0]),
-      ds = at.map((p) => p[1]);
-    pitched(
-      s,
-      g,
-      [Math.min(...us), Math.max(...us), Math.min(...ds), Math.max(...ds)],
-      eave,
-      top,
-      roof,
-      tone,
-      wall,
-      dyed(first.trim, "boards"),
-      (seed * 3.1) % 1,
-      ask.far,
-    );
+      ds = at.map((p) => p[1]),
+      [u0, u1, d0, d1] = [Math.min(...us), Math.max(...us), Math.min(...ds), Math.max(...ds)],
+      hip = roof.form === "hip",
+      half = Math.min(u1 - u0, d1 - d0) / 2,
+      run = hip ? half : roof.ridge === "across" ? 0 : (d1 - d0) / 2,
+      [um, dm] = [(u0 + u1) / 2, (d0 + d1) / 2];
+    if (roof.dormers && run)
+      lucarned(
+        s,
+        { ...g, ax: g.ax + g.dy * d1, ay: g.ay - g.dx * d1 },
+        {
+          from: u0 + (hip ? half : SIDE),
+          to: u1 - (hip ? half : SIDE),
+          low: eave,
+          pitch: roof.tall / run,
+          far: run,
+        },
+        roof.dormers,
+        dormers,
+        (seed * 3.1) % 1,
+        ask.far,
+      );
+    if (roof.chimney) {
+      const x = g.ax + g.dx * um + g.dy * dm,
+        y = g.ay + g.dy * um - g.dx * dm;
+      stacks(s, [x, y], [x + g.dx, y + g.dy], base, [[0, BEHIND, top + ABOVE]], !ask.far);
+    }
+    pitched(s, g, [u0, u1, d0, d1], eave, top, roof, tone, wall, dyed(first.trim, "boards"), (seed * 3.1) % 1, ask.far);
     return s;
   }
   const lean = roof.tall * 0.22,

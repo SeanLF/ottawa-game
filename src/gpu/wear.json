@@ -1,1 +1,1 @@
-{"broad": 14, "runs": [1.7, 15], "fine": 1.3, "stain": 0.6, "streak": 0.8, "grain": 0.28, "foot": 0.45}
+{"broad": 14, "runs": [1.7, 15], "fine": 1.3, "stain": 0.24, "streak": 0.9, "grain": 0.11, "foot": 0.45, "under": {"eave": 1.5, "sill": 1, "dark": 0.12}}

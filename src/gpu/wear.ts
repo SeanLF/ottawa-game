@@ -1,5 +1,17 @@
 import type { Node } from "three/webgpu";
-import { abs, float, mix, normalWorldGeometry, positionWorld, smoothstep, texture, vec2, vec3 } from "three/tsl";
+import {
+  abs,
+  float,
+  max,
+  mix,
+  normalWorldGeometry,
+  positionWorld,
+  smoothstep,
+  step,
+  texture,
+  vec2,
+  vec3,
+} from "three/tsl";
 import type { World } from "../draw/blocks/weather.ts";
 import WEAR from "./wear.json" with { type: "json" };
 
@@ -19,7 +31,21 @@ const riseOver = ({ land }: World): F =>
         texture(land.map, positionWorld.xz.sub(vec2(land.x, land.z)).div(land.wide)).level(float(0)).r,
       )
     : float(9);
-export const weathered = (world: World, colour: V3, dirt: number | F, foot = true): { colour: V3; rough: F } => {
+export interface Ledges {
+  eave: F;
+  sill: F;
+}
+const dripped = ({ eave, sill }: Ledges): F => {
+  const fades = (below: F, reach: number): F => step(0, below).mul(smoothstep(0, reach, below).oneMinus());
+  return max(fades(eave, WEAR.under.eave), fades(sill, WEAR.under.sill));
+};
+export const weathered = (
+  world: World,
+  colour: V3,
+  dirt: number | F,
+  foot = true,
+  ledges: Ledges | null = null,
+): { colour: V3; rough: F } => {
   const at = across(),
     seen = (wide: number, high = wide) => texture(world.noise, at.div(vec2(wide, high))),
     wall = smoothstep(0.72, 0.8, abs(normalWorldGeometry.y)).oneMinus(),
@@ -31,7 +57,12 @@ export const weathered = (world: World, colour: V3, dirt: number | F, foot = tru
           .mul(WEAR.foot)
           .mul(dirt)
       : float(0),
-    worn = age.r.sub(0.5).mul(WEAR.stain).add(runs.mul(WEAR.streak)).add(grain.mul(WEAR.grain)).mul(dirt),
+    worn = age.r
+      .sub(0.5)
+      .mul(WEAR.stain)
+      .add(grain.mul(WEAR.grain))
+      .add(ledges ? dripped(ledges).mul(runs.mul(WEAR.streak).sub(WEAR.under.dark)) : float(0))
+      .mul(dirt),
     kept = worn.add(1).clamp(0.45, 1.25);
   return {
     colour: mix(colour.mul(kept), SOIL.mul(0.7), low) as unknown as V3,

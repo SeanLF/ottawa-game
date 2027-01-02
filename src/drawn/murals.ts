@@ -49,7 +49,7 @@ const woodOf = (k: Node<"float">): Node<"vec3"> =>
                 ),
             ),
         ),
-    ) as unknown as Node<"vec3">;
+    );
 const hash1 = (v: Node<"float">): Node<"float"> => sineNode(v.mul(127.1).add(311.7));
 const muralSurface = (sheet: THREE.Texture): Surface =>
   new Surface("mural", () => {
@@ -57,33 +57,23 @@ const muralSurface = (sheet: THREE.Texture): Surface =>
       metres = attribute<"vec3">("metres", "vec3") as Node<"vec3">,
       rect = attribute<"vec4">("rect", "vec4") as Node<"vec4">,
       at = uv() as Node<"vec2">,
-      wall = at.mul(metres.xy) as unknown as Node<"vec2">,
-      spot = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as Node<"vec2">,
-      seed = rect.dot(vec4(3.7, 7.1, 5.3, 1.9)) as unknown as Node<"float">,
-      noise = (p: Node<"vec2">): Node<"float"> => mx_noise_float(p).mul(0.5).add(0.5) as unknown as Node<"float">,
-      mapUv = cell.xy.add(wall.sub(rect.xy).div(rect.zw).mul(cell.zw)) as unknown as Node<"vec2">,
-      inn = wall.sub(rect.xy) as unknown as Node<"vec2">,
+      wall = at.mul(metres.xy),
+      spot = vec2(positionWorld.x, positionWorld.z.negate()),
+      seed = rect.dot(vec4(3.7, 7.1, 5.3, 1.9)),
+      noise = (p: Node<"vec2">): Node<"float"> => mx_noise_float(p).mul(0.5).add(0.5),
+      mapUv = cell.xy.add(wall.sub(rect.xy).div(rect.zw).mul(cell.zw)),
+      inn = wall.sub(rect.xy),
       rim = min(min(inn.x, rect.z.sub(inn.x)), min(inn.y, rect.w.sub(inn.y)))
         .sub(0.02)
         .sub(noise(wall.mul(5).add(seed)).mul(0.1))
-        .sub(noise(wall.mul(23)).mul(0.05)) as unknown as Node<"float">,
-      paint = smoothstep(-0.006, 0.006, rim) as unknown as Node<"float">,
-      wood = woodOf(metres.z).mul(0.92) as unknown as Node<"vec3">,
-      peel = smoothstep(0.72, 0.9, noise(wall.mul(vec2(1.3, 17)).add(seed)) as unknown as Node<"float">).mul(
-        smoothstep(0.3, 2, inn.y).oneMinus() as unknown as Node<"float">,
-      ) as unknown as Node<"float">,
-      board = wall.y.div(0.17) as unknown as Node<"float">,
-      fine = smoothstep(0.04, 0.3, fwidth(board) as unknown as Node<"float">).oneMinus() as unknown as Node<"float">,
-      seam = smoothstep(
-        0.02,
-        0.09,
-        min(fract(board), float(1).sub(fract(board))) as unknown as Node<"float">,
-      ).oneMinus() as unknown as Node<"float">,
-      base = mix(
-        wood,
-        texture(sheet, mapUv).rgb as unknown as Node<"vec3">,
-        paint.mul(float(1).sub(peel.mul(0.5))),
-      ) as unknown as Node<"vec3">,
+        .sub(noise(wall.mul(23)).mul(0.05)),
+      paint = smoothstep(-0.006, 0.006, rim),
+      wood = woodOf(metres.z).mul(0.92),
+      peel = smoothstep(0.72, 0.9, noise(wall.mul(vec2(1.3, 17)).add(seed))).mul(smoothstep(0.3, 2, inn.y).oneMinus()),
+      board = wall.y.div(0.17),
+      fine = smoothstep(0.04, 0.3, fwidth(board)).oneMinus(),
+      seam = smoothstep(0.02, 0.09, min(fract(board), float(1).sub(fract(board)))).oneMinus(),
+      base = mix(wood, texture(sheet, mapUv).rgb, paint.mul(float(1).sub(peel.mul(0.5)))),
       grain = hash1(board.floor().add(seed.floor())),
       pixel = base
         .mul(float(0.92).add(grain.mul(0.12)))
@@ -94,7 +84,7 @@ const muralSurface = (sheet: THREE.Texture): Surface =>
               .mul(0.12)
               .mul(fine),
           ),
-        ) as unknown as Node<"vec3">;
+        );
     return { look: "piece", pixel, rough: float(0.88), hole: step(0.6, dreamAt(spot)) };
   });
 

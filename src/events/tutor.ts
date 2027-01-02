@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   float,
@@ -85,9 +84,9 @@ export const tutor = (): THREE.BufferGeometry =>
   ]);
 export const livery = (): Aloft => {
   const part = attribute<"float">("part", "float"),
-    vIn = varying(positionGeometry) as unknown as Node<"vec3">,
-    vPart = varying(part) as unknown as Node<"float">,
-    vOver = varying(normalGeometry.y) as unknown as Node<"float">,
+    vIn = varying(positionGeometry),
+    vPart = varying(part),
+    vOver = varying(normalGeometry.y),
     white = vec3(0.88),
     red = vec3(0.62, 0.022, 0.03),
     blue = vec3(0.02, 0.05, 0.19),

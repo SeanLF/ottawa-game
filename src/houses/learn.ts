@@ -1,7 +1,8 @@
 import { chance } from "../core/chance.ts";
+import { kindFor, painted, risen } from "./kinds.ts";
 import { homely, type Lot, type Room, sells, type Site, placeOf, TOWER } from "./lot.ts";
-import type { Side } from "./outline.ts";
-import type { Face, Row, Storey, Unit } from "./shape.ts";
+import type { Ring, Side } from "./outline.ts";
+import type { Face, Kinds, Row, Storey, Unit } from "./shape.ts";
 
 type Class = "shop" | "home" | "flats";
 interface Teacher {
@@ -227,13 +228,26 @@ export const wants = (lot: Lot, signed: boolean): Class => {
             : "home"
           : "flats";
 };
-export const learn = (site: Site, teachers: readonly Teacher[], shops: readonly (readonly Room[])[]): Row => {
+const raised = (free: number, tall: number, step: number): { storeys: number; roofed: number } => {
+  const storeys = Math.max(0, Math.floor((free - tall) / step + 0.3));
+  return { storeys, roofed: tall && Math.min(STEEP, Math.max(1.7, free - storeys * step)) };
+};
+const NEIGHBOUR = 120,
+  MOST = 41;
+export const learn = (
+  site: Site,
+  teachers: readonly Teacher[],
+  shops: readonly (readonly Room[])[],
+  kinds: Kinds | null = null,
+): Row => {
   const {
-      rings: [{ sides, top }],
+      rings,
+      rings: [{ sides }],
       shut: [closed],
       street,
       seed,
     } = site,
+    top = Math.max(...rings.map((r) => r.top)),
     signed = shops.some((l) => l.some((s) => s.signed)),
     lot: Lot = { ...site, used: site.used || signed },
     want = wants(lot, signed);
@@ -241,18 +255,32 @@ export const learn = (site: Site, teachers: readonly Teacher[], shops: readonly 
   const [main] = fronts,
     line = [...sides[main].a, ...sides[main].b] as [number, number, number, number],
     known = elders(teachers, want, Math.round(top / STEP[want]), line);
-  const like = known[Math.floor(chance(seed) ** 1.6 * known.length)],
-    paint = known.filter((t) => t.face.wall.made === like.face.wall.made)[Math.floor(chance(seed, 2) * 2)] ?? like,
-    face = chance(seed, 1) < 0.5 ? mirrored(like.face) : like.face;
-  const pitch = like.row.roof.form !== "flat" && top < 13 && sides.length < (like.row.roof.form === "mansard" ? 9 : 25),
+  const beside = known.some(({ row }) => {
+      const [x, y] = placeOf(row);
+      return sameStreet(line, row.pictures[0].line) && Math.hypot(x - site.at[0], y - site.at[1]) < NEIGHBOUR;
+    }),
+    kind =
+      kinds && want === "home" && !beside
+        ? kindFor(kinds, { at: site.at, top, wide: long(sides[main]), corners: sides.length, seed })
+        : null,
+    drawn = kind && painted(kind, seed),
+    like = known[Math.floor(chance(seed) ** 1.6 * known.length)],
+    paint =
+      drawn?.face ??
+      (known.filter((t) => t.face.wall.made === like.face.wall.made)[Math.floor(chance(seed, 2) * 2)] ?? like).face,
+    model = drawn?.face ?? like.face,
+    cover = drawn?.roof ?? like.row.roof,
+    face = chance(seed, 1) < 0.5 ? mirrored(model) : model;
+  const pitch = cover.form !== "flat" && top < 13 && sides.length < (cover.form === "mansard" ? 9 : kind ? MOST : 25),
     low = Math.min(4.6, Math.max(want === "shop" ? 4 : 3, face.ground.tall)),
     cap = Math.min(1.2, face.top);
   const free = top - low - cap,
-    storeys = Math.max(0, Math.floor((free - (pitch ? Math.min(STEEP, like.row.roof.tall) : 0)) / STEP[want] + 0.3)),
-    roofed = pitch ? Math.min(STEEP, Math.max(1.7, free - storeys * STEP[want])) : 0;
+    { storeys, roofed } = kind
+      ? risen(free, pitch ? cover.tall : 0, kind.least)
+      : raised(free, pitch ? Math.min(STEEP, cover.tall) : 0, STEP[want]);
   const light = 0.94 + 0.13 * chance(seed, 11),
     warm = 0.05 * (chance(seed, 12) - 0.5),
-    tone = shifted(paint.face.wall.tone, light, warm),
+    tone = shifted(paint.wall.tone, light, warm),
     ground = face.ground.wall && (face.ground.wall === face.wall.tone ? tone : face.ground.wall),
     tones = known.flatMap((t) => t.face.ground.units.filter((u) => u.kind === "shop"));
   const faces = fronts.map((k, n): Face => {
@@ -262,7 +290,7 @@ export const learn = (site: Site, teachers: readonly Teacher[], shops: readonly 
       escape: undefined,
       on: k,
       span: [0, 1],
-      wall: { made: paint.face.wall.made, tone },
+      wall: { made: paint.wall.made, tone },
       floors: stacked(face.floors, storeys),
       top: cap,
       ground: {
@@ -278,8 +306,11 @@ export const learn = (site: Site, teachers: readonly Teacher[], shops: readonly 
             )
           : undefined,
       porch:
-        n === 0 && wide > 4.6 && wide < 15 && want === "home" && storeys
-          ? face.porch && { ...face.porch, up: Math.min(face.porch.up, storeys) }
+        n === 0 &&
+        (kind ? wide > 3.4 : wide > 4.6 && wide < 15) &&
+        want === "home" &&
+        (storeys || (kind && face.porch?.posts === false))
+          ? face.porch && { ...face.porch, up: Math.max(1, Math.min(face.porch.up, storeys)) }
           : undefined,
     };
   });
@@ -287,14 +318,36 @@ export const learn = (site: Site, teachers: readonly Teacher[], shops: readonly 
     own: site.own,
     sure: 0.5,
     faces,
-    roof: pitch
-      ? { ...like.row.roof, tall: roofed }
-      : { form: "flat", ridge: "along", tone: like.row.roof.tone, tall: 0 },
+    roof: pitch ? { ...cover, tall: roofed } : { form: "flat", ridge: "along", tone: cover.tone, tall: 0 },
     pictures: fronts.map((k) => ({
       on: k,
       file: "",
       credit: "",
       line: [...sides[k].a, ...sides[k].b] as [number, number, number, number],
     })),
+  };
+};
+const PART = 2.9,
+  SHARE = 0.55,
+  SHALLOW = 1.3;
+export const parted = (row: Row, { from, top }: Pick<Ring, "from" | "top">, rings: readonly Ring[]): Row => {
+  if (rings.length < 2) return row;
+  const crown = top >= Math.max(...rings.map((r) => r.top)),
+    tall = crown ? Math.min(row.roof.tall, (top - from) * SHARE) : 0,
+    roof = crown && tall < SHALLOW ? { ...row.roof, form: "flat" as const, tall: 0 } : { ...row.roof, tall };
+  return {
+    ...row,
+    roof: crown ? roof : row.roof,
+    faces: row.faces.map((face) => {
+      const free = top - roof.tall - face.top - (from || face.ground.tall),
+        n = Math.min(count(face), Math.max(0, Math.round(free / PART)));
+      return {
+        ...face,
+        floors: stacked(face.floors, n),
+        ground: n || from ? face.ground : { ...face.ground, tall: Math.max(2.8, top - roof.tall - face.top) },
+        porch: face.porch && { ...face.porch, up: Math.max(1, Math.min(face.porch.up, n)) },
+        bays: face.bays?.flatMap((b) => (b.from <= n ? [{ ...b, to: Math.min(b.to, n) }] : [])),
+      };
+    }),
   };
 };

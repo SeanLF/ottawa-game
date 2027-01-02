@@ -54,7 +54,7 @@ import { carved } from "./carved.ts";
 import { LEFT_ON, openings, type Wall } from "./openings.ts";
 import { flameHere } from "./years.ts";
 import { neonHere, neonPane } from "../neon/tsl.ts";
-import { across, weathered } from "./wear.ts";
+import { across, type Ledges, weathered } from "./wear.ts";
 import window from "./window.json" with { type: "json" };
 import { raisedNormal, roomAverage, roomFinish, type RoomView, windowLight } from "./window.ts";
 
@@ -71,6 +71,7 @@ interface Coat {
   hue?: number;
   dirt?: number | F;
   gloss?: number;
+  ledges?: Ledges;
 }
 
 const CALM = 0.88,
@@ -107,7 +108,7 @@ const own = (): V3 => attribute<"vec3">("color", "vec3").rgb;
 export const scans = { on: true };
 export const coat = (
   world: World,
-  { set, wide, high = wide, from, bump = 1, hue = 0.55, dirt = 1, gloss = 0 }: Coat,
+  { set, wide, high = wide, from, bump = 1, hue = 0.55, dirt = 1, gloss = 0, ledges }: Coat,
   base: V3,
   as: Lies,
 ): Stuff => {
@@ -126,7 +127,7 @@ export const coat = (
     form = seen(s.s),
     tinted = mix(vec3(evenly(cloth)), cloth, uniform(hue)),
     grime = typeof dirt === "number" ? uniform(dirt) : dirt,
-    { colour, rough } = weathered(world, calm(base).mul(tinted), grime);
+    { colour, rough } = weathered(world, calm(base).mul(tinted), grime, true, ledges);
   m.name = `scan ${set}`;
   const top = lying(world, {
     as,
@@ -292,6 +293,7 @@ const surfaceValue = (id: Wall["id"], key: keyof typeof SURFACE_DEFAULT): F =>
 export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.DoubleSide): THREE.NodeMaterial => {
   const seen = openings(from),
     dirt = surfaceValue(from.id, "wear"),
+    { ledges } = seen,
     dressed = mix(calm(seen.tone).mul(1.3), DRESSED, 0.3),
     slope = pitched(seen.tone as unknown as V3),
     tone = mix(
@@ -302,9 +304,9 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
     sources: Record<Finish, Stuff> = {
       paint: painted(world, tone, 0.72, "thing"),
       metal: metal(world, tone),
-      boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone, "thing"),
-      ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2, dirt }, tone, "thing"),
-      brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1, hue: 0.3 }, fired(tone), "thing"),
+      boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15, ledges }, tone, "thing"),
+      ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2, dirt, ledges }, tone, "thing"),
+      brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1, hue: 0.3, ledges }, fired(tone), "thing"),
       copper: copperSkin(world, patinaOf(tone)),
     };
   const look = lookOf(seen.finish, sources),

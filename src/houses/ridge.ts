@@ -66,6 +66,11 @@ export const ridged = (
   { tone, wall, trim }: { tone: Tone; wall: Tone; trim: Tone },
   seed: number,
   bare = false,
+  raised: (
+    f: Frame,
+    side: number,
+    slope: { from: number; to: number; low: number; pitch: number; far: number },
+  ) => void = () => undefined,
 ) => {
   const rim = inset(
       sides,
@@ -159,6 +164,14 @@ export const ridged = (
           seed,
         );
       continue;
+    }
+    if (feet.length === 2) {
+      const { a, b } = sides[k],
+        g = on(a[0], a[1], b[0], b[1]),
+        tips = face.filter((i) => bones.at[i][2] > 1e-3).map((i) => bones.at[i]),
+        far = Math.max(...tips.map((t) => t[2])),
+        us = tips.filter((t) => t[2] > far * 0.8).map(([x, y]) => (x - a[0]) * g.dx + (y - a[1]) * g.dy);
+      if (us.length) raised(g, k, { from: Math.min(...us), to: Math.max(...us), low, pitch: steep, far });
     }
     const plan = (list: readonly number[]) => list.map((i) => new Vector2(spots[i].u, spots[i].d)),
       round = ShapeUtils.area(plan(face)) < 0 ? [...face].reverse() : face;
