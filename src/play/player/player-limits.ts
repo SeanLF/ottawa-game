@@ -18,3 +18,5 @@ export const HUSH = 250,
 
 export const brow = (): number => EYES * years().size;
 export const LOW = 2.5;
+
+export const steady = (): boolean => calm.matches;

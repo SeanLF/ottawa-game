@@ -624,6 +624,7 @@
         "src/life/traffic/vehicle-motion.ts",
         "src/life/traffic/vehicle-nerves.ts",
         "src/life/traffic/vehicle-speed.ts",
+        "src/play/player/following-camera.ts",
         "src/play/player/player-footing.ts",
         "src/play/player/player-pose.ts"
       ],
@@ -981,6 +982,7 @@
         "src/play/police/taking-vehicles.ts",
         "src/play/police/traffic-offences.ts",
         "src/play/police/vehicle-impacts.ts",
+        "src/play/player/following-camera.ts",
         "src/play/player/player-pose.ts"
       ],
       "linter": {
