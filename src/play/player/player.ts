@@ -42,11 +42,10 @@ import { raised } from "../../place/ground/bridges/raised-surfaces.ts";
 import { beside } from "../../place/ground/bridges/ramp-landings.ts";
 import type { Block } from "../../place/ground/city-blocks/block.ts";
 import type { Terrain } from "../../place/ground/city-blocks/terrain.ts";
-import { cheeks, climbing } from "../../place/ground/house-steps/index.ts";
+import { cheeks } from "../../place/ground/house-steps/index.ts";
 import { stairAt } from "../../place/ground/stairs/index.ts";
-import { spiralAt, tight } from "../../place/ground/stairs/spiral-stairs.ts";
+import { spiralAt } from "../../place/ground/stairs/spiral-stairs.ts";
 import { down, held, roofAt } from "../../place/ground/underground/index.ts";
-import { narrows } from "../../place/nature/water/lock-gates.ts";
 import { chute } from "../../place/sport/ice-cross/track-lane.ts";
 import { offered, type Seat } from "../../place/street/sitting/seat-registry.ts";
 import { strides, tiny, years, young } from "../character/current-character.ts";
@@ -71,7 +70,6 @@ import {
 } from "../flying/parachute-rules.ts";
 import { made } from "../police/car-makes.ts";
 import { health } from "../police/health.ts";
-import { knocked } from "../rides/collision-bounce.ts";
 import { type Footing, waits } from "../rides/surface-needs.ts";
 import { feet, ridden, trained } from "../skills/index.ts";
 import { lost as loses, slides } from "../tricks/bail-slide.ts";
@@ -82,13 +80,12 @@ import { aces, NONE as RESTS } from "./aerobatics.ts";
 import { arrivals, type Placement } from "./arrival.ts";
 import { articulatedAngle } from "./articulation.ts";
 import { backing, heading, looksBack } from "./backing.ts";
-import { againstBoxes } from "./box-contact.ts";
 import { over } from "./bridge-levels.ts";
 import { flanks } from "./camera-collision.ts";
 import { rig, type Shot } from "./camera-rig.ts";
 import { overrideShot, seatedShot, travelShot } from "./camera-shot.ts";
 import { type Far, zooms } from "./camera-zoom.ts";
-import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
+import { atCar, bumped, type Held } from "./contact.ts";
 import {
   type Facts as Afoot,
   crouch,
@@ -111,7 +108,6 @@ import { type Footing as FallFooting, fell as fallFrom } from "./fall-detection.
 import { dash, type Rush, wake } from "./fast-travel.ts";
 import { standing } from "./fast-travel-path.ts";
 import { flightRow, flightSeat, flightView } from "./flight-view.ts";
-import { brush } from "./foliage-contact.ts";
 import { gaze } from "./gaze.ts";
 import { icy, SEATED as SAT_BY, glide as slipped, slips, heads as veers } from "./glide.ts";
 import { gripOn, onto } from "./grip.ts";
@@ -119,7 +115,6 @@ import { groundChecks } from "./ground.ts";
 import { rumble } from "./haptics.ts";
 import { eyes, knees } from "./head-bob.ts";
 import { hold } from "./held-item.ts";
-import { hullOf, ON_FOOT } from "./hull.ts";
 import { type Air, PULL } from "./leaps.ts";
 import {
   build,
@@ -139,6 +134,8 @@ import {
 } from "./move.ts";
 import { nearbyScene } from "./nearby.ts";
 import { photography } from "./photo.ts";
+import { playerCollisions } from "./player-collisions.ts";
+import { KNOCKS } from "./player-limits.ts";
 import { startState } from "./player-state.ts";
 import { rules as able, floated, powers, sneezed, sneezing, through, still as unpowered } from "./powers.ts";
 import { rideFooting } from "./ride-footing.ts";
@@ -156,10 +153,10 @@ import { carries, gradual, NEAR, reaches, SOLE, STEP, steep, strolls, treads, un
 import { airTrip, ambleTrip, directLine, roomTrip, tripBase, tripFrame } from "./trip.ts";
 import { flat, since as rising, rises as stands, type Tumble, thrown, tumbles, gets as upAgain } from "./tumble.ts";
 import { pilot, wished } from "./vehicle-input.ts";
-import { heldOff, hides, NOSE, noseOff, offStands, passes, standsIn, stature } from "./wall-clearance.ts";
+import { hides, passes, standsIn, stature } from "./wall-clearance.ts";
 
 type Gate = NonNullable<ReturnType<Inside["porch"]>>;
-interface Ways {
+export interface Ways {
   blocks: Map<string, Block>;
   land: Terrain;
   foots: (x: number, y: number) => number | null;
@@ -206,7 +203,6 @@ const GIVEN = 90,
   OFF = 2,
   CABIN = 1.5,
   STEP_UP = 0.35,
-  HARD = 2,
   SIGHT = 260,
   SAME = 80,
   LOFTY = 14,
@@ -214,7 +210,6 @@ const GIVEN = 90,
   LEAP = Math.sqrt(2 * PULL * 1.2),
   EYES = 1.7,
   HIGH = 260,
-  STUCK = 0.6,
   ROOM = 0.3,
   LOW = 2.5,
   ABOVE = 1.2,
@@ -228,7 +223,6 @@ const GIVEN = 90,
   AGAIN = 1.5,
   RECOIL = 0.25,
   CLEARS = 9,
-  KNOCKS = 3,
   SWUNG = 0.75,
   FALLING = 4,
   SEATED = 0.78,
@@ -243,37 +237,20 @@ const brow = (): number => EYES * years().size;
 const SMALL = { kind: 2, coat: RED };
 export type Player = ReturnType<typeof player>;
 seat.of = () => taken.now;
-export const player = ({
-  blocks,
-  land,
-  camera,
-  mall,
-  rides,
-  named,
-  yields,
-  clashes,
-  decks,
-  people,
-  walks,
-  far,
-  ready,
-  fade,
-  ice,
-  paved,
-  foots,
-}: Ways) => {
+export const player = (ways: Ways) => {
+  const { blocks, land, camera, mall, rides, decks, people, walks, far, ready, fade, ice, paved, foots } = ways;
   const { at, coming, height, wet, solid, roof, above, posts, clearSpot } = land;
   const m: Motion = parked(me.look),
     view = rig(camera),
     near: number[] = [];
   const springs = knees();
   const state = startState();
+  const twist: Twist = { spin: 0 };
   let fell = 0,
     knows = false;
   let behind: Far = { far: 1, owed: 0, eyes: false };
   let boost = 0,
     pace = rows.walk.cruise,
-    within = 0,
     afloat = 0,
     quiet = 0,
     since = 0;
@@ -784,112 +761,6 @@ export const player = ({
     state.trip = null;
     state.aloft = me.lift > rest() + 0.5;
     then?.();
-  };
-  const meets = (
-    contact: (at: { x: number; y: number; vx: number; vy: number }) => Contact | null,
-    ahead = 0,
-  ): boolean => {
-    if (!riding() || !ready(me.x, me.y)) return false;
-    const c = contact({ x: me.x + Math.cos(m.face) * ahead, y: me.y + Math.sin(m.face) * ahead, vx: m.vx, vy: m.vy });
-    if (c) state.touches.push(c);
-    return c !== null;
-  };
-  const meetsWall = (): void => {
-    const ride = riding(),
-      tall = frame(),
-      wall = (at: { x: number; y: number; vx: number; vy: number }) =>
-        atWall(wallsNear(nearby.walls, at.x, at.y, tall), at);
-    if (!ride) return;
-    const nose = Math.max(0, own(ride).long - NOSE);
-    for (const ahead of [nose, 0, nose + 1]) if (meets(wall, ahead)) return;
-  };
-  const struck = (nx: number, ny: number): boolean => {
-    const ride = riding();
-    if (!ride) return false;
-    knocked(own(ride).knock, m, nx, ny, own(ride).limit?.down);
-    return true;
-  };
-  const yielding = (x: number, y: number): void => {
-    const dx = me.x - x,
-      dy = me.y - y,
-      far = Math.hypot(dx, dy);
-    if (far < 1e-4 || struck(dx / far, dy / far)) return;
-    const into = (m.vx * dx + m.vy * dy) / far;
-    if (into >= 0) return;
-    m.vx -= (dx / far) * into;
-    m.vy -= (dy / far) * into;
-  };
-  const bump = (dt: number, room: Inside | null): void => {
-    const inn = mall(),
-      ride = riding(),
-      x = me.x,
-      y = me.y,
-      lane =
-        state.trip || photo.left
-          ? null
-          : (inn?.lane(x, y, (state.eye ?? 0) + me.lift) ?? chute.lane(x, y, (state.eye ?? 0) + me.lift));
-    if (state.eye === null || (state.trip && (state.trip.rush || state.trip.t < 0.97)) || (me.indoors != null && !inn))
-      return;
-    if (lane) {
-      [me.x, me.y] = lane.hold(x, y);
-      within = 0;
-      return;
-    }
-    if (room && !me.lift) room.carry(dt, state.eye);
-    const tall = frame(),
-      close =
-        room || tight(me.x, me.y) || narrows(me.x, me.y) || climbing(me.x, me.y) || inn?.mouth(me.x, me.y) === true;
-    if (!inn?.faces(me.x, me.y)) [me.x, me.y] = heldOff(nearby.walls, me, tall, Boolean(close));
-    if (ride) [me.x, me.y] = noseOff(nearby.walls, me, tall, m.face, own(ride).long);
-    if (me.x !== x || me.y !== y) meetsWall();
-    const wx = me.x,
-      wy = me.y;
-    const was = { vx: m.vx, vy: m.vy };
-    if (room)
-      [me.x, me.y] = offStands(room, [x, y], me, { floor: state.eye, up: me.lift + state.hop, high: upright() });
-    if (!room) {
-      const { met, touch } = againstBoxes(me, m, {
-        boxes: nearby.boxes,
-        hull: () => (ride ? hullOf(own(ride)) : ON_FOOT),
-        yields,
-      });
-      if (me.x !== wx || me.y !== wy) meets((at) => atCar(me.x - wx, me.y - wy, at, met ? named(met) : undefined));
-      meets((at) => atPost(nearby.posts, at, me.lift + state.hop));
-      yielding(x, y);
-      const got =
-        met && touch && ride && own(ride).draw === "motor"
-          ? clashes?.(met, { ...was, face: m.face, spin: twist.spin }, touch.at, touch.n)
-          : null;
-      if (got) {
-        Object.assign(m, was);
-        shoved(m, twist, got);
-      }
-      const past = brush(nearby.posts, { x: me.x, y: me.y, vx: m.vx, vy: m.vy, face: m.face }, dt);
-      const ex = past.vx - m.vx,
-        ey = past.vy - m.vy,
-        lost = Math.hypot(ex, ey),
-        trunk = lost >= HARD && struck(ex / lost, ey / lost);
-      if (ride) {
-        me.look += past.face - m.face;
-        m.face = past.face;
-      }
-      Object.assign(me, { x: past.x, y: past.y });
-      if (!trunk) Object.assign(m, { vx: past.vx, vy: past.vy });
-    }
-    within =
-      !room &&
-      me.lift < 3 &&
-      !state.trip &&
-      !photo.left &&
-      !inn?.mouth(me.x, me.y) &&
-      solid(me.x, me.y) &&
-      roof(me.x, me.y) > over(height(me.x, me.y), deckAt(me.x, me.y), (state.eye ?? 0) + me.lift, me.lift)
-        ? within + dt
-        : 0;
-    if (within > STUCK) {
-      within = 0;
-      go(...clearSpot(me.x, me.y), true, { seen: true });
-    }
   };
   const floats = (): boolean => {
     const ride = riding();
@@ -1832,6 +1703,19 @@ export const player = ({
       mounted: () => riding() !== null,
     },
   );
+  const { meets, meetsWall, struck, bump, rams } = playerCollisions(state, {
+    m,
+    ways,
+    riding,
+    own,
+    frame,
+    upright,
+    photo,
+    nearby,
+    go,
+    twist,
+    pains,
+  });
   const lensed = (): void => {
     const on = world.get().camera === "photo";
     if (on === (photo.left !== null) || state.eye === null) return;
@@ -2271,18 +2155,6 @@ export const player = ({
     uni.uMe.value.set(me.x, me.y, top);
     camera.updateMatrixWorld();
   };
-  const rams = (keeps: number, into: number, side: number): void => {
-    const under = riding(),
-      model = under && own(under).engine && (taken.now?.ride === under ? taken.now.model : own(under).model);
-    m.vx *= keeps;
-    m.vy *= keeps;
-    if (into <= 0) return;
-    m.jolt = Math.max(m.jolt, Math.min(0.9, into / 12));
-    if (model) batter(model, m.face, { cause: "post", into, along: 0, side });
-    rumble("post", into / 12, into / 6, 130);
-    if (into > KNOCKS) pains("crash", into);
-  };
-  const twist: Twist = { spin: 0 };
   const pushed = (vx: number, vy: number, spin: number): void => {
     if (!riding()) return;
     const much = Math.hypot(vx, vy);
