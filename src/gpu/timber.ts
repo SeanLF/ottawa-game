@@ -10,7 +10,7 @@ export const sawn = (noise: THREE.Texture): { shade: F; rough: F } => {
     age = texture(noise, positionWorld.xz.div(5)).g,
     dark = smoothstep(0.5, 0.72, streak).mul(0.3).add(fibre.sub(0.5).mul(0.45));
   return {
-    shade: age.sub(0.5).mul(0.35).add(0.98).sub(dark) as unknown as F,
-    rough: float(0.72).add(streak.sub(0.5).mul(0.35)).clamp(0.5, 0.95) as unknown as F,
+    shade: age.sub(0.5).mul(0.35).add(0.98).sub(dark),
+    rough: float(0.72).add(streak.sub(0.5).mul(0.35)).clamp(0.5, 0.95),
   };
 };

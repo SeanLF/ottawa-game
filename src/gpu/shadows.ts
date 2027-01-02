@@ -7,9 +7,6 @@ const REACH = 56,
   FINE = 2048;
 export const shadowSize = (wanted: number, small: boolean, cap: number): number =>
   small ? Math.min(wanted, cap) : wanted;
-interface Drawing {
-  updateShadow: (frame: THREE.NodeFrame) => void;
-}
 type Project = Parameters<THREE.StandardDrawingPipeline["project"]>;
 export class MovingShadows extends THREE.StandardDrawingPipeline {
   private inside = false;
@@ -39,7 +36,7 @@ export class MovingShadows extends THREE.StandardDrawingPipeline {
 
 const standing = (sun: THREE.DirectionalLight): THREE.ShadowNode => {
   const node = shadow(sun, sun.shadow),
-    drawing = node as unknown as Drawing,
+    drawing = node,
     all = drawing.updateShadow.bind(node);
   drawing.updateShadow = (frame) => {
     without(() => {
@@ -51,7 +48,7 @@ const standing = (sun: THREE.DirectionalLight): THREE.ShadowNode => {
 const moving = (sun: THREE.DirectionalLight, near: THREE.DirectionalLight["shadow"]): THREE.ShadowNode => {
   const node = shadow(sun, near),
     movingOnly = new MovingShadows(near.camera),
-    drawing = node as unknown as Drawing,
+    drawing = node,
     every = drawing.updateShadow.bind(node);
   drawing.updateShadow = (frame) => {
     const renderer = frame.renderer,

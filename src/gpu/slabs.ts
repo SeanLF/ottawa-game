@@ -47,7 +47,7 @@ export const slabbed = ({ noise }: World, grain: V3, from: V2): { stone: V3; for
       .mul(crack.oneMinus().mul(0.4).add(0.6))
       .mul(joint.mul(0.42).oneMinus()),
     patched = mix(poured, vec3(0.07, 0.068, 0.064).mul(pebbles), patch),
-    stone = mix(patched, vec3(0.06, 0.068, 0.034), weed) as unknown as V3;
+    stone = mix(patched, vec3(0.06, 0.068, 0.034), weed);
   void at;
   return {
     stone,
@@ -70,13 +70,13 @@ export const setted = ({ noise }: World, grain: V3, from: V2): { stone: V3; form
       .mul(age)
       .mul(stain)
       .mul(crack.oneMinus().mul(0.5).add(0.5))
-      .mul(joint.mul(0.45).oneMinus()) as unknown as V3;
+      .mul(joint.mul(0.45).oneMinus());
   return {
     stone,
     form: {
       r: float(0.9).sub(crack.mul(0.25)),
       g: float(0.8).add(salt.mul(0.25)).add(crack.mul(0.3)).clamp(0.25, 1),
-      b: mix(0.25, 0.5, pebbles) as unknown as F,
+      b: mix(0.25, 0.5, pebbles),
     },
   };
 };

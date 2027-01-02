@@ -65,7 +65,7 @@ export const weathered = (
       .mul(dirt),
     kept = worn.add(1).clamp(0.45, 1.25);
   return {
-    colour: mix(colour.mul(kept), SOIL.mul(0.7), low) as unknown as V3,
-    rough: low.mul(0.12).sub(worn.mul(0.25)) as unknown as F,
+    colour: mix(colour.mul(kept), SOIL.mul(0.7), low),
+    rough: low.mul(0.12).sub(worn.mul(0.25)),
   };
 };

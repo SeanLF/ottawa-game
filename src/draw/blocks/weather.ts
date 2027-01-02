@@ -47,7 +47,7 @@ export const spots = (noise: THREE.Texture, metres: number, at: Node<"vec2"> = p
   texture(noise, at.div(metres));
 
 const WHITE = vec3(0.8, 0.835, 0.88),
-  NONE = float(0) as unknown as F,
+  NONE = float(0),
   RING = 0.42;
 const bumped = (height: F, much: number): V3 => bumpMap(height, float(much)) as unknown as V3;
 const ringsOn = (wide: number, late: number): F => {
@@ -59,7 +59,7 @@ const ringsOn = (wide: number, late: number): F => {
     off = at.fract().sub(spot).length().sub(age.mul(RING));
   return sin(off.mul(55))
     .mul(smoothstep(0, 0.09, off.abs()).oneMinus())
-    .mul(age.oneMinus()) as unknown as F;
+    .mul(age.oneMinus());
 };
 const rained = ({ noise, wet, rain }: World, on: Under, snow: F, up: F, open: boolean): Seen => {
   const { colour, rough, normal } = on;
@@ -79,12 +79,12 @@ const rained = ({ noise, wet, rain }: World, on: Under, snow: F, up: F, open: bo
       ),
     ).mul(flat),
     much = wet.mul(snow.oneMinus()),
-    still = pool.mul(much) as unknown as F,
-    waves = open && rain ? (ringsOn(0.34, 0).add(ringsOn(0.52, 1)).mul(rain).mul(flat) as unknown as F) : NONE;
+    still = pool.mul(much),
+    waves = open && rain ? ringsOn(0.34, 0).add(ringsOn(0.52, 1)).mul(rain).mul(flat) : NONE;
   return {
     colour: colour.mul(much.mul(flat.mul(0.3).add(pool.mul(0.25)).add(0.18)).oneMinus()),
-    rough: mix(rough, mix(rough.mul(0.5), float(0.07), pool), much.mul(flat.mul(0.75).add(0.25))) as unknown as F,
-    normal: mix(normal, bumped(waves, 0.05), still.mul(0.9)).normalize() as unknown as V3,
+    rough: mix(rough, mix(rough.mul(0.5), float(0.07), pool), much.mul(flat.mul(0.75).add(0.25))),
+    normal: mix(normal, bumped(waves, 0.05), still.mul(0.9)).normalize(),
   };
 };
 const snowed = ({ noise, snow }: World, share: F | number, high: F, on: Seen, up: F): Seen => {
@@ -100,17 +100,17 @@ const snowed = ({ noise, snow }: World, share: F | number, high: F, on: Seen, up
       .mul(share)
       .sub(drift.mul(0.5).add(high.mul(0.26)).add(fine.mul(0.08)).add(0.06)),
     holds = smoothstep(0.45, 0.8, up),
-    lies = smoothstep(0, 0.09, deep).mul(holds) as unknown as F,
+    lies = smoothstep(0, 0.09, deep).mul(holds),
     dust = smoothstep(-0.22, 0.02, deep)
       .mul(smoothstep(0.05, 0.3, snow))
       .mul(holds)
       .mul(0.38),
     soft = WHITE.mul(spots(noise, 5, at).r.mul(0.12).add(0.92)),
-    heaped = bumped(drift.mul(0.7).add(fine.mul(0.3)) as unknown as F, 0.55);
+    heaped = bumped(drift.mul(0.7).add(fine.mul(0.3)), 0.55);
   return {
     colour: mix(on.colour, soft, lies.max(dust)),
     rough: mix(on.rough, float(0.88), lies.max(dust)),
-    normal: mix(on.normal, heaped, lies.mul(0.85)).normalize() as unknown as V3,
+    normal: mix(on.normal, heaped, lies.mul(0.85)).normalize(),
   };
 };
 const frozen = ({ noise, ice, snow }: World, on: Seen, up: F): Seen => {
@@ -118,19 +118,19 @@ const frozen = ({ noise, ice, snow }: World, on: Seen, up: F): Seen => {
   const at = positionWorld.xz,
     cloudy = spots(noise, 3.1, at).r,
     flat = smoothstep(0.3, 0.9, up),
-    lies = ice.mul(flat.mul(0.6).add(0.4)) as unknown as F,
+    lies = ice.mul(flat.mul(0.6).add(0.4)),
     crust = smoothstep(0.3, 0.6, on.colour.y).mul(snow ?? NONE),
-    glass = bumped(spots(noise, 1.7, at).a as unknown as F, 0.16);
+    glass = bumped(spots(noise, 1.7, at).a, 0.16);
   return {
     colour: on.colour.mul(lies.mul(mix(0.42, 0.1, crust)).oneMinus()),
-    rough: mix(on.rough, cloudy.mul(0.12).add(0.04).add(crust.mul(0.1)), lies.mul(0.95)) as unknown as F,
-    normal: mix(on.normal, glass, lies.mul(flat).mul(0.8)).normalize() as unknown as V3,
+    rough: mix(on.rough, cloudy.mul(0.12).add(0.04).add(crust.mul(0.1)), lies.mul(0.95)),
+    normal: mix(on.normal, glass, lies.mul(flat).mul(0.8)).normalize(),
   };
 };
 const covered = (world: World, on: Under, share: F, open: boolean): Seen => {
-  const up = normalWorldGeometry.y as unknown as F,
+  const up = normalWorldGeometry.y,
     wet = rained(world, on, world.snow ?? NONE, up, open);
-  return frozen(world, snowed(world, share, on.high ?? (float(0.5) as unknown as F), wet, up), up);
+  return frozen(world, snowed(world, share, on.high ?? float(0.5), wet, up), up);
 };
 export const lying = (world: World, on: Under): Seen => {
   const { snow, source, swept, wet, freeze } = lieOf(on.as),
@@ -141,13 +141,13 @@ export const lying = (world: World, on: Under): Seen => {
       ice: freeze === "glaze" ? world.ice : undefined,
     },
     { bare, fresh } = (swept ? world.cleared?.() : null) ?? { bare: NONE, fresh: NONE },
-    share = (on.share ?? float(snow)).mul(bare.oneMinus()) as unknown as F,
+    share = (on.share ?? float(snow)).mul(bare.oneMinus()),
     top = covered(climate, on, share, wet === "rings");
   if (!swept) return top;
   const slush = fresh.mul(world.snow ?? 0);
   return {
     colour: top.colour.mul(mix(1, 0.55, slush)),
-    rough: mix(top.rough, 0.3, slush.mul(0.7)) as unknown as F,
+    rough: mix(top.rough, 0.3, slush.mul(0.7)),
     normal: top.normal,
   };
 };
@@ -194,7 +194,7 @@ export const chalkFade = (season: F): F => {
   return smoothstep(from, to, season).oneMinus() as F;
 };
 
-export const markingBare = (snow = NONE): F => snowCover("marking", snow).mul(lieOf("marking").snow).oneMinus() as F;
+export const markingBare = (snow: F = NONE): F => snowCover("marking", snow).mul(lieOf("marking").snow).oneMinus() as F;
 
 export const partGrassBare = (season: F): F => float(lieOf("part-grass").snow).sub(season.clamp(0, 1)) as F;
 

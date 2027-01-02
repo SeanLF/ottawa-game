@@ -53,8 +53,8 @@ export const cliff = ({ noise }: World, drop: F): { share: F; colour: V3; lean: 
     colour = mix(lime.mul(under.mul(0.62).oneMinus()), vec3(0.075, 0.095, 0.035), moss),
     tilt = vec3(side.x.mul(small.r.sub(0.5)), within.sub(0.55).mul(near).mul(0.9), side.y.mul(small.r.sub(0.5)));
   return {
-    share: share as unknown as F,
-    colour: colour as unknown as V3,
-    lean: cameraViewMatrix.mul(vec4(tilt.mul(0.8), float(0))).xyz as unknown as V3,
+    share: share,
+    colour: colour,
+    lean: cameraViewMatrix.mul(vec4(tilt.mul(0.8), float(0))).xyz,
   };
 };

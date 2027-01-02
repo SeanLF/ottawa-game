@@ -1,11 +1,11 @@
 import type { Page } from "playwright";
 import plan from "./memory.json" with { type: "json" };
-import { keptIn, type Reading, wrongIn } from "./memory-read.ts";
+import { keptIn, type Reading, shapesOf, wrongIn } from "./memory-read.ts";
 import { TRIANGLES } from "./triangles.ts";
 
 process.env.DEBUG = "pw:browser";
 const { devices, webkit } = await import("playwright");
-type Memory = Record<"attributesSize" | "indexAttributesSize" | "texturesSize" | "total", number>;
+type Memory = Record<"attributesSize" | "indexAttributesSize" | "texturesSize" | "total" | "programs", number>;
 const base = process.argv[2] ?? "http://127.0.0.1:8489/",
   { defaultBrowserType: _, ...device } = devices[plan.device],
   only = process.env.ONLY ?? "walk,steps",
@@ -27,6 +27,18 @@ window.__THREE_DEVTOOLS__ = new EventTarget();
 window.__THREE_DEVTOOLS__.addEventListener("observe", ({ detail }) => {
   if (detail.isWebGPURenderer || detail.isRenderer) window.watched = detail;
 });`;
+const SHADERS = `(() => {
+const shapesOf = ${shapesOf}, own = new Set(), bare = new Set(), make = GPUDevice.prototype.createShaderModule;
+const sum = (text) => { let a = 0x811c9dc5, b = 0x1000193; for (let i = 0; i < text.length; i += 1) { a = Math.imul(a ^ text.charCodeAt(i), 16777619); b = Math.imul(b ^ text.charCodeAt(i), 2246822519); } return a + " " + b; };
+window.__alike = 0;
+GPUDevice.prototype.createShaderModule = function (how) {
+  const [one, shape] = shapesOf(how.code);
+  own.add(sum(one));
+  bare.add(sum(shape));
+  window.__alike = own.size - bare.size;
+  return make.call(this, how);
+};
+})();`;
 const read = async (page: Page, step: string): Promise<Reading> => {
   kept.clear();
   for (let k = 0; k < 2; k += 1) {
@@ -34,13 +46,16 @@ const read = async (page: Page, step: string): Promise<Reading> => {
     await page.waitForTimeout(700);
   }
   if (!kept.size) throw new Error(`${step}: Safari told nothing about its clean-up, so the page was not measured`);
-  const memory = await page.evaluate(() => ({
-      ...(window as unknown as { watched: { info: { memory: Memory } } }).watched.info.memory,
-    })),
+  const memory = await page.evaluate(() => {
+      const page = window as unknown as { watched: { info: { memory: Memory } }; __alike?: number };
+      return { ...page.watched.info.memory, alike: page.__alike };
+    }),
     triangles = await page.evaluate(() => {
       const counted = (window as unknown as { __triangles?: { drawn: number; shaded: number } }).__triangles;
       return counted ? { ...counted } : null;
     });
+  const { alike } = memory;
+  if (alike === undefined) throw new Error(`${step}: the shader hook did not run, so the page was not measured`);
   if (!triangles?.drawn) throw new Error(`${step}: the triangle hook counted nothing, so the page was not measured`);
   const reading = {
     step,
@@ -50,6 +65,8 @@ const read = async (page: Page, step: string): Promise<Reading> => {
     graphics: mb(memory.total),
     drawn: Math.round(triangles.drawn / 1000),
     shaded: Math.round(triangles.shaded / 1000),
+    programs: memory.programs,
+    alike,
   };
   console.log(JSON.stringify(reading));
   return reading;
@@ -97,6 +114,7 @@ try {
   const page = await (await browser.newContext(device)).newPage();
   await page.addInitScript(EARLY);
   await page.addInitScript(TRIANGLES);
+  await page.addInitScript(SHADERS);
   await page.goto(`${base}?${plan.query}`, { waitUntil: "commit" });
   await page.waitForFunction(() => document.documentElement.dataset.open !== undefined, undefined, { timeout: 30_000 });
   await page.waitForTimeout(plan.settle * 1000);

@@ -50,7 +50,7 @@ const finished = (
   if (shine && "clearcoatNode" in made) made.clearcoatNode = shine;
 };
 const worn = (world: World, made: Paint, colour: V3, shine: F | undefined, panel: Placed): void => {
-  const body = shine ?? (float(1) as unknown as F),
+  const body = shine ?? float(1),
     seen = coachwork(world, { colour, rough: made.roughnessNode as unknown as F, body, panel });
   made.colorNode = seen.colour;
   made.roughnessNode = seen.rough;
@@ -75,11 +75,11 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
       panel,
     } = surface.parts(),
     base = pixel ?? (tone ? (varying(tone) as V3) : vec3(1)),
-    made = unlit ? new Unlit() : bare(world, look, base as unknown as V3);
+    made = unlit ? new Unlit() : bare(world, look, base);
   if (unlit) made.colorNode = base;
   if (normal) made.normalNode = normal;
   if (made instanceof THREE.MeshStandardNodeMaterial) finished(made, { rough, metal: steel, glow, shine });
-  if (panel && made instanceof Paint) worn(world, made, base as unknown as V3, shine, panel);
+  if (panel && made instanceof Paint) worn(world, made, base, shine, panel);
   if (hole) {
     made.opacityNode = hole;
     if (!surface.transparent) made.alphaTest = surface.alphaTest || 0.5;

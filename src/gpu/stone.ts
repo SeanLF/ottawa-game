@@ -101,7 +101,7 @@ export const stoneWall = (world: World, base: V3, _as: Lies, dress = false): Stu
   m.colorNode = mix(weathered, mortar, joint) as V3;
   m.roughnessNode = mix(float(cfg.rough), float(0.78), joint) as F;
   m.metalnessNode = float(0);
-  m.normalNode = bumpMap(height, float(cfg.bump)) as unknown as V3;
+  m.normalNode = bumpMap(height, float(cfg.bump));
   m.aoNode = bevel.mul(0.35).add(0.65) as F;
   return m;
 };

@@ -20,7 +20,7 @@ export const brush = (paint: (at: V2) => Node<"vec4">) => {
     scene = new THREE.Scene().add(mesh);
   Object.assign(m, { depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NoBlending });
   m.vertexNode = vec4(vec2(spot.x.mul(2).sub(1), spot.y.mul(-2).add(1)), 0, 1);
-  m.fragmentNode = paint(varying(corner) as unknown as V2);
+  m.fragmentNode = paint(varying(corner));
   mesh.frustumCulled = false;
   return (target: THREE.RenderTarget, where: readonly number[] = [0, 0, 1, 1]): void => {
     part.value.fromArray(where);

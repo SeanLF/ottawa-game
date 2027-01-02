@@ -36,7 +36,7 @@ export const revealShade = (shifted: V2, slip: V2, half: F, shop: F, detail: F):
     direction = slip.x.abs().div(slip.x.abs().add(slip.y.abs()).max(window.footprint.edgeFloor)),
     mean = mix(acrossHead, mix(left, right, step(0, slip.x)), direction),
     shade = mix(mean, mix(acrossHead, side, step(half, shifted.x.abs())), detail);
-  return mix(shade, float(storefront), shop) as unknown as F;
+  return mix(shade, float(storefront), shop);
 };
 
 interface Sash {
@@ -61,9 +61,9 @@ export const sashOf = ({ x, y, sill, head, sells }: Sash, slip: V2, soft: V2, gl
   return {
     pane,
     bar,
-    fitted: fitted as unknown as F,
-    frame: mix(storefront.bar, sash.frame, fitted) as unknown as F,
-    muntin: mix(storefront.bar, sash.muntin, fitted) as unknown as F,
+    fitted: fitted,
+    frame: mix(storefront.bar, sash.frame, fitted),
+    muntin: mix(storefront.bar, sash.muntin, fitted),
   };
 };
 
@@ -77,21 +77,19 @@ interface Stone {
 }
 
 const pulse = (from: F, to: F, at: F, soft: F): F =>
-  smoothstep(from.sub(soft), from.add(soft), at).mul(
-    smoothstep(to.sub(soft), to.add(soft), at).oneMinus(),
-  ) as unknown as F;
+  smoothstep(from.sub(soft), from.add(soft), at).mul(smoothstep(to.sub(soft), to.add(soft), at).oneMinus());
 
 export const stoneOf = ({ x, y, half, sill, head, top }: Stone, soft: V2, fitted: F) => {
   const { stone } = window,
     across = smoothstep(half.add(stone.overhang).sub(soft.x), half.add(stone.overhang).add(soft.x), x.abs())
       .oneMinus()
       .mul(fitted),
-    lintel = pulse(head, head.add(stone.lintel) as unknown as F, y, soft.y as unknown as F).mul(step(top, 0.5)),
-    lower = sill.sub(stone.sill) as unknown as F,
-    ledge = pulse(lower, sill, y, soft.y as unknown as F),
-    shadow = pulse(lower.sub(stone.shadow) as unknown as F, lower, y, soft.y as unknown as F).mul(across),
-    face = lintel.max(ledge).mul(across) as unknown as F;
-  return { face, shadow, height: face.mul(stone.projection) as unknown as F };
+    lintel = pulse(head, head.add(stone.lintel), y, soft.y).mul(step(top, 0.5)),
+    lower = sill.sub(stone.sill),
+    ledge = pulse(lower, sill, y, soft.y),
+    shadow = pulse(lower.sub(stone.shadow), lower, y, soft.y).mul(across),
+    face = lintel.max(ledge).mul(across);
+  return { face, shadow, height: face.mul(stone.projection) };
 };
 
 export const raisedNormal = (height: F): V3 => {
@@ -101,7 +99,7 @@ export const raisedNormal = (height: F): V3 => {
     up = normalView.cross(dx),
     area = dx.dot(across),
     rise = across.mul(height.dFdx()).add(up.mul(height.dFdy())).mul(area.sign().mul(faceDirection));
-  return normalView.mul(area.abs().max(window.stone.minProjectedArea)).sub(rise).normalize() as unknown as V3;
+  return normalView.mul(area.abs().max(window.stone.minProjectedArea)).sub(rise).normalize();
 };
 
 export interface RoomView {
@@ -129,8 +127,8 @@ export const covering = (grid: Stone, pane: V2, soft: V2, { luck, shop, detail }
     curtainColour = vec3(...(room.curtainColour as [number, number, number])),
     fabric = mix(curtains / covered, curtain, detail);
   return {
-    mask: mix(average, hanging.mul(blind.add(curtain.mul(sides))), detail).mul(shop.oneMinus()) as unknown as F,
-    colour: mix(blindColour, curtainColour, fabric) as unknown as V3,
+    mask: mix(average, hanging.mul(blind.add(curtain.mul(sides))), detail).mul(shop.oneMinus()),
+    colour: mix(blindColour, curtainColour, fabric),
   };
 };
 
@@ -160,7 +158,7 @@ export const windowLight = (inside: V3, night: F, level: F, on: F, view: RoomVie
     dayOn = mix(room.dayChance, step(view.luck.mul(room.salt.day).fract(), room.dayChance), view.detail),
     daylight = mix(dayOn.mul(room.dayLight).add(room.dayAmbient), level.mul(room.storefrontAmbient), view.shop),
     lamplight = vec3(1, 0.62, 0.28).mul(on).mul(room.nightLight);
-  return inside.mul(mix(vec3(daylight), lamplight, night)) as unknown as V3;
+  return inside.mul(mix(vec3(daylight), lamplight, night));
 };
 
 interface Bay extends Stone {
@@ -177,9 +175,9 @@ export const detailOf = (grid: Bay, foot: V2) => {
     room = foot.x.div(width.max(footprint.edgeFloor)).max(foot.y.div(height.max(footprint.edgeFloor))),
     cell = foot.x.div(grid.wide).max(foot.y.div(grid.each));
   return {
-    thin: smoothstep(footprint.thinStart, footprint.thinEnd, foot.x.max(foot.y)).oneMinus() as unknown as F,
-    room: smoothstep(footprint.roomStart, footprint.roomEnd, room).oneMinus() as unknown as F,
-    bay: smoothstep(footprint.bayStart, footprint.bayEnd, cell).oneMinus() as unknown as F,
+    thin: smoothstep(footprint.thinStart, footprint.thinEnd, foot.x.max(foot.y)).oneMinus(),
+    room: smoothstep(footprint.roomStart, footprint.roomEnd, room).oneMinus(),
+    bay: smoothstep(footprint.bayStart, footprint.bayEnd, cell).oneMinus(),
   };
 };
 

@@ -27,31 +27,31 @@ const CROPS = [
   [0.172, 0.192, 0.074],
   [0.215, 0.18, 0.09],
 ];
-const mean = (all: readonly number[]): V3 => vec3(...(all as [number, number, number])) as unknown as V3;
+const mean = (all: readonly number[]): V3 => vec3(...(all as [number, number, number]));
 const laidOf = ({ plans, lands, uWin }: Plans, p: V2) => {
   const wins = uWin.value.map((w) => uniform(w)),
     fine = vec2(dFdx(p).length(), dFdy(p).length()).length().mul(0.6).add(0.06),
-    at = (k: number): V2 => p.sub(wins[k].xy).div(wins[k].z.mul(2)).add(0.5) as unknown as V2,
+    at = (k: number): V2 => p.sub(wins[k].xy).div(wins[k].z.mul(2)).add(0.5),
     within = wins.map((w) => {
       const a = p.sub(w.xy).abs();
       return smoothstep(0.86, 0.96, a.x.max(a.y).div(w.z)).oneMinus();
     }),
-    joined = (of: (k: number) => V4): V4 => mix(mix(of(2), of(1), within[1]), of(0), within[0]) as unknown as V4;
+    joined = (of: (k: number) => V4): V4 => mix(mix(of(2), of(1), within[1]), of(0), within[0]);
   return {
-    known: within[2] as unknown as F,
+    known: within[2],
     hard: joined((k) => {
       const s = fine.min(wins[k].z.div(260)),
         apart = texture(plans.value, at(k)).depth(int(k)).sub(0.5).mul(wins[k].z.div(128));
-      return smoothstep(s.negate(), s, apart) as unknown as V4;
+      return smoothstep(s.negate(), s, apart);
     }),
-    soil: joined((k) => texture(lands.value, at(k)).depth(int(k)) as unknown as V4),
+    soil: joined((k) => texture(lands.value, at(k)).depth(int(k))),
   };
 };
 export const tilled = (from: Plans, p: V2): Tilled => {
   const { hard, soil, known } = laidOf(from, p),
     lawn = picture("lawn-c", true),
     tar = scan("tar"),
-    grey = (metres: number): F => evenly(texture(lawn, p.div(metres)).rgb).div(0.62) as unknown as F,
+    grey = (metres: number): F => evenly(texture(lawn, p.div(metres)).rgb).div(0.62),
     blades = grey(1.7),
     patches = grey(190),
     road = hard.r,
@@ -90,12 +90,12 @@ export const tilled = (from: Plans, p: V2): Tilled => {
     dusty = mix(soft, vec3(0.27, 0.236, 0.185).mul(grain), loose),
     paved = mix(dusty, vec3(0.2, 0.196, 0.187).mul(mix(vec3(1), grain, 0.3)), walk);
   return {
-    colour: mix(paved, vec3(0.115, 0.113, 0.108).mul(grain), road) as unknown as V3,
-    road: road as unknown as F,
-    walk: walk as unknown as F,
-    water: water as unknown as F,
-    wood: wood as unknown as F,
-    green: soil.a.oneMinus().mul(road.max(walk).max(loose).oneMinus()) as unknown as F,
+    colour: mix(paved, vec3(0.115, 0.113, 0.108).mul(grain), road),
+    road: road,
+    walk: walk,
+    water: water,
+    wood: wood,
+    green: soil.a.oneMinus().mul(road.max(walk).max(loose).oneMinus()),
     known,
   };
 };
