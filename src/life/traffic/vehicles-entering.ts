@@ -69,7 +69,7 @@ export const vehiclesEntering = (state: TrafficState, needs: Needs) => {
   const { extend, crammed } = routes;
   const { free, lay } = queries;
   const height = (x: number, y: number, up: boolean) => heightOf(world, x, y, up);
-  const clear2 = (r: Ride, x: number, y: number, dx: number, dy: number, ago: number) => {
+  const plough = (r: Ride, x: number, y: number, dx: number, dy: number, ago: number) => {
     const { blade, reachOut } = rules.ploughs;
     world.swept?.(r, x + dx * reachOut, y + dy * reachOut, dx, dy, blade, uni.uT.value - ago);
   };
@@ -268,7 +268,7 @@ export const vehiclesEntering = (state: TrafficState, needs: Needs) => {
         if (crew)
           for (let d = 0; d < one.s; d += 2) {
             const q = spot(one.path, d);
-            clear2(one, q.x, q.y, q.dx, q.dy, (one.s - d) / 6);
+            plough(one, q.x, q.y, q.dx, q.dy, (one.s - d) / 6);
           }
       }
       return made[0];
@@ -397,5 +397,5 @@ export const vehiclesEntering = (state: TrafficState, needs: Needs) => {
     rides.push(r);
     return true;
   };
-  return { arrive, enters, returns, clear2 };
+  return { arrive, enters, returns, plough };
 };

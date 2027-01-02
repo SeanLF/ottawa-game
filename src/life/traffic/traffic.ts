@@ -282,7 +282,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     world,
     dressed,
   });
-  const { arrive, enters, returns, clear2 } = vehiclesEntering(state, {
+  const { arrive, enters, returns, plough } = vehiclesEntering(state, {
     chance,
     roads,
     street,
@@ -1160,7 +1160,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (r.crew) {
         const works = r.wait < 1.5;
         r.gear = geared(r.gear ?? { ...still(), lift: 0 }, { ahead: r.v * dt, turn: 0, gauge: 0, works, dt });
-        if (works) clear2(r, r.x, r.y, r.dx, r.dy, 0);
+        if (works) plough(r, r.x, r.y, r.dx, r.dy, 0);
       }
       if (!r.yard) continue;
       const make = r.yard.list[r.kind],
