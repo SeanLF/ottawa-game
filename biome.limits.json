@@ -613,6 +613,7 @@
         "src/life/traffic/patrol-dispatch.ts",
         "src/life/traffic/vehicles-entering.ts",
         "src/life/people/carried-goods-and-dogs.ts",
+        "src/life/people/people-arriving.ts",
         "src/life/people/walking-animations.ts"
       ],
       "linter": {
@@ -965,7 +966,8 @@
         "src/life/traffic/parked-vehicles.ts",
         "src/life/traffic/patrol-dispatch.ts",
         "src/life/traffic/vehicles-entering.ts",
-        "src/life/people/carried-goods-and-dogs.ts"
+        "src/life/people/carried-goods-and-dogs.ts",
+        "src/life/people/people-arriving.ts"
       ],
       "linter": {
         "rules": {
@@ -1271,7 +1273,8 @@
         "tools/models/glb.ts",
         "tools/models/ploughs.ts",
         "tools/models/trains.ts",
-        "src/life/traffic/vehicles-entering.ts"
+        "src/life/traffic/vehicles-entering.ts",
+        "src/life/people/people-arriving.ts"
       ],
       "linter": {
         "rules": {
