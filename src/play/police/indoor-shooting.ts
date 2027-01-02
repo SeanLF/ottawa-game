@@ -11,10 +11,10 @@ import { grazed, through } from "../games/zombies/shot-bystanders.ts";
 import type { Rack } from "../games/zombies/weapon-rack.ts";
 import type { ArmId } from "../melee/blades.ts";
 import { bell } from "./alarm-bell.ts";
-import type { Site } from "./index.ts";
 import { oath } from "./officer-costume.ts";
 import { CHILD, scold } from "./scold.ts";
 import type { Siege } from "./siege.ts";
+import type { Site } from "./theft-types.ts";
 import { quiet } from "./weapon-free-rooms.ts";
 
 export interface Guard {

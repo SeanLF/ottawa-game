@@ -9,10 +9,10 @@ import type { Part } from "../games/zombies/gun-state.ts";
 import { type Field, field } from "../games/zombies/pathfinding-field.ts";
 import { isArm } from "../melee/blades.ts";
 import type { Chase, Force } from "./foot-pursuit.ts";
-import type { Site } from "./index.ts";
 import type { Him, officers } from "./officers.ts";
 import { due, type Post, type Siege, siege, watched } from "./siege.ts";
 import type { whistle } from "./sounds.ts";
+import type { Site } from "./theft-types.ts";
 
 type Officers = Awaited<ReturnType<typeof officers>>;
 const REACH = 40,

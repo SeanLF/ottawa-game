@@ -20,7 +20,7 @@ import { sirens } from "../player/horn-and-siren.ts";
 import { allowed, type Him, NONE, type Patrol, patrol, patrols, struck } from "./boat-patrol.ts";
 import { table } from "./drivers.ts";
 import { aside } from "./foot-pursuit.ts";
-import type { Site } from "./index.ts";
+import type { Site } from "./theft-types.ts";
 
 const ID = -7201,
   SAYS = 5200,

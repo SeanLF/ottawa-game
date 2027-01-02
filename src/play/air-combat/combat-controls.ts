@@ -8,7 +8,7 @@ import { sounds } from "../../base/sound/synth.ts";
 import { FIGHTER } from "../../life/aircraft/helicopter-kinds.ts";
 import { type Guest, jet, jets, SMOKY } from "../../life/aircraft/parked-aircraft.ts";
 import { aside } from "../police/foot-pursuit.ts";
-import type { Site } from "../police/index.ts";
+import type { Site } from "../police/theft-types.ts";
 import { flying, type Glow } from "./combat-renderer.ts";
 import { apart, type Foe, fight, free, goes, type Him, nose, type Point } from "./combat-rules.ts";
 import { begun, type Duel, fights, type Told, warns } from "./duel.ts";

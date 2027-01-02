@@ -46,20 +46,20 @@
       "imports": 13
     },
     "src/life/people/crowd.ts": {
-      "lines": 685,
-      "imports": 43
+      "lines": 686,
+      "imports": 44
     },
     "src/play/player/player.ts": {
       "lines": 1697,
       "imports": 103
     },
     "src/play/police/index.ts": {
-      "lines": 2133,
-      "imports": 100
+      "lines": 1100,
+      "imports": 88
     },
     "src/life/traffic/traffic.ts": {
-      "lines": 1470,
-      "imports": 79
+      "lines": 535,
+      "imports": 68
     }
   }
 }

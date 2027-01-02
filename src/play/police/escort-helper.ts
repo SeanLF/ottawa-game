@@ -5,7 +5,7 @@ import { world } from "../../base/core/world-settings.ts";
 import type { Order, Person } from "../../life/people/person.ts";
 import { small } from "../player/shrink-state.ts";
 import { callOf, homes, type Walk, type Why, walked } from "./escort-rules.ts";
-import type { Site } from "./index.ts";
+import type { Site } from "./theft-types.ts";
 
 const NONE: Pick<Board, "arrows" | "counts" | "sight" | "hits" | "hurts" | "title" | "again"> = {
   arrows: [],

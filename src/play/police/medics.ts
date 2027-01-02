@@ -19,7 +19,7 @@ import {
   walksOff,
 } from "../../place/street/street-life/rescue.ts";
 import { sirens } from "../player/horn-and-siren.ts";
-import type { Site } from "./index.ts";
+import type { Site } from "./theft-types.ts";
 
 export interface Fire {
   of: object;
