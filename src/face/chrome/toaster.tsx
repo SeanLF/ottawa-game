@@ -123,7 +123,7 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
           <Honour news={toast.data} brief={brief} />
         </ToastContent>
       ) : (
-        <ToastContent className={cn(toast.description ? [PAIR, !toast.data?.symbol && "low:pl-4 slim:pl-4"] : LINE)}>
+        <ToastContent className={cn(!toast.description ? LINE : [PAIR, !toast.data?.symbol && "low:pl-4 slim:pl-4"])}>
           {toast.data?.symbol && !asks(toast.data, toast.title) && (
             <span
               className={cn(
@@ -141,9 +141,9 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
           <div className={cn("min-w-0 flex-1 self-center", asks(toast.data, toast.title) && "sr-only")}>
             <ToastTitle
               className={cn(
-                toast.description
-                  ? "low:text-sm low:leading-4.5 slim:text-sm slim:leading-4.5"
-                  : "text-sm leading-4.5 font-normal low:text-[0.8125rem] slim:text-[0.8125rem]",
+                !toast.description
+                  ? "text-sm leading-4.5 font-normal low:text-[0.8125rem] slim:text-[0.8125rem]"
+                  : "low:text-sm low:leading-4.5 slim:text-sm slim:leading-4.5",
               )}
             />
             <ToastDescription className="low:text-xs low:leading-4 slim:text-xs slim:leading-4" />
