@@ -1,4 +1,3 @@
-import type { Node } from "three/webgpu";
 import {
   attribute,
   batchColor,
@@ -60,15 +59,15 @@ const MOST = 420,
 const inside = ({ grid, skulls, cuts }: Baked, map: THREE.Texture, poses: THREE.Texture): Surface => {
   const atlas = texture(map),
     table = bonesIn(poses),
-    heads = uniformArray(
+    heads = uniformArray<"vec3">(
       skulls.map((p) => new THREE.Vector3(...p)),
       "vec3",
     ),
-    tailoring = uniformArray(cuts, "float"),
+    tailoring = uniformArray<"float">(cuts, "float"),
     tile = attribute<"float">("tile", "float"),
     index = tile.add(0.5).toInt(),
-    skull = heads.element(index) as unknown as Node<"vec3">,
-    cut = tailoring.element(index) as unknown as Node<"float">;
+    skull = heads.element(index),
+    cut = tailoring.element(index);
   const surface = new Surface(
     "passengers",
     () => {
@@ -191,7 +190,7 @@ export const passengers = async (scene: THREE.Scene, cars = false): Promise<Pass
   for (let k = 0; k < MOST; k += 1) {
     crowd.addInstance(shapes[0]);
     crowd.setVisibleAt(k, false);
-    crowd.setColorAt(k, own as unknown as THREE.Color);
+    crowd.setColorAt(k, own);
   }
   scene.add(crowd);
   const rows = baked.people.map(rowOf),
@@ -231,12 +230,7 @@ export const passengers = async (scene: THREE.Scene, cars = false): Promise<Pass
     crowd.setGeometryIdAt(used, shapes[r.who * 4 + (coated(rows[r.who], cold) ? 2 : 0) + (r.far < CUT ? 0 : 1)]);
     crowd.setColorAt(
       used,
-      own.set(
-        row(r) + r.phase,
-        coat,
-        accent,
-        less * 128 + (r.pose === "phone" ? PHONE : 0) + pieces,
-      ) as unknown as THREE.Color,
+      own.set(row(r) + r.phase, coat, accent, less * 128 + (r.pose === "phone" ? PHONE : 0) + pieces),
     );
     used += 1;
   };

@@ -15,7 +15,7 @@ const G = 9.81,
   SEEN = 0.15,
   FELT = 1.2,
   [X, Y, WEST] = show.axis,
-  slots = show.slots as unknown as Record<string, number[][]>,
+  slots: Record<string, number[][]> = show.slots,
   forms = show.forms as [string, number][],
   smokes = show.smoke as [number[], number, number][],
   rolls = show.rolls as [number, number, number, number][];
@@ -34,7 +34,7 @@ const way = (points: number[][]): ((t: number, into: Vector3) => Vector3) => {
     3,
     new Float64Array(3),
   );
-  return (t, into) => into.fromArray(line.evaluate(t) as unknown as number[]);
+  return (t, into) => into.fromArray(line.evaluate(t));
 };
 const lead = way(show.lead),
   solos = new Map(show.solos.map(({ plane, own, path }) => [plane, { own, path: way(path) }]));

@@ -73,17 +73,17 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const shadeOf = (own: CrowdOwn): NodeMaterial => {
   const who = attribute<"vec4">("who", "vec4"),
-    from = uniform(own.uFrom.value) as unknown as V2,
-    him = uniform(own.uHim.value) as unknown as V4,
-    p0 = from.add(who.xy.mul(float(STEP))) as unknown as V2,
+    from = uniform(own.uFrom.value),
+    him = uniform(own.uHim.value),
+    p0 = from.add(who.xy.mul(float(STEP))),
     ground = float(LOW).add(who.z.mul(0.01)) as F,
     far1 = p0.sub(him.xy).length() as F,
     real = far1.lessThan(him.w),
-    beside = asideAt(p0, him.xy as unknown as V2),
-    cam = vec2(cameraPosition.x, cameraPosition.z.negate()) as unknown as V2,
+    beside = asideAt(p0, him.xy),
+    cam = vec2(cameraPosition.x, cameraPosition.z.negate()),
     low = cameraPosition.y.sub(ground).sub(1.6).abs().lessThan(1.6),
     at = low.select(asideAt(beside, cam), beside) as V2,
-    plane = positionGeometry.xz as unknown as V2,
+    plane = positionGeometry.xz,
     outP = plane.mul(2) as V2,
     world = vec3(at.x, ground, at.y.negate()) as V3,
     far2 = smoothstep(18, 70, cameraPosition.sub(world).length()) as F,
@@ -160,7 +160,7 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
     uFrom: { value: new THREE.Vector2(...from) },
     uHim: { value: new THREE.Vector4() },
     uShow: { value: new THREE.Vector3() },
-    uCheer: uniform(0) as unknown as { value: number },
+    uCheer: uniform(0),
     uWhole: { value: WHOLE },
   };
   const paint = (map: THREE.Texture, ...how: string[]): THREE.Material =>

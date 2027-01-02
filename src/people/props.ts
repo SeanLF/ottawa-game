@@ -59,11 +59,11 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const hung = (part: F, own: V4, packs: THREE.Texture, p: V3, n: V3): { at: V3; up: V3 } => {
   const packAt = (k: F): F => {
-    const four = textureLoad(packs, ivec2(k.div(4).floor().toInt(), own.w.add(0.5).floor().toInt())) as unknown as V4,
+    const four = textureLoad(packs, ivec2(k.div(4).floor().toInt(), own.w.add(0.5).floor().toInt())),
       idx = k.mod(4),
       lo = mix(four.x, four.y, step(1, idx)),
       hi = mix(four.z, four.w, step(3, idx));
-    return mix(lo, hi, step(2, idx)) as unknown as F;
+    return mix(lo, hi, step(2, idx));
   };
   const high = packAt(float(0)),
     deep = packAt(float(1)),
@@ -109,7 +109,7 @@ const propTone = (): V3 => {
   const ink = attribute<"vec4">("color", "vec4"),
     own = attribute<"vec4">("own", "vec4"),
     dyed = step(ink.a.sub(0.502).abs(), 0.03);
-  return ink.rgb.mul(mix(vec3(1, 1, 1), own.rgb, dyed)) as unknown as V3;
+  return ink.rgb.mul(mix(vec3(1, 1, 1), own.rgb, dyed));
 };
 const propShape = (packs: THREE.Texture) => (): Placed => {
   const part = attribute<"float">("_part", "float"),

@@ -105,25 +105,23 @@ const X = new THREE.Vector3(),
 const seated = ({ x, y, z, dx, dy }: Mover, to: THREE.Matrix4): THREE.Matrix4 =>
   to.makeBasis(X.set(dx, 0, -dy), Y.set(0, 1, 0), Z.set(dy, 0, dx)).setPosition(x, z, -y);
 type F = Node<"float">;
-type V2 = Node<"vec2">;
-type V3 = Node<"vec3">;
 const wet = (map: THREE.Texture, name: string): Surface => {
   const surface = new Surface(
     name,
     () => {
-      const splat = attribute<"vec2">("splat", "vec2") as unknown as V2,
+      const splat = attribute<"vec2">("splat", "vec2"),
         cell = vec2(splat.x.mod(ACROSS), float(DOWN - 1).sub(splat.x.div(ACROSS).floor())),
-        spot = varying(uv().add(cell).div(vec2(ACROSS, DOWN))) as unknown as V2,
-        dye = varying(attribute<"vec3">("dye", "vec3")) as unknown as V3,
+        spot = varying(uv().add(cell).div(vec2(ACROSS, DOWN))),
+        dye = varying(attribute<"vec3">("dye", "vec3")),
         grown = smoothstep(0, 0.1, now.time.sub(splat.y)).mul(0.6).add(0.4);
       return {
         look: "plastic",
         pixel: dye,
         rough: float(0.3) as F,
-        hole: texture(map, spot).a as unknown as F,
+        hole: texture(map, spot).a,
         shape: () => ({
-          at: positionGeometry.mul(grown) as unknown as V3,
-          up: normalGeometry as unknown as V3,
+          at: positionGeometry.mul(grown),
+          up: normalGeometry,
         }),
       };
     },
