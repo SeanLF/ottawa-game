@@ -613,6 +613,7 @@
         "src/life/traffic/patrol-dispatch.ts",
         "src/life/traffic/vehicles-entering.ts",
         "src/life/people/carried-goods-and-dogs.ts",
+        "src/life/people/keeping-distance.ts",
         "src/life/people/orders-to-people.ts",
         "src/life/people/people-arriving.ts",
         "src/life/people/walking-animations.ts"
@@ -968,6 +969,7 @@
         "src/life/traffic/patrol-dispatch.ts",
         "src/life/traffic/vehicles-entering.ts",
         "src/life/people/carried-goods-and-dogs.ts",
+        "src/life/people/keeping-distance.ts",
         "src/life/people/orders-to-people.ts",
         "src/life/people/people-arriving.ts"
       ],
@@ -1276,6 +1278,7 @@
         "tools/models/ploughs.ts",
         "tools/models/trains.ts",
         "src/life/traffic/vehicles-entering.ts",
+        "src/life/people/keeping-distance.ts",
         "src/life/people/people-arriving.ts"
       ],
       "linter": {

@@ -16,19 +16,19 @@ import { chillOf, rowOf } from "./clothes.ts";
 import { crowdUsual } from "./crowd-size.ts";
 import { startState } from "./crowd-state.ts";
 import { dogs } from "./dogs.ts";
-import { bumps, canters, type Gait, gives, halts, walks as paces, picks, sideOf, skirts, slips } from "./gait.ts";
+import { canters, gives, halts, walks as paces, picks, skirts, slips } from "./gait.ts";
 import { gaze, sight } from "./gaze.ts";
 import { type Air, dated, doing, over, QUIET, SLOWED } from "./habits.ts";
 import { company } from "./instanced-people.ts";
-import { apart, enters as entersAt, pushed as pushedAt, staying } from "./obstacles.ts";
-import { orca } from "./orca.ts";
+import { HEEDS, HIM, keepingDistance, NOWAY } from "./keeping-distance.ts";
+import { pushed as pushedAt } from "./obstacles.ts";
 import { ordersToPeople } from "./orders-to-people.ts";
-import { NONE, peopleArriving } from "./people-arriving.ts";
-import type { Dog, Near, Order, Part, Person, Rule, World } from "./person.ts";
+import { peopleArriving } from "./people-arriving.ts";
+import type { Dog, Order, Part, Person, Rule, World } from "./person.ts";
 import { berth, WIDEST } from "./personal-space.ts";
 import { props } from "./props.ts";
 import { waiters } from "./queue-waiters.ts";
-import { backwards, facesHim, HURRY, retreats } from "./reporter-animations.ts";
+import { backwards, facesHim, retreats } from "./reporter-animations.ts";
 import { AMBLES, bolt, grazes, type Loose } from "./runaway-horses.ts";
 import { headingTo } from "./steer.ts";
 import { timeJump } from "./time-jump.ts";
@@ -38,41 +38,15 @@ import { closed, passing, track, veer } from "./veer.ts";
 import { unseen } from "./visibility.ts";
 import { grades, may } from "./walkability.ts";
 import { ENDS, walkingAnimations } from "./walking-animations.ts";
-import { dry, footfall } from "./walking-ground.ts";
-import {
-  beside,
-  clears,
-  heads,
-  keeps,
-  keepsPace,
-  keepUp,
-  lagOf,
-  narrower,
-  type Spot,
-  slides,
-  tarries,
-  tucks,
-  yields,
-} from "./walking-together.ts";
+import { footfall } from "./walking-ground.ts";
+import { beside, clears, keeps, keepUp, slides, tarries, tucks } from "./walking-together.ts";
 import { GRID, makeWays, spot } from "./ways.ts";
 
 const LONG = 0.65,
-  EACH = 4,
   FIRST = 8,
-  PASS = 0.55,
-  ROUND = 0.75,
-  HIM = 0.85,
   HORSE = 2.1,
-  SKIN = 0.27,
-  SIGHT = 5,
-  CLOSEST = 10,
-  SOON = 1.3,
-  ELBOW = 0.5,
   FADES = 4,
-  NOWAY = { x: 0, y: 0 },
   LEADS = 0.6,
-  CATCHES = 1.15,
-  HEEDS = 1.7,
   SHARED = [1, 2, 3, 5, 6, 7] as const;
 const outside = (): Air => {
     const { hour, month } = town.get(),
@@ -116,14 +90,6 @@ export const folk = async (
 
   const people: Person[] = [];
   const parts = new WeakMap<Person, Part>();
-
-  const about = (p: Person): Iterable<Near> => {
-    if (!p.about || (state.frame + p.own) % EACH === 0) p.about = staying(world.posts?.(p.x, p.y) ?? NONE, p.x, p.y);
-    return p.about;
-  };
-  const pushed = (p: Person): boolean => pushedAt(p, about(p));
-  const open = (x: number, y: number): boolean =>
-    !world.solid(x, y) && (state.self ? may(world, x, y, state.self.z, state.self) : dry(world, x, y));
 
   const state = startState();
   const { act, shift, rides, legs, stroll } = walkingAnimations(state, { all, chance, parts });
@@ -207,141 +173,18 @@ export const folk = async (
     return change.jumped;
   };
   const goalAt: [number, number, number, number] = [0, 0, 0, 0];
-  const push = (a: number, b: number, room: number, force: number): void => {
-    const [dx, dy] = apart(a, b, room, force);
-    if (dx || dy) {
-      state.gx += dx;
-      state.gy += dy;
-    }
-  };
-  const avoid = orca(),
-    close: Person[] = [],
-    off: number[] = [],
-    him = { x: me.x, y: me.y, vx: 0, vy: 0 };
-  const pal: Spot = { x: 0, y: 0, face: 0 };
 
-  const taken = (x: number, y: number): boolean => {
-    for (const o of people)
-      if (Math.abs(o.x - x) < ELBOW && Math.abs(o.y - y) < ELBOW && o !== state.self) {
-        const q = parts.get(o);
-        if (q && !q.gait.v && q.lead !== state.self && Math.hypot(o.x - x, o.y - y) < ELBOW) return true;
-      }
-    return false;
-  };
-  const room = (x: number, y: number): boolean => open(x, y) && !planted(x, y) && !taken(x, y),
-    side = (): 0 | 1 | -1 => (state.self ? sideOf(state.self.x, state.self.y, state.headed, room) : 0);
-  const leads = (way: number): boolean => {
-    if (!state.self) return true;
-    for (const d of [0.6, 1.2, 1.8]) {
-      const x = state.self.x + Math.cos(way) * d,
-        y = state.self.y + Math.sin(way) * d;
-      if (!open(x, y) || taken(x, y)) return false;
-      for (const q of about(state.self)) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.3) return false;
-    }
-    return true;
-  };
-  const among = (
-    p: Person,
-    part: Part,
-    way: number,
-    pace: number,
-    his: number,
-    walls: boolean,
-  ): { x: number; y: number } => {
-    avoid.begin(p.x, p.y, part.gait.vx, part.gait.vy);
-    if (walls)
-      for (const q of about(p))
-        if (Math.hypot(q.x - p.x, q.y - p.y) < q.r + 2.6)
-          avoid.near(q.x, q.y, q.vx ?? 0, q.vy ?? 0, q.r + SKIN, 1, 1, true);
-    if (his) avoid.near(him.x, him.y, him.vx, him.vy, his, 1, 1.2);
-    close.length = off.length = 0;
-    for (const o of people) {
-      const dx = o.x - p.x,
-        dy = o.y - p.y;
-      if (
-        o === p ||
-        dx > SIGHT ||
-        dx < -SIGHT ||
-        dy > SIGHT ||
-        dy < -SIGHT ||
-        Math.abs(o.z - p.z) > 2 ||
-        part.told?.by === o ||
-        parts.get(o)?.lead === p
-      )
-        continue;
-      const far = dx * dx + dy * dy;
-      let k = close.length < CLOSEST ? close.length : far < off[CLOSEST - 1] ? CLOSEST - 1 : -1;
-      if (k < 0) continue;
-      for (; k > 0 && off[k - 1] > far; k -= 1) {
-        off[k] = off[k - 1];
-        close[k] = close[k - 1];
-      }
-      off[k] = far;
-      close[k] = o;
-    }
-    for (const o of close) {
-      const other = parts.get(o),
-        g = other?.gait,
-        moves = !!g && (g.v > 0 || g.waits),
-        lies = other?.told?.lies === true || isLow(other?.shown ?? "");
-      avoid.near(
-        o.x,
-        o.y,
-        g?.vx ?? 0,
-        g?.vy ?? 0,
-        lies ? berth({ walks: false, lies }, false) * 0.8 : moves || part.lead === o ? PASS : ROUND,
-        moves && part.lead !== o ? 0.5 : 1,
-        SOON,
-      );
-    }
-    return avoid.solve(Math.cos(way) * pace, Math.sin(way) * pace, pace * 1.15);
-  };
-  const enters = (p: Person, x: number, y: number): boolean => entersAt(p, x, y, about(p));
-  const follows = (p: Person, part: Part, lead: Person, dt: number): void => {
-    const first = parts.get(lead);
-    if (first)
-      first.lag = Math.max(first.lag, lagOf(Math.hypot(lead.x - p.x, lead.y - p.y), part.does.side, part.does.back));
-    if (p.shy) {
-      const g = part.gait,
-        [ax, ay] = yields(p, p.shy),
-        way = Math.atan2(ay, ax);
-      state.self = p;
-      const free = among(p, part, way, HEEDS, me.lift < 3 ? HIM : 0, true);
-      p.face = paces(g, p.face, way, HEEDS, free.x, free.y, uni.uT.value, dt, 1.2, true);
-      moves(p, g, g.v, dt, true, true);
-      return;
-    }
-    const g = part.gait,
-      t = uni.uT.value,
-      v = first?.gait.v ?? 0,
-      { side: hand, back } = part.does,
-      k = (part.keeps ??= keeps());
-    state.self = p;
-    pal.x = lead.x;
-    pal.y = lead.y;
-    pal.face = heads(k, lead.face, v, back, dt);
-    const over = hand * k.over,
-      [wx, wy] = beside(pal, over, back),
-      [tx, ty] = tucks(k, room(wx, wy) && !world.track?.(wx, wy, 0.25), t, dt)
-        ? beside(pal, ...narrower(over, back))
-        : [wx, wy],
-      { way: wish, pace } = keepsPace(
-        k,
-        tx - p.x,
-        ty - p.y,
-        v,
-        Math.max(lead.pace || 1.1, part.asks?.ahead === false ? HURRY : 0),
-        t,
-        dt,
-      );
-    state.headed = wish;
-    if (pace > ENDS) gives(g, t, p.own, side);
-    else g.round = 0;
-    const way = g.round ? skirts(g, wish, dt, leads) : wish,
-      free = pace > ENDS ? among(p, part, way, pace, me.lift < 3 ? HIM : 0, true) : NOWAY;
-    p.face = paces(g, p.face, way, pace, free.x, free.y, t, dt, Math.min(CATCHES, Math.max(1, pace / 1.5)));
-    moves(p, g, g.v, dt, true, true);
-  };
+  const him = { x: me.x, y: me.y, vx: 0, vy: 0 };
+  const { about, among, clearOf, follows, leads, moves, open, push, side } = keepingDistance(state, {
+    him,
+    parts,
+    people,
+    planted,
+    settle,
+    world,
+  });
+  const pushed = (p: Person): boolean => pushedAt(p, about(p));
+
   const reports = (p: Person, part: Part, lead: Person, dt: number): void => {
     const s = (part.asks ??= { ahead: true, goes: wrap(p.face + Math.PI) }),
       { face } = p;
@@ -362,29 +205,7 @@ export const folk = async (
       part.plays = "";
     }
   };
-  const clearOf = (x: number, y: number): boolean => {
-    if (!open(x, y)) return false;
-    if (state.self) for (const q of about(state.self)) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.1) return false;
-    return true;
-  };
-  const moves = (p: Person, g: Gait, v: number, dt: number, walls: boolean, passes: boolean): void => {
-    if (!v) return;
-    const x = p.x + Math.cos(p.face) * v * dt,
-      y = p.y + Math.sin(p.face) * v * dt;
-    if (
-      may(world, x, y, p.z, p) &&
-      !(walls && enters(p, x, y)) &&
-      (passes || !world.solid(x, y) || world.solid(p.x, p.y))
-    ) {
-      p.x = x;
-      p.y = y;
-    } else {
-      p.side *= 0.5;
-      if (parts.get(p)?.told) g.v = 0;
-      else bumps(g, uni.uT.value);
-    }
-    settle(p, dt);
-  };
+
   const step = (dt: number) => {
     count();
     if (dream !== me.dream) {
