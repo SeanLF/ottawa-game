@@ -3,6 +3,7 @@ import { bodyOf, half, keptOf } from "../../life/people/body.ts";
 import { LITTLE, little } from "../../life/people/little.ts";
 import { MINE } from "../../life/people/player-model.ts";
 import { TINY, tiny } from "../../life/people/tiny.ts";
+import { ballTouches } from "./ball-touches.ts";
 
 const isTiny = (name: string): name is keyof typeof TINY => name in TINY,
   isLittle = (name: string): name is keyof typeof LITTLE => name in LITTLE;
@@ -53,11 +54,7 @@ const acts = (wait: string, go: string) => ({
     lies: act[wait],
     creeps: act[go],
   }),
-  balls = ["l", "r"].map((s) => {
-    const at = body.rest[of(`ball_${s}`)],
-      foot = body.rest[of(`foot_${s}`)];
-    return [kept.indexOf(of(`foot_${s}`)), ...round(at.clone().sub(foot).toArray()), +at.y.toFixed(5)];
-  });
+  balls = ballTouches(body, kept, round);
 writeFileSync(`${out}/${NAME}.bones`, new Uint16Array(cells.map(half)));
 writeFileSync(
   `${out}/${NAME}.json`,

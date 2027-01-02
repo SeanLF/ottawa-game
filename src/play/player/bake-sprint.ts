@@ -5,6 +5,7 @@ import { bodyOf, half, keptOf } from "../../life/people/body.ts";
 import { MINE } from "../../life/people/player-model.ts";
 import { facing, library, yaw } from "../games/zombies/motion-capture.ts";
 import { onto, type RecordedPose } from "../games/zombies/pose-retargeting.ts";
+import { chainPose } from "./chained-pose.ts";
 import { MOVES as NAME } from "./gait.ts";
 
 interface Rigging {
@@ -43,17 +44,7 @@ const about: Me = JSON.parse(readFileSync(`${out}/me.json`, "utf8")),
   raw = readFileSync(`${out}/me.bones`),
   cells = new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2);
 if (about.bones !== n) throw new Error(`${about.bones} bones in me.json, ${n} here`);
-const chained = (turns: Quaternion[], hips: Vector3): Posed => {
-  const at: Vector3[] = [];
-  turns.forEach((_, k) =>
-    at.push(
-      above[k] < 0
-        ? hips.clone()
-        : rest[k].clone().sub(rest[above[k]]).applyQuaternion(turns[above[k]]).add(at[above[k]]),
-    ),
-  );
-  return { turns, hips, at };
-};
+const chained = (turns: Quaternion[], hips: Vector3): Posed => chainPose(above, rest, turns, hips);
 const [first, count, fps, own] = about.acts.run;
 const row = (k: number): Rigging => {
   const m = new Matrix4(),

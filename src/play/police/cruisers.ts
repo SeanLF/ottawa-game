@@ -1,3 +1,4 @@
+import { heard } from "../../base/core/hearing.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { note } from "../../base/core/ui-store.ts";
 import { recorded } from "../../base/sound/sample-events.ts";
@@ -77,10 +78,6 @@ export const cruisers = (
     line = 0,
     near = new Map<Car, Hull[]>(),
     folk: { x: number; y: number }[] = [];
-  const heard = (p: { x: number; y: number }) => ({
-    left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look),
-    far: Math.hypot(p.x - me.x, p.y - me.y),
-  });
   const city = (net: Net): City => ({
     lanes: net,
     solid: wall,
@@ -254,7 +251,7 @@ export const cruisers = (
           const ride = hull as Ride;
           if (there.has(ride) && !ride.free && !HELPS.has(ride.model) && ride.fleet === "cars") {
             street.shove(ride, vx, vy, STANDS);
-            say("dent", heard(hull));
+            say("dent", heard(hull, me));
           }
         }
         for (const car of out.gets) steps(car, crowd);
@@ -272,7 +269,7 @@ export const cruisers = (
               car.waits > 1 ? NEVER : 0,
             );
       }
-      const loud = drives.map(heard).sort((a, b) => a.far - b.far)[0];
+      const loud = drives.map((point) => heard(point, me)).sort((a, b) => a.far - b.far)[0];
       if (loud && t - wailed > each) {
         wailed = t;
         say(siren, loud);

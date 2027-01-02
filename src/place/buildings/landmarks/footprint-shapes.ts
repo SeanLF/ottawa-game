@@ -1,3 +1,7 @@
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
+
+export { insidePolygon as inside };
+
 const NEAR = 0.15,
   OUT = 0.25,
   WELD = 100;
@@ -22,17 +26,8 @@ export interface Edge {
   other: number[] | null;
 }
 const id = ([x, y, z = 0]: Point) => `${Math.round(x * WELD)} ${Math.round(y * WELD)} ${Math.round(z * WELD)}`;
-export const inside = (ring: Point[], x: number, y: number) => {
-  let odd = false;
-  for (let k = 0, j = ring.length - 1; k < ring.length; j = k, k += 1) {
-    const [ax, ay] = ring[k],
-      [bx, by] = ring[j];
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd;
-  }
-  return odd;
-};
 export const covers = ({ ring, holes }: Ring, x: number, y: number) =>
-  inside(ring, x, y) && !holes.some((h) => inside(h, x, y));
+  insidePolygon(ring, x, y) && !holes.some((h) => insidePolygon(h, x, y));
 export const topAt = (roof: Point[][], x: number, y: number) => {
   let best = null;
   for (const [a, b, c] of roof) {

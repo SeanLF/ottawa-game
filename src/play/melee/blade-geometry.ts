@@ -1,28 +1,10 @@
 import * as THREE from "three";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
-import { float, mix, positionWorld, smoothstep, step, texture, uniform, uv, vec2, vec3, vertexColor } from "three/tsl";
-import type { Node } from "three/webgpu";
+import { mix, step, uv, vertexColor } from "three/tsl";
 import { Surface } from "../../base/drawing/shader-nodes/surface-material.ts";
 import { paint } from "../../base/drawing/shape.ts";
-import { FULL, glow as neonGlow, uNeonBox } from "../../place/buildings/cyberpunk/neon-uniforms.ts";
-import { EDGE } from "./blade-glint.ts";
+import { EDGE, edgeHue } from "./blade-glint.ts";
 import type { BladeId } from "./blades.ts";
-
-type V3 = Node<"vec3">;
-const box = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
-  const b = uNeonBox.value;
-  self.value.set(b.x, b.y, b.z, 0);
-});
-const edgeHue = (): V3 => {
-  const at = vec2(positionWorld.x, positionWorld.z.negate()),
-    q = at.sub(box.xy).mul(box.z),
-    edge = float(1).sub(smoothstep(0.42, 0.49, q.sub(0.5).abs().x.max(q.sub(0.5).abs().y))),
-    g = texture(neonGlow, q).level(float(3)).rgb,
-    c = g.mul(g).mul(FULL).mul(edge),
-    cut = c.sub(c.r.min(c.g).min(c.b).mul(0.7)).max(0),
-    most = cut.r.max(cut.g).max(cut.b);
-  return mix(vec3(0.08, 0.72, 1), cut.div(most.max(1e-4)), smoothstep(0.004, 0.05, most));
-};
 
 export const toned = (g: THREE.BufferGeometry, tone: number, shine = 0): THREE.BufferGeometry => {
   const bare = g.index ? g.toNonIndexed() : g,

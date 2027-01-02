@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Board, End } from "../../../base/contracts/board.ts";
 import { input } from "../../../base/core/controls.ts";
 import { happen } from "../../../base/core/game-events.ts";
-import { me, uni, wrap } from "../../../base/core/runtime-globals.ts";
+import { heard, me, uni, wrap } from "../../../base/core/runtime-globals.ts";
 import { note, see } from "../../../base/core/ui-store.ts";
 import { world } from "../../../base/core/world-settings.ts";
 import { armOf } from "../../../interface/command-wheel/slots.ts";
@@ -370,10 +370,6 @@ export const start: Module["start"] = async (stage, row) => {
       !solemn(prey) && !!m && !m.safe && !m.healed && m.inside === Infinity && (isWell(prey) || m.soul.state === "hurt")
     );
   };
-  const heard = (b: Spot): { left: number; far: number } => ({
-    left: Math.sin(Math.atan2(b.y - me.y, b.x - me.x) - me.look),
-    far: Math.hypot(b.x - me.x, b.y - me.y),
-  });
   const hearts = (): number => rules.hearts + extra;
   const wound = (b: Being): void => {
     const t = uni.uT.value;
@@ -420,11 +416,11 @@ export const start: Module["start"] = async (stage, row) => {
     if (m.soul.state !== "zombie") {
       wrong = uni.uT.value;
       m.shot = true;
-      if (isDog(b)) sounds.bark(heard(b));
-      else sounds.cry(heard(b), crowd.nameOf(b).startsWith("Female"));
+      if (isDog(b)) sounds.bark(heard(b, me));
+      else sounds.cry(heard(b, me), crowd.nameOf(b).startsWith("Female"));
       crowd.people
         .filter((p) => p !== b && isWell(p) && !crowd.child(p))
-        .map(heard)
+        .map((point) => heard(point, me))
         .filter(({ far }) => far < rules.panics)
         .sort((a, c) => a.far - c.far)
         .slice(0, SCREAMS)
@@ -780,7 +776,7 @@ export const start: Module["start"] = async (stage, row) => {
           far = Math.hypot(b.x - you.x, b.y - you.y);
         if (calls && !isDog(b) && t - m.cries > CRIES && far < HEARD && far > NEAR && t - m.hurt > 1) {
           m.cries = t;
-          sounds.screech(heard(b));
+          sounds.screech(heard(b, me));
           draws(b.x, b.y, calls, t);
           coming.calls(brings);
         }
@@ -1123,7 +1119,7 @@ export const start: Module["start"] = async (stage, row) => {
       if (undead.length && !over && !solemn(me)) dread(undead, t);
       if (undead.length && ready && (groans -= dt) < 0) {
         groans = 1.4 + Math.random() * 2.6;
-        const [near, way] = undead.map((b) => [b, heard(b)] as const).sort((a, b) => a[1].far - b[1].far)[0];
+        const [near, way] = undead.map((b) => [b, heard(b, me)] as const).sort((a, b) => a[1].far - b[1].far)[0];
         if (way.far < 30) (isDog(near) ? sounds.bark : sounds.groan)(way);
       }
       if (!over && bitten > 0 && t > mends) {

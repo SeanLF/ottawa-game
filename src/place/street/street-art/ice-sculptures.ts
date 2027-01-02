@@ -28,7 +28,7 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const MOST = 128,
   SIDES = 22;
-const dyeOf = (k: F): V3 =>
+export const dyeOf = (k: F): V3 =>
   k
     .lessThan(0.5)
     .select(

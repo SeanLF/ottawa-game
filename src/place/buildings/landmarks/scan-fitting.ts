@@ -1,3 +1,4 @@
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
 export interface Scanned {
   height?: number;
   rise?: number;
@@ -81,18 +82,8 @@ const segments = (ring: number[][]): Seg[] =>
     return { ax, ay, bx, by };
   });
 
-const inRing = (ring: number[][], x: number, y: number) => {
-  let odd = false;
-  for (let k = 0, j = ring.length - 1; k < ring.length; j = k, k += 1) {
-    const [ax, ay] = ring[k],
-      [bx, by] = ring[j];
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd;
-  }
-  return odd;
-};
-
 const inOutline = (part: Outline, x: number, y: number) =>
-  inRing(part.ring, x, y) && !(part.holes ?? []).some((h) => inRing(h, x, y));
+  insidePolygon(part.ring, x, y) && !(part.holes ?? []).some((h) => insidePolygon(h, x, y));
 
 const gap = (x: number, y: number, s: Seg) => {
   const dx = s.bx - s.ax,

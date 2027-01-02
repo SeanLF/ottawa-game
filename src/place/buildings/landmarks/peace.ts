@@ -1,3 +1,4 @@
+import { stripAroundSegment } from "../../../base/design/polygon-math.ts";
 import { frameOf, pen } from "./classical-parts.ts";
 import { word } from "./extruded-text.ts";
 import type { sheet } from "./mesh-sheet.ts";
@@ -17,22 +18,12 @@ const STONE = [0.5, 0.475, 0.43],
 const APEX = [-7.6, 901.6],
   EAST = [1.75, 901.25],
   SOUTH = [8.4, 896.1];
-const along = ([a, b]: Point, [c, d]: Point, half: number): Point[] => {
-  const l = Math.hypot(c - a, d - b),
-    n = [((d - b) / l) * half, ((a - c) / l) * half];
-  return [
-    [a + n[0], b + n[1]],
-    [c + n[0], d + n[1]],
-    [c - n[0], d - n[1]],
-    [a - n[0], b - n[1]],
-  ];
-};
 export const WALLS = {
-  north: along(EAST, [-3, 901.45], 0.55),
-  south: along(SOUTH, [-2.4, 899.9], 0.5),
-  words: along([5.5, 902.7], [10.8, 899.6], 0.5),
-  stairs: along([15.1, 899.5], [32.7, 899.5], 0.45),
-  low: along([10.5, 894.1], [34.9, 886.6], 0.45),
+  north: stripAroundSegment(EAST, [-3, 901.45], 0.55),
+  south: stripAroundSegment(SOUTH, [-2.4, 899.9], 0.5),
+  words: stripAroundSegment([5.5, 902.7], [10.8, 899.6], 0.5),
+  stairs: stripAroundSegment([15.1, 899.5], [32.7, 899.5], 0.45),
+  low: stripAroundSegment([10.5, 894.1], [34.9, 886.6], 0.45),
 };
 export const peace = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0]));

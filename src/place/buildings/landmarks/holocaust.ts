@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { dice } from "../../../base/core/hash-noise.ts";
+import { stripAroundSegment } from "../../../base/design/polygon-math.ts";
 import { frameOf, pen } from "./classical-parts.ts";
 import { word } from "./extruded-text.ts";
 import { cross, type sheet, unit } from "./mesh-sheet.ts";
@@ -49,18 +50,8 @@ const LINES: Line[] = [
   [[-1381.2, -387.5], [-1349.3, -372.0], -2.5, -1.3],
   [[-1349.3, -372.0], [-1347.3, -368.3], -1.3, -1.3],
 ];
-const strip = ([a, b]: Point, [c, d]: Point, half: number): Point[] => {
-  const l = Math.hypot(c - a, d - b),
-    n = [((d - b) / l) * half, ((a - c) / l) * half];
-  return [
-    [a + n[0], b + n[1]],
-    [c + n[0], d + n[1]],
-    [c - n[0], d - n[1]],
-    [a - n[0], b - n[1]],
-  ];
-};
 export const WALLS = [
-  ...LINES.map(([a, b]) => strip(a, b, 0.5)),
+  ...LINES.map(([a, b]) => stripAroundSegment(a, b, 0.5)),
   VOID.map(([a, b]) => [a, b]),
   [
     [-1371.0, -394.4],

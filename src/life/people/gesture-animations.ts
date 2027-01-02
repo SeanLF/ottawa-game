@@ -1,6 +1,6 @@
-import { MathUtils, Quaternion, Vector3 } from "three";
+import { MathUtils, type Quaternion, Vector3 } from "three";
 import frame from "./bake-bikes.json" with { type: "json" };
-import { type Body, type Pose, rig } from "./pose.ts";
+import { type Body, facing, type Pose, rig } from "./pose.ts";
 
 export const DEEDS = {
   draw: { frames: 40, fps: 8, who: "child", once: false },
@@ -16,11 +16,7 @@ const RAD = Math.PI / 180,
     ["l", 1],
     ["r", -1],
   ] as const,
-  UP = new Vector3(0, 1, 0),
-  LEFT = new Vector3(1, 0, 0),
   v = (x: number, y: number, z: number) => new Vector3(x, y, z);
-const facing = (yaw: number, nod: number): Quaternion =>
-  new Quaternion().setFromAxisAngle(UP, yaw * RAD).multiply(new Quaternion().setFromAxisAngle(LEFT, nod * RAD));
 
 interface Hand {
   wrist: Vector3;

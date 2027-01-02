@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { happen, onHappen } from "../../base/core/game-events.ts";
+import { heard } from "../../base/core/hearing.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { recorded } from "../../base/sound/sample-events.ts";
 import { sounds } from "../../base/sound/synth.ts";
@@ -112,10 +113,6 @@ export const crashes = (site: Site) => {
     glass.wants();
     wants("blow metal", "dent", "glass", "crash", "axe wall");
   };
-  const heard = ({ x, y }: { x: number; y: number }): { left: number; far: number } => ({
-    left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look),
-    far: Math.hypot(x - me.x, y - me.y),
-  });
   const shatters = (stuff: NonNullable<ReturnType<Site["things"]>>, thing: Thing, at: Triple, way: number): void => {
     if (stuff.isBare(thing)) return;
     const z = site.level(thing.x, thing.y) ?? at[2],
@@ -138,7 +135,7 @@ export const crashes = (site: Site) => {
       many: big ? 90 : 16,
       size: big ? 0.09 : 0.14,
     });
-    say("glass", heard(thing), { much: big ? 1.4 : 0.9 });
+    say("glass", heard(thing, me), { much: big ? 1.4 : 0.9 });
     alarm.raise({ kind: "glass", x: thing.x, y: thing.y, by: "player", t: uni.uT.value });
     happen("broke", "glass", 1);
     changed += 1;
@@ -276,7 +273,7 @@ export const crashes = (site: Site) => {
       );
     fallen.push(f);
     const much = Math.min(1, 0.35 + speed / 25);
-    for (const [k, clip] of SOUND[rule.sound].entries()) say(clip, heard(thing), { much, after: k * 0.05 });
+    for (const [k, clip] of SOUND[rule.sound].entries()) say(clip, heard(thing, me), { much, after: k * 0.05 });
     if (!innocent) happen("felled", rule.deed, rule.holds);
     dims();
     changed += 1;
@@ -316,7 +313,7 @@ export const crashes = (site: Site) => {
       stuff.lifts(f.laid);
       f.laid = [];
       f.loose = f.parts.map((p) => lent(stuff, p));
-      say(SOUND[f.rule.sound][0], heard({ x: places[under2[0]][12], y: -places[under2[0]][14] }), {
+      say(SOUND[f.rule.sound][0], heard({ x: places[under2[0]][12], y: -places[under2[0]][14] }, me), {
         much: Math.min(1, 0.2 + speed / 30),
       });
       changed += 1;

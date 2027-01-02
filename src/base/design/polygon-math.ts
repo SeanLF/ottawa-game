@@ -2,21 +2,35 @@ import type { Point, Rings } from "@matthewjacobson/str8";
 import { offSegment } from "../core/solid-volume.ts";
 
 export type { Point, Rings };
-export const area = (ring: Point[]) =>
+export const area = (ring: readonly (readonly number[])[]) =>
   ring.reduce((sum, p, k) => {
     const q = ring[(k + 1) % ring.length];
     return sum + p[0] * q[1] - p[1] * q[0];
   }, 0) / 2;
+export const insidePolygon = (ring: readonly (readonly number[])[], x: number, y: number): boolean => {
+  let odd = false;
+  for (let k = 0, j = ring.length - 1; k < ring.length; j = k, k += 1) {
+    const [ax, ay] = ring[k],
+      [bx, by] = ring[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd;
+  }
+  return odd;
+};
+export const stripAroundSegment = ([a, b]: readonly number[], [c, d]: readonly number[], half: number): Point[] => {
+  const l = Math.hypot(c - a, d - b),
+    n = [((d - b) / l) * half, ((a - c) / l) * half];
+  return [
+    [a + n[0], b + n[1]],
+    [c + n[0], d + n[1]],
+    [c - n[0], d - n[1]],
+    [a - n[0], b - n[1]],
+  ];
+};
+export const distanceToSegments = (segments: readonly (readonly number[])[], x: number, y: number): number =>
+  Math.min(...segments.map((segment) => offSegment(segment, x, y)));
 export const within = (rings: Rings, x: number, y: number) => {
   let odd = false;
-  for (const ring of rings)
-    for (let k = 0, j = ring.length - 1; k < ring.length; j = k, k += 1) {
-      const a = ring[k],
-        b = ring[j],
-        ay = a[1],
-        by = b[1];
-      if (ay > y !== by > y && x < ((b[0] - a[0]) * (y - ay)) / (by - ay) + a[0]) odd = !odd;
-    }
+  for (const ring of rings) if (insidePolygon(ring, x, y)) odd = !odd;
   return odd;
 };
 export const gap = (rings: Rings, x: number, y: number) => {

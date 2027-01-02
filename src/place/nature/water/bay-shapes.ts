@@ -1,3 +1,4 @@
+import { area } from "../../../base/design/polygon-math.ts";
 import { keep } from "../../ground/city-blocks/cut.ts";
 import { inside, type Point } from "../beach/sand-areas.ts";
 
@@ -8,11 +9,6 @@ interface Step {
   to: number;
   sum: number;
 }
-const area = (ring: readonly Point[]): number =>
-  ring.reduce((sum, [x, y], k) => {
-    const [u, v] = ring[(k + 1) % ring.length];
-    return sum + (x * v - u * y) / 2;
-  }, 0);
 export const sizeOf = (shape: Shape): number =>
   shape.reduce((sum, ring, k) => sum + Math.abs(area(ring)) * (k ? -1 : 1), 0);
 const turned = (shape: Shape): Shape =>

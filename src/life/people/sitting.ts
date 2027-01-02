@@ -1,8 +1,8 @@
-import { Quaternion, Vector3 } from "three";
+import { Vector3 } from "three";
 import { chance } from "../../base/core/hash-noise.ts";
 import aboard from "./aboard.json" with { type: "json" };
 import frame from "./bake-bikes.json" with { type: "json" };
-import { type Body, type Pose, rig } from "./pose.ts";
+import { type Body, facing, type Pose, rig } from "./pose.ts";
 
 export const PLACES = { sit: 3, phone: 2, left: 2, right: 2, stand: 2, drive: 1 } as const;
 export type Place = keyof typeof PLACES;
@@ -13,11 +13,7 @@ const RAD = Math.PI / 180,
     ["l", 1],
     ["r", -1],
   ] as const,
-  UP = new Vector3(0, 1, 0),
-  LEFT = new Vector3(1, 0, 0),
   v = (x: number, y: number, z: number) => new Vector3(x, y, z);
-const facing = (yaw: number, nod: number): Quaternion =>
-  new Quaternion().setFromAxisAngle(UP, yaw * RAD).multiply(new Quaternion().setFromAxisAngle(LEFT, nod * RAD));
 interface Hold {
   spot: Vector3;
   fingers: Vector3;

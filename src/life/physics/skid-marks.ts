@@ -1,4 +1,5 @@
 import type * as Rapier from "@dimforge/rapier3d-compat";
+import { writeBodyRows } from "./body-rows.ts";
 import type { Level } from "./buoyancy.ts";
 import { type Engine, RIDE, SKID } from "./collision-groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
@@ -169,14 +170,7 @@ export const skids = (
         s.lies = s.calm > own.rests || s.age > numbers.things.most;
       }
     },
-    write: (out: Float32Array, at: number, row: number): void => {
-      for (const [slot, { body, lies }] of all) {
-        const { x, y, z } = body.translation(),
-          q = body.rotation(),
-          v = body.linvel();
-        out.set([lies ? 2 : 1, x, y, z, q.x, q.y, q.z, q.w, v.x, v.z], at + slot * row);
-      }
-    },
+    write: (out: Float32Array, at: number, row: number): void => writeBodyRows(all, out, at, row),
     clears: (): void => {
       for (const [slot, { lies }] of [...all]) if (lies) drop(slot);
     },

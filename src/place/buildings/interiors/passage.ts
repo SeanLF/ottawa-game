@@ -1,3 +1,4 @@
+import { area } from "../../../base/design/polygon-math.ts";
 import type { Put } from "./furnish.ts";
 import table from "./passage.json" with { type: "json" };
 import type { Plan, Plate, Point, Room, Segment, Story } from "./plan.ts";
@@ -25,13 +26,6 @@ const right = (ring: readonly Point[], a: Point, b: Point): Point[] => {
     return [...(u <= 0 ? [p] : []), ...(u * v < 0 ? [cut] : [])];
   });
 };
-const areaOf = (ring: readonly Point[]): number =>
-  Math.abs(
-    ring.reduce((n, [x, y], k) => {
-      const [u, v] = ring[(k + 1) % ring.length];
-      return n + x * v - u * y;
-    }, 0),
-  ) / 2;
 const middle = (ring: readonly Point[]): Point => [
   ring.reduce((n, p) => n + p[0], 0) / ring.length,
   ring.reduce((n, p) => n + p[1], 0) / ring.length,
@@ -66,7 +60,7 @@ const beside = (r: Room): Room => {
     group,
     late: true,
     shut: false,
-    area: areaOf(ring),
+    area: Math.abs(area(ring)),
     at,
     floor: [{ outer: ring, holes: [] }],
     front: [front],
@@ -98,7 +92,7 @@ const guard = (floor: number): Room => {
     name: g.name,
     kind: g.kind,
     group: g.group,
-    area: areaOf(ring),
+    area: Math.abs(area(ring)),
     at: [x, y],
     floor: [{ outer: ring, holes: [] }],
     solid: line(g.ring).slice(0, 3),

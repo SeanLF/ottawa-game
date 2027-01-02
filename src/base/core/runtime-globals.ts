@@ -1,6 +1,7 @@
 import { wrap } from "./angle-wrap.ts";
 
 export { json } from "./fetch.ts";
+export { heard } from "./hearing.ts";
 export { wrap };
 
 import * as THREE from "three";

@@ -32,6 +32,8 @@ const basis = (way: Vector3, hint: Vector3) => {
 const turnTo = (from: Vector3, hint: Vector3, to: Vector3, pole: Vector3) =>
   basis(to, pole).multiply(basis(from, hint).invert());
 const pitch = (a: number) => new Quaternion().setFromAxisAngle(LEFT, a);
+export const facing = (yaw: number, nod: number): Quaternion =>
+  new Quaternion().setFromAxisAngle(UP, yaw * RAD).multiply(new Quaternion().setFromAxisAngle(LEFT, nod * RAD));
 export const joint = (from: Vector3, to: Vector3, a: number, b: number, pole: Vector3): Vector3 => {
   const way = to.clone().sub(from),
     far = Math.min(way.length(), (a + b) * 0.9995),
