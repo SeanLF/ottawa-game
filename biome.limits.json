@@ -604,7 +604,12 @@
         "tools/models/buses.ts",
         "tools/models/ploughs.ts",
         "tools/models/trains.ts",
-        "tools/models/wheels.ts"
+        "tools/models/wheels.ts",
+        "src/play/player/balloon-and-parachute.ts",
+        "src/play/player/going-places.ts",
+        "src/play/player/jet-flight.ts",
+        "src/play/player/jumping-and-crouching.ts",
+        "src/play/player/player-collisions.ts"
       ],
       "linter": {
         "rules": {
@@ -947,7 +952,11 @@
         "src/play/character/cloth-sewing.ts",
         "tools/models/buses.ts",
         "tools/models/ploughs.ts",
-        "tools/models/trains.ts"
+        "tools/models/trains.ts",
+        "src/play/player/balloon-and-parachute.ts",
+        "src/play/player/going-places.ts",
+        "src/play/player/jet-flight.ts",
+        "src/play/player/player-collisions.ts"
       ],
       "linter": {
         "rules": {

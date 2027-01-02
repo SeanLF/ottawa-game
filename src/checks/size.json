@@ -50,8 +50,8 @@
       "imports": 54
     },
     "src/play/player/player.ts": {
-      "lines": 2409,
-      "imports": 111
+      "lines": 1697,
+      "imports": 103
     },
     "src/play/police/index.ts": {
       "lines": 2133,
