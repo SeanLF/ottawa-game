@@ -13,7 +13,7 @@
   },
   "shaders": {
     "programs": 360,
-    "alike": 10
+    "alike": 3
   },
   "growth": {
     "page": 25,
