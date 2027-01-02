@@ -5,8 +5,9 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "builder"))
 import numpy as np
 import shapely
-from land import heights, world
 from scipy.ndimage import map_coordinates
+
+from land import heights, world
 
 home = pathlib.Path(sys.argv[1])
 core = [float(v) for v in sys.argv[2:6]]

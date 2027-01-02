@@ -6,12 +6,13 @@ import sys
 
 GROW, OUT = sys.argv[1:3]
 sys.path.insert(0, GROW)
-import land
 import numpy as np
 import osmium
 import pyarrow.parquet as pq
-import roads
 import shapely
+
+import land
+import roads
 
 KINDS = json.loads(pathlib.Path(__file__).with_name("kinds.json").read_text())
 HALF = {"motorway": 8, "trunk": 8, "primary": 9, "secondary": 8, "tertiary": 7, "residential": 5.5, "unclassified": 5.5}

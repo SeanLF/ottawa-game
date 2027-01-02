@@ -1,8 +1,9 @@
 import unittest
 
-import bridges
 import numpy as np
 import shapely
+
+import bridges
 import soil
 
 

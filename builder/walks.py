@@ -4,10 +4,10 @@ import json
 
 import numpy as np
 import shapely
-from land import CELL, HERE, local
 from scipy.spatial import cKDTree
 
 import under
+from land import CELL, HERE, local
 
 FILE = HERE / "cache/st1_walks34.json"
 KIND = {"sidewalk": 0, "path": 0, "crossing": 0, "steps": 0, "link": 0, "plaza": 1, "cycleway": 2}

@@ -1,7 +1,8 @@
-import bridges
-import land  # noqa: F401
 import numpy as np
 import shapely
+
+import bridges
+import land  # noqa: F401
 
 B, G, T = bridges.cover()
 

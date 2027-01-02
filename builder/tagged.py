@@ -3,6 +3,7 @@ import json
 
 import numpy as np
 import osmium
+
 from land import ROOT, local
 
 SRC = str(ROOT / "grow/cache/region/ottawa.osm.pbf")

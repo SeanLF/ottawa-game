@@ -5,9 +5,10 @@ import math
 import re
 import sys
 
-import landmarks as L
 import numpy as np
 import osmium
+
+import landmarks as L
 from home import ROOT
 from land import MX, MY, to
 

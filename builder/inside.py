@@ -4,11 +4,12 @@ import json
 import math
 import sys
 
-import indoor
 import numpy as np
-from land import world
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.ops import linemerge, polylabel, unary_union
+
+import indoor
+from land import world
 
 CLOSED = {"back", "toilets", "empty"}
 STREETS = {"street"}

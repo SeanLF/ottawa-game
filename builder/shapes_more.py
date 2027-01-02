@@ -1,9 +1,10 @@
 import numpy as np
 import shapely
-from made import GLASS, GLOW, PAINT, PRINT, TINT, WOOD, _mesh
 from mesh import Mesh
-from shapes_today import ASH, CEDAR, DARKWOOD, FLAT, IRON
 from solids import about, bars, bent, blocks, lathe, sawn, skin, slab, tube, unit, varied
+
+from made import GLASS, GLOW, PAINT, PRINT, TINT, WOOD, _mesh
+from shapes_today import ASH, CEDAR, DARKWOOD, FLAT, IRON
 
 GALV = "#8d9496"
 

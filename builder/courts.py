@@ -7,8 +7,8 @@ import sys
 import cv2
 import numpy as np
 import shapely
-from land import local
 
+from land import local
 from rinks import CELL, around, look
 
 HERE = pathlib.Path(__file__).resolve().parent

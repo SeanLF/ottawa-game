@@ -6,10 +6,11 @@ import sys
 import time
 import zlib
 
-import bridges
-import drawn
 import numpy as np
 import shapely
+
+import bridges
+import drawn
 import walks
 from land import HERE, local, rings, world
 

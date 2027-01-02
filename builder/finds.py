@@ -195,6 +195,7 @@ def clusters(cells):
 def build():
     import numpy as np
     import shapely
+
     from land import MX, MY, to
 
     def local(g):
@@ -356,6 +357,7 @@ def written(s):
 def homes():
     import numpy as np
     import shapely
+
     from addresses import tidy
     from land import MX, MY, to
 

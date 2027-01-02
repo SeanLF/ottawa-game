@@ -3,10 +3,11 @@
 import json
 import sys
 
-import landmarks as L
 import numpy as np
 import shapely
 from scipy.ndimage import gaussian_filter, map_coordinates, minimum_filter
+
+import landmarks as L
 
 OUT = [
     (-1338.1, -369.8),

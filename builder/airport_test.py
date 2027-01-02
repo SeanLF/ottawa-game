@@ -4,6 +4,7 @@ import unittest
 
 import numpy as np
 import shapely
+
 from airport import BRIDGES, DOOR, LONG, berths, stands
 
 HALL = shapely.box(-60, 0, 60, 30)

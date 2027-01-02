@@ -3,9 +3,8 @@ import json
 import sys
 import time
 
-from land import HERE, ROOT
-
 import drawn
+from land import HERE, ROOT
 
 F = HERE / f"cache/built_{drawn.VERSION}.json"
 SOURCES = ("st1_drives.json", "st1_walks.json", "streets.json")

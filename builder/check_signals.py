@@ -7,15 +7,15 @@ import math
 import re
 import sys
 
-import bridges
 import numpy as np
 import shapely
+from PIL import Image
+
+import bridges
+import drawn
 import signals
 from drives import drives
 from land import CELL, HERE, ROOT
-from PIL import Image
-
-import drawn
 
 BEHIND = 0.4
 VERSION = re.search(r"cache/(s?t\d+)_", (HERE / "tile.py").read_text())[1]

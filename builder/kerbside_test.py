@@ -2,6 +2,7 @@ import math
 import unittest
 
 import numpy as np
+
 from kerbside import CODE, NAMES, TREES, Face, beside, grown, row, signed, species, stretch
 
 

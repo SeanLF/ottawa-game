@@ -10,8 +10,9 @@ import types
 
 import numpy as np
 import shapely
-from home import HERE, ROOT
 from PIL import Image
+
+from home import HERE, ROOT
 
 sys.path.insert(0, str(ROOT / "source/unreal/export"))
 for name, holds in {
@@ -22,8 +23,9 @@ for name, holds in {
 }.items():
     sys.modules[name] = types.ModuleType(name)
     vars(sys.modules[name]).update(holds)
-import murals as old
 from canvas import Canvas, normals, oval, ribbon, smooth, turned
+
+import murals as old
 
 INK, FOAM, OCHRE, EMBER, TEAL, DEEP, PINK, LEAF, MOSS = (
     "#12262c",

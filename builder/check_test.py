@@ -1,7 +1,8 @@
 import unittest
 
-import check
 import numpy as np
+
+import check
 
 
 def city(walls):

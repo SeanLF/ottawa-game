@@ -10,16 +10,16 @@ import tempfile
 import time
 from concurrent.futures import ProcessPoolExecutor
 
-import bridges
 import cv2
 import numpy as np
 import shapely
-import soil
-from land import CELL, CHUNK, HERE, PAD, heights, world
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 from scipy.spatial import cKDTree
 
+import bridges
+import soil
 import water
+from land import CELL, CHUNK, HERE, PAD, heights, world
 
 THICK, PARAPET, FALL, STEP, REACH, HEAD, LEDGE, WALKS = 1.15, 1.6, 2.4, 0.2, 25.0, 2.1, 0.03, 2.5
 DRAWN = (0, 1, 2, 3, 6, 7, 11)

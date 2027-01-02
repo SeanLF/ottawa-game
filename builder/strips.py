@@ -3,8 +3,9 @@ import pickle
 
 import numpy as np
 import shapely
-from land import CELL, HERE
 from scipy.ndimage import gaussian_filter1d
+
+from land import CELL, HERE
 
 KIND = {"path": 8, "ride": 9, "rail": 10, "rill": 11, "bed": 12}
 PLAN = (
@@ -142,6 +143,7 @@ def kept():
 
 def off(x0, y0, n):
     import cv2
+
     import roads
 
     _, _, shape, T, _ = kept()

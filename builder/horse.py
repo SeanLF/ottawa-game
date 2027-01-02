@@ -2,11 +2,12 @@ import io
 import json
 
 import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
 from folk import AX, PAGE
 from horse_rig import AT, BONES, FRAMES, NAMES, UP, rig
 from me import about
 from monowheel import Body, skeleton
-from PIL import Image, ImageDraw, ImageFilter
 
 NAME, OUT = "horse", __import__("pathlib").Path(__file__).parent / "folk"
 COUNT = {"stand": (48, 8), "walk": (24, 24), "trot": (24, 24), "gallop": (24, 24)}

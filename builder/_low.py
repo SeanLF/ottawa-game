@@ -1,6 +1,7 @@
 import sys
 
 import numpy as np
+
 import tile
 from land import CHUNK, PAD, heights
 

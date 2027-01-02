@@ -11,6 +11,6 @@ regexes = ['''"mapillary": "''']
 [[allowlists]]
 description = "The name of a recording of car keys"
 condition = "AND"
-paths = ['''^src/base/sound/bank\.json$''']
+paths = ['''^src/(base/)?sound/bank\.json$''']
 regexTarget = "line"
 regexes = ['''"from":"https://freesound\.org/''']

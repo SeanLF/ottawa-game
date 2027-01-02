@@ -32,9 +32,10 @@ def fetch(kind):
     import pyarrow.compute as pc
     import pyarrow.dataset as ds
     import pyarrow.parquet as pq
-    from land import MX, MY
     from overturemaps import core
     from pyproj import Transformer
+
+    from land import MX, MY
 
     t = time.time()
     b = lambda k: pc.field("bbox", k)
@@ -70,8 +71,9 @@ def fetch(kind):
 
 
 def sides(lon, lat):
-    from land import MX, MY
     from pyproj import Transformer
+
+    from land import MX, MY
 
     x, y = Transformer.from_crs(4326, 2959, always_xy=True).transform(lon, lat)
     return np.asarray(x) - MX, np.asarray(y) - MY
@@ -157,10 +159,11 @@ LAND = (-26624, -24576, 26624, 20480)
 def lidar(kind, step):
     """One lidar surface of the whole region on our own grid, south first, read from the coarse levels of the two files that meet in the west."""
     import rasterio
-    from land import MX, MY
     from rasterio.enums import Resampling
     from rasterio.transform import from_origin
     from rasterio.vrt import WarpedVRT
+
+    from land import MX, MY
 
     f = KEEP / f"{kind}{step}.npy"
     t = time.time()

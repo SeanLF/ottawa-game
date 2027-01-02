@@ -5,6 +5,7 @@ import json
 
 import numpy as np
 import shapely
+
 from land import HERE, MX, MY, to
 
 CLASSES = {"university", "college"}

@@ -2,10 +2,11 @@ from importlib import import_module
 
 import numpy as np
 import shapely
-from made import CLOTH, GLASS, GLOW, PAINT, TINT, WOOD
 from mesh import Mesh
-from shapes_today import ASH, CEDAR, DARKWOOD
 from solids import about, bars, bent, blocks, ground_light, lathe, paint, sawn, skin, slab, tube, varied
+
+from made import CLOTH, GLASS, GLOW, PAINT, TINT, WOOD
+from shapes_today import ASH, CEDAR, DARKWOOD
 
 
 def game(module, name, **swap):

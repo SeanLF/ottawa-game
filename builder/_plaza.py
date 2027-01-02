@@ -1,6 +1,7 @@
-import bridges
 import numpy as np
 import shapely
+
+import bridges
 from land import world
 
 B, G, T = bridges.cover()

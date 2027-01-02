@@ -3,6 +3,7 @@ import json
 
 import cv2
 import numpy as np
+
 from home import HERE
 
 HOME = HERE / "cache/faces"

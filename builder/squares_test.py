@@ -3,6 +3,7 @@ import json
 import unittest
 
 import numpy as np
+
 from squares import CELL, EDGE, LARGE, LOOSE, OUT, ROAD, SIDE, TABLE, UNIT, WALK, street
 
 INDEX = json.loads((OUT / "pieces.json").read_text())

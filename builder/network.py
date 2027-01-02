@@ -5,10 +5,11 @@ import pickle
 import time
 
 import numpy as np
-import osm
 import shapely
-from home import HERE
 from jsonschema import Draft202012Validator
+
+import osm
+from home import HERE
 from land import local
 from streets import REACH
 

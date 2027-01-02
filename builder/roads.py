@@ -6,12 +6,12 @@ import cv2
 import numpy as np
 import shapely
 import shapely.affinity
-import things
-from land import CELL, HERE
 from scipy.ndimage import gaussian_filter1d, map_coordinates, maximum_filter1d, median_filter
 
+import things
 import under
 import yards
+from land import CELL, HERE
 
 SCALE, FAR = 32, 3.9
 

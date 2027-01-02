@@ -1,8 +1,9 @@
 import random
 import unittest
 
-import podium
 import shapely
+
+import podium
 
 
 def part(x0, y0, x1, y1, high, **more):

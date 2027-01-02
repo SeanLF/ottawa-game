@@ -5,12 +5,13 @@ import math
 
 import cv2
 import numpy as np
-import osm
 import shapely
-from home import DATA, HERE
-from land import CELL, MX, MY, local, to, world
 from scipy.ndimage import binary_closing, binary_opening, gaussian_filter1d, minimum_filter1d
 from scipy.spatial import cKDTree
+
+import osm
+from home import DATA, HERE
+from land import CELL, MX, MY, local, to, world
 
 REACH = 3700
 STEP = 2.0

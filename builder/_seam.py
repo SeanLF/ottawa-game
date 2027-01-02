@@ -1,8 +1,9 @@
 import base64
 import json
 
-import bridges
 import numpy as np
+
+import bridges
 from home import HERE
 from land import CELL, world
 

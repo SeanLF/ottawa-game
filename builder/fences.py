@@ -4,13 +4,13 @@ import json
 import math
 import os
 
-import bridges
 import numpy as np
-import place
 import shapely
-from land import CELL, HERE, MX, MY, world
 
+import bridges
 import drawn
+import place
+from land import CELL, HERE, MX, MY, world
 
 STEP = 0.4
 LEAST = 1.6

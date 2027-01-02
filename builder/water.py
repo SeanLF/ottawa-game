@@ -6,11 +6,12 @@ from types import SimpleNamespace as Bag
 import numpy as np
 import shapely
 import shapely.ops
+from scipy.ndimage import binary_propagation, distance_transform_edt, gaussian_filter1d, label, median_filter
+
 from bridges import feet as cover
 from bridges import sample
 from home import HERE
 from land import CELL, local, world
-from scipy.ndimage import binary_propagation, distance_transform_edt, gaussian_filter1d, label, median_filter
 from shapes import fill
 
 REACH = 2500

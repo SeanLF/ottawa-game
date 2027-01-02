@@ -2,15 +2,16 @@ import functools
 import json
 import os
 
-import land
 import numpy as np
 import shapely
 import shapely.ops
-from home import HERE
-from land import CHUNK, PAD, heights, local, rings
 from scipy.ndimage import distance_transform_edt, gaussian_filter, median_filter, percentile_filter
 from scipy.signal import find_peaks
 from scipy.spatial import cKDTree
+
+import land
+from home import HERE
+from land import CHUNK, PAD, heights, local, rings
 from shapes import fill
 
 KINDS = (

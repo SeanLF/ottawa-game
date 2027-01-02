@@ -1,8 +1,9 @@
 import numpy as np
 import shapely
-from made import AMBER, GREEN, PAINT, RED, STEEL, WALK
 from mesh import Mesh
 from solids import about, bent, lathe, paint, sawn, skin, slab, tube
+
+from made import AMBER, GREEN, PAINT, RED, STEEL, WALK
 
 YELLOW, DARK, POLE, GREY = "#f0ab10", "#15181a", "#39423e", "#8d9291"
 

@@ -1,5 +1,6 @@
-import bridges
 import numpy as np
+
+import bridges
 
 for b in bridges.served()["decks"]:
     if b["closed"]:

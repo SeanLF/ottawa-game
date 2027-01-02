@@ -4,14 +4,15 @@ import json
 import re
 import sys
 
-import bushes
-import clear
 import cv2
 import numpy as np
-import roads
 import shapely
-from land import CELL, HERE
 from scipy.ndimage import center_of_mass, label
+
+import bushes
+import clear
+import roads
+from land import CELL, HERE
 
 BARE = {
     "pond",

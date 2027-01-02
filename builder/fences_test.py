@@ -1,6 +1,7 @@
-import fences
 import numpy as np
 import shapely
+
+import fences
 from land import CELL
 
 LINE = ["fence_board", 1.0, 7, 100.0, 20.0, 300.0, 20.0, 300.0, 140.0]

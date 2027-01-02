@@ -1,10 +1,11 @@
 import numpy as np
 import shapely
-from made import GLOW, LEAF, PAINT, PRINT, WOOD, _mesh
 from mesh import Mesh
+from solids import about, bent, blocks, ground_light, lathe, sawn, skin, slab, tube, unit, varied
+
+from made import GLOW, LEAF, PAINT, PRINT, WOOD, _mesh
 from shapes_more import GALV, foot
 from shapes_today import ASH, BLACK, CEDAR, DARKWOOD
-from solids import about, bent, blocks, ground_light, lathe, sawn, skin, slab, tube, unit, varied
 
 LONG = 2.4
 HALF = LONG / 2

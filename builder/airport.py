@@ -159,6 +159,7 @@ def routes(P, G, places, runways):
 
 def build():
     import shapely
+
     from squares import shapes
 
     R, G = shapes("infrastructure", "subtype", "class")
@@ -209,6 +210,7 @@ def cleared(a, half):
     """The map of the trees without the runways, taxiways and aprons: no garden grows where planes roll."""
     import cv2
     import shapely
+
     from squares import shapes
 
     R, G = shapes("infrastructure", "subtype", "class")

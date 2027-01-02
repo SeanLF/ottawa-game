@@ -1,5 +1,6 @@
-import check_lanes as C
 import numpy as np
+
+import check_lanes as C
 
 WAY = [0, 1, 1, 1, 3.0, 50, 3, 0, 1, 0.0, 0.0, 40.0, 0.0]
 DATA = lambda **k: {"ways": [[*WAY[:6], k.get("rank", 3), k.get("up", 0), *WAY[8:]]], "trim": [9.0, 9.0]}

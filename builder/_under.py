@@ -3,13 +3,14 @@ import json
 import re
 import sys
 
-import bridges
 import numpy as np
 import shapely
+from PIL import Image, ImageDraw
+
+import bridges
 import tile
 from home import HERE
 from land import CELL, world
-from PIL import Image, ImageDraw
 
 V = re.search(r"cache/(t\d+)_", open(tile.__file__).read())[1]
 x0, y0, x1, y1 = map(int, sys.argv[1:5])

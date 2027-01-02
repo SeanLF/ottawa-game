@@ -5,8 +5,9 @@ import time
 import cv2
 import numpy as np
 import shapely
-from land import CHUNK, HERE, PAD, heights, world
 from scipy.ndimage import distance_transform_edt, median_filter
+
+from land import CHUNK, HERE, PAD, heights, world
 
 VERSION, REACH = 38, 168
 WALL, ROOFED, CALM, SHORE, PIT, NEAR, RIM, BESIDE = 2.2, 1.5, 0.08, 1.3, 25, 15, 17, 4.5
@@ -209,7 +210,6 @@ def shape(x0, y0, n):
     import bridges
     import roads
     import trains
-
     import under
     import water
 

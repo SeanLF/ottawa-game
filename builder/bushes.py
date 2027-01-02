@@ -2,12 +2,13 @@ import base64
 import functools
 import json
 
-import clear
 import cv2
 import numpy as np
 import shapely
-from land import CELL, HERE, local, rings
 from scipy.ndimage import gaussian_filter
+
+import clear
+from land import CELL, HERE, local, rings
 
 KINDS = (
     "shrub",

@@ -12,6 +12,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from multiprocessing import get_context
 
 import numpy as np
+
 from home import HERE, ROOT
 
 RUNS, RIDES, META = ROOT / "runs", HERE / "rides", ROOT / "meta"
@@ -262,9 +263,10 @@ def place(d):
 
 
 def around(G):
+    from scipy.ndimage import gaussian_filter
+
     import tile
     from land import CELL, CHUNK, PAD, heights
-    from scipy.ndimage import gaussian_filter
 
     x0, y0 = np.floor(G.min(0) - 70).astype(int)
     x1, y1 = np.ceil(G.max(0) + 70).astype(int)

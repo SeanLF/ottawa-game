@@ -2,12 +2,12 @@ import collections
 import math
 
 import numpy as np
-import place
 import shapely
-from land import world
 
 import drawn
+import place
 import shops
+from land import world
 
 STEP = 4.0
 EASY = {"residential", "tertiary", "secondary", "primary", "unclassified", "living_street", "pedestrian"}

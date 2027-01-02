@@ -3,10 +3,9 @@ import pathlib
 import tempfile
 import unittest
 
+import drawn
 import frozen
 import signals
-
-import drawn
 
 
 class Posts(unittest.TestCase):

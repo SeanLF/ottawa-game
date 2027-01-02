@@ -7,9 +7,10 @@ import sys
 import cv2
 import numpy as np
 import shapely
+from scipy.ndimage import map_coordinates
+
 from home import HERE
 from land import CELL, local, world
-from scipy.ndimage import map_coordinates
 
 R = 8
 LIMIT = {

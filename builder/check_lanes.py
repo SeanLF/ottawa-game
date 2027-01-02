@@ -10,12 +10,12 @@ import sys
 
 import numpy as np
 import shapely
-from land import HERE
-from overlap import lanes
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 import drawn
+from land import HERE
+from overlap import lanes
 
 EDGE = 0.3
 HALF = 1.0

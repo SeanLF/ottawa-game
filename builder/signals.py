@@ -2,14 +2,14 @@ import collections
 import json
 import math
 
-import bridges
-import kerbs
 import numpy as np
 import shapely
+
+import bridges
+import drawn
+import kerbs
 from drives import drives
 from land import world
-
-import drawn
 
 OUT_ARM = (2.4, 10.5)
 JOIN = 3.2

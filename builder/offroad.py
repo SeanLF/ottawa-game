@@ -6,13 +6,13 @@ import math
 import pathlib
 import sys
 
-import check_lanes
-import kerbs
 import numpy as np
-import place
 import shapely
 
+import check_lanes
 import drawn
+import kerbs
+import place
 from furniture import cell
 
 NOWHERE = shapely.Point(1e7, 1e7)

@@ -1,11 +1,11 @@
 import collections
 
 import numpy as np
-import place
 import pytest
-import roadside
 
 import drawn
+import place
+import roadside
 
 
 @pytest.fixture

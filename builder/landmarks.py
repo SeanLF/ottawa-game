@@ -12,9 +12,10 @@ from itertools import pairwise
 
 import numpy as np
 import shapely
-from land import CHUNK, HERE, MX, MY, PAD, heights, number, to
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import split, unary_union
+
+from land import CHUNK, HERE, MX, MY, PAD, heights, number, to
 
 STEP = 0.5
 PITCH = {"chateau": (1.55, 6.5), "hip": (0.62, 40), "low": (0.3, 40), "glass": (0.35, 40)}

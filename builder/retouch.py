@@ -5,9 +5,9 @@ import json
 import sys
 
 import numpy as np
-from squares import EDGE, GLASS, GLAZED, MODEL, UNIT, flat, link, wall_of
 
 from far import OUT
+from squares import EDGE, GLASS, GLAZED, MODEL, UNIT, flat, link, wall_of
 
 AT = ("wide", 0, -3)
 SIDE = {"wide": 4096, "near": 2048}
@@ -52,6 +52,7 @@ def retouch(raw, entry, side, buildings, own_wall):
 
 def main(edition, own_wall):
     import shapely
+
     from sources import rows
 
     index = json.loads((OUT / WAS).read_text())

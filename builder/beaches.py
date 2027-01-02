@@ -5,10 +5,10 @@ import math
 
 import numpy as np
 import shapely
-from region import KEEP
-from squares import flat, shapes
 
 from far import OUT
+from region import KEEP
+from squares import flat, shapes
 
 NAME = "beaches-1.json"
 SHORE = 15

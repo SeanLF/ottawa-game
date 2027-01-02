@@ -4,6 +4,7 @@ import json
 import time
 
 import numpy as np
+
 from region import KEEP, sides
 
 OUT = KEEP / "things.parquet"

@@ -8,8 +8,9 @@ import cv2
 import numpy as np
 import pycolmap
 import shapely
-from land import heights, world
 from scipy.ndimage import map_coordinates
+
+from land import heights, world
 
 
 def level(x, y, kind=0):

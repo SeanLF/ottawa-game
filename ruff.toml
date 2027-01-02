@@ -1,5 +1,6 @@
 line-length = 120
 target-version = "py313"
+src = [".", "builder"]
 extend-exclude = ["builder/cache", "builder/page"]
 
 [lint]

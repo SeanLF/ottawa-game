@@ -2,12 +2,13 @@ import collections
 import math
 
 import numpy as np
-import osm
 import shapely
 import shapely.ops
-from land import CELL, local
 from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
+
+import osm
+from land import CELL, local
 from streets import along, parts, rank, survey, unit
 
 WHITE, DASH, YELLOW, STOP, BARS, PAIR, ARROW = 1, 2, 3, 4, 5, 6, 7

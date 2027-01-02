@@ -3,8 +3,9 @@ import json
 import re
 import sys
 
-import bridges
 import numpy as np
+
+import bridges
 import tile
 from home import HERE
 from land import CELL

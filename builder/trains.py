@@ -9,9 +9,10 @@ import numpy as np
 import shapely
 import shapely.affinity
 import shapely.ops
-from land import CHUNK, DATA, HERE, PAD, heights, local
 from scipy.ndimage import gaussian_filter1d, grey_closing, grey_opening, maximum_filter1d, percentile_filter
 from scipy.spatial import cKDTree
+
+from land import CHUNK, DATA, HERE, PAD, heights, local
 
 LINE = "Confederation Line"
 WEST, EAST = -3110.0, 3760.0

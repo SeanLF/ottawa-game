@@ -2,6 +2,7 @@ import json
 import unittest
 
 import shapely
+
 import sources
 
 HOME = (0, 0)

@@ -26,8 +26,9 @@ def fetch(kind):
     import pyarrow.compute as pc
     import pyarrow.dataset as ds
     import pyarrow.parquet as pq
-    from land import MX, MY, back
     from overturemaps import core
+
+    from land import MX, MY, back
 
     c = [back.transform(MX + x, MY + y) for x in (-MID, MID) for y in (-MID, MID)]
     box = (min(p[0] for p in c), min(p[1] for p in c), max(p[0] for p in c), max(p[1] for p in c))
@@ -59,6 +60,7 @@ PHOTOS = {"near": (NEAR, 1536, 2), "mid": (MID, 2048, 1), "wide": (49152, 1024, 
 
 def photo(name):
     import cv2
+
     from land import MX, MY, get
 
     half, px, cut = PHOTOS[name]
@@ -174,8 +176,9 @@ def lidar(kind, half=10240):
 
     import rasterio
     import rasterio.warp
-    from land import MX, MY
     from rasterio.windows import Window
+
+    from land import MX, MY
 
     home = KEEP / kind
     home.mkdir(exist_ok=True)
@@ -276,6 +279,7 @@ def ground():
 def shapes(kind, keep):
     import pyarrow.parquet as pq
     import shapely
+
     from land import MX, MY, to
 
     t = pq.read_table(fetch(kind))
@@ -329,8 +333,9 @@ def mask(W, L, half, n):
 def surface(half, step):
     """The lidar's top surface on our own grid, read from the saved blocks."""
     import cv2
-    from land import MX, MY
     from pyproj import Transformer
+
+    from land import MX, MY
 
     a, x0, y0, w = json.loads((KEEP / "dsm/grid.json").read_text())
     B = {tuple(map(int, f.stem.split("_"))): np.load(f) for f in (KEEP / "dsm").glob("*_*.npy")}
@@ -472,9 +477,10 @@ def growth(half, step):
 
 def canopy():
     """One byte per 12 m: 0 where nothing may grow, 60 open land, then four heights of trees."""
-    import airport
     import cv2
     from PIL import Image
+
+    import airport
 
     tree, shut, known, rgb = growth(MID, 4)
     m = 2048

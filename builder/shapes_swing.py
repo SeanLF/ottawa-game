@@ -1,10 +1,11 @@
 from functools import partial
 
 import numpy as np
-from made import PAINT
 from mesh import Mesh
-from shapes_more import GALV
 from solids import slab, tube
+
+from made import PAINT
+from shapes_more import GALV
 
 FRAME, CHAIN, SEAT, MAT = "#3f5b52", GALV, "#222426", "#34373a"
 BAR, HALF, SEATS, APART = 2.38, 0.23, (-0.95, 0.95), 0.07

@@ -2,8 +2,9 @@ import pickle
 import re
 
 import numpy as np
-from land import HERE
 from scipy.ndimage import gaussian_filter1d
+
+from land import HERE
 
 STRIPS = HERE / "cache/st1_strips.pkl"
 RAIL = 10

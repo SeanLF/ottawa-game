@@ -3,6 +3,7 @@ import json
 
 import numpy as np
 import shapely
+
 from land import HERE, heights, local, world
 
 SOFT = {"footway", "cycleway", "path", "pedestrian", "steps"}
@@ -449,7 +450,6 @@ def served():
 def taken():
     """Decks, stairs and the open ramps of underpasses, where no tree and no shrub may stand."""
     import bridges
-
     import stairs
 
     W, _ = ways()

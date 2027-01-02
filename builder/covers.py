@@ -2,13 +2,13 @@ import collections
 import json
 import math
 
-import bridges
 import numpy as np
-import place
 import shapely
-from land import CELL, HERE, world
 
+import bridges
 import drawn
+import place
+from land import CELL, HERE, world
 
 ROUND = 0.34
 BACK = 0.5

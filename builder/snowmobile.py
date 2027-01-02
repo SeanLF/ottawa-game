@@ -1,6 +1,7 @@
 import json
 
 import numpy as np
+
 from folk import AX, PAGE
 from monowheel import Body, skeleton
 from skate import posed

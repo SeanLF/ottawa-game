@@ -1,8 +1,9 @@
 import unittest
 
-import ends
 import numpy as np
 import shapely
+
+import ends
 
 L = shapely.LineString
 ROAD = shapely.box(-100, 0, 200, 14)

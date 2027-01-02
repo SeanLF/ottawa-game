@@ -10,9 +10,10 @@ from functools import cache
 
 import numpy as np
 import shapely
-from home import DATA, HERE, ROOT
 from pyproj import Transformer
 from scipy.ndimage import distance_transform_edt
+
+from home import DATA, HERE, ROOT
 
 MX, MY = np.load(ROOT / "lidar/block.npz")["mid"]
 CELL, CHUNK, PAD = 128, 512, 24

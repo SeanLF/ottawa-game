@@ -3,10 +3,10 @@ import json
 import sys
 
 import shapely
-from check_signals import ASPHALT, CELL, SCALE, edge, read, stands
 
 import drawn
 import furniture
+from check_signals import ASPHALT, CELL, SCALE, edge, read, stands
 
 IN = 0.3
 KERB = min(8.0, drawn.SEES)

@@ -1,8 +1,9 @@
 import unittest
 
 import numpy as np
-import plaza
 import shapely
+
+import plaza
 
 
 def road(*p, wide=8.0, way="secondary"):

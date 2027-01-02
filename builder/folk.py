@@ -3,8 +3,9 @@ import pathlib
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
-from home import ROOT
 from PIL import Image
+
+from home import ROOT
 
 P = ROOT / "source/build/unreal/people"
 OUT = pathlib.Path(__file__).parent / "folk"

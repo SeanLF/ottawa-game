@@ -3,14 +3,14 @@ import json
 import math
 import sys
 
-import bridges
 import numpy as np
-import place
 import shapely
+
+import bridges
+import drawn
+import place
 from check_signals import ASPHALT
 from land import CELL, HERE, world
-
-import drawn
 
 LIMIT = {
     "on a road": 0,

@@ -8,9 +8,9 @@ import pathlib
 import time
 
 import numpy as np
-from region import LAND as BOUNDS
 
 from far import OUT, block, boxes, kind_of, morton, newest
+from region import LAND as BOUNDS
 
 SIDE = 4096
 UNIT = 8
@@ -152,8 +152,9 @@ LAND = {
 
 @functools.cache
 def flat():
-    from land import MX, MY
     from pyproj import Transformer
+
+    from land import MX, MY
 
     to = Transformer.from_crs(4326, 2959, always_xy=True)
     return lambda lon, lat: np.stack(to.transform(lon, lat), -1) - [MX, MY]
@@ -319,6 +320,7 @@ def homes():
     from concurrent.futures import ProcessPoolExecutor
 
     import shapely
+
     from serve import CIVIC, HOMES
 
     kinds = {

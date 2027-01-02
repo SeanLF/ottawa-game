@@ -2,6 +2,7 @@ import json
 import struct
 
 import numpy as np
+
 from home import ROOT
 
 SRC = ROOT / "source/things/elk/8451f03c.glb"

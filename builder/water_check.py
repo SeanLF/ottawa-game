@@ -2,9 +2,9 @@ import base64
 import json
 import sys
 
-import land
 import numpy as np
 
+import land
 import water
 
 CELL = land.CELL

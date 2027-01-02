@@ -5,16 +5,16 @@ import os
 import subprocess
 import sys
 
+import numpy as np
+import shapely
+
 import bridges
 import covers
-import numpy as np
+import drawn
 import place
-import shapely
 import signals
 from drives import drives
 from land import CELL, HERE
-
-import drawn
 
 NAME = "furniture-11.json"
 WAS = "furniture-7.json"

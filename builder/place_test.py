@@ -1,9 +1,10 @@
 import math
 
-import check_furniture
-import place
 import pytest
 import shapely
+
+import check_furniture
+import place
 
 LOST = pytest.mark.xfail(
     raises=FileNotFoundError,

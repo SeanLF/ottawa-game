@@ -1,9 +1,10 @@
-import made  # noqa: F401
 import numpy as np
-from made import _mesh
 from mesh import Mesh
-from shapes_swing import CHAIN, SEAT, swing
 from solids import paint
+
+import made  # noqa: F401
+from made import _mesh
+from shapes_swing import CHAIN, SEAT, swing
 
 
 def points_of(mesh, colour):

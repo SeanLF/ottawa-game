@@ -1,8 +1,9 @@
 import sys
 
-import bridges
 import numpy as np
 import shapely
+
+import bridges
 from land import CHUNK, PAD, heights
 
 B, G, T = bridges.cover()

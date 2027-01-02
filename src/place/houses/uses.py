@@ -8,8 +8,9 @@ import sys
 
 GROW, OUT = sys.argv[1:3]
 sys.path.insert(0, GROW)
-import land
 import shapely
+
+import land
 import shops
 
 HOMES = {"detached", "house", "terrace", "semidetached_house", "garage", "shed", "bungalow", "garages"}

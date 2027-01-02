@@ -8,9 +8,9 @@ import sys
 import time
 
 import numpy as np
-from region import KEEP
 
 from far import OUT
+from region import KEEP
 
 SIDE, CELL, FINE = 2048, 128, 16
 EDITION = 1
@@ -418,6 +418,7 @@ def write(rows, index):
 
 def main():
     import pyarrow.parquet as pq
+
     from squares import flat
 
     t = time.time()

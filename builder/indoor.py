@@ -6,8 +6,9 @@ from functools import cache
 
 import numpy as np
 import shapely
-from land import CHUNK, PAD, heights, local, world
 from shapely.ops import polygonize, unary_union
+
+from land import CHUNK, PAD, heights, local, world
 
 HERE = pathlib.Path(__file__).resolve().parent
 MALL = 68588424

@@ -2,12 +2,13 @@ import base64
 import json
 import re
 
-import bridges
 import numpy as np
+from scipy.ndimage import gaussian_filter1d, map_coordinates
+
+import bridges
 import tile
 from home import HERE
 from land import CELL, world
-from scipy.ndimage import gaussian_filter1d, map_coordinates
 
 V = re.search(r"cache/(t\d+)_", open(tile.__file__).read())[1]
 tiles = {}

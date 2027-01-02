@@ -2,6 +2,7 @@ import math
 import unittest
 
 import shapely
+
 from beaches import guessed, inland, nets_in, waterline
 
 SAND = shapely.box(0, 0, 100, 40)

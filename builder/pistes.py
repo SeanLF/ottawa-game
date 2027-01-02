@@ -5,6 +5,7 @@ import pathlib
 
 import numpy as np
 import osmium
+
 from region import KEEP, sides
 
 STEP, PAGE = 6.0, pathlib.Path(__file__).parent / "page/models"

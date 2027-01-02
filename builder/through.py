@@ -5,9 +5,9 @@ import re
 
 import numpy as np
 import shapely
-from land import CELL, HERE, local, world
 
 import under
+from land import CELL, HERE, local, world
 
 RULES = json.loads((HERE / "through.json").read_text())
 FILE = HERE / "cache/through3.json"

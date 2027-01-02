@@ -3,13 +3,14 @@ import json
 import re
 import sys
 
-import bridges
 import numpy as np
 import shapely
+from scipy.ndimage import median_filter
+
+import bridges
 import tile
 from home import HERE
 from land import CELL, world
-from scipy.ndimage import median_filter
 
 V = re.search(r"cache/(t\d+)_", open(tile.__file__).read())[1]
 R = int(sys.argv[1]) if len(sys.argv) > 1 else 1100

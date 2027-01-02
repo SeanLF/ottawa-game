@@ -3,6 +3,7 @@ import json
 
 import numpy as np
 import shapely
+
 from land import HERE, world
 
 RISE, WIDE, STEEP, NEAR, EDGE = 0.16, 2.0, 0.7, 1.5, 0.35

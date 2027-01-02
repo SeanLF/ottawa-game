@@ -9,6 +9,7 @@ import sys
 import cv2
 import numpy as np
 import shapely
+
 from land import local
 
 HERE = pathlib.Path(__file__).resolve().parent

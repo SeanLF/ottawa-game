@@ -7,6 +7,7 @@ import urllib.request
 import zoneinfo
 
 import numpy as np
+
 from land import AG, local
 
 FEED = "https://traffic.ottawa.ca/map/service/events?accept-language=en&version=v2&format=geojson"

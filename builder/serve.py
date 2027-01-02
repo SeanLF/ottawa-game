@@ -16,17 +16,16 @@ import buses
 import campus
 import drives
 import faces
+import inside
 import land
 import names
-import tile
-import walks
-import weather
-
-import inside
 import planes
 import stairs
 import through
+import tile
 import under
+import walks
+import weather
 
 PAGE = land.HERE / "page"
 RIDES = land.HERE / "rides"

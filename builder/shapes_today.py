@@ -2,9 +2,10 @@ from importlib import import_module
 
 import numpy as np
 import shapely
-from made import CLOTH, GLASS, GLOW, LEAF, PAINT, STEEL, TINT, WOOD
 from mesh import Mesh
 from solids import about, bars, bent, blocks, ground_light, lathe, paint, put, sawn, skin, slab, tube, unit, varied
+
+from made import CLOTH, GLASS, GLOW, LEAF, PAINT, STEEL, TINT, WOOD
 
 BLACK, IRON, ASH, CEDAR, DARKWOOD = "#1c1f20", "#2c3133", "#c39a63", "#b07a4a", "#8a5f3a"
 FLAT = about([1, 0, 0], np.pi / 2)

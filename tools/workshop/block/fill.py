@@ -6,9 +6,10 @@ sys.path[:0] = [str(HERE.parents[2] / "builder"), str(HERE)]
 import cv2
 import numpy as np
 import shapely
-from land import world
 from rule import F, home, level, mid, top
 from scipy.spatial import cKDTree
+
+from land import world
 
 box = [float(q) for q in sys.argv[2:6]]
 s = dict(np.load(home / "start.npz"))

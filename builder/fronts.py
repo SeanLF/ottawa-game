@@ -251,6 +251,7 @@ def refine(world, row, lens, rough, free=False):
 
 def walls(world):
     import shapely
+
     from land import world as town
 
     _, _, L, _, *_ = town()
