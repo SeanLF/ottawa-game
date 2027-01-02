@@ -72,6 +72,7 @@ const among = (code: F, colours: readonly Rgb[]): V3 =>
   colours.reduce<V3>((all, c, k) => mix(all, vec3(...c), is(code, k)), vec3(...colours[0]));
 const STATES = [
   "side",
+  "forceSinglePass",
   "shadowSide",
   "transparent",
   "opacity",
