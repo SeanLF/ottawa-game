@@ -2,7 +2,6 @@ import type * as THREE from "three";
 import { past } from "../../base/core/old-city-check.ts";
 import { lots, me, uni, wrap } from "../../base/core/runtime-globals.ts";
 import { layers, world as town } from "../../base/core/world-settings.ts";
-import { quality } from "../../base/quality/settings.ts";
 import { drives, roadway, walks } from "../../place/ground/roads/road-network.ts";
 import { skies } from "../../place/nature/sky/live-sky.ts";
 import { runaway } from "../../place/street/street-life/runaway.ts";
@@ -13,13 +12,14 @@ import type { Sort as Skeleton } from "../physics/ragdoll-pieces.ts";
 import { aftermath } from "./aftermath.ts";
 import { carriedGoodsAndDogs } from "./carried-goods-and-dogs.ts";
 import { chillOf, rowOf } from "./clothes.ts";
-import { ENDS, REACH } from "./crowd-limits.ts";
-import { crowdUsual } from "./crowd-size.ts";
+import { crowdFilling } from "./crowd-filling.ts";
+import { ENDS } from "./crowd-limits.ts";
 import { startState } from "./crowd-state.ts";
+import { crowdTimes } from "./crowd-times.ts";
 import { dogs } from "./dogs.ts";
 import { canters, gives, halts, walks as paces, picks, skirts, slips } from "./gait.ts";
 import { gaze, sight } from "./gaze.ts";
-import { type Air, dated, doing, over, QUIET, SLOWED } from "./habits.ts";
+import { type Air, doing, over, QUIET, SLOWED } from "./habits.ts";
 import { company } from "./instanced-people.ts";
 import { HEEDS, HIM, keepingDistance, NOWAY } from "./keeping-distance.ts";
 import { pushed as pushedAt } from "./obstacles.ts";
@@ -32,11 +32,9 @@ import { waiters } from "./queue-waiters.ts";
 import { backwards, facesHim, retreats } from "./reporter-animations.ts";
 import { AMBLES, bolt, grazes, type Loose } from "./runaway-horses.ts";
 import { headingTo } from "./steer.ts";
-import { timeJump } from "./time-jump.ts";
 import { heeds, isHeld, isLow } from "./unhoused.ts";
 import { thinks } from "./update-throttle.ts";
 import { closed, passing, track, veer } from "./veer.ts";
-import { unseen } from "./visibility.ts";
 import { grades, may } from "./walkability.ts";
 import { walkingAnimations } from "./walking-animations.ts";
 import { footfall } from "./walking-ground.ts";
@@ -44,7 +42,6 @@ import { beside, clears, keeps, keepUp, slides, tarries, tucks } from "./walking
 import { GRID, makeWays, spot } from "./ways.ts";
 
 const LONG = 0.65,
-  FIRST = 8,
   HORSE = 2.1,
   FADES = 4,
   LEADS = 0.6,
@@ -86,8 +83,7 @@ export const folk = async (
 
   const { all } = draw;
   if (layers().people) await draw.first();
-  let street: Rule | null = null,
-    lays = (_: Person, order: Order | null): Order | null => order;
+  let lays = (_: Person, order: Order | null): Order | null => order;
 
   const people: Person[] = [];
   const parts = new WeakMap<Person, Part>();
@@ -160,19 +156,8 @@ export const folk = async (
     spare.has(p) || parts.get(p)?.shown === "shoulders" || !!rowOf(all[p.kind].id).spared;
 
   const pets = (): Dog[] => [...people.flatMap((p) => parts.get(p)?.dog ?? []), ...state.strays];
-  let dream = me.dream,
-    era = past();
-  const afresh = (): void => {
-    state.filled = 0;
-    state.since = uni.uT.value;
-  };
-  const jumped = (): boolean => {
-    const { hour, month } = town.get(),
-      change = timeJump(state.was, { x: me.x, y: me.y, hour, month });
-    state.turned = change.turned;
-    state.was = change.now;
-    return change.jumped;
-  };
+  const { afresh, followTimes } = crowdTimes(state, { air, high, parts, people, ways });
+  const { fillStreets } = crowdFilling(state, { air, arrive, outworn, parts, people, wardrobe, ways });
   const goalAt: [number, number, number, number] = [0, 0, 0, 0];
 
   const him = { x: me.x, y: me.y, vx: 0, vy: 0 };
@@ -209,71 +194,8 @@ export const folk = async (
 
   const step = (dt: number) => {
     count();
-    if (dream !== me.dream) {
-      dream = me.dream;
-      afresh();
-      state.looked = [1e9, 1e9];
-    }
-    if (era !== past()) {
-      era = past();
-      for (const w of ways) w.open = undefined;
-      high.forget();
-      afresh();
-      if (era)
-        for (let k = people.length - 1; k >= 0; k -= 1) {
-          const part = parts.get(people[k]);
-          if (part?.does.act === "jog") people.splice(k, 1);
-          else if (part) {
-            part.does = dated(part.does);
-            part.shown = doing(part.does, part.does.carry, air().rain).act;
-            part.plays = "";
-          }
-        }
-    }
-    state.turned = false;
-    if (jumped()) afresh();
-    const usual = crowdUsual(me.dream, state.share, state.total, quality().people),
-      want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, state.rule?.least ?? 0);
-    const { rain, chill } = air();
-    if (state.dressing && wardrobe.of(chill)) state.dressing = false;
-    let left = people.length;
-    const gone = new Set<Person>();
-    for (let k = people.length - 1; k >= 0; k -= 1) {
-      const p = people[k],
-        far = Math.hypot(p.x - me.x, p.y - me.y),
-        told = parts.get(p)?.told;
-      if (told?.gone && (told.into || far > 6)) {
-        gone.add(p);
-        left -= 1;
-        continue;
-      }
-      if (told?.keep && far < (typeof told.keep === "number" ? told.keep : REACH * 1.12)) continue;
-      if (
-        !parts.get(p)?.lead &&
-        (outworn(p, chill) ||
-          (state.turned && !told && !state.rule && (far > 60 || (far > 12 && unseen(p, far, me)))) ||
-          far > REACH * 1.12 ||
-          (far > 115 && state.guests.has(p) && !state.rule) ||
-          (left > want * 1.15 && (!want || (far > 45 && unseen(p, far, me)))) ||
-          (!me.dream && ways[p.way].kind === 3))
-      ) {
-        gone.add(p);
-        left -= 1;
-      }
-    }
-    if (gone.size)
-      for (let k = people.length - 1; k >= 0; k -= 1) {
-        const p = people[k],
-          lead = parts.get(p)?.lead;
-        if (gone.has(p) || (lead && gone.has(lead))) people.splice(k, 1);
-      }
-    for (
-      let k = 0;
-      k < 6 && !street?.shut?.() && people.length < (state.learning || state.dressing ? want * 0.6 : want);
-      k += 1
-    )
-      arrive(state.filled < want * 1.5 && (state.rule !== null || uni.uT.value - state.since < FIRST));
-    if (state.filled < want * 1.5) state.filled += 6;
+    followTimes();
+    const rain = fillStreets();
     state.frame += 1;
     draw.begin();
     for (const b of herd) {
@@ -308,7 +230,7 @@ export const folk = async (
           parts.get(p) ??
           (waiters.has(p) &&
           (state.rule?.of(p) ??
-            street?.of(p) ??
+            state.street?.of(p) ??
             runaway.of(p) ??
             witness.of(p, { child: child(p), spared: spared(p), minds: false, lead: null }))
             ? leavesQueue(p)
@@ -361,7 +283,7 @@ export const folk = async (
       const told = part
           ? (state.rule?.of(p) ??
             (state.rule ? null : aftermath.of(p)) ??
-            street?.of(p) ??
+            state.street?.of(p) ??
             runaway.of(p) ??
             witness.of(p, {
               child: child(p),
@@ -634,7 +556,7 @@ export const folk = async (
     }
     for (const d of state.strays) roam(d, dt);
     state.rule?.placed?.();
-    street?.placed?.();
+    state.street?.placed?.();
   };
   const herd: Loose[] = [],
     trod = [0, 1, 0, 0, 0, 1, 0, 0] as Person["act"];
@@ -680,7 +602,7 @@ export const folk = async (
       afresh();
     },
     minds: (to: Rule): void => {
-      street = to;
+      state.street = to;
     },
   };
 };

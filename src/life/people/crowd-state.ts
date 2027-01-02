@@ -19,6 +19,7 @@ export interface CrowdState {
   goods: Props | null;
   pack: Dogs | null;
   rule: Rule | null;
+  street: Rule | null;
   most: number;
   total: number;
   share: number;
@@ -43,6 +44,7 @@ export const startState = (): CrowdState => ({
   goods: null,
   pack: null,
   rule: null,
+  street: null,
   most: 1,
   total: 0,
   share: 0,
