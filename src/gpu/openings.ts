@@ -9,6 +9,7 @@ import { CHOICE, CITY, FINISHES, finishOf, rowOf, ROWS_IN_ALL, single, STEPS, ST
 
 import { covering, detailOf, meanOf, revealShade, type RoomView, sashOf, stoneOf, viewSlip } from "./window.ts";
 
+import type { Ledges } from "./wear.ts";
 import window from "./window.json" with { type: "json" };
 
 type F = Node<"float">;
@@ -16,7 +17,9 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 type Table = ReturnType<typeof table>;
 
-const TALLEST = 999,
+const NEVER = 99,
+  SIDE = 0.1,
+  TALLEST = 999,
   TOPS = { flat: 0, round: 1, pointed: 2 },
   CROWN = 0.6,
   SHOP = { every: 4.6, half: 2.05, sill: 0.35, under: 1 },
@@ -76,6 +79,7 @@ export interface Openings {
   lit: F;
   shop: F;
   own: F;
+  ledges: Ledges;
 }
 export const partWall = (): Wall => {
   const ink = attribute<"vec4">("color", "vec4"),
@@ -325,6 +329,10 @@ export const openings = (wall: Wall): Openings => {
     frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)) as unknown as V3,
     lit: mix(mix(share, shopShare, sells), on, detail.room) as unknown as F,
     shop: sells as F,
+    ledges: {
+      eave: mix(NEVER, grid.under, step(0.5, laid.low.w)),
+      sill: mix(NEVER, sill.sub(y), shown.mul(step(x.abs(), half.add(SIDE)))),
+    },
     own: luck.mul(13.7).fract() as unknown as F,
   };
 };

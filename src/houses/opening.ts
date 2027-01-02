@@ -64,7 +64,7 @@ export const pierced = (
   let from = c0;
   for (const h of holes) {
     rect(s, f, from, h.u0, b0, b1, d, tone);
-    rect(s, f, h.u0, h.u1, b0, h.v0, d, tone);
+    rect(s, { ...f, top: h.v0 }, h.u0, h.u1, b0, h.v0, d, tone);
     const top = crown(h);
     for (let k = 1; k < top.length; k += 1) {
       const [a, b] = [top[k - 1], top[k]];
