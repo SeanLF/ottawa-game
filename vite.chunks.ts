@@ -1,37 +1,34 @@
 import { realpathSync } from "node:fs";
 import { join } from "node:path";
 import type { BuildOptions, Plugin } from "vite";
+import opening from "./src/checks/opening.json" with { type: "json" };
+import { reached } from "./src/checks/opening.ts";
 
-const SMALLEST = 40_000,
-  LATE: Record<string, readonly string[]> = {
-    maps: [
-      "src/interface/hud/beacons.ts",
-      "src/interface/hud/floorlook.ts",
-      "src/interface/hud/map-follow.ts",
-      "src/interface/hud/map-style.ts",
-      "src/interface/hud/landmark-layer.ts",
-      "src/interface/hud/map-zoom.ts",
-      "src/interface/hud/floor-viewer.ts",
-    ],
-    snowbirds: ["src/life/events/snowbirds.json", "src/life/events/snowbirds.ts"],
-    harbour: [
-      "src/place/buildings/old-town/harbour.json",
-      "src/place/buildings/old-town/harbour.ts",
-      "src/place/buildings/old-town/old-lots.ts",
-    ],
+const SMALLEST = 40_000;
+const early: Plugin & { holds: Set<string> } = {
+  name: "early",
+  apply: "build",
+  holds: new Set(),
+  buildEnd() {
+    early.holds = reached(
+      opening.asked.map((file) => realpathSync.native(join(import.meta.dirname, file))),
+      (id) => this.getModuleInfo(id)?.importedIds ?? [],
+    );
   },
-  modules = (files: readonly string[]): Set<string> =>
-    new Set(files.map((file) => realpathSync.native(join(import.meta.dirname, file))));
+};
+export const splitting: Plugin = early;
 export const fewer: BuildOptions["rolldownOptions"] = {
   output: {
     strictExecutionOrder: true,
     codeSplitting: {
       groups: [
-        ...Object.entries(LATE).map(([name, files]) => {
-          const late = modules(files);
-          return { name, test: (id: string) => late.has(id), priority: 1, includeDependenciesRecursively: false };
-        }),
-        { name: "shared", minShareCount: 2, entriesAware: true, entriesAwareMergeThreshold: SMALLEST },
+        {
+          name: (id) => (early.holds.has(id) ? "shared" : "late"),
+          minShareCount: 2,
+          entriesAware: true,
+          entriesAwareMergeThreshold: SMALLEST,
+          includeDependenciesRecursively: false,
+        },
       ],
     },
   },
