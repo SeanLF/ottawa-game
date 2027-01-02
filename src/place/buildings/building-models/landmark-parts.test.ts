@@ -36,5 +36,7 @@ test("a yard is open while its part stands, up to its walls", () => {
   const row = rows.find(({ opens }) => opens);
   assert.ok(row?.opens);
   const [x, y] = [0, 1].map((c) => row.opens!.reduce((sum, p) => sum + p[c], 0) / row.opens!.length);
-  assert.deepEqual([openIn(1893, x, y), openIn(2027, x, y), openIn(1893, x + 40, y)], [true, false, false]);
+  assert.deepEqual([openIn(() => 1893, x, y), openIn(() => 2027, x, y)], [true, false]);
+  const unasked = (): number => assert.fail("the year is asked only inside a yard");
+  assert.equal(openIn(unasked, x + 40, y), false);
 });

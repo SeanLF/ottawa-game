@@ -49,5 +49,5 @@ export const parted = (marks: readonly Mark[]): Mark[] =>
       }),
   ]);
 const yards = rows.filter(({ opens }) => opens);
-export const openIn = (year: number, x: number, y: number): boolean =>
-  yards.some((row) => standsIn(row, year) && insidePolygon(row.opens ?? [], x, y));
+export const openIn = (yearAt: (x: number, y: number) => number, x: number, y: number): boolean =>
+  yards.some((row) => insidePolygon(row.opens ?? [], x, y) && standsIn(row, yearAt(x, y)));
