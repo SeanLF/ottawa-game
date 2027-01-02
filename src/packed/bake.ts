@@ -122,8 +122,8 @@ mkdirSync(`${models}/${DIRECT}`, { recursive: true });
 let before = 0,
   after = 0;
 for (const row of LIST) {
-  const { id, colour, pages, edges, fine = false, squeeze = fine ? 0 : 1, cuts } = row,
-    out = `${models}/${cuts ? DIRECT : HOME}/${id}.ktx2`;
+  const { id, colour, pages, edges, fine = false, squeeze = fine ? 0 : 1, cuts, beside } = row,
+    out = beside ? `public/${id.replace("-", "/")}.ktx2` : `${models}/${cuts ? DIRECT : HOME}/${id}.ktx2`;
   if (only.length && !only.includes(id)) continue;
   if (existsSync(out)) {
     console.log(id, "is there already");

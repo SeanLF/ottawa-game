@@ -3,8 +3,9 @@ import { oneDrawing } from "../draw/onecopy.ts";
 import type { Packing } from "../draw/pixels.ts";
 import type { Drawn } from "./fill.ts";
 
-export const able = { packs: false };
+export const able = { packs: false, reads: false };
 export const packs = (): boolean => able.packs;
+export const readsPacked = (): boolean => able.reads;
 const holding = <T extends THREE.CompressedTexture>(look: Partial<THREE.Texture>, t: T): T =>
   Object.assign(t, { generateMipmaps: true }, look, { flipY: false });
 export const empty = (look: Partial<THREE.Texture>): THREE.CompressedTexture =>
@@ -23,12 +24,15 @@ export const pack = async (t: THREE.CompressedTexture, from: string | Drawn, how
   (await import("./fill.ts")).fill(t, from, how);
 export const lighter = <T extends THREE.Texture>(t: T): T => {
   const image: unknown = t.image;
-  if (packs() && (image instanceof HTMLCanvasElement || image instanceof ImageBitmap))
+  if (packs() && (image instanceof HTMLCanvasElement || image instanceof ImageBitmap)) {
+    const gone = new AbortController();
+    t.addEventListener("dispose", () => gone.abort());
     Promise.all([import("./swap.ts"), createImageBitmap(image)])
-      .then(([{ swap }, from]) => swap(t, from))
+      .then(([{ swap }, from]) => swap(t, from, gone.signal))
       .catch((e: unknown) => {
         console.warn("a picture stays unpacked", t.name, String(e));
       });
+  }
   return t;
 };
 export const drawnOnce = (canvas: Drawn, look: Partial<THREE.Texture>): THREE.Texture => {

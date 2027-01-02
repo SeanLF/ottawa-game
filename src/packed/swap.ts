@@ -23,8 +23,12 @@ export const put = (t: THREE.Texture, levels: Level[]): void => {
   };
   if (was instanceof Object && "getContext" in was) Object.assign(was, { width: 0, height: 0 });
 };
-export const swap = async (t: THREE.Texture, from: ImageBitmap): Promise<void> => {
+export const swap = async (t: THREE.Texture, from: ImageBitmap, wanted: AbortSignal): Promise<void> => {
+  if (wanted.aborted) {
+    from.close();
+    return;
+  }
   const levels = await packedLevels(from, { flip: t.flipY, mips: true, colour: t.colorSpace === THREE.SRGBColorSpace });
   from.close();
-  put(t, levels);
+  if (!wanted.aborted) put(t, levels);
 };

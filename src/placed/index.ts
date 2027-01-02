@@ -16,7 +16,7 @@ import { type Hearth, hearths } from "./hearths";
 import { LOOKS } from "./looks.ts";
 import models from "./models.json";
 import type { Model } from "./models.ts";
-import { type Bed, addSlot, bedOf, setSlot, shapeIn } from "./batches.ts";
+import { type Bed, addSlot, bedOf, outlineOf, setSlot, want } from "./batches.ts";
 import { LOANED, loan } from "./loan";
 import { drawnHigh, shareOf } from "../draw/drawn";
 import drawn from "../draw/drawn.json" with { type: "json" };
@@ -49,7 +49,7 @@ interface Field {
 const AS_MADE: Placing = { out: 0, side: 0, up: 0, turn: 0, size: 1 };
 const KIND = models as unknown as Record<string, Model>,
   loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-  shapes = new Map<string, THREE.BufferGeometry | null>(),
+  pending = new Map<string, readonly Bed[]>(),
   sizes = new Map<string, number>(),
   rows = new Map<string, Standing>();
 const fetchShape = async (key: string) => {
@@ -89,20 +89,8 @@ const fetchShape = async (key: string) => {
   g.setIndex(from.index);
   g.computeBoundingBox();
   g.computeBoundingSphere();
+  if (![...beds.values()].some((bed) => bed.ids.has(key))) sizes.set(model, g.boundingSphere?.radius ?? 1);
   return g;
-};
-const want = (key: string) => {
-  if (shapes.has(key)) return;
-  shapes.set(key, null);
-  fetchShape(key).then(
-    (g) => {
-      shapes.set(key, g);
-      sizes.set(key.slice(0, key.lastIndexOf("-")), g.boundingSphere?.radius ?? 1);
-    },
-    (e) => {
-      console.warn("no placed model", key, String(e));
-    },
-  );
 };
 const beds = new Map<World, Bed>(),
   firm = outlined(),
@@ -134,19 +122,20 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     return { wears, keys: { close: `${of}-close`, near: `${of}-near`, far: `${of}-far` } };
   };
   let shown = 0;
-  const firmed = outliner();
+  const firmed = outliner(),
+    bounds = new THREE.Box3();
   const loosens = (s: Standing): void => {
     if (s.firm) firm.drop(s.firm);
     s.firm = null;
   };
   const firms = (s: Standing): void => {
     loosens(s);
-    const { row, shown: key, z } = s,
-      shape = shapes.get(key),
+    const { row, shown: key, z, bed } = s,
+      id = bed.ids.get(key),
       size = spread(row.size),
       [wide, tall, deep] = size;
-    if (!shape?.boundingBox || z === null) return;
-    const reach = reachOf(shape.boundingBox, size);
+    if (id === undefined || z === null || !bed.mesh.getBoundingBoxAt(id, bounds)) return;
+    const reach = reachOf(bounds, size);
     if (!reach) return;
     s.firm = {
       x: row.x,
@@ -157,8 +146,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       deep,
       tall,
       reach,
-      hulls: () =>
-        firmed.hulls(key, tall, () => [[{ at: shape.attributes.position.array, index: shape.index?.array }, AS_MADE]]),
+      hulls: () => firmed.hulls(key, tall, () => [[outlineOf(bed.mesh, id), AS_MADE]]),
       live: () => !Object.hasOwn(live.get().thing, row.id) && here(row, !!me.dream, past(row.x, row.y)),
     };
     firm.add(s.firm);
@@ -210,7 +198,6 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       for (const s of f.rows) s.bed.mesh.setVisibleAt(s.instance, on && s.shown !== "");
     },
   );
-  const loaded = (keys: Standing["keys"]): Level | null => LEVELS.find((l) => shapes.get(keys[l])) ?? null;
   const show = (x: number, y: number, lift = 0) => {
     const share = shareOf(drawn.placed, drawnHigh());
     const wave = uni.uWave.value.z,
@@ -252,17 +239,23 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
             : null;
       let now: Level | null = null;
       if (level && s.z !== null) {
-        want(keys[level]);
-        now = shapes.get(keys[level]) ? level : loaded(keys);
+        const key = keys[level];
+        if (bed.ids.has(key)) now = level;
+        else {
+          want(pending, bed, key, fetchShape)?.catch((e) => {
+            console.warn("no placed model", key, String(e));
+          });
+          now = LEVELS.find((l) => bed.ids.has(keys[l])) ?? null;
+        }
       }
       const mark = now ? keys[now] : "",
         replaced = mark !== s.shown;
       if (replaced) {
+        const id = bed.ids.get(mark);
         s.shown = mark;
         firms(s);
         changed += 1;
-        const id = mark ? shapeIn(bed, mark, shapes) : null;
-        if (id === null) {
+        if (id === undefined) {
           if (s.instance >= 0) bed.mesh.setVisibleAt(s.instance, false);
         } else {
           if (s.instance < 0) {

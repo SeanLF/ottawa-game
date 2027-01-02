@@ -1,25 +1,27 @@
 {
   "forms": {
-    "broad": { "preset": "Oak Medium", "leaf": "oak", "bark": "oak", "evergreen": 0, "size": 1.15 },
-    "tall": { "preset": "Ash Medium", "leaf": "ash", "bark": "oak", "evergreen": 0, "size": 1.2 },
-    "cone": { "preset": "Pine Medium", "leaf": "pine", "bark": "pine", "evergreen": 1, "size": 1.25 },
-    "small": { "preset": "Ash Small", "leaf": "ash", "bark": "willow", "evergreen": 0, "size": 1.2 }
+    "broad": { "leaf": "oak", "bark": "oak", "evergreen": 0, "look": "grown", "shade": 1 },
+    "tall": { "leaf": "ash", "bark": "oak", "evergreen": 0, "look": "grown", "shade": 1 },
+    "spruce": { "leaf": "pine", "bark": "pine", "evergreen": 1, "look": "spruce", "shade": 0.3 },
+    "small": { "leaf": "ash", "bark": "willow", "evergreen": 0, "look": "grown", "shade": 1 },
+    "maple": { "leaf": "maple", "bark": "oak", "evergreen": 0, "look": "maple", "shade": 0.3 },
+    "elm": { "leaf": "elm", "bark": "oak", "evergreen": 0, "look": "elm", "shade": 0.3 }
   },
   "kinds": {
-    "maple": "broad",
+    "maple": "maple",
     "oak": "broad",
     "linden": "broad",
     "willow": "broad",
-    "elm": "tall",
+    "elm": "elm",
     "locust": "tall",
     "birch": "small",
     "bloom": "small",
-    "spruce": "cone"
+    "spruce": "spruce"
   },
-  "seeds": [7, 41],
+  "variants": [0, 1],
   "levels": {
-    "near": { "leaves": 0.6, "wood": 2600, "bunch": false },
-    "middle": { "leaves": 0.13, "wood": 420, "bunch": true },
-    "light": { "leaves": 0.045, "wood": 90, "bunch": true }
+    "near": { "wood": 2600, "bunch": false },
+    "middle": { "wood": 420, "bunch": true },
+    "light": { "wood": 84, "bunch": true }
   }
 }

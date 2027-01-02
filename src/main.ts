@@ -48,7 +48,6 @@ import { staging } from "./games/site.ts";
 import { bushes, within } from "./people/bushes";
 import { furniture } from "./furniture";
 import { houses } from "./houses";
-import { type Inside, inside } from "./inside";
 import { type Buildings, buildings } from "./inside/buildings";
 import { around } from "./core/around";
 import { landmarks } from "./buildings/landmarks";
@@ -359,14 +358,14 @@ marked.then(
   () => {},
 );
 
-let mall: { now: Inside | null } = { now: null },
+let mall: { now: import("./inside").Inside | null } = { now: null },
   indoor: Buildings | null = null,
   open = false,
   grown = false;
 void sprout(scene).then(() => {
   grown = true;
 });
-const halls = (): Inside | null => (past() ? null : mall.now);
+const halls = (): typeof mall.now => (past() ? null : mall.now);
 const inDoors = () => me.indoors !== null && me.indoors !== undefined,
   shown = whileMarked(
     () => blocks.mark + doors.mark(),
@@ -663,7 +662,8 @@ feet.now = treads(() => {
 mall = late(
   "mall",
   (inDoors() ? Promise.resolve() : opened().then(() => comes(HALLS)))
-    .then(() => inside(scene, renderer, camera, () => (indoor?.at() ?? null) === mall.now))
+    .then(() => import("./inside"))
+    .then(({ inside }) => inside(scene, renderer, camera, () => (indoor?.at() ?? null) === mall.now))
     .then((m) => {
       if (me.indoors !== null && !indoor?.elsewhere()) walker.stand(m.walk.story(me.indoors).floor);
       return m;
@@ -1398,7 +1398,7 @@ const { run, times } = stepping(
     stepIn("gate", "gate", ({ raw }) => {
       clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
     }),
-    stepIn("draw", "paint", () => clear && !probe.lacks("paint") && picture.draw()),
+    stepIn("draw", "paint", ({ paged }) => clear && !probe.lacks("paint") && picture.draw(paged)),
     stepIn("draw", "dusk", ({ paged }) => paged && dusk.wants() && dusk.takes(renderer.domElement)),
     stepIn("draw", "cutting", ({ now }) => cutting.drawn(now)),
     stepIn("draw", "tell", () => tell.drawn()),

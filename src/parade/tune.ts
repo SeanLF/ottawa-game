@@ -68,10 +68,10 @@ export const tunes = () => {
     heard = null;
     const { clip: id } = list[now.piece],
       clip = clipOf(id),
-      file = waveOf(id),
-      loud = clip ? level(LOUD, clip.loudness, 1, far) * carried(far).loud : 0;
+      loud = clip && now.plays ? level(LOUD, clip.loudness, 1, far) * carried(far).loud : 0,
+      file = loud < FAINT ? null : waveOf(id);
     play((c) => {
-      if (!now.plays || !clip || !file || loud < FAINT) {
+      if (!clip || !file) {
         end(c);
         return;
       }

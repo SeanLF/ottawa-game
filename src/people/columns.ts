@@ -1,44 +1,63 @@
 import * as THREE from "three";
+import { once } from "../core/once.ts";
 
-const markOf = (from: THREE.BufferGeometry, name: string, marks: boolean, hasKind: boolean) => {
-  if (name !== "joints" && name !== "shares") return null;
-  if (marks) return name === "joints" ? "garb" : "puff";
-  return hasKind ? "kind" : null;
+export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry => {
+  const out = new THREE.BufferGeometry();
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const g: THREE.BufferGeometry = o.geometry,
+      count = g.getAttribute("position").count;
+    for (const [name, from, size] of [
+      ["position", "position", 3],
+      ["normal", "normal", 3],
+      ["uv", "uv", 2],
+      ["joints", "skinIndex", 4],
+      ["shares", "skinWeight", 4],
+      ["garb", "_garb", 1],
+      ["puff", "_puff", 1],
+    ] as const) {
+      const a = g.getAttribute(from),
+        data = new Float32Array(count * size);
+      out.setAttribute(name, new THREE.BufferAttribute(data, size));
+      if (!a) continue;
+      for (let k = 0; k < count; k += 1) for (let q = 0; q < size; q += 1) data[k * size + q] = a.getComponent(k, q);
+    }
+    out.setIndex(g.getIndex()).applyMatrix4(o.matrixWorld);
+  });
+  return out;
 };
-const putField = (
-  io: { from: THREE.BufferGeometry; to: THREE.BufferGeometry; data: THREE.InterleavedBuffer },
-  name: string,
-  offset: number,
-  mark: string | null,
-) => {
-  const source = io.from.getAttribute(name),
-    field = new THREE.InterleavedBufferAttribute(io.data, source.itemSize, offset),
-    aside = mark === "kind" && name === "shares" ? 1 : 0;
-  for (let j = 0; j < source.count; j += 1) {
-    for (let k = 0; k < source.itemSize; k += 1) field.setComponent(j, k, source.getComponent(j, k));
-    if (mark) field.setW(j, io.from.getAttribute(mark).getComponent(j, aside));
-  }
-  io.to.setAttribute(name, field);
-  return offset + source.itemSize;
-};
-const packed = (from: THREE.BufferGeometry): THREE.BufferGeometry => {
+export const packed = (from: THREE.BufferGeometry): THREE.BufferGeometry => {
   const to = new THREE.BufferGeometry().setIndex(from.getIndex()),
-    hasKind = from.hasAttribute("kind"),
-    marks = from.hasAttribute("garb") || from.hasAttribute("puff"),
-    drop = new Set<string>(marks ? ["garb", "puff"] : hasKind ? ["kind"] : []),
-    names = ["joints", "shares", "kind"].filter((name) => from.hasAttribute(name) && !drop.has(name)),
-    stride = names.reduce((sum, name) => sum + from.getAttribute(name).itemSize, 0),
-    { count } = from.getAttribute("position"),
-    data = new THREE.InterleavedBuffer(new Float32Array(count * stride), stride);
-  for (const [name, field] of Object.entries(from.attributes)) if (!drop.has(name)) to.setAttribute(name, field);
-  const io = { from, to, data };
-  names.reduce((offset, name) => putField(io, name, offset, markOf(from, name, marks, hasKind)), 0);
-  return to;
+    kind = from.getAttribute("kind"),
+    garb = kind ?? from.getAttribute("garb"),
+    puff = kind ?? from.getAttribute("puff"),
+    joints = from.getAttribute("joints").clone(),
+    weights = from.getAttribute("shares"),
+    normal = from.getAttribute("normal"),
+    count = joints.count,
+    shares = kind ? weights.clone() : new THREE.Uint16BufferAttribute(count * 4, 4, true),
+    up = kind ? normal : new THREE.Int16BufferAttribute(count * 4, 4, true);
+  for (let k = 0; k < count; k += 1) {
+    joints.setW(k, garb.getX(k));
+    if (kind) shares.setW(k, kind.getY(k));
+    else {
+      shares.setXYZW(k, weights.getX(k), weights.getY(k), weights.getZ(k), puff.getX(k));
+      up.setXYZ(k, normal.getX(k), normal.getY(k), normal.getZ(k));
+    }
+  }
+  return to
+    .setAttribute("position", from.getAttribute("position"))
+    .setAttribute("normal", up)
+    .setAttribute("uv", from.getAttribute("uv"))
+    .setAttribute("joints", joints)
+    .setAttribute("shares", shares);
 };
-const all = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+
+export const pedestrian = (file: string, load: () => Promise<{ scene: THREE.Group }>) =>
+  once(file, async () => packed(plain(await load())));
+
 export const share = (to: THREE.BufferGeometry, from: THREE.BufferGeometry): THREE.BufferGeometry => {
-  const one = all.get(from) ?? packed(from);
-  all.set(from, one);
-  for (const [name, a] of Object.entries(one.attributes)) to.setAttribute(name, a);
-  return to.setIndex(one.getIndex());
+  for (const [name, a] of Object.entries(from.attributes)) to.setAttribute(name, a);
+  return to.setIndex(from.getIndex());
 };

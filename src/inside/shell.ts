@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { oneCopy } from "../draw/onecopy.ts";
 import type { Plate, Point, Segment } from "./plan";
 
 export type Spot = [x: number, y: number, z: number];
@@ -154,7 +155,7 @@ export class Shell {
     return g;
   }
   *solid(material: THREE.Material, order = 0): Generator<"more", THREE.Mesh> {
-    const m = new THREE.Mesh(yield* this.shape(), material);
+    const m = new THREE.Mesh(oneCopy(yield* this.shape()), material);
     m.renderOrder = order;
     return m;
   }

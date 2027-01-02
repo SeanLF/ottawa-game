@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import * as THREE from "three/webgpu";
-import { float, normalViewGeometry, vec4 } from "three/tsl";
+import { attribute, normalViewGeometry, vec4 } from "three/tsl";
+import { packed } from "./columns.ts";
 import { outward } from "./person-surface.ts";
 
 const SIZE = 8;
@@ -27,16 +28,24 @@ const leans = async (kind: number, turned: boolean): Promise<number> => {
       3,
     ),
   );
-  material.outputNode = vec4(outward(normalViewGeometry, float(kind)), 1);
-  const mesh = new THREE.Mesh(card, material);
+  card.setAttribute("garb", new THREE.Float32BufferAttribute(new Float32Array(4).fill(kind), 1));
+  card.setAttribute("puff", new THREE.Float32BufferAttribute(new Float32Array(4).fill(0.5), 1));
+  card.setAttribute("joints", new THREE.Float32BufferAttribute(16, 4));
+  card.setAttribute("shares", new THREE.Float32BufferAttribute(16, 4));
+  material.outputNode = vec4(
+    outward(normalViewGeometry, attribute<"vec4">("joints", "vec4").w),
+    attribute<"vec4">("shares", "vec4").w,
+  );
+  const mesh = new THREE.Mesh(packed(card), material);
   mesh.rotation.y = turned ? Math.PI : 0;
   scene.add(mesh);
   renderer.setRenderTarget(target);
   renderer.render(scene, camera);
   const seen = await renderer.readRenderTargetPixelsAsync(target, SIZE / 2, SIZE / 2, 1, 1);
   renderer.setRenderTarget(null);
-  card.dispose();
+  mesh.geometry.dispose();
   material.dispose();
+  expect(seen[3]).toBeCloseTo(0.5, 4);
   return seen[1];
 };
 test.each([0.25, 0.35])("hair of kind %f is lit the same from both sides of a card", async (kind) => {

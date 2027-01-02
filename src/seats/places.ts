@@ -50,6 +50,14 @@ export interface Bank {
 }
 export const SITS = 0.45;
 export const banks = new Map<string, Bank>();
+export const lends = (name: string, bank: Bank): (() => void) => {
+  let own = name;
+  while (banks.has(own)) own += " again";
+  banks.set(own, bank);
+  return () => {
+    banks.delete(own);
+  };
+};
 export const offered = {
   now: false,
   seated: false,

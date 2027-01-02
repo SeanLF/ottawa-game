@@ -1,5 +1,6 @@
 import { z } from "zod";
 import raw from "./material-looks.json" with { type: "json" };
+import { leafNames } from "./leaf-looks.ts";
 import type { Pattern } from "./paving.ts";
 import patterns from "./paving-patterns.json" with { type: "json" };
 
@@ -26,7 +27,6 @@ const basic = z.strictObject({
     "roof",
     "thing",
     "placed",
-    "leaf",
     "bark",
     "shrub",
     "glow",
@@ -39,6 +39,7 @@ const basic = z.strictObject({
 });
 const schema = z.discriminatedUnion("kind", [
   basic,
+  z.strictObject({ kind: z.literal("leaf"), look: z.enum(leafNames).optional() }),
   z.strictObject({ kind: z.literal("road"), road: z.enum(["deck", "lane", "track"]) }),
   z.strictObject({ kind: z.literal("paving"), pattern: z.enum(Object.keys(patterns) as [Pattern, ...Pattern[]]) }),
   z.strictObject({ kind: z.literal("house"), coat, wide: z.number().positive().optional() }),

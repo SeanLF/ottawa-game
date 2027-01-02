@@ -1,11 +1,11 @@
 {
   "least":  { "pixels": 0.75, "shadows": 1024, "shadowMs": 600, "shadowWidth": 70,  "reach": 230, "forget": 420,  "blocks": 24,  "people": 0.3,  "traffic": 0.3,  "grass": false, "still": "alone", "towerReach": 0, "towers": 0 },
   "low":    { "pixels": 0.75, "shadows": 1536, "shadowMs": 400, "shadowWidth": 90,  "reach": 330, "forget": 520,  "blocks": 44,  "people": 0.55, "traffic": 0.5,  "grass": false, "still": "alone", "towerReach": 90, "towers": 6 },
-  "medium": { "pixels": 1.5,    "shadows": 2048, "shadowMs": 240, "shadowWidth": 105, "reach": 520, "forget": 800,  "blocks": 95,  "people": 1.6,  "traffic": 1.2, "grass": true, "still": "alone", "towerReach": 260, "towers": 28 },
-  "high":   { "pixels": 2,    "shadows": 3072, "shadowMs": 125, "shadowWidth": 118, "reach": 760, "forget": 1150, "blocks": 200, "people": 2,    "traffic": 1.5,    "grass": true, "still": "alone", "towerReach": 420, "towers": 60 },
+  "medium": { "pixels": 1.5,    "shadows": 2048, "shadowMs": 240, "shadowWidth": 105, "reach": 520, "forget": 800,  "blocks": 95,  "people": 1.6,  "traffic": 1.2, "grass": true, "still": "meshlets", "towerReach": 260, "towers": 28 },
+  "high":   { "pixels": 2,    "shadows": 3072, "shadowMs": 125, "shadowWidth": 118, "reach": 760, "forget": 1150, "blocks": 200, "people": 2,    "traffic": 1.5,    "grass": true, "still": "meshlets", "towerReach": 420, "towers": 60 },
   "automatic": { "lowMemory": 2, "lowThreads": 2, "midMemory": 4, "midThreads": 4, "slowFps": 47, "fastFps": 57, "slowSeconds": 6, "patience": 6, "fastSeconds": 45, "retrySeconds": 90 },
   "notice": { "history": 60, "steadyWindow": 12, "steadyBad": 9, "slowFps": 45, "spikeMultiple": 2.5, "spikeWindow": 20, "spikeSamples": 5, "spikes": 3, "trendWindow": 15, "trendDrop": 10, "trendFps": 52 },
   "meshlets": { "msEach": 3 },
-  "phone": { "shadows": 1024 },
+  "phone": { "shadows": 1024, "chart": { "pixelRatio": 2, "maxTileCacheZoomLevels": 1 } },
   "tablet": { "workers": 1, "workerRestMs": 1500, "warmPhysics": false, "dropTopMip": true, "minHalveSize": 256, "scanSize": 512, "farPlanSize": 1024, "farPlanCoarse": 512, "farHighStep": 32, "airMax": 512, "farCanopySize": 1024, "wildCoatScale": 0.5, "paintScale": 0.5, "hallPictures": { "sign": { "scale": 0.5 }, "painting": { "long": 512 }, "surface": { "long": 512 } }, "anisotropy": 2, "shadows": 1024, "farVehiclesOnly": true, "housesMax": "plain", "bridgeReach": 1500, "soundRate": 22050, "hallAround": 12, "landmarkNear": 180, "landmarkAhead": 260, "landmarkHorizon": 1000, "landmarkRequests": 1, "crowdPlainer": [0, 6, 28], "crowdWhole": 55, "crowdRing": 6.5, "crowdReal": 36, "crowdBeside": 5, "farClose": 2200, "farReach": 5500, "eagerOptional": false }
 }

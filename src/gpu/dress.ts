@@ -7,7 +7,6 @@ import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraViewMatrix,
-  faceDirection,
   float,
   max,
   mix,
@@ -29,13 +28,14 @@ import { fountainSkin } from "./fountain.ts";
 import { cityWall, partWall } from "./openings.ts";
 import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
-import { Leaf, Stuff } from "./light";
+import { Stuff } from "./light";
 import { ofObject, ownOf } from "./own";
 import { evenly } from "./sets.ts";
 import { alive } from "./rest";
 import * as shapes from "./shapes";
 import { sortOf } from "./known.ts";
-import { crowned } from "./crown.ts";
+import { grownLeaf, thinLeaf } from "./leaf.ts";
+import { type LeafName, leafLooks } from "../contracts/leaf-looks.ts";
 import { shrubSkin, unseen } from "./shrub.ts";
 import { flatRoof } from "./felt.ts";
 import { thingSkin } from "./thing";
@@ -135,6 +135,10 @@ const TONES = [
     [0.36, 0.35, 0.33],
   ] as const;
 
+const lookOf = (key: string): LeafName | undefined => {
+  const row = materialLook(key);
+  return row?.kind === "leaf" ? row.look : undefined;
+};
 const holes = new WeakMap<THREE.Material, F>();
 const makers = (world: World) => {
   const coats = houseSkins(world);
@@ -247,32 +251,11 @@ const makers = (world: World) => {
       shapes.place(m, shapes.unsnowed());
       return m;
     },
-    leaf: () => {
-      const ink = attribute<"vec3">("color", "vec3"),
-        ever = step(1.01, ink.b),
-        seen = ofObject.map(uv()) as unknown as V4,
-        tone = varying(shapes.treeTone()),
-        fall = shapes.live.season.y.mul(1.6).sub(tone.mul(0.5)).clamp(0, 1),
-        each = ink.b.sub(ever.mul(1.2)),
-        green = mix(vec3(evenly(seen.rgb)), seen.rgb, 0.66)
-          .mul(mix(vec3(0.72, 0.78, 0.7), vec3(1.02, 0.94, 0.78), tone.mul(0.5).add(each.mul(0.5))))
-          .mul(varying(ink.r).mul(0.8).add(0.2)),
-        gold = vec3(evenly(seen.rgb)).mul(mix(vec3(1.7, 0.5, 0.18), vec3(1.9, 1.35, 0.3), tone)),
-        own = mix(green, gold, fall.mul(ever.oneMinus())).mul(crowned()) as unknown as V3,
-        m = new Leaf({ side: THREE.DoubleSide, roughness: 1, specularIntensity: 0.15, alphaTest: 0.42 });
-      m.colorNode = vec4(own, seen.a);
-      m.normalNode = normalView.mul(faceDirection);
-      holes.set(m, seen.a);
-      m.thicknessColorNode = own.mul(vec3(1.15, 1.28, 0.7)) as never;
-      Object.assign(m, {
-        thicknessDistortionNode: float(0.25),
-        thicknessAmbientNode: float(0.12),
-        thicknessAttenuationNode: float(0.5),
-        thicknessPowerNode: float(3),
-        thicknessScaleNode: float(0.75),
-      });
-      shapes.place(m, shapes.tree(true));
-      return m;
+    leaf: (key: string) => {
+      const look = lookOf(key),
+        { skin, alpha } = look ? thinLeaf(leafLooks[look]) : grownLeaf();
+      holes.set(skin, alpha);
+      return skin;
     },
     bark: () => {
       const m = new Stuff({ roughness: 0.95 });
@@ -400,7 +383,7 @@ export const dresser = (world: World) => {
         kind === "plain"
           ? `plain ${states} ${Boolean(m.map)} ${Boolean(m.emissiveMap)} ${m.vertexColors && has("color")}`
           : kind === "leaf" || kind === "bark" || kind === "shrub"
-            ? `${kind} ${m.colorWrite} ${has("color")}`
+            ? `${kind} ${m.colorWrite} ${has("color")} ${(has("color") && lookOf(key)) || ""}`
             : `${kind} ${kind === "piece" ? `${sortOf(key)} ${landmarkSide ?? ""}` : SHARED.has(kind) ? key.slice(0, 5) : key}`,
       sort = landmarkSide === undefined || kind === "piece" ? family : `landmark ${family}`,
       had = shared.get(sort);

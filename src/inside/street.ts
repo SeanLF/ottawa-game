@@ -21,11 +21,11 @@ import type { Inside } from "./index";
 import { layout, LEVEL, planOf } from "./layout";
 import { panic } from "./panic.ts";
 import type { Point } from "./plan";
-import places from "./places.json";
 import type { Portal } from "./portal";
 import { before, type House, type Premise, premisesOf } from "./premises";
 import table from "./premises.json";
 import { type Public, visitors } from "./public";
+import { shelvesOf } from "./shelves.ts";
 import { stock } from "./stock.ts";
 import { patient, ready, type Work } from "./ready";
 import { glassOf, storefront, timberOf } from "./shopfront";
@@ -132,7 +132,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
           console.warn("no shops along the street", String(e));
         }),
     );
-    pieces.push(...(yield* listed()), ...(places.kit as unknown as Piece[]));
+    pieces.push(...(yield* listed()));
   };
   const gather = (): void => {
     if (!stands) return;
@@ -210,13 +210,12 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       yield* put(shell(premise));
       yield* things(
         pieces,
-        plan,
-        null,
+        yield* shelvesOf(pieces, plan, null),
         put,
         (g) => {
           goods = g;
         },
-        skin,
+        { eye: () => ({ x: me.x, y: me.y, z: story.floor, look: me.look }), skin },
       );
       const came = yield* placing(story, puts, plan, (premise.seed % PEOPLE) + 1),
         much = hoursOf();

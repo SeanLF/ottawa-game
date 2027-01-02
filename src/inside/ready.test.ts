@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { patient, ready, tries } from "./ready.ts";
+import { alongside, patient, ready, tries } from "./ready.ts";
 
 test("room pieces are dressed and their textures initialized before attachment", () => {
   const scene = new THREE.Scene(),
@@ -124,6 +124,31 @@ test("the way in goes before work that began earlier", () => {
   assert.deepEqual(done, ["way in", "people before the house"]);
 });
 
+test("what a left hall lets go is let go to the end, also when he leaves again before that", () => {
+  const prep = ready({ initTexture: () => {} }, new THREE.Scene(), new THREE.Camera(), () => undefined),
+    gone: string[] = [],
+    clears = function* (visit: string) {
+      for (const one of ["walls", "shops"]) {
+        yield "wait" as const;
+        gone.push(`${visit} ${one}`);
+      }
+    },
+    builds = function* () {
+      yield "wait" as const;
+      gone.push("built");
+    };
+  prep.lets(clears("first"));
+  prep.run(20);
+  prep.add(builds());
+  prep.clears(20);
+  assert.deepEqual(gone, ["first walls"]);
+  prep.stop();
+  prep.lets(clears("second"));
+  for (let k = 0; k < 9; k += 1) prep.run(20);
+  assert.deepEqual(gone, ["first walls", "first shops", "second walls", "second shops"]);
+  assert.equal(prep.busy(), false);
+});
+
 const stocks = (ask: () => Promise<string>) => {
   let clock = 0;
   const got: string[] = [],
@@ -136,6 +161,7 @@ const stocks = (ask: () => Promise<string>) => {
   );
   return {
     got,
+    stop: prep.stop,
     frames: (n: number) => {
       for (let k = 0; k < n; k += 1) {
         clock += 16;
@@ -179,4 +205,66 @@ test("a list that did not come is asked for again, after a pause", async (t) => 
   shop.frames(1);
   assert.equal(said.mock.callCount(), 2);
   assert.deepEqual(shop.got, ["shelves"]);
+});
+
+test("a hall left while its shops wait for the list stays empty when the list comes", async () => {
+  const late = Promise.withResolvers<string>(),
+    shop = stocks(() => late.promise);
+  shop.frames(10);
+  shop.stop();
+  late.resolve("shelves");
+  await answers();
+  shop.frames(10);
+  assert.deepEqual(shop.got, []);
+});
+
+test("work side by side goes on while the other waits, and the one that matters now goes first", () => {
+  const done: string[] = [];
+  let open = false,
+    matters = 0;
+  const works = [
+      (function* () {
+        while (!open) yield "wait" as const;
+        done.push("walls");
+        matters = 1;
+        yield "more" as const;
+        done.push("upper floor");
+      })(),
+      (function* () {
+        for (const one of ["shelves", "goods", "light"]) {
+          done.push(one);
+          yield "more" as const;
+        }
+      })(),
+    ],
+    all = alongside(works, () => matters);
+  all.next();
+  assert.deepEqual(done, ["shelves"]);
+  open = true;
+  while (!all.next().done);
+  assert.deepEqual(done, ["shelves", "walls", "goods", "light", "upper floor"]);
+});
+
+test("two lines of work compile only what is their own", async () => {
+  const compiled: THREE.Mesh[][] = [],
+    scene = new THREE.Scene(),
+    [wall, shelf] = [new THREE.Mesh(), new THREE.Mesh()],
+    prep = ready(
+      { initTexture: () => {} },
+      scene,
+      new THREE.Camera(),
+      () => undefined,
+      (_, __, batch) => {
+        compiled.push(batch);
+        return Promise.resolve();
+      },
+    ),
+    [walls, wares] = [prep.line(), prep.line()];
+  prep.add(walls.into(scene)(wall), wares.into(scene)(shelf), wares.shaders(), walls.shaders());
+  for (let k = 0; k < 4; k += 1) {
+    prep.run(20, true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  assert.deepEqual(compiled, [[shelf], [wall]]);
+  assert.equal(prep.compiling(), false);
 });

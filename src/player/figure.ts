@@ -1,5 +1,5 @@
 import type { Node } from "three/webgpu";
-import { attribute, reference, texture, uniform, uniformArray } from "three/tsl";
+import { attribute, reference, texture, uniform, uniformArray, vec2 } from "three/tsl";
 import { bonesIn } from "../draw/blocks/pose.ts";
 import { features } from "../people/expression.ts";
 import { personSurface } from "../people/person-surface.ts";
@@ -184,7 +184,7 @@ export const figure = async (
           typeof features
         >[0]["uBalls"],
         uBrow: reference("value", "vec4", head.fine.uBrow),
-        kind: attribute<"vec2">("kind", "vec2"),
+        kind: vec2(attribute<"vec4">("joints", "vec4").w, attribute<"vec4">("shares", "vec4").w),
       } as unknown as Parameters<typeof features>[0],
       mien.mood,
       mien.mien,

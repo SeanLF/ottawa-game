@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { meshOf } from "./mesh.ts";
+import { boundary, emptyMesh, meshOf, vertex } from "./mesh.ts";
 
 const strip = (cells: number) => {
     const positions: number[] = [],
@@ -18,15 +18,13 @@ const strip = (cells: number) => {
   }),
   rim = (shape: ReturnType<typeof strip>) => {
     const mesh = meshOf(packed(shape));
-    return [...mesh.edges.values()]
-      .filter((e) => e.count === 1)
-      .map((e) =>
-        [e.a, e.b]
-          .map((v) => `${mesh.x[v]},${mesh.y[v]}`)
-          .sort()
-          .join(" "),
-      )
-      .sort();
+    const edges = boundary(mesh);
+    return Array.from({ length: edges.length / 3 }, (_, k) =>
+      [edges[k * 3], edges[k * 3 + 1]]
+        .map((v) => `${mesh.x[v]},${mesh.y[v]}`)
+        .sort()
+        .join(" "),
+    ).sort();
   };
 
 test("two points on one spot leave the rim as it is, and no edge jumps across the walk", () => {
@@ -45,4 +43,20 @@ test("a triangle that shrinks to a line takes no edge from the rim", () => {
   thin.positions.push(0.0001, 0, 0);
   thin.index.push(0, thin.positions.length / 3 - 1, 2);
   assert.deepEqual(rim(thin), rim(clean));
+});
+
+test("flat rim keeps the first winding and opposite corner, excluding even a three-way shared edge", () => {
+  const mesh = meshOf(
+    packed({ positions: [0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 1, 2, 0, -1], index: [0, 1, 2, 1, 0, 3, 0, 1, 4] }),
+  );
+  assert.deepEqual(boundary(mesh), [1, 2, 0, 2, 0, 1, 0, 3, 1, 3, 1, 0, 1, 4, 0, 4, 0, 1]);
+});
+
+test("millimetre keys keep the first point and never wrap distant coordinates", () => {
+  const mesh = emptyMesh();
+  assert.equal(vertex(mesh, -1, 0), 0);
+  assert.equal(vertex(mesh, -1.0001, 0), 0);
+  assert.equal(mesh.x[0], -1);
+  assert.equal(vertex(mesh, -1.001, 0), 1);
+  assert.equal(vertex(mesh, -1, -(2 ** 26) / 1000), 2);
 });

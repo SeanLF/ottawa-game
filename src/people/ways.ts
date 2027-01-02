@@ -8,6 +8,30 @@ export interface Way {
   now?: number;
   open?: boolean;
 }
+export const makeWays = (raw: number[][], dense = 1): Way[] => {
+  let points = 0;
+  for (const row of raw) points += (row.length - 4) / 2;
+  const at = new Float32Array(points * 2),
+    far = new Float32Array(points),
+    ways: Way[] = [];
+  let p = 0;
+  for (const [kind, a, b, busy, ...xy] of raw) {
+    const n = xy.length / 2;
+    at.set(xy, p * 2);
+    for (let k = 1; k < n; k += 1)
+      far[p + k] = far[p + k - 1] + Math.hypot(xy[k * 2] - xy[k * 2 - 2], xy[k * 2 + 1] - xy[k * 2 - 1]);
+    ways.push({
+      kind,
+      ends: [a, b],
+      at: at.subarray(p * 2, (p + n) * 2),
+      far: far.subarray(p, p + n),
+      long: far[p + n - 1],
+      crowd: Math.min(7, 0.25 + busy * 0.16) * dense,
+    });
+    p += n;
+  }
+  return ways;
+};
 export const GRID = 64;
 export const spot = (
   w: Way,

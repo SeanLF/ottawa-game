@@ -5,6 +5,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { picture } from "../green/sheets";
 import { AGAIN, packed } from "../packed/packed";
+import { lasting } from "./release.ts";
 
 interface Grown {
   from: "tree" | "fern";
@@ -75,7 +76,10 @@ const make: Record<Grown["from"], () => Promise<THREE.Mesh[]>> = {
       packed("trees-bark-willow-color", true, AGAIN),
       packed("trees-bark-willow-normal", false, AGAIN),
     ]);
-    for (const t of [bark, rough]) t.repeat.set(2, 1);
+    for (const t of [bark, rough]) {
+      t.repeat.set(2, 1);
+      lasting.add(t);
+    }
     return [
       part(scene, "near", leafy(leaf, 0xffffff)),
       part(scene, "bark", new THREE.MeshStandardMaterial({ map: bark, normalMap: rough, roughness: 0.95 })),
@@ -119,6 +123,7 @@ export const planted = async (id: string, root: THREE.Group): Promise<THREE.Grou
   const own = kept.get(how.from) ?? make[how.from]();
   kept.set(how.from, own);
   for (const m of await own) {
+    lasting.add(m.geometry);
     const mine = new THREE.Mesh(m.geometry, m.material);
     mine.position.y = how.foot;
     mine.scale.setScalar(how.high);

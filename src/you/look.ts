@@ -2,7 +2,7 @@ import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { plain } from "../people/bodies";
+import { plain } from "../people/columns.ts";
 import { image } from "../core/core";
 import { json } from "../core/fetch.ts";
 import { sheet } from "../people/closet";

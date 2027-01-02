@@ -4,6 +4,7 @@ import * as THREE from "three/webgpu";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { drain, lifts } from "../core/core.ts";
 import { preparesRoomsWith } from "../draw/room-shaders.ts";
+import { able } from "../packed/holding.ts";
 import { type Blueprint, staged } from "./blueprint.ts";
 import { hall } from "./hall.ts";
 import { HALLS } from "./halls.ts";
@@ -116,7 +117,13 @@ const visit = async (id: string) => {
     )
     .toEqual({ pots: stage.plants.length, bare: 0 });
   const { signs, plants, seats, pots } = stood() as ReturnType<typeof shown>;
-  return { leave: one.drop, pictures: [...signs, ...plants], seats, counts: { signs: signs.length, pots } };
+  return {
+    leave: one.drop,
+    room: seen.room,
+    pictures: [...signs, ...plants],
+    seats,
+    counts: { signs: signs.length, pots },
+  };
 };
 test("three halls left behind hold no picture, and each comes back whole", async () => {
   const counts = new Map<string, unknown>();
@@ -134,6 +141,33 @@ test("three halls left behind hold no picture, and each comes back whole", async
   }
   expect(held()).toBe(before);
 }, 90000);
+const packedAndLeft = async (id: string, late: boolean) => {
+  const one = await visit(id),
+    signs = one.pictures.slice(0, one.counts.signs),
+    sends = (): void => {
+      for (const map of signs) renderer.initTexture(map);
+    };
+  sends();
+  if (late) {
+    await expect
+      .poll(() => signs.every((map) => "isCompressedTexture" in map), { timeout: 20000, interval: 5 })
+      .toBe(true);
+    sends();
+  }
+  one.leave();
+  const { textures, texturesSize } = renderer.info.memory;
+  return { textures, texturesSize };
+};
+test("halls whose signs and paintings are packed give back both copies, left early or late", async () => {
+  able.packs = true;
+  const left: object[] = [];
+  for (const late of [true, false, true, false]) {
+    for (const id of VISITED.slice(1)) await packedAndLeft(id, late);
+    left.push(await packedAndLeft(VISITED[0], late));
+  }
+  able.packs = false;
+  expect(left.slice(1)).toEqual([left[0], left[0], left[0]]);
+}, 120000);
 test("a hall left behind takes no picture from one that still stands", async () => {
   const [stays, goes] = [await visit(VISITED[0]), await visit(VISITED[1])],
     gone = new Set<THREE.Texture>();
@@ -146,4 +180,15 @@ test("a hall left behind takes no picture from one that still stands", async () 
   expect(gone).toEqual(new Set(goes.pictures));
   stays.leave();
   expect(gone).toEqual(new Set([...stays.pictures, ...goes.pictures]));
+}, 60000);
+test("a gun somebody drew in a hall is his, and the hall does not end it", async () => {
+  const { leave, room } = await visit(VISITED[0]),
+    gone = vi.fn(),
+    gun = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+  gun.geometry.addEventListener("dispose", gone);
+  gun.material.addEventListener("dispose", gone);
+  room?.add(gun);
+  expect(gun.parent).not.toBe(null);
+  leave();
+  expect(gone).not.toHaveBeenCalled();
 }, 60000);

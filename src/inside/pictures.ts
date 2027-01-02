@@ -66,6 +66,7 @@ export const hung = (things: readonly Laid[], foot: (t: Laid) => number): THREE.
           picture.close();
           map.onUpdate = null;
         };
+        map.addEventListener("dispose", () => picture.close());
         lighter(map);
         look.addEventListener("dispose", () => map.dispose());
         look.map = map;

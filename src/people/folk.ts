@@ -2,7 +2,7 @@ import { waiters } from "./waiters.ts";
 import * as THREE from "three";
 import { carried } from "./carried.ts";
 import { beatAt, movingOf, shifted, stillOf } from "./act.ts";
-import { GRID, middle, spot, wayBy, type Way } from "./ways.ts";
+import { GRID, makeWays, middle, spot, wayBy, type Way } from "./ways.ts";
 import { letDown } from "./putdown.ts";
 import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt, staying } from "./space.ts";
 import { standingShare, unseen } from "./notice.ts";
@@ -244,30 +244,21 @@ export const folk = async (
   const roofed = air === inside,
     [draw, raw] = await Promise.all([company(scene, roofed), own ?? walks()]),
     road = own ? null : roadway((await drives()).ways);
-  const ways: Way[] = [],
+  const ways = makeWays(raw, dense),
     meets = new Map<number, number[]>(),
     near = new Map<string, Set<number>>(),
     chance = lots(Math.floor(Math.random() * 1e9) + 7);
-  for (const [kind, a, b, busy, ...xy] of raw) {
-    const n = xy.length / 2,
-      far = new Float32Array(n),
-      me2 = ways.length;
-    for (let k = 1; k < n; k += 1)
-      far[k] = far[k - 1] + Math.hypot(xy[k * 2] - xy[k * 2 - 2], xy[k * 2 + 1] - xy[k * 2 - 1]);
-    for (const e of [a, b]) meets.set(e, [...(meets.get(e) ?? []), me2]);
-    for (let s = 0; s <= far[n - 1] + 12; s += 24) {
-      const k = Math.min(n - 1, far.findIndex((f) => f >= s) < 0 ? n - 1 : far.findIndex((f) => f >= s)),
-        cell = `${Math.floor(xy[k * 2] / GRID)},${Math.floor(xy[k * 2 + 1] / GRID)}`;
+  for (let me2 = 0; me2 < ways.length; me2 += 1) {
+    const w = ways[me2];
+    for (const e of w.ends) meets.set(e, [...(meets.get(e) ?? []), me2]);
+    for (let s = 0; s <= w.long + 12; s += 24) {
+      const k = Math.min(
+          w.far.length - 1,
+          w.far.findIndex((f) => f >= s) < 0 ? w.far.length - 1 : w.far.findIndex((f) => f >= s),
+        ),
+        cell = `${Math.floor(w.at[k * 2] / GRID)},${Math.floor(w.at[k * 2 + 1] / GRID)}`;
       near.set(cell, (near.get(cell) ?? new Set()).add(me2));
     }
-    ways.push({
-      kind,
-      ends: [a, b],
-      at: new Float32Array(xy),
-      far,
-      long: far[n - 1],
-      crowd: Math.min(7, 0.25 + busy * 0.16) * dense,
-    });
   }
   const high = grades(world, ways, meets, (k, s) => spot(ways[k], s));
   const clear = (w: Way) => {
