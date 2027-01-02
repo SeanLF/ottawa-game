@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { elders, frontsOf, learn, sameStreet, stacked, teachersOf } from "./learn.ts";
+import { elders, frontsOf, learn, parted, sameStreet, stacked, teachersOf } from "./learn.ts";
 import { learns, type Lot, lotsOf, type Room, type Site, standing } from "./lot.ts";
 import type { Side, Spot } from "./outline.ts";
 import { told } from "./known.ts";
@@ -69,6 +69,17 @@ test("a house shows its front to the nearest street, a corner shop to both", () 
   assert.deepEqual(frontsOf(sides, none, [9, 6, null, null], "home"), [1]);
   assert.deepEqual(frontsOf(sides, none, [9, 6, null, null], "shop"), [1, 0]);
   assert.equal(frontsOf(sides, [true, true, true, true], [null, null, null, null], "home").length, 1);
+});
+test("a house in two parts, one on the other, has its storeys in the part above the ground floor", () => {
+  const sides = sidesOf(corners(-300, -600, 8, 10)),
+    rings = [
+      { sides, base: 70, from: 0, top: 3 },
+      { sides, base: 70, from: 3, top: 11 },
+    ],
+    whole = learn(site({ rings, shut: [[false, true, false, true], []] }, 11), teachers, [[], [], [], []]),
+    [low, high] = rings.map((ring) => parted(whole, ring, rings).faces[0].floors.length);
+  assert.deepEqual([low, high > 1], [0, true]);
+  assert.equal(parted(whole, rings[0], rings.slice(0, 1)), whole);
 });
 test("storeys repeat their middle and keep the first and the last", () => {
   const [{ face }] = teachers,

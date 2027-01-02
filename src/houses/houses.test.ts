@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { flights, HANG } from "./escape.ts";
 import { along, front, holes, storeys } from "./front.ts";
 import { init } from "@matthewjacobson/str8";
-import { house, roles, roofEave, signed } from "./house.ts";
+import { house, lucarnes, roles, roofEave, signed } from "./house.ts";
 import { crown, outline } from "./opening.ts";
 import { away, covered, filled, inset, outlines, type Ring, shutBy, sideOf } from "./outline.ts";
 import { bonesOf } from "./ridge.ts";
@@ -475,4 +475,36 @@ test("two cornices meet at a convex corner without a notch", () => {
       .map((k) => s.solid.at[k]);
   assert.ok(Math.min(...xs) <= -c.deep + 1e-6, "left corner is filled");
   assert.ok(Math.max(...xs) >= 10 + c.deep - 1e-6, "right corner is filled");
+});
+test("a dormer stands on its slope, ends under the ridge, and a roof too low for one has none", () => {
+  assert.equal(lucarnes({ from: 2, to: 8, pitch: 0.5, far: 2 }, 3), null);
+  for (const [pitch, far] of [
+    [1, 3],
+    [1.1, 4],
+    [0.8, 5],
+  ]) {
+    const set = lucarnes({ from: 2, to: 8, pitch, far }, 3);
+    assert.ok(set);
+    assert.deepEqual(set.at, [2, 5, 8]);
+    assert.ok(0.55 + set.lean * 1.05 <= far + 1e-9, `${pitch}, ${far}: it ends ${0.55 + set.lean * 1.05} m in`);
+  }
+});
+test("the porch of a kind has a rail with a gap at the door and a step before it", () => {
+  const r = row({
+      pictures: [{ on: 0, file: "a", credit: "b", line: [0, 0, 12, 0] }],
+      faces: [
+        face.parse({
+          ...row().faces[0],
+          cornice: undefined,
+          ground: { tall: 3, units: [{ kind: "window" }, { kind: "door" }, { kind: "window" }] },
+          porch: { tone: "#ff0000", span: [0, 1], deep: 2, rail: true },
+        }),
+      ],
+    }),
+    { solid } = ask(r),
+    across: number[] = [];
+  for (let k = 0; k < solid.at.length; k += 3)
+    if (solid.tone[(k / 3) * 4] > 0.99 && Math.abs(solid.at[k + 1] - 71.22) < 1e-6 && solid.at[k + 2] > 1.8)
+      across.push(solid.at[k]);
+  assert.ok(across.length && across.every((x) => x <= 5.26 || x >= 6.74), `${across}`);
 });

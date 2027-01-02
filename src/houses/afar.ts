@@ -134,7 +134,7 @@ export const afar = (s: Sink, f: Frame, face: Face, at: Stand) => {
       v + p.deep * 0.32,
       v,
       p.deep + 0.2,
-      dyed(p.roof, "metal"),
+      dyed(p.roof, "slate"),
     );
   }
 };

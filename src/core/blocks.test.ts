@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf, wallsNear } from "../core/room.ts";
-import { solidOf } from "./solid.ts";
-import { bridgesOf, type Piece, stackOf, type Tower } from "./stack.ts";
-import towers from "./towers.json" with { type: "json" };
+import { clearOf, wallsNear } from "./room.ts";
+import { solidOf } from "./blocks.ts";
+import { bridgesOf, type Piece, stackOf, type Tower } from "../neon/stack.ts";
+import towers from "../neon/towers.json" with { type: "json" };
 
 const all = towers as Tower[],
   stacks = all.map(stackOf),
