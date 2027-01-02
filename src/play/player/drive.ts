@@ -1,6 +1,7 @@
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { wrap } from "../../base/core/angle-wrap.ts";
 import { share } from "../../base/core/easing.ts";
-import type { Lie, Motion, Wish } from "./move.ts";
+import type { Lie, Wish } from "./move.ts";
 
 export interface Engine {
   launch: number;

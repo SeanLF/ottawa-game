@@ -1,3 +1,4 @@
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import type { Body } from "../../base/core/body-collision.ts";
 import { wallsNear } from "../../base/core/body-collision.ts";
 import { me } from "../../base/core/runtime-globals.ts";
@@ -16,12 +17,12 @@ import { batter, taken } from "./current-vehicle.ts";
 import { brush } from "./foliage-contact.ts";
 import { rumble } from "./haptics.ts";
 import { hullOf, ON_FOOT } from "./hull.ts";
-import type { Motion, Vehicle, Wheels } from "./move.ts";
+import type { Vehicle, Wheels } from "./move.ts";
 import type { nearbyScene } from "./nearby.ts";
 import type { photography } from "./photo.ts";
-import type { Ways } from "./player.ts";
 import { KNOCKS } from "./player-limits.ts";
 import type { PlayerState } from "./player-state.ts";
+import type { Ways } from "./player-surroundings.ts";
 import { shoved, type Twist } from "./shoved.ts";
 import { heldOff, NOSE, noseOff, offStands } from "./wall-clearance.ts";
 

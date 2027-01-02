@@ -1,4 +1,5 @@
-import type { Motion, Wish } from "../../../play/player/move.ts";
+import type { Motion } from "../../../base/contracts/vehicle-motion.ts";
+import type { Wish } from "../../../play/player/move.ts";
 
 export interface Lane {
   hold: (x: number, y: number) => [number, number];

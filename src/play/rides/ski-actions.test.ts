@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Motion, parked, roll, rows } from "../player/move.ts";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
+import { parked, roll, rows } from "../player/move.ts";
 import { act, between, type Gear } from "./ski-actions.ts";
 
 const row = rows.skis,

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { me, uni } from "../../../base/core/runtime-globals.ts";
 import { note } from "../../../base/core/ui-store.ts";
 import { world } from "../../../base/core/world-settings.ts";
-import type { Parked, traffic } from "../../../life/traffic/traffic.ts";
+import type { Parked, ParkingLot } from "../../../life/traffic/ride.ts";
 import { taken } from "../../../play/player/current-vehicle.ts";
 import { rows } from "../../../play/player/move.ts";
 import { shelf } from "../../../play/police/garage-storage.ts";
@@ -17,7 +17,7 @@ import { asked, type Before, type Car, IDLE, offerOf, onward, type Valet } from 
 
 export interface Street {
   height: (x: number, y: number) => number | null;
-  cars: () => Pick<Awaited<ReturnType<typeof traffic>>, "park" | "unpark" | "ready"> | null;
+  cars: () => Pick<ParkingLot, "park" | "unpark" | "ready"> | null;
   puts: (car: Car & { x: number; y: number; face: number }) => boolean;
 }
 const RED: Tint = [0.3, 0.012, 0.018],

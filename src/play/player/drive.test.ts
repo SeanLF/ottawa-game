@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { wrap } from "../../base/core/angle-wrap.ts";
 import { drive, locked } from "./drive.ts";
-import { type Motion, parked, rows, type Vehicle, type Wish } from "./move.ts";
+import { parked, rows, type Vehicle, type Wish } from "./move.ts";
 
 const STEP = 1 / 120,
   idle: Wish = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 };

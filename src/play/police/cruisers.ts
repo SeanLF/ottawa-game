@@ -4,7 +4,7 @@ import { note } from "../../base/core/ui-store.ts";
 import { recorded } from "../../base/sound/sample-events.ts";
 import { sounds } from "../../base/sound/synth.ts";
 import type { Folk } from "../../life/people/crowd.ts";
-import type { Ride } from "../../life/traffic/traffic.ts";
+import type { Ride } from "../../life/traffic/ride.ts";
 import { young } from "../character/current-character.ts";
 import { sirens } from "../player/horn-and-siren.ts";
 import type { Net } from "../player/route.ts";

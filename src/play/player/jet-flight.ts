@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { wrap } from "../../base/core/angle-wrap.ts";
 import { wallsNear } from "../../base/core/body-collision.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
@@ -15,11 +16,11 @@ import { taxied } from "../../life/aircraft/taxi-collision.ts";
 import { CRASH, flyers, hurts } from "../flying/flight-physics.ts";
 import type { gaze } from "./gaze.ts";
 import { rumble } from "./haptics.ts";
-import type { Motion, Wish } from "./move.ts";
+import type { Wish } from "./move.ts";
 import type { nearbyScene } from "./nearby.ts";
-import type { Ways } from "./player.ts";
 import { AGAIN, HUSH, KNOCKS, RECOIL, ROOM, SAYS } from "./player-limits.ts";
 import type { PlayerState } from "./player-state.ts";
+import type { Ways } from "./player-surroundings.ts";
 
 const OFF = 2,
   SAGS = -0.2,

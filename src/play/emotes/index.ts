@@ -5,7 +5,7 @@ import { me } from "../../base/core/runtime-globals.ts";
 import { note, see, show } from "../../base/core/ui-store.ts";
 import { world } from "../../base/core/world-settings.ts";
 import type { Folk } from "../../life/people/crowd.ts";
-import type { Ride } from "../../life/traffic/traffic.ts";
+import type { Ride } from "../../life/traffic/ride.ts";
 import places from "../achievements/places.json" with { type: "json" };
 import { hold } from "../player/held-item.ts";
 import type { Player } from "../player/player.ts";

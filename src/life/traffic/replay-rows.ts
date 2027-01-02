@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { textOf as text } from "../../base/replay/digest.ts";
-import type { Ride, Traffic } from "./traffic.ts";
+import type { Ride } from "./ride.ts";
+import type { Traffic } from "./traffic.ts";
 
 export type Row = [who: string, fields: string[]];
 export const FIELDS = ["x", "y", "z", "heading", "speed", "along", "state", "drawn"] as const;

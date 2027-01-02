@@ -14,7 +14,7 @@ import { LESSONS, pretends } from "../../life/people/pretend.ts";
 import type { Loose } from "../../life/people/runaway-horses.ts";
 import { tumbling } from "../../life/physics/city-physics-bridge.ts";
 import { alarm } from "../../life/traffic/alarm.ts";
-import type { Ride } from "../../life/traffic/traffic.ts";
+import type { Ride } from "../../life/traffic/ride.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { chosen, tiny, young } from "../character/current-character.ts";
 import { long as lasts } from "../emotes/reply-rules.ts";

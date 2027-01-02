@@ -1,5 +1,5 @@
 import { uni } from "../../../base/core/runtime-globals.ts";
-import type { Ride } from "../../../life/traffic/traffic.ts";
+import type { Ride } from "../../../life/traffic/ride.ts";
 import { type Aboard, offered, type Seat, type Spot } from "../../street/sitting/seat-registry.ts";
 import { type Berth, placed } from "../../street/sitting/vehicle-seating.ts";
 

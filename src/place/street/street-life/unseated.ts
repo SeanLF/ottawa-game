@@ -1,5 +1,5 @@
 import type { Folk, Person } from "../../../life/people/crowd.ts";
-import type { Parked, Ride, Traffic } from "../../../life/traffic/traffic.ts";
+import type { Parked, ParkingLot, Ride } from "../../../life/traffic/ride.ts";
 import type { Body } from "../../../play/games/zombies/gun-state.ts";
 
 const SADDLE = 0.12,
@@ -25,7 +25,7 @@ export const beside = (
   return { x: x - dy * ASIDE * side, y: y + dx * ASIDE * side, face: Math.atan2(dy, dx) + TURNS * side };
 };
 export const unseat = (
-  street: Pick<Traffic, "take" | "park">,
+  street: Pick<ParkingLot, "take" | "park">,
   crowd: Pick<Folk, "alight">,
   ride: Ride,
   way: { x: number; y: number },

@@ -1,3 +1,4 @@
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import {
   type Box,
   boxStops,
@@ -8,7 +9,6 @@ import {
   type Topped,
 } from "../../base/core/body-collision.ts";
 import { met } from "./bridge-levels.ts";
-import type { Motion } from "./move.ts";
 import rows from "./nearby.json" with { type: "json" };
 
 interface Walls {

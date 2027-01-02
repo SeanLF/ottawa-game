@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Motion, parked, roll, rows, type Wish } from "../player/move.ts";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
+import { parked, roll, rows, type Wish } from "../player/move.ts";
 import { allowed, along, around, closed, dogAt, doing, longOf, pairs, room } from "./gangline.ts";
 
 const row = rows.dogsled,

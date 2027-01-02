@@ -1,14 +1,7 @@
 import * as THREE from "three";
 import { cityOf } from "../../base/city-styles/city.ts";
-import {
-  around,
-  type Body,
-  type Box,
-  type Post,
-  postStops,
-  type Standing,
-  wallsNear,
-} from "../../base/core/body-collision.ts";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
+import { around, type Body, type Post, postStops, wallsNear } from "../../base/core/body-collision.ts";
 import { cheat } from "../../base/core/cheat-code.ts";
 import { input } from "../../base/core/controls.ts";
 import { happen, WHAT } from "../../base/core/game-events.ts";
@@ -30,11 +23,8 @@ import type { Lying } from "../../life/physics/player-ragdoll.ts";
 import { lost, seat, weightOf } from "../../life/traffic/vehicle-weight.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { inner, lidAt } from "../../place/buildings/passages/index.ts";
-import type { DeckWalls } from "../../place/ground/bridges/bridge-builder.ts";
 import { bellyAt, deckAt } from "../../place/ground/bridges/bridge-decks.ts";
 import { raised } from "../../place/ground/bridges/raised-surfaces.ts";
-import type { Block } from "../../place/ground/city-blocks/block.ts";
-import type { Terrain } from "../../place/ground/city-blocks/terrain.ts";
 import { cheeks } from "../../place/ground/house-steps/index.ts";
 import { stairAt } from "../../place/ground/stairs/index.ts";
 import { spiralAt } from "../../place/ground/stairs/spiral-stairs.ts";
@@ -52,7 +42,7 @@ import { dips, kneels, lands, later } from "../flying/landing-stages.ts";
 import { jumps, opens } from "../flying/parachute-rules.ts";
 import { made } from "../police/car-makes.ts";
 import { health } from "../police/health.ts";
-import { type Footing, waits } from "../rides/surface-needs.ts";
+import { waits } from "../rides/surface-needs.ts";
 import { feet, ridden, trained } from "../skills/index.ts";
 import { lost as loses, slides } from "../tricks/bail-slide.ts";
 import { tricks } from "../tricks/index.ts";
@@ -103,7 +93,6 @@ import {
   build,
   crowdPace,
   G,
-  type Motion,
   parked,
   roll,
   rowOn,
@@ -120,9 +109,9 @@ import { photography } from "./photo.ts";
 import { playerCollisions } from "./player-collisions.ts";
 import { ABOVE, AGAIN, brow, calm, HARSH, HIGH, HUSH, KNOCKS, RECOIL, ROOM, SAYS } from "./player-limits.ts";
 import { startState } from "./player-state.ts";
+import type { Ways } from "./player-surroundings.ts";
 import { rules as able, powers, sneezed, sneezing, through, still as unpowered } from "./powers.ts";
 import { rideFooting } from "./ride-footing.ts";
-import type { Fade } from "./screen-fade.ts";
 import seatingRows from "./seating.json" with { type: "json" };
 import { seating, sunk } from "./seating.ts";
 import { shore } from "./shore.ts";
@@ -138,30 +127,6 @@ import { flat, since as rising, rises as stands, type Tumble, thrown, tumbles, g
 import { pilot, wished } from "./vehicle-input.ts";
 import { hides, passes, standsIn, stature } from "./wall-clearance.ts";
 
-export interface Ways {
-  blocks: Map<string, Block>;
-  land: Terrain;
-  foots: (x: number, y: number) => number | null;
-  camera: THREE.PerspectiveCamera;
-  mall: (x?: number, y?: number) => Inside | null;
-  rides: () => Iterable<Standing<Box>>;
-  named: (box: Box) => string;
-  yields: (box: Box, dx: number, dy: number) => number;
-  clashes?: (
-    box: Box,
-    him: { vx: number; vy: number; face: number; spin: number },
-    at: { x: number; y: number },
-    n: { x: number; y: number },
-  ) => { vx: number; vy: number; spin: number } | null;
-  decks: DeckWalls;
-  people: () => Iterable<{ x: number; y: number; z?: number }>;
-  walks: Promise<number[][]>;
-  far: (x: number, y: number) => number | null;
-  ready: (x: number, y: number) => boolean;
-  fade: Fade;
-  ice: (x: number, y: number) => number | null;
-  paved: (x: number, y: number) => Footing | null | undefined;
-}
 const steady = (): boolean => calm.matches,
   LEVEL = { up: 0, left: 0 },
   SURE: readonly [number, number] = [0, 0];

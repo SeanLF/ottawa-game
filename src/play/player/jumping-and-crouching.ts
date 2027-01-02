@@ -1,3 +1,4 @@
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { input } from "../../base/core/controls.ts";
 import { happen } from "../../base/core/game-events.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
@@ -18,7 +19,7 @@ import { aces } from "./aerobatics.ts";
 import { type Facts as Afoot, crouch, rises as gotUp, next as lowered, tapped } from "./crouch.ts";
 import { rumble } from "./haptics.ts";
 import { PULL } from "./leaps.ts";
-import { G, type Motion, type Vehicle, type Wheels } from "./move.ts";
+import { G, type Vehicle, type Wheels } from "./move.ts";
 import type { photography } from "./photo.ts";
 import { SAYS } from "./player-limits.ts";
 import type { PlayerState } from "./player-state.ts";

@@ -1,6 +1,7 @@
 import { z } from "zod";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { share } from "../../life/traffic/vehicle-weight.ts";
-import { type Motion, parked } from "../player/move.ts";
+import { parked } from "../player/move.ts";
 import { type Net, smoothed } from "../player/route.ts";
 import {
   ahead,

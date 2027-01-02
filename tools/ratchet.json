@@ -14,8 +14,8 @@
     "src/place/buildings/landmarks/bake-landmarks.ts": 1282,
     "src/life/people/coats.ts": 1249,
     "src/life/people/crowd.ts": 1890,
-    "src/play/player/player.ts": 1732,
-    "src/play/police/index.ts": 2132,
-    "src/life/traffic/traffic.ts": 3148
+    "src/play/player/player.ts": 1697,
+    "src/play/police/index.ts": 2133,
+    "src/life/traffic/traffic.ts": 2184
   }
 }

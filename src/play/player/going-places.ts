@@ -1,3 +1,4 @@
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { clearOf } from "../../base/core/body-collision.ts";
 import { input } from "../../base/core/controls.ts";
 import { me } from "../../base/core/runtime-globals.ts";
@@ -8,11 +9,11 @@ import { beside } from "../../place/ground/bridges/ramp-landings.ts";
 import type { arrivals, Placement } from "./arrival.ts";
 import type { dash, Rush, wake } from "./fast-travel.ts";
 import { standing } from "./fast-travel-path.ts";
-import { type Motion, parked, type Vehicle } from "./move.ts";
+import { parked, type Vehicle } from "./move.ts";
 import type { photography } from "./photo.ts";
-import type { Ways } from "./player.ts";
 import { brow, calm } from "./player-limits.ts";
 import type { PlayerState } from "./player-state.ts";
+import type { Ways } from "./player-surroundings.ts";
 import { shore } from "./shore.ts";
 import { mayEnter } from "./swim.ts";
 import { airTrip, ambleTrip, directLine, roomTrip, tripBase, tripFrame } from "./trip.ts";

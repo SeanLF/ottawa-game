@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Parked } from "../../life/traffic/traffic.ts";
+import type { Parked } from "../../life/traffic/ride.ts";
 import { powers } from "../player/powers.ts";
 import { before, fitted, hoist } from "./tow-lift.ts";
 

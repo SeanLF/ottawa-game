@@ -1,4 +1,4 @@
-import type { Motion } from "../player/move.ts";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 
 export interface Knock {
   back: number;

@@ -7,7 +7,7 @@ import { me, uni } from "../../../base/core/runtime-globals.ts";
 import { note, see } from "../../../base/core/ui-store.ts";
 import { lights } from "../../../interface/hud/beacon-state.ts";
 import type { Order, Person } from "../../../life/people/crowd.ts";
-import type { Ride } from "../../../life/traffic/traffic.ts";
+import type { Ride } from "../../../life/traffic/ride.ts";
 import { unseat } from "../../../place/street/street-life/unseated.ts";
 import { crouched } from "../../player/crouch.ts";
 import { rumble } from "../../player/haptics.ts";

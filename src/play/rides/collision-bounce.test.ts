@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Motion, parked, roll, rows, STEP, type Vehicle, vehicles } from "../player/move.ts";
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
+import { parked, roll, rows, STEP, type Vehicle, vehicles } from "../player/move.ts";
 import { knocked } from "./collision-bounce.ts";
 
 const none = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 },

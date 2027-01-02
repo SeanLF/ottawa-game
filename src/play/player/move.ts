@@ -1,3 +1,4 @@
+import type { Motion } from "../../base/contracts/vehicle-motion.ts";
 import { wrap } from "../../base/core/angle-wrap.ts";
 import { share } from "../../base/core/easing.ts";
 import type { Knock } from "../rides/collision-bounce.ts";
@@ -107,21 +108,6 @@ export const owned = (id: string): boolean => !(id in rows) || !("found" in rows
 export const STEP = 1 / 120,
   G = 9.81;
 const DAZED = 0.9;
-export interface Motion {
-  vx: number;
-  vy: number;
-  face: number;
-  lean: number;
-  down: number;
-  sway: number;
-  jolt: number;
-  beat: number;
-  stop: number;
-  bend: number;
-  drift: number;
-  due: number;
-  wheel: number;
-}
 export interface Wish {
   hand?: boolean;
   ahead: number;
