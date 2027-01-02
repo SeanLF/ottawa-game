@@ -1,4 +1,5 @@
 import type { BufferAttribute, BufferGeometry, CanvasTexture, InterleavedBuffer } from "three";
+import { shortNormals } from "./normals.ts";
 
 export const free = ({ buffer }: { buffer: ArrayBuffer }): void => {
   if (!buffer.detached) buffer.transfer(0);
@@ -9,6 +10,7 @@ function empty(this: Kept): void {
 }
 export const oneCopy = <G extends BufferGeometry>(g: G): G => {
   if (!g.boundingSphere && g.attributes.position) g.computeBoundingSphere();
+  shortNormals(g);
   const all: Kept[] = Object.values(g.attributes).map((a) =>
     "data" in a ? (a.data as InterleavedBuffer) : (a as BufferAttribute),
   );

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { packs, readsPacked } from "../packed/holding.ts";
+import { packs, readsPacked, sheetOf } from "../packed/holding.ts";
 import { DIRECT } from "../packed/home.ts";
 import { once } from "../core/once.ts";
 import { cards } from "../packed/cards.ts";
@@ -16,6 +16,6 @@ const packedAt = (name: string): string | null => {
 };
 export const foliage = (name: string): Promise<THREE.Texture> =>
   once(`card ${name}`, () => {
-    const url = packedAt(name);
+    const url = packedAt(name) ?? sheetOf(`/trees/${name}.webp`);
     return url ? small(url) : plain(name);
   });

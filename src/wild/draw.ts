@@ -6,6 +6,8 @@ import { spare, tablet } from "../detail/settings";
 import { free } from "../draw/onecopy";
 import list from "./coats.json" with { type: "json" };
 import table from "./found.json" with { type: "json" };
+import { sheetOf } from "../packed/holding";
+import { unpack } from "../packed/packed";
 import { pixels } from "../draw/pixels";
 import { sendRows } from "../draw/rows";
 import { place, placed } from "../gpu/shapes.ts";
@@ -49,7 +51,10 @@ export interface Shown extends Omit<Held, "tail"> {
 type Net = THREE.InstancedBufferGeometry;
 
 export const fauna = async (scene: THREE.Scene | THREE.Group) => {
-  const layers = async (file: string, size: number, many: number): Promise<THREE.DataArrayTexture> => {
+  const layers = async (file: string, size: number, many: number): Promise<THREE.Texture> => {
+    const small = sheetOf(file),
+      look = { colorSpace: THREE.SRGBColorSpace, anisotropy: spare ? tablet.anisotropy : 4 };
+    if (small) return unpack(small, look, tablet.wildCoatScale === 0.5);
     const { data } = await pixels(file, { size: 0, flip: false, red: false });
     const step = spare ? Math.max(1, Math.round(1 / tablet.wildCoatScale)) : 1,
       side = size / step;
@@ -75,11 +80,10 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
           })();
     const all = new THREE.DataArrayTexture(raw, side, side, many);
     Object.assign(all, {
-      colorSpace: THREE.SRGBColorSpace,
+      ...look,
       magFilter: THREE.LinearFilter,
       minFilter: THREE.LinearMipmapLinearFilter,
       generateMipmaps: true,
-      anisotropy: spare ? tablet.anisotropy : 4,
       needsUpdate: true,
     });
     all.onUpdate = () => {

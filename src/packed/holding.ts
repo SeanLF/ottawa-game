@@ -1,9 +1,15 @@
 import * as THREE from "three";
+import { z } from "zod";
 import { oneDrawing } from "../draw/onecopy.ts";
 import type { Packing } from "../draw/pixels.ts";
 import type { Drawn } from "./fill.ts";
+import raw from "./sheets.json" with { type: "json" };
 
-export const able = { packs: false, reads: false };
+export const able = { packs: false, reads: false, basis: false };
+const images = z.record(z.string().startsWith("/").endsWith(".webp"), z.string().startsWith("/").endsWith(".ktx2")),
+  sheets = z.strictObject({ basis: images, astc: images }).parse(raw);
+export const sheetOf = (file: string): string | undefined =>
+  (able.reads ? sheets.astc[file] : undefined) ?? (able.basis ? sheets.basis[file] : undefined);
 export const packs = (): boolean => able.packs;
 export const readsPacked = (): boolean => able.reads;
 const holding = <T extends THREE.CompressedTexture>(look: Partial<THREE.Texture>, t: T): T =>

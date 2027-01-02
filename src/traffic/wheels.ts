@@ -23,6 +23,7 @@ import { aboutY, geared } from "./gear.ts";
 import { depthsOf, lensed } from "./lenses.ts";
 import { placed } from "./placed.ts";
 import { moves } from "../draw/blocks/moves.ts";
+import { shortNormals } from "../draw/normals.ts";
 import { drawnTall } from "../draw/top.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
@@ -349,7 +350,7 @@ export const garage = async (
       ),
     ),
     list = drawnTall(all, plain, farOnly ? 1 : 2),
-    ids = plain.map((g) => cars.addGeometry(g)),
+    ids = plain.map((g) => cars.addGeometry(shortNormals(g))),
     shapeAt = farOnly ? ids.flatMap((id) => [id, id]) : ids,
     slots: number[] = [];
   cars.sortObjects = false;
