@@ -46,7 +46,6 @@ import { hunting } from "../air-combat/helicopter-chase.ts";
 import { mayRide, TOO_SMALL } from "../character/age-limits.ts";
 import { chosen, tiny, years, young } from "../character/current-character.ts";
 import { engined, glass } from "../drinking/drink-state.ts";
-import { sky } from "../flying/balloon-controls.ts";
 import { register } from "../games/game-table.ts";
 import { purse } from "../money/index.ts";
 import { money } from "../money/rules.ts";
@@ -55,7 +54,7 @@ import { met as onHis } from "../player/bridge-levels.ts";
 import { crouched } from "../player/crouch.ts";
 import { type Mount, taken, worn } from "../player/current-vehicle.ts";
 import { leaving } from "../player/dismount-request.ts";
-import { chooseOut, coasts, SLOW } from "../player/getout.ts";
+import { SLOW } from "../player/getout.ts";
 import { rows, type Vehicle } from "../player/move.ts";
 import { small } from "../player/shrink-state.ts";
 import { hum, voiceOf } from "../rides/engine-sound.ts";
@@ -76,6 +75,7 @@ import { health } from "./health.ts";
 import { keeps } from "./jail-timer.ts";
 import { drones as fleet, rules } from "./law.ts";
 import { wanted } from "./law-enforcement.ts";
+import { leavingVehicles } from "./leaving-vehicles.ts";
 import { type Fire, medics } from "./medics.ts";
 import { nearestTo } from "./nearest.ts";
 import { oath } from "./officer-costume.ts";
@@ -107,7 +107,6 @@ const LATELY = 0.7,
   SHOUTS = 2.5,
   BESIDE = 0.6,
   ROOM = 5,
-  NEXT = 0.6,
   SHOW = 1600,
   GONE = 120,
   GUIDES = 7,
@@ -306,29 +305,13 @@ export const taking = (
   let era = past(),
     noted: string | null | undefined;
   const STILL = new URLSearchParams(location.search).has("still");
-  const stay = (thing: Spot, says: string, there: () => boolean, clear: () => void, as: Sort): void => {
-    state.left.push({ sort: as, since: uni.uT.value, thing, says, there, clear, held: 0, told: false });
-  };
-  const parks = (at: Omit<Parked, "kind" | "draw" | "yard">, as: Sort): Parked | null => {
-    const street = site.street(),
-      one = street?.park(at, as !== "lies") ?? null;
-    if (street && one)
-      stay(
-        one,
-        as === "lies" ? "" : (rides.takes[one.model]?.says ?? "car"),
-        () => street.parked.includes(one),
-        () => {
-          street.unpark(one);
-        },
-        as,
-      );
-    return one;
-  };
-  const clears = (s: Left): void => {
-    state.left.splice(state.left.indexOf(s), 1);
-    s.clear();
-  };
-  const known = (o: object | undefined): Left | undefined => state.left.find((s) => s.thing === o);
+  const { stay, parks, clears, known, parkedOwn, leave, rollEmpty } = leavingVehicles(state, {
+    site,
+    law,
+    motorOf,
+    BESIDE,
+  });
+
   const blocks = (s: Left, all: readonly Ride[]): void => {
     if (s.told || !s.says || !behindIt(s.thing, all).length) return;
     s.held += STOCKS;
@@ -381,182 +364,7 @@ export const taking = (
 
   const hoofs: Ride[] = [];
   const empty = ({ ride }: Prize): boolean => ride?.team !== undefined && !ride.team.sits.length;
-  const leave = (roll?: { vx: number; vy: number }): void => {
-    const own = taken.now,
-      street = site.street(),
-      crowd = site.crowd(),
-      horse = state.steed ?? law.horse(),
-      as = state.sort;
-    taken.now = null;
-    state.steed = null;
-    state.sort = "took";
-    if (!own) return;
-    const beside2 = (x: number, y: number): boolean =>
-      site.free(x, y) && !crowd?.people.some((p) => Math.abs(p.x - x) < NEXT && Math.abs(p.y - y) < NEXT);
-    const { x, y, z, face } = state.last,
-      side = [1, -1]
-        .map((s) => ({ x: x + Math.sin(face) * BESIDE * s, y: y - Math.cos(face) * BESIDE * s }))
-        .find((p) => site.free(p.x, p.y)) ?? { x, y };
-    if (state.his) {
-      const m = state.his;
-      state.his = null;
-      Object.assign(m, { his: "stands" });
-      stay(
-        m,
-        rides.takes[m.fleet].says,
-        () => site.machines().includes(m),
-        () => {
-          m.his = "goes";
-        },
-        as === "own" ? "own" : "took",
-      );
-      const out = landing(
-        { x, y, face },
-        { x: x - Math.sin(face), y: y + Math.cos(face) },
-        m.wide / 2 + BESIDE,
-        beside2,
-      );
-      me.x = out.x;
-      me.y = out.y;
-      worn.now = 0;
-      return;
-    }
-    if (state.wagon) {
-      const w = state.wagon,
-        out = landing({ x, y, face }, { x: x - Math.sin(face), y: y + Math.cos(face) }, w.wide / 2 + BESIDE, beside2);
-      state.wagon = null;
-      if (street?.returns(w, { x, y, z, face }))
-        stay(
-          w,
-          rides.takes[own.model].says,
-          () => street.rides.includes(w),
-          () => {
-            street.clears(w);
-          },
-          "took",
-        );
-      me.x = out.x;
-      me.y = out.y;
-      worn.now = 0;
-      return;
-    }
-    if (own.ride === "horse") {
-      if (crowd && horse !== null) {
-        const b: Loose = { kind: horse, ...side, z, face, home: side };
-        crowd.herd.push(b);
-        stay(
-          b,
-          "",
-          () => crowd.herd.includes(b),
-          () => {
-            crowd.herd.splice(crowd.herd.indexOf(b), 1);
-          },
-          "took",
-        );
-      }
-      return;
-    }
-    const motor = motorOf(own.model),
-      one = parks(
-        {
-          model: own.model,
-          paint: own.paint,
-          harm: worn.harm,
-          joint: own.joint,
-          bare: own.bare,
-          ...(motor || roll ? { x, y } : side),
-          z,
-          face,
-        },
-        as,
-      );
-    if (roll && one) state.rolling.push({ one, ride: own.ride, vx: roll.vx, vy: roll.vy });
-    if (motor) {
-      const out = landing(
-        { x, y, face },
-        { x: x - Math.sin(face), y: y + Math.cos(face) },
-        motor.wide / 2 + BESIDE,
-        beside2,
-      );
-      me.x = out.x;
-      me.y = out.y;
-    }
-    if (one && worn.flat) state.flats.add(one);
-    if (one) {
-      if (worn.now >= WRECK) state.wrecks.set(one, uni.uT.value);
-      else state.suffered.set(one, worn.now);
-    }
-    worn.now = 0;
-  };
-  const askOut = (force = false, then?: () => void): boolean => {
-    const pose = site.pose(),
-      ride = pose.ride;
-    if (!ride || ride === "walk" || pose.sits || offered.carried) return false;
-    const row = rows[ride as Vehicle];
-    if (!row) return false;
-    const was = leaving.brake === ride,
-      water = ride === "boat" || row.kind === "boat";
-    const finish = (): void => {
-      leaving.brake = null;
-      leaving.then = null;
-      if (taken.now) leave();
-      world.set({ ride: "walk" });
-      then?.();
-    };
-    if (force) {
-      finish();
-      return true;
-    }
-    const choice = chooseOut(row.kind, Math.abs(pose.speed), was, water, sky.up);
-    if (choice === "as now" || choice === "steps out") {
-      finish();
-      return true;
-    }
-    if (choice === "brakes") {
-      leaving.brake = ride;
-      leaving.gas = true;
-      leaving.then = then ?? null;
-      return true;
-    }
-    leaving.brake = null;
-    leaving.then = null;
-    const { face } = pose,
-      speed = Math.abs(pose.speed),
-      c = Math.cos(face),
-      s = Math.sin(face),
-      side = row.arms === "window" ? 1 : -1,
-      vx = c * speed - s * side * speed * 0.6,
-      vy = s * speed + c * side * speed * 0.6;
-    if (taken.now) leave({ vx, vy });
-    world.set({ ride: "walk" });
-    site.thrownOut?.(vx, vy, speed);
-    then?.();
-    return true;
-  };
-  leaving.ask = askOut;
-  const rollEmpty = (dt: number): void => {
-    const street = site.street();
-    if (!street) return;
-    for (let k = state.rolling.length - 1; k >= 0; k -= 1)
-      if (!street.parked.includes(state.rolling[k].one)) state.rolling.splice(k, 1);
-    for (const r of state.rolling) {
-      const v = Math.hypot(r.vx, r.vy);
-      if (v <= 0) continue;
-      const ux = r.vx / v,
-        uy = r.vy / v,
-        nv = coasts(v, rows[r.ride], dt),
-        nx = r.one.x + ux * nv * dt,
-        ny = r.one.y + uy * nv * dt,
-        hit = [...street.rides, ...street.parked].some((o) => o !== r.one && Math.hypot(o.x - nx, o.y - ny) < 1.5);
-      if (nv === 0 || !site.free(nx, ny) || site.ground(nx, ny) === null || hit) {
-        r.vx = r.vy = 0;
-        continue;
-      }
-      r.vx = ux * nv;
-      r.vy = uy * nv;
-      street.moves(r.one, nx, ny, r.one.face);
-    }
-  };
+
   const getsOut = (
     crowd: Folk,
     { model, own, x, y, z, face }: { model: string; own: number; x: number; y: number; z: number; face: number },
@@ -871,12 +679,7 @@ export const taking = (
       ...site.machines().map(({ fleet, x, y }) => ({ model: fleet, x, y })),
     ]);
   };
-  const parkedOwn = (w: { model: string; paint: string }): Left | undefined =>
-    state.left.find(({ sort: as, thing: one }) => {
-      const p = site.street()?.parked.find((q) => q === one),
-        m = site.machines().find((q) => q === one);
-      return as !== "lies" && (p ? p.model === w.model && p.paint === w.paint : m?.fleet === w.model);
-    });
+
   const brings = (out: boolean): void => {
     const { asks, lends } = shelf,
       own = lends ?? (asks === null ? null : (shelf.of(asks) ?? firstOf(asks))),

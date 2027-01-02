@@ -610,6 +610,7 @@
         "src/play/player/jet-flight.ts",
         "src/play/player/jumping-and-crouching.ts",
         "src/play/player/player-collisions.ts",
+        "src/play/police/leaving-vehicles.ts",
         "src/play/police/traffic-offences.ts",
         "src/play/police/vehicle-impacts.ts"
       ],
@@ -959,6 +960,7 @@
         "src/play/player/going-places.ts",
         "src/play/player/jet-flight.ts",
         "src/play/player/player-collisions.ts",
+        "src/play/police/leaving-vehicles.ts",
         "src/play/police/traffic-offences.ts",
         "src/play/police/vehicle-impacts.ts"
       ],
@@ -1265,7 +1267,8 @@
         "tools/models/coachwork.ts",
         "tools/models/glb.ts",
         "tools/models/ploughs.ts",
-        "tools/models/trains.ts"
+        "tools/models/trains.ts",
+        "src/play/police/leaving-vehicles.ts"
       ],
       "linter": {
         "rules": {
