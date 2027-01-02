@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { alongside, patient, ready, tries } from "./ready.ts";
+import { alongside, patient, ready, tries, showing } from "./ready.ts";
 
 test("room pieces are dressed and their textures initialized before attachment", () => {
   const scene = new THREE.Scene(),
@@ -267,4 +267,20 @@ test("two lines of work compile only what is their own", async () => {
   }
   assert.deepEqual(compiled, [[shelf], [wall]]);
   assert.equal(prep.compiling(), false);
+});
+
+test("the floor behind the door is looked for in the frame that opens it, and in no other", () => {
+  const open = new Set<number>(),
+    seen: number[][] = [],
+    frame = (...levels: number[]) => {
+      const before = seen.length;
+      showing(
+        open,
+        () => levels.forEach((level) => open.add(level)),
+        () => seen.push([...open]),
+      );
+      return seen.length - before;
+    };
+  assert.deepEqual([frame(), frame(1), frame(), frame(1), frame(0)], [0, 1, 0, 0, 1]);
+  assert.deepEqual(seen, [[1], [1, 0]]);
 });
