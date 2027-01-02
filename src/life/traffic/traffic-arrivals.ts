@@ -4,10 +4,10 @@ import { works } from "../../place/street/street-life/works.ts";
 import type { parkedVehicles } from "./parked-vehicles.ts";
 import type { Ground, Parked } from "./ride.ts";
 import type { streetQueries } from "./street-queries.ts";
-import type { Demand } from "./traffic-demand.ts";
 import { REACH } from "./traffic-limits.ts";
 import type { Season } from "./traffic-season.ts";
 import type { TrafficState } from "./traffic-state.ts";
+import type { Demand } from "./vehicle-turn.ts";
 import type { vehiclesEntering } from "./vehicles-entering.ts";
 
 interface Needs {

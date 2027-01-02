@@ -9,7 +9,7 @@ import rules from "./traffic.json" with { type: "json" };
 import { peak, REACH } from "./traffic-limits.ts";
 import type { Season } from "./traffic-season.ts";
 import type { TrafficState } from "./traffic-state.ts";
-import type { Turn } from "./vehicle-turn.ts";
+import type { Demand, Turn } from "./vehicle-turn.ts";
 
 const STAYS = 90,
   WEARY = 60,
@@ -19,13 +19,6 @@ export const one = (r: Ride) => (r.crew && r.crew.gang[0] !== r ? 0 : 1);
 const rushed = (level: number): number => level * (1 + (rules.cars.rush - 1) * peak(level));
 const unseen = (r: Ride, far: number): boolean =>
   far > 60 && me.lift < 20 && (r.x - me.x) * Math.cos(me.look) + (r.y - me.y) * Math.sin(me.look) < far * 0.3;
-
-export interface Demand {
-  on: ReturnType<typeof layers>;
-  full: boolean;
-  want: Record<Ride["fleet"], number>;
-  have: Record<Ride["fleet"], number>;
-}
 
 interface Needs {
   season: Season;

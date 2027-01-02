@@ -1,4 +1,5 @@
 import { me } from "../../base/core/runtime-globals.ts";
+import type { layers } from "../../base/core/world-settings.ts";
 import type { drives as shaken } from "../../place/street/street-life/driver-panic.ts";
 import { blank, type Path } from "./lane-paths.ts";
 import type { Ride, Rule, Spot } from "./ride.ts";
@@ -34,6 +35,22 @@ export interface Turn {
   ly: number;
   za: number;
   zb: number;
+}
+
+export interface Demand {
+  on: ReturnType<typeof layers>;
+  full: boolean;
+  want: Record<Ride["fleet"], number>;
+  have: Record<Ride["fleet"], number>;
+}
+
+export interface Moment {
+  dt: number;
+  now: number;
+  awake: boolean;
+  impatientHorns: boolean;
+  serves: boolean;
+  demand: Demand;
 }
 
 const blankTurn = (ride: Ride): Turn => {

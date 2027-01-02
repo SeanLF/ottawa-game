@@ -6,7 +6,8 @@ import { parkedRounds, rowOf } from "./parked-vehicles.ts";
 import type { Discs, Ground, Parked, Ride } from "./ride.ts";
 import type { routePlanning } from "./route-planning.ts";
 import type { streetQueries } from "./street-queries.ts";
-import { type Demand, one } from "./traffic-demand.ts";
+import { one } from "./traffic-demand.ts";
+import type { Demand } from "./vehicle-turn.ts";
 
 const NEAR = 55;
 

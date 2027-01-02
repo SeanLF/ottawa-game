@@ -27,20 +27,13 @@ import { beat, lamp, side } from "../../place/street/furniture/traffic-light-pha
 import type { Row } from "../../place/street/props/prop-rows.ts";
 import { hailed, hails, NODS } from "../../place/street/sitting/greetings.ts";
 import { mood, nearDanger } from "../../place/street/street-life/danger-state.ts";
-import {
-  type Can,
-  next as feels,
-  halts,
-  type Fleet as Scared,
-  drives as shaken,
-} from "../../place/street/street-life/driver-panic.ts";
+import { halts } from "../../place/street/street-life/driver-panic.ts";
 import { horns } from "../../place/street/street-life/horns.ts";
 import { fault, hurry, late, manners } from "../../place/street/street-life/manners.ts";
 import { isStall, marketStreets } from "../../place/street/street-life/market.ts";
 import { admired } from "../../place/street/street-life/onlookers.ts";
 import { HELD, housed, stood as standsOn } from "../../place/street/street-life/parking.ts";
 import { lampsOf, rescue } from "../../place/street/street-life/rescue.ts";
-import { queued as behind, frets } from "../../place/street/street-life/temper.ts";
 import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
 import { signals } from "../../place/street/street-life/vehicle-lights.ts";
 import {
@@ -65,7 +58,6 @@ import type { Loose } from "../people/runaway-horses.ts";
 import { rearOf } from "../public-transport/articulation.ts";
 import type { Box } from "../public-transport/bus-sightlines.ts";
 import { busModels } from "../public-transport/bus-takeover.ts";
-import { alarm } from "./alarm.ts";
 import { unlit } from "./bike-geometry.ts";
 import { contacts } from "./contact-shadows.ts";
 import { riders as crowd, type Rider } from "./cyclists.ts";
@@ -78,7 +70,7 @@ import { knockedVehicles } from "./knocked-vehicles.ts";
 import { blank, spot } from "./lane-paths.ts";
 import * as steer from "./lane-steering.ts";
 import { parkedVehicles } from "./parked-vehicles.ts";
-import { bikeOf, passing, quiet } from "./passing.ts";
+import { passing, quiet } from "./passing.ts";
 import { patrolDispatch } from "./patrol-dispatch.ts";
 import {
   type Counts,
@@ -105,6 +97,7 @@ import { CELL, GRID, NEWS, ONE } from "./traffic-limits.ts";
 import { trafficObstacles } from "./traffic-obstacles.ts";
 import { startSeason, trafficSeason } from "./traffic-season.ts";
 import { startState } from "./traffic-state.ts";
+import { vehicleNerves } from "./vehicle-nerves.ts";
 import { garage, packed, type Vehicle } from "./vehicle-renderer.ts";
 import { vehicleTurns } from "./vehicle-turn.ts";
 import { vehiclesEntering } from "./vehicles-entering.ts";
@@ -124,7 +117,6 @@ const NEAR = 55,
   EDGES = 0.9,
   SHY = 2.2,
   SLAMS = 7.5,
-  LITTER = 60,
   FALLS = 1.5,
   BLINKS = 0.9,
   JAM = 5,
@@ -560,33 +552,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       b = way[i + 1];
     return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, face: a.face + (b.face - a.face) * f, way: b.way };
   };
-  const litter: { one: Parked; t: number }[] = [];
-  const beside2 = (r: Ride, far: number): { x: number; y: number } => {
-    const [x, y] = [r.x - r.dy * far, r.y + r.dx * far];
-    return world.solid(x, y) ? { x: r.x + r.dy * far, y: r.y - r.dx * far } : { x, y };
-  };
-  const quits = (r: Ride, k: number): void => {
-    const { nerve, model, paint, x, y, z, dx, dy } = r,
-      bike = bikeOf(r),
-      spot2 = beside2(r, bike ? 0.7 : r.wide / 2 + 0.55),
-      id = r.rider
-        ? riders.nameOf(r.rider)
-        : (world.drives?.(r) ?? riders.nameOf({ who: r.own % riders.grown } as Rider));
-    r.left = true;
-    r.gates = [];
-    if (bike) {
-      const at2 = { model, paint: `#${paint.getHexString()}`, x, y, z, face: Math.atan2(dy, dx), lies: true };
-      gone(k);
-      const one = park(at2);
-      if (one) litter.push({ one, t: uni.uT.value });
-    }
-    world.alight?.(
-      id,
-      { ...spot2, z, face: Math.atan2(spot2.y - nerve.y, spot2.x - nerve.x) },
-      { x: nerve.x, y: nerve.y },
-      model,
-    );
-  };
   const place = new THREE.Matrix4(),
     ahead = new THREE.Vector3(),
     up = new THREE.Vector3(),
@@ -696,6 +661,17 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const { measure, leaves: departs } = trafficDemand(state, { season, lanesHere, extend, gone });
   const { enterStreets } = trafficArrivals(state, { season, parked, world, free, park, apronParks, arrive });
   const turnOf = vehicleTurns();
+  const { beside2, sweepLitter, reactsAndQuits, queuesImpatiently, takesNerve } = vehicleNerves({
+    riders,
+    world,
+    parked,
+    park,
+    unpark,
+    noise,
+    planUTurn,
+    views,
+    gone,
+  });
   const { layObstacles } = trafficObstacles({ rides, parked, discs, world, lay, count, clearLoads });
   const step = (dt: number) => {
     fine.restore();
@@ -703,9 +679,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     beat.value = state.clock;
     frame += 1;
     turnSeason();
-    const demand = measure(),
-      { want, have } = demand;
-    fetchPloughs(want.ploughs);
+    const demand = measure();
+    fetchPloughs(demand.want.ploughs);
     fetchHorses();
     const { serves, shift } = dismissWorks();
     const his = layObstacles(demand);
@@ -715,22 +690,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     settle(rides, state.clock, may, back);
     const now = uni.uT.value,
       awake = quiet() < NEWS;
+    const moment = { dt, now, awake, impatientHorns, serves: Boolean(his?.serves), demand };
     warns.begin();
     let jam = 0;
-    for (let k = litter.length - 1; k >= 0; k -= 1) {
-      const { one, t } = litter[k],
-        far = Math.hypot(one.x - me.x, one.y - me.y);
-      if (!parked.includes(one)) litter.splice(k, 1);
-      else if (
-        now - t > LITTER &&
-        quiet() > LITTER &&
-        (far > 200 ||
-          (far > 60 && me.lift < 20 && (one.x - me.x) * Math.cos(me.look) + (one.y - me.y) * Math.sin(me.look) < 0))
-      ) {
-        unpark(one);
-        litter.splice(k, 1);
-      }
-    }
+    sweepLitter(now);
     contact.begin();
     flashes.begin();
     glows.begin();
@@ -742,85 +705,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const turn = turnOf(rides[k], k);
       if (departs(turn, demand)) continue;
       const { ride: r, bike, team, drawn, rule, path: p, far } = turn;
-      const fleet: Scared | null = bike ? "bikes" : r.fleet === "cars" || r.fleet === "carts" ? r.fleet : null;
-      if (fleet && !r.call && !r.free && (awake || r.escape || r.nerve.does !== "rides")) {
-        const was = r.nerve.does,
-          plan: { now: Turning | null } = { now: null },
-          can = (): Can => {
-            plan.now = planUTurn(r);
-            const amid = !bike && r.gates.some((g) => g.held);
-            return {
-              turns: plan.now !== null,
-              leaves: !amid && (bike ? !!r.rider && !r.rider.child : r.model !== "schoolbus" && !team),
-              stands: !amid,
-            };
-          };
-        const done =
-          was === "leaves"
-            ? r.v < 0.3 && now - r.nerve.since > (bike ? 0.35 : 0.9) && (bike || r.open >= 1)
-            : was === "turns" && r.turn === null;
-        r.nerve = feels(r.nerve, fleet, {
-          t: now,
-          dt,
-          own: r.own,
-          news: alarm.heard(r, r.nerve.heard, now, (a) => views(r, a)),
-          x: r.x,
-          y: r.y,
-          dx: r.dx,
-          dy: r.dy,
-          v: r.v,
-          can,
-          done,
-          escape: r.escape,
-        });
-        const { does } = r.nerve,
-          luck = (r.own * 0.381966) % 1;
-        if (does !== was) {
-          if (does === "turns") {
-            r.turn = plan.now;
-            r.over = 0;
-          }
-          if (does === "starts" && far < 90 && !team) {
-            if (r.v > 2) noise.brakes(r, bike);
-            if (!bike && luck < 0.3) noise.horn(r, now, luck, true);
-          }
-          if (does === "left") {
-            quits(r, k);
-            if (bike) {
-              have.bikes -= 1;
-              continue;
-            }
-          }
-        }
-        if (
-          !bike &&
-          !team &&
-          !r.left &&
-          r.wait > 1.2 &&
-          far < 110 &&
-          now - r.rang > 3 + luck * 5 &&
-          r.by &&
-          quiet() < 45 &&
-          impatientHorns &&
-          noise.horn(r, now, luck, luck > 0.5)
-        )
-          r.rang = now;
-        if (does === "leaves" && !bike && r.v < 0.05) r.open = Math.min(1, r.open + dt * 3);
-      }
-      const place3 = !bike && !team && !r.left && !r.turn && !r.free && r.wait > 1 && far < 110 ? behind(r) : 0;
-      if (place3 && !his?.serves) {
-        jam += 1;
-        const does = frets(r.wait, now - r.rang, r.own, place3 > 1);
-        if (does === "flash") {
-          r.rang = now;
-          r.blinks = now;
-        } else if (impatientHorns && does && noise.horn(r, now, (r.own * 0.381966) % 1, does === "long")) {
-          r.rang = now;
-          if (place3 === 1) r.blinks = now;
-        }
-      }
-      const nerve = fleet && r.nerve.does !== "rides" ? r.nerve : null,
-        wild = nerve && fleet ? shaken(nerve, fleet) : null;
+      if (reactsAndQuits(turn, moment)) continue;
+      jam += queuesImpatiently(turn, moment);
+      takesNerve(turn);
+      const { nerve, wild } = turn;
       if (r.lost && state.clock > (r.halt?.until ?? 0) && (frame + r.look) % 60 === 0) leaves(r);
       if (r.turn && turned(r, r.turn, dt)) {
         if (r.turn.home === undefined) rejoin(r, r.turn);
